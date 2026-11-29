@@ -9,6 +9,9 @@ import {
   AlertTriangle,
   LogOut,
   Timer,
+  Camera,
+  FileClock,
+  X,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
@@ -67,6 +70,8 @@ interface AttendanceDashboardProps {
   canEditGeofence?: boolean;
   onOpenGeofenceSettings?: () => void;
   onOpenShiftSettings?: () => void;
+  pendingRequestCount?: number;
+  onOpenCorrectionsTab?: (subTab?: 'corrections' | 'devices') => void;
 }
 
 const getOtBadgeClass = (multiplier: OtMultiplier): string => {
@@ -84,12 +89,15 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
   canEditGeofence = false,
   onOpenGeofenceSettings,
   onOpenShiftSettings,
+  pendingRequestCount = 0,
+  onOpenCorrectionsTab,
 }) => {
   const [now, setNow] = useState<Date>(() => getSyncedNow().date);
   const [staffMembers, setStaffMembers] = useState<BranchStaffMember[]>([]);
   const [loadingStaff, setLoadingStaff] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
+  const [previewSelfieRec, setPreviewSelfieRec] = useState<AttendanceRecord | null>(null);
 
   // Sync server clock & live clock (1s) for real-time work duration & accrued OT display
   useEffect(() => {
@@ -515,6 +523,26 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
         </div>
       </div>
 
+      {/* Pending Correction / Device Change Approval Banner */}
+      {pendingRequestCount > 0 && onOpenCorrectionsTab && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 text-xs font-bold text-amber-900 tabular-nums">
+            <FileClock size={15} className="text-amber-700 shrink-0" />
+            <span>
+              มีคำขอแก้ไขเวลาย้อนหลัง / ขอเปลี่ยนอุปกรณ์รออนุมัติจำนวน{' '}
+              <strong className="underline">{pendingRequestCount}</strong> รายการ
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenCorrectionsTab('corrections')}
+            className="h-[30px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap self-start sm:self-center"
+          >
+            ตรวจสอบและอนุมัติ
+          </button>
+        </div>
+      )}
+
       {/* Duplicate-Device Security Alert Strip (shown only if shared device detected today) */}
       {deviceAnalysis.alerts.length > 0 && (
         <div className="bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3 text-rose-900 space-y-1.5">
@@ -642,8 +670,23 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                                 {formatDistanceMeters(checkIn.distanceMeters)}
                               </span>
                             </div>
-                            {(checkIn.deviceId || checkIn.suspiciousFlags?.includes('clock_drift')) && (
+                            {(checkIn.deviceId || checkIn.selfieUrl || checkIn.correctedBy || checkIn.suspiciousFlags?.includes('clock_drift')) && (
                               <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] tabular-nums">
+                                {checkIn.selfieUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewSelfieRec(checkIn)}
+                                    className="px-1.5 py-0.5 rounded border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                  >
+                                    <Camera size={10} />
+                                    <span>ดูรูป</span>
+                                  </button>
+                                )}
+                                {checkIn.correctedBy && (
+                                  <span className="px-1.5 py-0.5 rounded border bg-sky-50 text-sky-700 border-sky-200 font-semibold whitespace-nowrap">
+                                    แก้เวลาโดย {checkIn.correctedBy}
+                                  </span>
+                                )}
                                 {checkIn.deviceId && (
                                   <span
                                     className={`px-1.5 py-0.5 rounded border font-semibold whitespace-nowrap ${
@@ -696,8 +739,23 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                                 {formatDistanceMeters(checkOut.distanceMeters)}
                               </span>
                             </div>
-                            {(checkOut.deviceId || checkOut.suspiciousFlags?.includes('clock_drift')) && (
+                            {(checkOut.deviceId || checkOut.selfieUrl || checkOut.correctedBy || checkOut.suspiciousFlags?.includes('clock_drift')) && (
                               <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] tabular-nums">
+                                {checkOut.selfieUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewSelfieRec(checkOut)}
+                                    className="px-1.5 py-0.5 rounded border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                                  >
+                                    <Camera size={10} />
+                                    <span>ดูรูป</span>
+                                  </button>
+                                )}
+                                {checkOut.correctedBy && (
+                                  <span className="px-1.5 py-0.5 rounded border bg-sky-50 text-sky-700 border-sky-200 font-semibold whitespace-nowrap">
+                                    แก้เวลาโดย {checkOut.correctedBy}
+                                  </span>
+                                )}
                                 {checkOut.deviceId && (
                                   <span
                                     className={`px-1.5 py-0.5 rounded border font-semibold whitespace-nowrap ${
@@ -783,6 +841,47 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
           </StandardTable>
         </StandardTableCard>
       </div>
+
+      {/* Selfie Preview Lightbox */}
+      {previewSelfieRec && previewSelfieRec.selfieUrl && (
+        <div
+          className="fixed inset-0 z-[140] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewSelfieRec(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl max-w-md w-full overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#2D4A49] text-white px-4 py-3 flex items-center justify-between">
+              <div className="text-xs font-bold tabular-nums">
+                หลักฐาน Live Selfie · {previewSelfieRec.userName} ({previewSelfieRec.type === 'check_in' ? 'เข้างาน' : 'ออกงาน'} · {previewSelfieRec.timeDisplay})
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewSelfieRec(null)}
+                className="p-1 rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer"
+                aria-label="ปิดรูปภาพ"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-4 bg-[#F8FCFC] space-y-2">
+              <img
+                src={previewSelfieRec.selfieUrl}
+                alt={`Selfie ${previewSelfieRec.userName}`}
+                className="w-full rounded-xl border border-[#D4E4E3] object-contain max-h-[65vh]"
+              />
+              {previewSelfieRec.deviceShortId && (
+                <p className="text-[10.5px] text-[#6B8F8E] text-center tabular-nums">
+                  อุปกรณ์: {previewSelfieRec.deviceShortId} ({previewSelfieRec.deviceLabel}) · ระยะห่าง {formatDistanceMeters(previewSelfieRec.distanceMeters)}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
