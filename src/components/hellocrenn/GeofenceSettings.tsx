@@ -8,6 +8,8 @@ import {
   AlertTriangle,
   CalendarClock,
   ArrowRight,
+  Camera,
+  Smartphone,
 } from 'lucide-react';
 import { BranchGeofenceConfig } from '../../types/hellocrenn';
 import { PageHeaderBanner, SaveButton, useSaveState } from '../ui';
@@ -96,7 +98,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
         icon={<MapPin size={18} />}
         title="ตั้งค่าพิกัดสาขา (Geofence Settings)"
         branchLabel={draft.branchLabel}
-        subtitle="กำหนดพิกัด GPS จุดเช็กอินของสาขา รัศมีอนุญาต ความแม่นยำสัญญาณ และเงื่อนไขการลงเวลาอัตโนมัติ (Auto GPS)"
+        subtitle="กำหนดพิกัด GPS จุดเช็กอินของสาขา รัศมีอนุญาต ความแม่นยำสัญญาณ เงื่อนไข Auto GPS และระบบยืนยันตัวตน (Selfie & Device Binding)"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {onOpenShiftSettings && (
@@ -267,7 +269,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
                 เปิดใช้งาน Auto Check-in ทันทีเมื่อเข้าพื้นที่สาขา
               </div>
               <div className="text-[10.5px] text-[#6B8F8E] mt-0.5 leading-relaxed">
-                เมื่อพนักงานเปิดแอป Hello, Crenn และพิกัดอยู่ในรัศมีที่กำหนด ระบบจะลงเวลาเข้างานให้อัตโนมัติ (วันละ 1 ครั้ง)
+                เมื่อพนักงานเปิดแอป Hello, Crenn และพิกัดอยู่ในรัศมีที่กำหนด ระบบจะลงเวลาเข้างานให้อัตโนมัติ (สำหรับผู้ที่ไม่ได้บังคับ Live Selfie)
               </div>
             </div>
           </label>
@@ -286,6 +288,61 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               </div>
               <div className="text-[10.5px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 หากพนักงานเปิดหน้าแอปหลังเวลาเลิกงานตามกะของตนเอง และยังอยู่ในพื้นที่สาขา ระบบจะสแกนออกงานให้อัตโนมัติ
+              </div>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      {/* Card 3: Phase 2 Security (Live Selfie & Device Binding) */}
+      <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
+        <div className="flex items-center justify-between border-b border-[#E8F3F2] pb-3">
+          <div>
+            <h2 className="text-[14px] font-bold text-[#2D4A49]">
+              ความปลอดภัยและการยืนยันตัวตน (Live Selfie &amp; Device Binding)
+            </h2>
+            <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+              ตั้งค่าเริ่มต้นสำหรับสาขา — สามารถกำหนดข้อยกเว้นแยกพนักงานแต่ละคนเพิ่มเติมได้ในหน้า &quot;กะงาน &amp; โอที&quot;
+            </p>
+          </div>
+          <Shield size={18} className="text-[#5A8A88]" />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <label className={`flex items-start gap-2.5 p-3.5 rounded-xl border border-[#D4E4E3] bg-[#F8FCFC] ${canEdit ? 'cursor-pointer hover:bg-[#F0F5F4]' : 'opacity-70'}`}>
+            <input
+              type="checkbox"
+              disabled={!canEdit}
+              checked={draft.requireSelfieDefault ?? true}
+              onChange={(e) => updateField('requireSelfieDefault', e.target.checked)}
+              className="mt-0.5 rounded w-4 h-4 accent-[#5A8A88]"
+            />
+            <div>
+              <div className="text-xs font-bold text-[#2D4A49] flex items-center gap-1.5">
+                <Camera size={13} className="text-[#5A8A88]" />
+                <span>บังคับถ่าย Live Selfie กล้องหน้าเป็นค่าเริ่มต้นสาขา</span>
+              </div>
+              <div className="text-[10.5px] text-[#6B8F8E] mt-0.5 leading-relaxed">
+                เปิดกล้องหน้าสดตอนสแกนเข้า-ออกงาน (ห้ามอัปโหลดภาพจากคลัง) พร้อมเก็บภาพลง Supabase Storage และส่งเข้า Discord (สามารถเปิด/ปิดแยกพนักงานได้รายบุคคล)
+              </div>
+            </div>
+          </label>
+
+          <label className={`flex items-start gap-2.5 p-3.5 rounded-xl border border-[#D4E4E3] bg-[#F8FCFC] ${canEdit ? 'cursor-pointer hover:bg-[#F0F5F4]' : 'opacity-70'}`}>
+            <input
+              type="checkbox"
+              disabled={!canEdit}
+              checked={draft.deviceBindingEnabled ?? true}
+              onChange={(e) => updateField('deviceBindingEnabled', e.target.checked)}
+              className="mt-0.5 rounded w-4 h-4 accent-[#5A8A88]"
+            />
+            <div>
+              <div className="text-xs font-bold text-[#2D4A49] flex items-center gap-1.5">
+                <Smartphone size={13} className="text-[#5A8A88]" />
+                <span>เปิดใช้งานระบบผูกเครื่องพนักงาน (Device Binding)</span>
+              </div>
+              <div className="text-[10.5px] text-[#6B8F8E] mt-0.5 leading-relaxed">
+                ผูกบัญชีกับอุปกรณ์ที่สแกนครั้งแรก ป้องกันการนำรหัสเพื่อนมาล็อกอินลงเวลาแทนกัน หากเปลี่ยนมือถือต้องส่งคำขอให้ Admin อนุมัติ
               </div>
             </div>
           </label>
