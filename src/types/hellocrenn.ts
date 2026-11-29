@@ -66,6 +66,9 @@ export interface EmployeeShiftConfig {
   weeklySchedule?: Partial<Record<DayOfWeekKey, string>>; // DayOfWeekKey -> templateId | 'OFF'
   otMultiplier?: OtMultiplier;       // Override OT type: 1.5 | 2 | 3 (optional)
   dayOffOtMultiplier?: OtMultiplier; // OT type when working on a weekly 'OFF' day
+  // Phase 2 per-employee security settings
+  requireSelfie?: boolean;           // undefined = inherit branch default (requireSelfieDefault)
+  bypassDeviceBinding?: boolean;     // true = allow scanning from shared kiosk/any device
 }
 
 export interface BranchGeofenceConfig {
@@ -85,6 +88,9 @@ export interface BranchGeofenceConfig {
   employeeShifts?: Record<string, EmployeeShiftConfig>;
   autoCheckinEnabled: boolean;
   autoCheckoutEnabled: boolean;
+  // Phase 2 branch security defaults
+  requireSelfieDefault?: boolean;    // default: true
+  deviceBindingEnabled?: boolean;    // default: true
   isConfigured: boolean;
   updatedBy?: string;
   updatedAt?: string;
@@ -116,6 +122,11 @@ export interface AttendanceRecord {
   timeSource?: 'server' | 'supabase' | 'client';
   clockOffsetSec?: number;
   suspiciousFlags?: string[];
+  // Phase 2 selfie & correction audit metadata
+  selfieUrl?: string;
+  correctedBy?: string;
+  correctedAt?: string;
+  correctionReason?: string;
 }
 
 export interface GpsPositionState {
@@ -128,4 +139,84 @@ export interface GpsPositionState {
   accuracyAcceptable: boolean;
   lastUpdatedAt: string | null;
   errorMessage?: string;
+}
+
+export type RequestStatus = 'pending' | 'approved' | 'rejected';
+
+export interface EmployeeDeviceBinding {
+  id: string;
+  branch: string;
+  userName: string;
+  userRole: string;
+  deviceId: string;
+  deviceShortId: string;
+  deviceLabel: string;
+  boundAt: string;      // ISO timestamp
+  boundBy: string;      // 'self_first_scan' or admin name
+  status: 'active' | 'revoked';
+  revokedAt?: string;
+  revokedBy?: string;
+}
+
+export interface DeviceChangeRequest {
+  id: string;
+  branch: string;
+  userName: string;
+  userRole: string;
+  oldDeviceId?: string;
+  oldDeviceShortId?: string;
+  oldDeviceLabel?: string;
+  newDeviceId: string;
+  newDeviceShortId: string;
+  newDeviceLabel: string;
+  reason: string;
+  status: RequestStatus;
+  requestedAt: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+}
+
+export interface AttendanceCorrectionRequest {
+  id: string;
+  branch: string;
+  userName: string;
+  userRole: string;
+  targetDate: string;          // YYYY-MM-DD
+  type: AttendanceType;        // 'check_in' | 'check_out'
+  requestKind: 'add_missing' | 'edit_time';
+  originalRecordId?: string;
+  originalTimeDisplay?: string;
+  requestedTimeHHMM: string;   // HH:mm
+  reason: string;
+  status: RequestStatus;
+  requestedAt: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+}
+
+export type AuditActionType =
+  | 'device_bound'
+  | 'device_change_requested'
+  | 'device_change_approved'
+  | 'device_change_rejected'
+  | 'device_revoked'
+  | 'correction_requested'
+  | 'correction_approved'
+  | 'correction_rejected';
+
+export interface AttendanceAuditLog {
+  id: string;
+  branch: string;
+  actionType: AuditActionType;
+  actorName: string;
+  actorRole: string;
+  targetUserName: string;
+  targetDate?: string;
+  summary: string;
+  beforeValue?: string;
+  afterValue?: string;
+  reason?: string;
+  createdAt: string;
 }
