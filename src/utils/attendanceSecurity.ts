@@ -2,10 +2,15 @@ import { supabase } from '../lib/supabase';
 import { sendDiscordNotification, normalizeDiscordSettings } from '../lib/discordNotify';
 import { generateUUID } from '../lib/utils';
 import {
+  AttendanceAuditLog,
+  AttendanceCorrectionRequest,
   AttendanceMode,
   AttendanceRecord,
   AttendanceType,
+  AuditActionType,
   BranchGeofenceConfig,
+  DeviceChangeRequest,
+  EmployeeDeviceBinding,
   EmployeeShiftConfig,
 } from '../types/hellocrenn';
 import {
@@ -23,6 +28,10 @@ import { toLocalDateStr, formatThaiNumericDate } from '../components/ui';
 
 export const getGeofenceStorageKey = (branch: string) => `hellocrenn-geofence-${branch}`;
 export const getAttendanceStorageKey = (branch: string) => `hellocrenn-attendance-${branch}`;
+export const getDeviceBindingsStorageKey = (branch: string) => `hellocrenn-device-bindings-${branch}`;
+export const getDeviceRequestsStorageKey = (branch: string) => `hellocrenn-device-requests-${branch}`;
+export const getCorrectionRequestsStorageKey = (branch: string) => `hellocrenn-corrections-${branch}`;
+export const getAuditLogsStorageKey = (branch: string) => `hellocrenn-audit-logs-${branch}`;
 
 const DEVICE_ID_STORAGE_KEY = 'crenn_device_id_v1';
 const DEVICE_ID_COOKIE_KEY = 'crenn_did';
@@ -496,6 +505,12 @@ export const fetchBranchAttendanceState = async (
           employeeShifts: mergedEmployeeShifts,
           autoCheckinEnabled: r.auto_checkin_enabled,
           autoCheckoutEnabled: r.auto_checkout_enabled,
+          requireSelfieDefault:
+            geoSettingsRow?.setting_value?.requireSelfieDefault ??
+            shiftExtras?.requireSelfieDefault,
+          deviceBindingEnabled:
+            geoSettingsRow?.setting_value?.deviceBindingEnabled ??
+            shiftExtras?.deviceBindingEnabled,
           isConfigured: r.is_configured,
           updatedBy: r.updated_by,
           updatedAt: r.updated_at,
@@ -568,6 +583,10 @@ export const fetchBranchAttendanceState = async (
           suspiciousFlags: Array.isArray(meta?.suspiciousFlags)
             ? meta.suspiciousFlags
             : undefined,
+          selfieUrl: meta?.selfieUrl || r.selfie_url || undefined,
+          correctedBy: meta?.correctedBy || r.corrected_by || undefined,
+          correctedAt: meta?.correctedAt || r.corrected_at || undefined,
+          correctionReason: meta?.correctionReason || undefined,
         };
       });
       try {
@@ -597,6 +616,1099 @@ export const fetchBranchAttendanceState = async (
   }
 };
 
+// =========================================================================
+// 4B. PHASE 2 STORAGE HELPERS, DEVICE BINDING, CORRECTION REQUESTS & AUDIT LOG
+// =========================================================================
+
+const readLocalArray = <T,>(key: string): T[] => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeLocalArray = <T,>(key: string, items: T[]): void => {
+  try {
+    localStorage.setItem(key, JSON.stringify(items));
+  } catch {}
+};
+
+const saveBranchSettingArray = async <T,>(
+  branch: string,
+  settingKey: string,
+  localKey: string,
+  items: T[]
+): Promise<void> => {
+  writeLocalArray(localKey, items);
+  if (supabase) {
+    try {
+      await supabase.from('app_settings').upsert(
+        {
+          branch,
+          setting_key: settingKey,
+          setting_value: items,
+        },
+        { onConflict: 'branch,setting_key' }
+      );
+    } catch (err) {
+      console.warn(`Supabase app_settings save (${settingKey}) note:`, err);
+    }
+  }
+};
+
+export const uploadSelfieBlob = async (params: {
+  branch: string;
+  dateStr: string;
+  userName: string;
+  type: AttendanceType;
+  blob?: Blob;
+  fallbackDataUrl?: string;
+}): Promise<{ url?: string; uploadedToBucket: boolean }> => {
+  const { branch, dateStr, userName, type, blob, fallbackDataUrl } = params;
+  if (!blob) return { url: fallbackDataUrl, uploadedToBucket: false };
+
+  if (supabase) {
+    try {
+      const safeName =
+        userName
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'staff';
+      const path = `${branch}/${dateStr}/${safeName}_${type}_${Date.now()}.jpg`;
+      const { error } = await supabase.storage
+        .from('attendance-selfies')
+        .upload(path, blob, {
+          contentType: 'image/jpeg',
+          upsert: true,
+        });
+      if (!error) {
+        const { data } = supabase.storage.from('attendance-selfies').getPublicUrl(path);
+        if (data?.publicUrl) {
+          return { url: data.publicUrl, uploadedToBucket: true };
+        }
+      }
+    } catch (err) {
+      console.warn('Supabase Storage selfie upload note (using compact fallback):', err);
+    }
+  }
+
+  return { url: fallbackDataUrl, uploadedToBucket: false };
+};
+
+export const fetchAuditLogs = async (branch: string): Promise<AttendanceAuditLog[]> => {
+  const localKey = getAuditLogsStorageKey(branch);
+  const localItems = readLocalArray<AttendanceAuditLog>(localKey);
+  if (!supabase) return localItems;
+
+  try {
+    const [settingRes, tableRes] = await Promise.all([
+      supabase
+        .from('app_settings')
+        .select('setting_value')
+        .eq('branch', branch)
+        .eq('setting_key', 'hellocrenn_audit_logs')
+        .maybeSingle(),
+      supabase
+        .from('attendance_audit_logs')
+        .select('*')
+        .eq('branch', branch)
+        .order('created_at', { ascending: false })
+        .limit(400),
+    ]);
+
+    const merged = new Map<string, AttendanceAuditLog>();
+    if (!tableRes.error && Array.isArray(tableRes.data)) {
+      tableRes.data.forEach((r: any) => {
+        merged.set(r.id, {
+          id: r.id,
+          branch: r.branch,
+          actionType: r.action_type,
+          actorName: r.actor_name,
+          actorRole: r.actor_role || '',
+          targetUserName: r.target_user_name,
+          targetDate: r.target_date ? String(r.target_date).slice(0, 10) : undefined,
+          summary: r.summary,
+          beforeValue: r.before_value || undefined,
+          afterValue: r.after_value || undefined,
+          reason: r.reason || undefined,
+          createdAt: r.created_at,
+        });
+      });
+    }
+    if (!settingRes.error && Array.isArray(settingRes.data?.setting_value)) {
+      (settingRes.data.setting_value as AttendanceAuditLog[]).forEach((item) => {
+        if (item?.id && !merged.has(item.id)) merged.set(item.id, item);
+      });
+    }
+    if (merged.size === 0 && localItems.length > 0) return localItems;
+
+    const sorted = Array.from(merged.values())
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 400);
+    writeLocalArray(localKey, sorted);
+    return sorted;
+  } catch {
+    return localItems;
+  }
+};
+
+export const appendAuditLog = async (params: {
+  branch: string;
+  actionType: AuditActionType;
+  actorName: string;
+  actorRole: string;
+  targetUserName: string;
+  targetDate?: string;
+  summary: string;
+  beforeValue?: string;
+  afterValue?: string;
+  reason?: string;
+}): Promise<AttendanceAuditLog[]> => {
+  const localKey = getAuditLogsStorageKey(params.branch);
+  const current = await fetchAuditLogs(params.branch);
+  const entry: AttendanceAuditLog = {
+    id: generateUUID(),
+    branch: params.branch,
+    actionType: params.actionType,
+    actorName: params.actorName,
+    actorRole: params.actorRole,
+    targetUserName: params.targetUserName,
+    targetDate: params.targetDate,
+    summary: params.summary,
+    beforeValue: params.beforeValue,
+    afterValue: params.afterValue,
+    reason: params.reason,
+    createdAt: new Date().toISOString(),
+  };
+  const next = [entry, ...current].slice(0, 400);
+  await saveBranchSettingArray(params.branch, 'hellocrenn_audit_logs', localKey, next);
+
+  if (supabase) {
+    try {
+      await supabase.from('attendance_audit_logs').insert({
+        id: entry.id,
+        branch: entry.branch,
+        action_type: entry.actionType,
+        actor_name: entry.actorName,
+        actor_role: entry.actorRole,
+        target_user_name: entry.targetUserName,
+        target_date: entry.targetDate || null,
+        summary: entry.summary,
+        before_value: entry.beforeValue || null,
+        after_value: entry.afterValue || null,
+        reason: entry.reason || null,
+        created_at: entry.createdAt,
+      });
+    } catch {}
+  }
+
+  return next;
+};
+
+export const fetchDeviceBindings = async (
+  branch: string
+): Promise<EmployeeDeviceBinding[]> => {
+  const localKey = getDeviceBindingsStorageKey(branch);
+  const localItems = readLocalArray<EmployeeDeviceBinding>(localKey);
+  if (!supabase) return localItems;
+
+  try {
+    const [settingRes, tableRes] = await Promise.all([
+      supabase
+        .from('app_settings')
+        .select('setting_value')
+        .eq('branch', branch)
+        .eq('setting_key', 'hellocrenn_device_bindings')
+        .maybeSingle(),
+      supabase
+        .from('employee_device_bindings')
+        .select('*')
+        .eq('branch', branch)
+        .order('bound_at', { ascending: false }),
+    ]);
+
+    const merged = new Map<string, EmployeeDeviceBinding>();
+    if (!settingRes.error && Array.isArray(settingRes.data?.setting_value)) {
+      (settingRes.data.setting_value as EmployeeDeviceBinding[]).forEach((b) => {
+        if (b?.id) merged.set(b.id, b);
+      });
+    }
+    if (!tableRes.error && Array.isArray(tableRes.data)) {
+      tableRes.data.forEach((r: any) => {
+        if (!merged.has(r.id)) {
+          merged.set(r.id, {
+            id: r.id,
+            branch: r.branch,
+            userName: r.user_name,
+            userRole: r.user_role || '',
+            deviceId: r.device_id,
+            deviceShortId: r.device_short_id,
+            deviceLabel: r.device_label || '',
+            boundAt: r.bound_at,
+            boundBy: r.bound_by || 'self_first_scan',
+            status: r.status === 'revoked' ? 'revoked' : 'active',
+            revokedAt: r.revoked_at || undefined,
+            revokedBy: r.revoked_by || undefined,
+          });
+        }
+      });
+    }
+    if (merged.size === 0 && localItems.length > 0) return localItems;
+
+    const sorted = Array.from(merged.values()).sort(
+      (a, b) => new Date(b.boundAt).getTime() - new Date(a.boundAt).getTime()
+    );
+    writeLocalArray(localKey, sorted);
+    return sorted;
+  } catch {
+    return localItems;
+  }
+};
+
+export const fetchDeviceChangeRequests = async (
+  branch: string
+): Promise<DeviceChangeRequest[]> => {
+  const localKey = getDeviceRequestsStorageKey(branch);
+  const localItems = readLocalArray<DeviceChangeRequest>(localKey);
+  if (!supabase) return localItems;
+
+  try {
+    const { data, error } = await supabase
+      .from('app_settings')
+      .select('setting_value')
+      .eq('branch', branch)
+      .eq('setting_key', 'hellocrenn_device_requests')
+      .maybeSingle();
+
+    if (!error && Array.isArray(data?.setting_value)) {
+      const list = (data.setting_value as DeviceChangeRequest[]).sort(
+        (a, b) => new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime()
+      );
+      writeLocalArray(localKey, list);
+      return list;
+    }
+    return localItems;
+  } catch {
+    return localItems;
+  }
+};
+
+export interface DeviceVerificationResult {
+  allowed: boolean;
+  isBindingEnforced: boolean;
+  mismatch: boolean;
+  conflictOtherUsers: string[];
+  boundDevice: EmployeeDeviceBinding | null;
+  currentDevice: {
+    deviceId: string;
+    deviceShortId: string;
+    deviceLabel: string;
+  };
+  reason?: string;
+}
+
+export const verifyDeviceBindingForUser = async (params: {
+  branch: string;
+  userName: string;
+  geofenceConfig: BranchGeofenceConfig;
+  bindings?: EmployeeDeviceBinding[];
+}): Promise<DeviceVerificationResult> => {
+  const { branch, userName, geofenceConfig } = params;
+  const currentDevice = getOrCreateDeviceIdentity();
+  const shift = resolveEmployeeShift(geofenceConfig, userName);
+  const isBindingEnforced =
+    (geofenceConfig.deviceBindingEnabled ?? true) && !shift.bypassDeviceBinding;
+
+  const bindings = params.bindings ?? (await fetchDeviceBindings(branch));
+  const cleanUser = userName.trim().toLowerCase();
+
+  const userActiveBinding =
+    bindings.find(
+      (b) =>
+        b.branch === branch &&
+        b.status === 'active' &&
+        b.userName.trim().toLowerCase() === cleanUser
+    ) || null;
+
+  const conflictOtherUsers = Array.from(
+    new Set(
+      bindings
+        .filter(
+          (b) =>
+            b.branch === branch &&
+            b.status === 'active' &&
+            b.deviceId === currentDevice.deviceId &&
+            b.userName.trim().toLowerCase() !== cleanUser
+        )
+        .map((b) => b.userName)
+    )
+  );
+
+  if (!isBindingEnforced) {
+    return {
+      allowed: true,
+      isBindingEnforced: false,
+      mismatch: false,
+      conflictOtherUsers,
+      boundDevice: userActiveBinding,
+      currentDevice,
+    };
+  }
+
+  if (userActiveBinding && userActiveBinding.deviceId !== currentDevice.deviceId) {
+    return {
+      allowed: false,
+      isBindingEnforced: true,
+      mismatch: true,
+      conflictOtherUsers,
+      boundDevice: userActiveBinding,
+      currentDevice,
+      reason: `บัญชี ${userName} ผูกไว้กับอุปกรณ์ ${userActiveBinding.deviceShortId} (${userActiveBinding.deviceLabel}) แล้ว — เครื่องนี้ (${currentDevice.deviceShortId}) ไม่ได้รับอนุญาตให้สแกนแทน กรุณาส่งคำขอเปลี่ยนอุปกรณ์ให้ Admin อนุมัติ`,
+    };
+  }
+
+  if (!userActiveBinding && conflictOtherUsers.length > 0) {
+    return {
+      allowed: false,
+      isBindingEnforced: true,
+      mismatch: false,
+      conflictOtherUsers,
+      boundDevice: null,
+      currentDevice,
+      reason: `อุปกรณ์ ${currentDevice.deviceShortId} (${currentDevice.deviceLabel}) ผูกสิทธิ์ใช้งานกับ ${conflictOtherUsers.join(', ')} อยู่แล้ว — ไม่สามารถผูกซ้ำอัตโนมัติได้ กรุณาส่งคำขอเปลี่ยนอุปกรณ์ให้ Admin ตรวจสอบ`,
+    };
+  }
+
+  return {
+    allowed: true,
+    isBindingEnforced: true,
+    mismatch: false,
+    conflictOtherUsers,
+    boundDevice: userActiveBinding,
+    currentDevice,
+  };
+};
+
+const bindEmployeeDeviceInternal = async (params: {
+  branch: string;
+  userName: string;
+  userRole: string;
+  deviceId: string;
+  deviceShortId: string;
+  deviceLabel: string;
+  boundBy: string;
+  actorName: string;
+  actorRole: string;
+}): Promise<EmployeeDeviceBinding[]> => {
+  const existing = await fetchDeviceBindings(params.branch);
+  const nowIso = new Date().toISOString();
+  const cleanUser = params.userName.trim().toLowerCase();
+
+  const updated = existing.map((b) => {
+    if (
+      b.branch === params.branch &&
+      b.status === 'active' &&
+      b.userName.trim().toLowerCase() === cleanUser
+    ) {
+      return {
+        ...b,
+        status: 'revoked' as const,
+        revokedAt: nowIso,
+        revokedBy: params.actorName,
+      };
+    }
+    return b;
+  });
+
+  const newBinding: EmployeeDeviceBinding = {
+    id: generateUUID(),
+    branch: params.branch,
+    userName: params.userName,
+    userRole: params.userRole,
+    deviceId: params.deviceId,
+    deviceShortId: params.deviceShortId,
+    deviceLabel: params.deviceLabel,
+    boundAt: nowIso,
+    boundBy: params.boundBy,
+    status: 'active',
+  };
+
+  const next = [newBinding, ...updated];
+  await saveBranchSettingArray(
+    params.branch,
+    'hellocrenn_device_bindings',
+    getDeviceBindingsStorageKey(params.branch),
+    next
+  );
+
+  if (supabase) {
+    try {
+      await supabase
+        .from('employee_device_bindings')
+        .update({ status: 'revoked', revoked_at: nowIso, revoked_by: params.actorName })
+        .eq('branch', params.branch)
+        .eq('user_name', params.userName)
+        .eq('status', 'active');
+
+      await supabase.from('employee_device_bindings').insert({
+        id: newBinding.id,
+        branch: newBinding.branch,
+        user_name: newBinding.userName,
+        user_role: newBinding.userRole,
+        device_id: newBinding.deviceId,
+        device_short_id: newBinding.deviceShortId,
+        device_label: newBinding.deviceLabel,
+        bound_at: newBinding.boundAt,
+        bound_by: newBinding.boundBy,
+        status: 'active',
+      });
+    } catch {}
+  }
+
+  return next;
+};
+
+export const submitDeviceChangeRequest = async (params: {
+  branch: string;
+  userName: string;
+  userRole: string;
+  reason: string;
+}): Promise<{ requests: DeviceChangeRequest[]; created: DeviceChangeRequest }> => {
+  const [bindings, existingRequests] = await Promise.all([
+    fetchDeviceBindings(params.branch),
+    fetchDeviceChangeRequests(params.branch),
+  ]);
+  const currentDevice = getOrCreateDeviceIdentity();
+  const cleanUser = params.userName.trim().toLowerCase();
+  const activeOld = bindings.find(
+    (b) =>
+      b.branch === params.branch &&
+      b.status === 'active' &&
+      b.userName.trim().toLowerCase() === cleanUser
+  );
+
+  const req: DeviceChangeRequest = {
+    id: generateUUID(),
+    branch: params.branch,
+    userName: params.userName,
+    userRole: params.userRole,
+    oldDeviceId: activeOld?.deviceId,
+    oldDeviceShortId: activeOld?.deviceShortId,
+    oldDeviceLabel: activeOld?.deviceLabel,
+    newDeviceId: currentDevice.deviceId,
+    newDeviceShortId: currentDevice.deviceShortId,
+    newDeviceLabel: currentDevice.deviceLabel,
+    reason: params.reason.trim(),
+    status: 'pending',
+    requestedAt: new Date().toISOString(),
+  };
+
+  // Replace duplicate pending request from same employee & newDeviceId if exists
+  const filtered = existingRequests.filter(
+    (r) =>
+      !(
+        r.status === 'pending' &&
+        r.userName.trim().toLowerCase() === cleanUser &&
+        r.newDeviceId === currentDevice.deviceId
+      )
+  );
+  const nextRequests = [req, ...filtered].slice(0, 300);
+
+  await saveBranchSettingArray(
+    params.branch,
+    'hellocrenn_device_requests',
+    getDeviceRequestsStorageKey(params.branch),
+    nextRequests
+  );
+
+  await appendAuditLog({
+    branch: params.branch,
+    actionType: 'device_change_requested',
+    actorName: params.userName,
+    actorRole: params.userRole,
+    targetUserName: params.userName,
+    summary: `ส่งคำขอเปลี่ยนอุปกรณ์จาก ${activeOld?.deviceShortId || 'ยังไม่มีเครื่องเดิม'} เป็น ${currentDevice.deviceShortId}`,
+    beforeValue: activeOld ? `${activeOld.deviceShortId} (${activeOld.deviceLabel})` : 'ยังไม่มี',
+    afterValue: `${currentDevice.deviceShortId} (${currentDevice.deviceLabel})`,
+    reason: req.reason,
+  });
+
+  sendDiscordNotification(
+    `📱 **[Hello, Crenn — คำขอเปลี่ยนอุปกรณ์ · สาขา ${params.branch}]**\n` +
+      `👤 พนักงาน: ${params.userName} (${params.userRole})\n` +
+      `🔄 เครื่องเดิม: ${activeOld ? `${activeOld.deviceShortId} (${activeOld.deviceLabel})` : 'ยังไม่มี'}\n` +
+      `📲 เครื่องใหม่: **${currentDevice.deviceShortId}** (${currentDevice.deviceLabel})\n` +
+      `📝 เหตุผล: ${req.reason}\n` +
+      `⏳ สถานะ: รอ Admin / ผู้จัดการสาขาตรวจสอบอนุมัติ`,
+    'notifyOnHelloCrennCorrection'
+  );
+
+  return { requests: nextRequests, created: req };
+};
+
+export const reviewDeviceChangeRequest = async (params: {
+  branch: string;
+  requestId: string;
+  decision: 'approved' | 'rejected';
+  reviewerName: string;
+  reviewerRole: string;
+  reviewNote?: string;
+}): Promise<{
+  requests: DeviceChangeRequest[];
+  bindings: EmployeeDeviceBinding[];
+}> => {
+  const existing = await fetchDeviceChangeRequests(params.branch);
+  const target = existing.find((r) => r.id === params.requestId);
+  if (!target) {
+    return { requests: existing, bindings: await fetchDeviceBindings(params.branch) };
+  }
+
+  const nowIso = new Date().toISOString();
+  const nextRequests = existing.map((r) =>
+    r.id === params.requestId
+      ? {
+          ...r,
+          status: params.decision,
+          reviewedBy: params.reviewerName,
+          reviewedAt: nowIso,
+          reviewNote: params.reviewNote?.trim() || undefined,
+        }
+      : r
+  );
+
+  await saveBranchSettingArray(
+    params.branch,
+    'hellocrenn_device_requests',
+    getDeviceRequestsStorageKey(params.branch),
+    nextRequests
+  );
+
+  let nextBindings: EmployeeDeviceBinding[];
+  if (params.decision === 'approved') {
+    nextBindings = await bindEmployeeDeviceInternal({
+      branch: params.branch,
+      userName: target.userName,
+      userRole: target.userRole,
+      deviceId: target.newDeviceId,
+      deviceShortId: target.newDeviceShortId,
+      deviceLabel: target.newDeviceLabel,
+      boundBy: params.reviewerName,
+      actorName: params.reviewerName,
+      actorRole: params.reviewerRole,
+    });
+
+    await appendAuditLog({
+      branch: params.branch,
+      actionType: 'device_change_approved',
+      actorName: params.reviewerName,
+      actorRole: params.reviewerRole,
+      targetUserName: target.userName,
+      summary: `อนุมัติเปลี่ยนอุปกรณ์ให้ ${target.userName} เป็น ${target.newDeviceShortId}`,
+      beforeValue: target.oldDeviceShortId || 'ไม่มี',
+      afterValue: `${target.newDeviceShortId} (${target.newDeviceLabel})`,
+      reason: params.reviewNote?.trim() || target.reason,
+    });
+  } else {
+    nextBindings = await fetchDeviceBindings(params.branch);
+    await appendAuditLog({
+      branch: params.branch,
+      actionType: 'device_change_rejected',
+      actorName: params.reviewerName,
+      actorRole: params.reviewerRole,
+      targetUserName: target.userName,
+      summary: `ปฏิเสธคำขอเปลี่ยนอุปกรณ์ของ ${target.userName} (${target.newDeviceShortId})`,
+      beforeValue: target.oldDeviceShortId || 'ไม่มี',
+      afterValue: target.newDeviceShortId,
+      reason: params.reviewNote?.trim() || target.reason,
+    });
+  }
+
+  sendDiscordNotification(
+    `${params.decision === 'approved' ? '✅' : '❌'} **[Hello, Crenn — ${
+      params.decision === 'approved' ? 'อนุมัติ' : 'ปฏิเสธ'
+    }คำขอเปลี่ยนอุปกรณ์ · สาขา ${params.branch}]**\n` +
+      `👤 พนักงาน: ${target.userName} | ผู้พิจารณา: ${params.reviewerName}\n` +
+      `📲 อุปกรณ์ใหม่: ${target.newDeviceShortId} (${target.newDeviceLabel})\n` +
+      (params.reviewNote ? `💬 หมายเหตุผู้ดูแล: ${params.reviewNote}` : `📝 เหตุผลที่ขอ: ${target.reason}`),
+    'notifyOnHelloCrennCorrection'
+  );
+
+  return { requests: nextRequests, bindings: nextBindings };
+};
+
+export const revokeEmployeeDeviceBinding = async (params: {
+  branch: string;
+  bindingId: string;
+  actorName: string;
+  actorRole: string;
+  reason?: string;
+}): Promise<EmployeeDeviceBinding[]> => {
+  const existing = await fetchDeviceBindings(params.branch);
+  const target = existing.find((b) => b.id === params.bindingId);
+  if (!target) return existing;
+
+  const nowIso = new Date().toISOString();
+  const next = existing.map((b) =>
+    b.id === params.bindingId
+      ? {
+          ...b,
+          status: 'revoked' as const,
+          revokedAt: nowIso,
+          revokedBy: params.actorName,
+        }
+      : b
+  );
+
+  await saveBranchSettingArray(
+    params.branch,
+    'hellocrenn_device_bindings',
+    getDeviceBindingsStorageKey(params.branch),
+    next
+  );
+
+  if (supabase) {
+    try {
+      await supabase
+        .from('employee_device_bindings')
+        .update({ status: 'revoked', revoked_at: nowIso, revoked_by: params.actorName })
+        .eq('id', params.bindingId);
+    } catch {}
+  }
+
+  await appendAuditLog({
+    branch: params.branch,
+    actionType: 'device_revoked',
+    actorName: params.actorName,
+    actorRole: params.actorRole,
+    targetUserName: target.userName,
+    summary: `ปลดการผูกอุปกรณ์ ${target.deviceShortId} ของ ${target.userName} (พร้อมผูกเครื่องใหม่ในการสแกนครั้งถัดไป)`,
+    beforeValue: `${target.deviceShortId} (${target.deviceLabel})`,
+    afterValue: 'ปลดการผูกแล้ว (Unbound)',
+    reason: params.reason || 'รีเซ็ตโดยผู้ดูแลระบบ',
+  });
+
+  return next;
+};
+
+export const fetchCorrectionRequests = async (
+  branch: string
+): Promise<AttendanceCorrectionRequest[]> => {
+  const localKey = getCorrectionRequestsStorageKey(branch);
+  const localItems = readLocalArray<AttendanceCorrectionRequest>(localKey);
+  if (!supabase) return localItems;
+
+  try {
+    const [settingRes, tableRes] = await Promise.all([
+      supabase
+        .from('app_settings')
+        .select('setting_value')
+        .eq('branch', branch)
+        .eq('setting_key', 'hellocrenn_correction_requests')
+        .maybeSingle(),
+      supabase
+        .from('attendance_corrections')
+        .select('*')
+        .eq('branch', branch)
+        .order('requested_at', { ascending: false })
+        .limit(300),
+    ]);
+
+    const merged = new Map<string, AttendanceCorrectionRequest>();
+    if (!settingRes.error && Array.isArray(settingRes.data?.setting_value)) {
+      (settingRes.data.setting_value as AttendanceCorrectionRequest[]).forEach((c) => {
+        if (c?.id) merged.set(c.id, c);
+      });
+    }
+    if (!tableRes.error && Array.isArray(tableRes.data)) {
+      tableRes.data.forEach((r: any) => {
+        if (!merged.has(r.id)) {
+          merged.set(r.id, {
+            id: r.id,
+            branch: r.branch,
+            userName: r.user_name,
+            userRole: r.user_role || '',
+            targetDate: String(r.target_date).slice(0, 10),
+            type: r.type,
+            requestKind: r.request_kind === 'edit_time' ? 'edit_time' : 'add_missing',
+            originalRecordId: r.original_record_id || undefined,
+            originalTimeDisplay: r.original_time_display || undefined,
+            requestedTimeHHMM: r.requested_time_hhmm,
+            reason: r.reason,
+            status: r.status,
+            requestedAt: r.requested_at,
+            reviewedBy: r.reviewed_by || undefined,
+            reviewedAt: r.reviewed_at || undefined,
+            reviewNote: r.review_note || undefined,
+          });
+        }
+      });
+    }
+    if (merged.size === 0 && localItems.length > 0) return localItems;
+
+    const sorted = Array.from(merged.values()).sort(
+      (a, b) => new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime()
+    );
+    writeLocalArray(localKey, sorted);
+    return sorted;
+  } catch {
+    return localItems;
+  }
+};
+
+export const submitCorrectionRequest = async (params: {
+  branch: string;
+  userName: string;
+  userRole: string;
+  targetDate: string;
+  type: AttendanceType;
+  requestKind: 'add_missing' | 'edit_time';
+  originalRecordId?: string;
+  originalTimeDisplay?: string;
+  requestedTimeHHMM: string;
+  reason: string;
+}): Promise<{
+  requests: AttendanceCorrectionRequest[];
+  created: AttendanceCorrectionRequest;
+}> => {
+  const existing = await fetchCorrectionRequests(params.branch);
+  const req: AttendanceCorrectionRequest = {
+    id: generateUUID(),
+    branch: params.branch,
+    userName: params.userName,
+    userRole: params.userRole,
+    targetDate: params.targetDate,
+    type: params.type,
+    requestKind: params.requestKind,
+    originalRecordId: params.originalRecordId,
+    originalTimeDisplay: params.originalTimeDisplay,
+    requestedTimeHHMM: params.requestedTimeHHMM,
+    reason: params.reason.trim(),
+    status: 'pending',
+    requestedAt: new Date().toISOString(),
+  };
+
+  const next = [req, ...existing].slice(0, 300);
+  await saveBranchSettingArray(
+    params.branch,
+    'hellocrenn_correction_requests',
+    getCorrectionRequestsStorageKey(params.branch),
+    next
+  );
+
+  if (supabase) {
+    try {
+      await supabase.from('attendance_corrections').insert({
+        id: req.id,
+        branch: req.branch,
+        user_name: req.userName,
+        user_role: req.userRole,
+        target_date: req.targetDate,
+        type: req.type,
+        request_kind: req.requestKind,
+        original_record_id: req.originalRecordId || null,
+        original_time_display: req.originalTimeDisplay || null,
+        requested_time_hhmm: req.requestedTimeHHMM,
+        reason: req.reason,
+        status: 'pending',
+        requested_at: req.requestedAt,
+      });
+    } catch {}
+  }
+
+  const typeLabel = req.type === 'check_in' ? 'เข้างาน (Check-in)' : 'ออกงาน (Check-out)';
+  await appendAuditLog({
+    branch: params.branch,
+    actionType: 'correction_requested',
+    actorName: params.userName,
+    actorRole: params.userRole,
+    targetUserName: params.userName,
+    targetDate: params.targetDate,
+    summary: `ยื่นคำขอ${req.requestKind === 'add_missing' ? 'ลงเวลาย้อนหลัง (ลืมสแกน)' : 'แก้ไขเวลา'} ${typeLabel} วันที่ ${formatThaiNumericDate(req.targetDate)} เป็น ${req.requestedTimeHHMM} น.`,
+    beforeValue: req.originalTimeDisplay || 'ไม่มีเวลาสแกน',
+    afterValue: `${req.requestedTimeHHMM}:00`,
+    reason: req.reason,
+  });
+
+  sendDiscordNotification(
+    `📝 **[Hello, Crenn — คำขอแก้เวลาย้อนหลัง · สาขา ${params.branch}]**\n` +
+      `👤 พนักงาน: ${req.userName} (${req.userRole})\n` +
+      `🗓️ วันที่: ${formatThaiNumericDate(req.targetDate)} | ประเภท: ${typeLabel}\n` +
+      `⏱️ เวลาเดิม: ${req.originalTimeDisplay || 'ยังไม่ได้สแกน'} ➡️ ขอเป็น: **${req.requestedTimeHHMM} น.**\n` +
+      `💬 เหตุผล: ${req.reason}\n` +
+      `⏳ สถานะ: รอ Admin / ผู้จัดการสาขาอนุมัติ`,
+    'notifyOnHelloCrennCorrection'
+  );
+
+  return { requests: next, created: req };
+};
+
+export const reviewCorrectionRequest = async (params: {
+  branch: string;
+  requestId: string;
+  decision: 'approved' | 'rejected';
+  reviewerName: string;
+  reviewerRole: string;
+  reviewNote?: string;
+  geofenceConfig: BranchGeofenceConfig;
+  attendanceRecords: AttendanceRecord[];
+}): Promise<{
+  requests: AttendanceCorrectionRequest[];
+  nextRecords: AttendanceRecord[];
+}> => {
+  const existing = await fetchCorrectionRequests(params.branch);
+  const req = existing.find((c) => c.id === params.requestId);
+  if (!req) {
+    return { requests: existing, nextRecords: params.attendanceRecords };
+  }
+
+  const nowIso = new Date().toISOString();
+  const nextRequests = existing.map((c) =>
+    c.id === params.requestId
+      ? {
+          ...c,
+          status: params.decision,
+          reviewedBy: params.reviewerName,
+          reviewedAt: nowIso,
+          reviewNote: params.reviewNote?.trim() || undefined,
+        }
+      : c
+  );
+
+  await saveBranchSettingArray(
+    params.branch,
+    'hellocrenn_correction_requests',
+    getCorrectionRequestsStorageKey(params.branch),
+    nextRequests
+  );
+
+  if (supabase) {
+    try {
+      await supabase
+        .from('attendance_corrections')
+        .update({
+          status: params.decision,
+          reviewed_by: params.reviewerName,
+          reviewed_at: nowIso,
+          review_note: params.reviewNote?.trim() || null,
+        })
+        .eq('id', params.requestId);
+    } catch {}
+  }
+
+  let nextRecords = [...params.attendanceRecords];
+  const typeLabel = req.type === 'check_in' ? 'เข้างาน (Check-in)' : 'ออกงาน (Check-out)';
+
+  if (params.decision === 'approved') {
+    const correctedDate = new Date(`${req.targetDate}T${req.requestedTimeHHMM}:00`);
+    const validCorrectedDate = !Number.isNaN(correctedDate.getTime())
+      ? correctedDate
+      : new Date();
+    const cleanTargetUser = req.userName.trim().toLowerCase();
+    const timeDisplay = `${req.requestedTimeHHMM}:00`;
+
+    const existingSameRec = nextRecords.find(
+      (r) =>
+        r.branch === params.branch &&
+        r.date === req.targetDate &&
+        r.userName.trim().toLowerCase() === cleanTargetUser &&
+        r.type === req.type
+    );
+
+    const dayCheckInRec =
+      req.type === 'check_out'
+        ? nextRecords.find(
+            (r) =>
+              r.branch === params.branch &&
+              r.date === req.targetDate &&
+              r.userName.trim().toLowerCase() === cleanTargetUser &&
+              r.type === 'check_in'
+          )
+        : null;
+    const validCheckInDate =
+      dayCheckInRec && !Number.isNaN(new Date(dayCheckInRec.recordedAt).getTime())
+        ? new Date(dayCheckInRec.recordedAt)
+        : null;
+
+    const evalRes = evaluateAttendanceStatus(
+      req.type,
+      validCorrectedDate,
+      params.geofenceConfig,
+      req.userName,
+      validCheckInDate
+    );
+
+    const correctedRecord: AttendanceRecord = existingSameRec
+      ? {
+          ...existingSameRec,
+          recordedAt: validCorrectedDate.toISOString(),
+          timeDisplay,
+          status: evalRes.status,
+          otMinutes: evalRes.otMinutes,
+          otMultiplier: evalRes.otMultiplier,
+          shiftName: evalRes.shiftName,
+          correctedBy: params.reviewerName,
+          correctedAt: nowIso,
+          correctionReason: req.reason,
+          note: existingSameRec.note
+            ? `${existingSameRec.note} (แก้เวลา: ${req.reason})`
+            : `แก้เวลาโดย ${params.reviewerName}: ${req.reason}`,
+        }
+      : {
+          id: generateUUID(),
+          branch: params.branch,
+          date: req.targetDate,
+          userName: req.userName,
+          userRole: req.userRole,
+          type: req.type,
+          recordedAt: validCorrectedDate.toISOString(),
+          timeDisplay,
+          latitude: params.geofenceConfig.latitude,
+          longitude: params.geofenceConfig.longitude,
+          distanceMeters: 0,
+          accuracyMeters: 0,
+          status: evalRes.status,
+          mode: 'manual',
+          otMinutes: evalRes.otMinutes,
+          otMultiplier: evalRes.otMultiplier,
+          shiftName: evalRes.shiftName,
+          note: `ลงเวลาย้อนหลัง (${params.reviewerName} อนุมัติ): ${req.reason}`,
+          timeSource: 'server',
+          correctedBy: params.reviewerName,
+          correctedAt: nowIso,
+          correctionReason: req.reason,
+        };
+
+    const upsertedRecords: AttendanceRecord[] = [correctedRecord];
+
+    if (existingSameRec) {
+      nextRecords = nextRecords.map((r) =>
+        r.id === existingSameRec.id ? correctedRecord : r
+      );
+    } else {
+      nextRecords = [correctedRecord, ...nextRecords].slice(0, 1500);
+    }
+
+    // If Check-in was added/updated and a Check-out record exists on that date, recalculate Check-out OT too!
+    if (req.type === 'check_in') {
+      const dayCheckOutRec = nextRecords.find(
+        (r) =>
+          r.branch === params.branch &&
+          r.date === req.targetDate &&
+          r.userName.trim().toLowerCase() === cleanTargetUser &&
+          r.type === 'check_out'
+      );
+      if (dayCheckOutRec) {
+        const coDate = new Date(dayCheckOutRec.recordedAt);
+        if (!Number.isNaN(coDate.getTime())) {
+          const coEval = evaluateAttendanceStatus(
+            'check_out',
+            coDate,
+            params.geofenceConfig,
+            req.userName,
+            validCorrectedDate
+          );
+          const updatedCheckOut: AttendanceRecord = {
+            ...dayCheckOutRec,
+            status: coEval.status,
+            otMinutes: coEval.otMinutes,
+            otMultiplier: coEval.otMultiplier,
+            shiftName: coEval.shiftName,
+          };
+          nextRecords = nextRecords.map((r) =>
+            r.id === dayCheckOutRec.id ? updatedCheckOut : r
+          );
+          upsertedRecords.push(updatedCheckOut);
+        }
+      }
+    }
+
+    writeLocalArray(getAttendanceStorageKey(params.branch), nextRecords);
+
+    if (supabase) {
+      for (const rec of upsertedRecords) {
+        try {
+          await supabase.from('attendance_logs').upsert(
+            {
+              id: rec.id,
+              branch: rec.branch,
+              date: rec.date,
+              user_name: rec.userName,
+              user_role: rec.userRole,
+              type: rec.type,
+              recorded_at: rec.recordedAt,
+              time_display: rec.timeDisplay,
+              latitude: rec.latitude,
+              longitude: rec.longitude,
+              distance_meters: rec.distanceMeters,
+              accuracy_meters: rec.accuracyMeters,
+              status: rec.status,
+              mode: rec.mode,
+              ot_minutes: rec.otMinutes ?? 0,
+              note: rec.note || null,
+            },
+            { onConflict: 'branch,date,user_name,type' }
+          );
+        } catch {}
+      }
+
+      try {
+        await supabase.from('app_settings').upsert(
+          {
+            branch: params.branch,
+            setting_key: 'hellocrenn_attendance_logs',
+            setting_value: nextRecords,
+          },
+          { onConflict: 'branch,setting_key' }
+        );
+      } catch {}
+    }
+
+    await appendAuditLog({
+      branch: params.branch,
+      actionType: 'correction_approved',
+      actorName: params.reviewerName,
+      actorRole: params.reviewerRole,
+      targetUserName: req.userName,
+      targetDate: req.targetDate,
+      summary: `อนุมัติแก้ไขเวลา${typeLabel} วันที่ ${formatThaiNumericDate(req.targetDate)} เป็น ${timeDisplay} (สถานะ: ${getStatusLabelTH(evalRes.status)}${evalRes.otMinutes > 0 ? `, OT ${formatOtHours(evalRes.otMinutes)}` : ''})`,
+      beforeValue: req.originalTimeDisplay || 'ไม่มีเวลาสแกน',
+      afterValue: timeDisplay,
+      reason: params.reviewNote?.trim() || req.reason,
+    });
+  } else {
+    await appendAuditLog({
+      branch: params.branch,
+      actionType: 'correction_rejected',
+      actorName: params.reviewerName,
+      actorRole: params.reviewerRole,
+      targetUserName: req.userName,
+      targetDate: req.targetDate,
+      summary: `ปฏิเสธคำขอแก้เวลา${typeLabel} วันที่ ${formatThaiNumericDate(req.targetDate)} (${req.requestedTimeHHMM} น.)`,
+      beforeValue: req.originalTimeDisplay || 'ไม่มีเวลาสแกน',
+      afterValue: req.requestedTimeHHMM,
+      reason: params.reviewNote?.trim() || req.reason,
+    });
+  }
+
+  sendDiscordNotification(
+    `${params.decision === 'approved' ? '✅' : '❌'} **[Hello, Crenn — ${
+      params.decision === 'approved' ? 'อนุมัติ' : 'ปฏิเสธ'
+    }คำขอแก้เวลา · สาขา ${params.branch}]**\n` +
+      `👤 พนักงาน: ${req.userName} | ผู้พิจารณา: ${params.reviewerName}\n` +
+      `🗓️ วันที่: ${formatThaiNumericDate(req.targetDate)} | ประเภท: ${typeLabel}\n` +
+      `⏱️ เวลาที่ขอ: **${req.requestedTimeHHMM} น.** (เดิม: ${req.originalTimeDisplay || 'ไม่พบ'})\n` +
+      (params.reviewNote ? `💬 หมายเหตุผู้ดูแล: ${params.reviewNote}` : `📝 เหตุผลที่ขอ: ${req.reason}`),
+    'notifyOnHelloCrennCorrection'
+  );
+
+  return { requests: nextRequests, nextRecords };
+};
+
 export interface RecordAttendanceInput {
   currentUser: {
     name: string;
@@ -612,6 +1724,8 @@ export interface RecordAttendanceInput {
   distanceMeters: number;
   accuracyMeters: number;
   note?: string;
+  selfieBlob?: Blob;
+  selfieFallbackDataUrl?: string;
 }
 
 export const recordBranchAttendance = async (
@@ -621,6 +1735,7 @@ export const recordBranchAttendance = async (
   nextRecords: AttendanceRecord[];
   duplicateDeviceUsers: string[];
   hasClockDrift: boolean;
+  blockedReason?: string;
 }> => {
   const { currentUser, geofenceConfig, existingRecords } = input;
 
@@ -650,6 +1765,47 @@ export const recordBranchAttendance = async (
     };
   }
 
+  // Phase 2: Enforce Device Binding before writing attendance
+  const deviceCheck = await verifyDeviceBindingForUser({
+    branch: currentUser.branch,
+    userName: currentUser.name,
+    geofenceConfig,
+  });
+  if (!deviceCheck.allowed) {
+    return {
+      record: null,
+      nextRecords: existingRecords,
+      duplicateDeviceUsers: deviceCheck.conflictOtherUsers,
+      hasClockDrift,
+      blockedReason: deviceCheck.reason,
+    };
+  }
+
+  // Auto-bind employee's device on their first scan if device binding is enforced and unbound
+  if (deviceCheck.isBindingEnforced && !deviceCheck.boundDevice) {
+    await bindEmployeeDeviceInternal({
+      branch: currentUser.branch,
+      userName: currentUser.name,
+      userRole: currentUser.role,
+      deviceId: deviceCheck.currentDevice.deviceId,
+      deviceShortId: deviceCheck.currentDevice.deviceShortId,
+      deviceLabel: deviceCheck.currentDevice.deviceLabel,
+      boundBy: 'self_first_scan',
+      actorName: currentUser.name,
+      actorRole: currentUser.role,
+    });
+    await appendAuditLog({
+      branch: currentUser.branch,
+      actionType: 'device_bound',
+      actorName: currentUser.name,
+      actorRole: currentUser.role,
+      targetUserName: currentUser.name,
+      targetDate: dateStr,
+      summary: `ผูกอุปกรณ์อัตโนมัติครั้งแรก: ${deviceCheck.currentDevice.deviceShortId} (${deviceCheck.currentDevice.deviceLabel})`,
+      afterValue: `${deviceCheck.currentDevice.deviceShortId} (${deviceCheck.currentDevice.deviceLabel})`,
+    });
+  }
+
   const todayCheckInRec = existingRecords.find(
     (r) =>
       r.date === dateStr &&
@@ -669,7 +1825,21 @@ export const recordBranchAttendance = async (
     validCheckInDate
   );
 
-  const device = getOrCreateDeviceIdentity();
+  // Phase 2: Upload Live Selfie JPEG to Supabase Storage (with compact fallback)
+  let selfieUrl: string | undefined;
+  if (input.selfieBlob || input.selfieFallbackDataUrl) {
+    const selfieRes = await uploadSelfieBlob({
+      branch: currentUser.branch,
+      dateStr,
+      userName: currentUser.name,
+      type: input.type,
+      blob: input.selfieBlob,
+      fallbackDataUrl: input.selfieFallbackDataUrl,
+    });
+    selfieUrl = selfieRes.url;
+  }
+
+  const device = deviceCheck.currentDevice;
   const otherDeviceUsers = Array.from(
     new Set(
       existingRecords
@@ -714,6 +1884,7 @@ export const recordBranchAttendance = async (
     timeSource,
     clockOffsetSec,
     suspiciousFlags: suspiciousFlags.length > 0 ? suspiciousFlags : undefined,
+    selfieUrl,
   };
 
   const nextRecords = [newRecord, ...existingRecords].slice(0, 1500);
@@ -767,9 +1938,9 @@ export const recordBranchAttendance = async (
     }
   }
 
-  // Non-blocking Discord Notification synced 1:1 with User Security Setting
+  // Non-blocking Discord Notification synced 1:1 with User Security Setting (+ Selfie Attachment)
   const typeLabel = input.type === 'check_in' ? 'เข้างาน (Check-in)' : 'ออกงาน (Check-out)';
-  const modeLabel = input.mode === 'auto' ? 'Auto GPS' : 'Manual GPS';
+  const modeLabel = input.mode === 'auto' ? 'Auto GPS' : input.selfieBlob ? 'Manual GPS + Live Selfie' : 'Manual GPS';
   const otLine =
     input.type === 'check_out' && evalResult.otMinutes > 0
       ? `\n⏱️ ${getOtTypeLabel(evalResult.otMultiplier)}: ${formatOtHours(evalResult.otMinutes)} (${formatOtDuration(evalResult.otMinutes)})`
@@ -777,6 +1948,9 @@ export const recordBranchAttendance = async (
   const timeSyncLabel =
     timeSource === 'server' ? 'เวลาเซิร์ฟเวอร์' : 'เวลาอุปกรณ์';
   const deviceLine = `\n📱 อุปกรณ์: ${device.deviceShortId} (${device.deviceLabel}) · ${timeSyncLabel}`;
+  const selfieLine = input.selfieBlob
+    ? `\n📸 ยืนยันตัวตน: แนบภาพ Live Selfie กล้องหน้าเรียบร้อย`
+    : '';
   const sharedDeviceWarning =
     otherDeviceUsers.length > 0
       ? `\n🚨 **แจ้งเตือนความปลอดภัย (Shared Device):** อุปกรณ์ \`${device.deviceShortId}\` ถูกใช้สแกนให้พนักงานหลายคนในวันนี้ (ซ้ำกับ: ${otherDeviceUsers.join(', ')})`
@@ -785,6 +1959,7 @@ export const recordBranchAttendance = async (
     ? `\n⚠️ **พบเวลาเครื่องคลาดเคลื่อน:** นาฬิกาในเครื่องพนักงานต่างจากเซิร์ฟเวอร์ ${Math.round(Math.abs(clockOffsetSec) / 60)} นาที (ระบบยึดเวลาเซิร์ฟเวอร์จริงแล้ว)`
     : '';
 
+  const safeFilename = `${dateStr}_${currentUser.name.replace(/[^a-zA-Z0-9_-]+/g, '_')}_${input.type}.jpg`;
   sendDiscordNotification(
     `📍 **[Hello, Crenn — ลงเวลา${typeLabel} · สาขา ${currentUser.branch}]**\n` +
       `👤 พนักงาน: ${currentUser.name} (${currentUser.role}) · กะ: ${evalResult.shiftName}\n` +
@@ -793,10 +1968,12 @@ export const recordBranchAttendance = async (
       `✅ สถานะ: ${getStatusLabelTH(evalResult.status)}` +
       otLine +
       deviceLine +
+      selfieLine +
       (input.note ? `\n📝 หมายเหตุ: ${input.note}` : '') +
       sharedDeviceWarning +
       clockDriftWarning,
-    'notifyOnHelloCrennCheckin'
+    'notifyOnHelloCrennCheckin',
+    input.selfieBlob ? { blob: input.selfieBlob, filename: safeFilename } : undefined
   );
 
   // If duplicate device detected & missing/security alert flag enabled separately while check-in alert is off, notify security channel too
