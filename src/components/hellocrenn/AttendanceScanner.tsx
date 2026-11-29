@@ -10,6 +10,11 @@ import {
   Clock,
   ShieldCheck,
   Radio,
+  Camera,
+  Smartphone,
+  FileClock,
+  X,
+  Send,
 } from 'lucide-react';
 import {
   AttendanceMode,
@@ -31,10 +36,14 @@ import {
   resolveEmployeeShift,
 } from '../../utils/gpsUtils';
 import {
+  DeviceVerificationResult,
   getOrCreateDeviceIdentity,
   getSyncedNow,
+  submitDeviceChangeRequest,
   syncServerTime,
+  verifyDeviceBindingForUser,
 } from '../../utils/attendanceSecurity';
+import { LiveSelfieCameraModal } from './LiveSelfieCameraModal';
 import {
   PageHeaderBanner,
   StandardTableCard,
@@ -66,8 +75,11 @@ interface AttendanceScannerProps {
     distanceMeters: number;
     accuracyMeters: number;
     note?: string;
-  }) => Promise<AttendanceRecord | null>;
+    selfieBlob?: Blob;
+    selfieFallbackDataUrl?: string;
+  }) => Promise<{ record: AttendanceRecord | null; blockedReason?: string }>;
   onOpenGeofenceSettings?: () => void;
+  onOpenCorrectionsTab?: (subTab?: 'corrections' | 'devices') => void;
   canEditGeofence?: boolean;
   isReadOnly?: boolean;
 }
@@ -78,6 +90,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
   attendanceRecords,
   onRecordAttendance,
   onOpenGeofenceSettings,
+  onOpenCorrectionsTab,
   canEditGeofence = false,
   isReadOnly = false,
 }) => {
@@ -102,6 +115,13 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
     message: string;
   } | null>(null);
 
+  const [deviceVerification, setDeviceVerification] = useState<DeviceVerificationResult | null>(null);
+  const [showDeviceRequestForm, setShowDeviceRequestForm] = useState<boolean>(false);
+  const [deviceChangeReason, setDeviceChangeReason] = useState<string>('');
+  const [submittingDeviceRequest, setSubmittingDeviceRequest] = useState<boolean>(false);
+  const [pendingSelfieType, setPendingSelfieType] = useState<AttendanceType | null>(null);
+  const [previewSelfieRec, setPreviewSelfieRec] = useState<AttendanceRecord | null>(null);
+
   const [gps, setGps] = useState<GpsPositionState>({
     status: 'idle',
     latitude: null,
@@ -119,6 +139,21 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
   useEffect(() => {
     setAutoModeActive(geofenceConfig.autoCheckinEnabled);
   }, [geofenceConfig.autoCheckinEnabled]);
+
+  // Verify Device Binding status for current user & branch
+  useEffect(() => {
+    let mounted = true;
+    verifyDeviceBindingForUser({
+      branch: currentUser.branch,
+      userName: currentUser.name,
+      geofenceConfig,
+    }).then((res) => {
+      if (mounted) setDeviceVerification(res);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [currentUser.branch, currentUser.name, geofenceConfig, attendanceRecords.length]);
 
   // Sync authoritative server clock & run live clock (1s)
   useEffect(() => {
@@ -292,9 +327,11 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
     geofenceConfig.maxAccuracyMeters,
   ]);
 
-  // Auto GPS Check-in / Check-out Effect
+  // Auto GPS Check-in / Check-out Effect (Never bypasses Live Selfie or Device Binding)
   useEffect(() => {
     if (isReadOnly || isSubmitting || !autoModeActive || employeeShift.ignored) return;
+    if (employeeShift.requireSelfie) return;
+    if (deviceVerification && !deviceVerification.allowed) return;
     if (gps.status !== 'ready' || gps.latitude === null || gps.longitude === null) return;
     if (!gps.withinGeofence || !gps.accuracyAcceptable) return;
 
@@ -324,7 +361,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
     const runAutoSubmit = async () => {
       setIsSubmitting(true);
       try {
-        const created = await onRecordAttendance({
+        const res = await onRecordAttendance({
           type: targetType!,
           mode: 'auto',
           latitude: gps.latitude!,
@@ -332,13 +369,18 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
           distanceMeters: gps.distanceMeters ?? 0,
           accuracyMeters: gps.accuracyMeters ?? 0,
         });
-        if (created) {
+        if (res.record) {
           setFeedbackBanner({
             type: 'success',
             message:
               targetType === 'check_in'
-                ? `Auto GPS Check-in สำเร็จ เวลา ${created.timeDisplay} (${getStatusLabelTH(created.status)})`
-                : `Auto GPS Check-out สำเร็จ เวลา ${created.timeDisplay}`,
+                ? `Auto GPS Check-in สำเร็จ เวลา ${res.record.timeDisplay} (${getStatusLabelTH(res.record.status)})`
+                : `Auto GPS Check-out สำเร็จ เวลา ${res.record.timeDisplay}`,
+          });
+        } else if (res.blockedReason) {
+          setFeedbackBanner({
+            type: 'error',
+            message: res.blockedReason,
           });
         }
       } finally {
@@ -358,14 +400,77 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
     geofenceConfig.autoCheckoutEnabled,
     employeeShift.shiftEndTime,
     employeeShift.ignored,
+    employeeShift.requireSelfie,
+    deviceVerification,
     todayStr,
     currentUser.name,
     now,
     onRecordAttendance,
   ]);
 
+  const submitManualAttendance = async (
+    type: AttendanceType,
+    selfie?: { blob: Blob; fallbackDataUrl: string }
+  ) => {
+    if (isReadOnly || isSubmitting) return;
+    if (gps.status !== 'ready' || gps.latitude === null || gps.longitude === null) {
+      setFeedbackBanner({
+        type: 'error',
+        message: 'ไม่พบพิกัด GPS ปัจจุบัน กรุณากดอัปเดตพิกัดก่อนลงเวลา',
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await onRecordAttendance({
+        type,
+        mode: 'manual',
+        latitude: gps.latitude,
+        longitude: gps.longitude,
+        distanceMeters: gps.distanceMeters ?? 0,
+        accuracyMeters: gps.accuracyMeters ?? 0,
+        note: noteInput.trim() || undefined,
+        selfieBlob: selfie?.blob,
+        selfieFallbackDataUrl: selfie?.fallbackDataUrl,
+      });
+      if (res.record) {
+        setNoteInput('');
+        setFeedbackBanner({
+          type: 'success',
+          message:
+            type === 'check_in'
+              ? `บันทึกเวลาเข้างานสำเร็จ เวลา ${res.record.timeDisplay} (${getStatusLabelTH(res.record.status)})`
+              : `บันทึกเวลาออกงานสำเร็จ เวลา ${res.record.timeDisplay} (${getStatusLabelTH(res.record.status)})`,
+        });
+      } else if (res.blockedReason) {
+        setFeedbackBanner({
+          type: 'error',
+          message: res.blockedReason,
+        });
+        const refreshed = await verifyDeviceBindingForUser({
+          branch: currentUser.branch,
+          userName: currentUser.name,
+          geofenceConfig,
+        });
+        setDeviceVerification(refreshed);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleManualAction = async (type: AttendanceType) => {
     if (isReadOnly || isSubmitting) return;
+    if (deviceVerification && !deviceVerification.allowed) {
+      setFeedbackBanner({
+        type: 'error',
+        message:
+          deviceVerification.reason ||
+          'อุปกรณ์นี้ยังไม่ได้รับอนุญาตให้ลงเวลาในชื่อพนักงานคนนี้ กรุณาส่งคำขอเปลี่ยนอุปกรณ์',
+      });
+      return;
+    }
     if (gps.status !== 'ready' || gps.latitude === null || gps.longitude === null) {
       setFeedbackBanner({
         type: 'error',
@@ -388,29 +493,33 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
       return;
     }
 
-    setIsSubmitting(true);
+    if (employeeShift.requireSelfie) {
+      setPendingSelfieType(type);
+      return;
+    }
+
+    await submitManualAttendance(type);
+  };
+
+  const handleSubmitQuickDeviceRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submittingDeviceRequest || !deviceChangeReason.trim()) return;
+    setSubmittingDeviceRequest(true);
     try {
-      const created = await onRecordAttendance({
-        type,
-        mode: 'manual',
-        latitude: gps.latitude,
-        longitude: gps.longitude,
-        distanceMeters: gps.distanceMeters ?? 0,
-        accuracyMeters: gps.accuracyMeters ?? 0,
-        note: noteInput.trim() || undefined,
+      await submitDeviceChangeRequest({
+        branch: currentUser.branch,
+        userName: currentUser.name,
+        userRole: currentUser.role,
+        reason: deviceChangeReason.trim(),
       });
-      if (created) {
-        setNoteInput('');
-        setFeedbackBanner({
-          type: 'success',
-          message:
-            type === 'check_in'
-              ? `บันทึกเวลาเข้างานสำเร็จ เวลา ${created.timeDisplay} (${getStatusLabelTH(created.status)})`
-              : `บันทึกเวลาออกงานสำเร็จ เวลา ${created.timeDisplay} (${getStatusLabelTH(created.status)})`,
-        });
-      }
+      setDeviceChangeReason('');
+      setShowDeviceRequestForm(false);
+      setFeedbackBanner({
+        type: 'info',
+        message: 'ส่งคำขอเปลี่ยนอุปกรณ์เรียบร้อยแล้ว กรุณารอ Admin / ผู้จัดการสาขาอนุมัติ',
+      });
     } finally {
-      setIsSubmitting(false);
+      setSubmittingDeviceRequest(false);
     }
   };
 
@@ -436,9 +545,12 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
     return Math.round((geofenceConfig.radiusMeters / maxDisplayDist) * 76);
   })();
 
+  const isDeviceBlocked = Boolean(deviceVerification && !deviceVerification.allowed);
+
   const canCheckIn =
     !isReadOnly &&
     !isSubmitting &&
+    !isDeviceBlocked &&
     !todayCheckIn &&
     gps.status === 'ready' &&
     gps.withinGeofence &&
@@ -447,6 +559,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
   const canCheckOut =
     !isReadOnly &&
     !isSubmitting &&
+    !isDeviceBlocked &&
     !!todayCheckIn &&
     !todayCheckOut &&
     gps.status === 'ready' &&
@@ -476,7 +589,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
             : 'ไม่คิด OT'
         } · รัศมี ${geofenceConfig.radiusMeters} ม.`}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] border border-[#D4E4E3] flex items-center gap-1.5 text-[11px] font-bold text-[#2D4A49] tabular-nums">
               <Clock size={13} className="text-[#5A8A88]" />
               <span>{formatThaiNumericDate(todayStr)}</span>
@@ -491,6 +604,17 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 </span>
               )}
             </div>
+            {onOpenCorrectionsTab && (
+              <button
+                type="button"
+                onClick={() => onOpenCorrectionsTab('corrections')}
+                className="h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                title="ยื่นคำขอแก้ไขเวลาย้อนหลังกรณีลืมสแกน"
+              >
+                <FileClock size={13} className="text-[#5A8A88]" />
+                <span>ลืมสแกน / ขอแก้เวลา</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={requestManualRefresh}
@@ -505,20 +629,27 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
         toolbar={
           <div className="flex flex-wrap items-center justify-between gap-3 w-full">
             <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#2D4A49]">
-              <Radio size={14} className={autoModeActive ? 'text-emerald-600' : 'text-[#6B8F8E]'} />
-              <span className="font-semibold">โหมด Auto Check-in เมื่อเข้าพื้นที่ร้าน:</span>
-              <button
-                type="button"
-                disabled={isReadOnly}
-                onClick={() => setAutoModeActive((prev) => !prev)}
-                className={`h-[26px] px-2.5 rounded-[7px] text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
-                  autoModeActive
-                    ? 'bg-[#5A8A88] text-white border-[#5A8A88]'
-                    : 'bg-[#F0F5F4] text-[#6B8F8E] border-[#D4E4E3]'
-                }`}
-              >
-                {autoModeActive ? 'เปิดใช้งานอยู่' : 'ปิดไว้ (สแกนด้วยตนเอง)'}
-              </button>
+              <Radio size={14} className={autoModeActive && !employeeShift.requireSelfie ? 'text-emerald-600' : 'text-[#6B8F8E]'} />
+              <span className="font-semibold">โหมด Auto Check-in:</span>
+              {employeeShift.requireSelfie ? (
+                <span className="h-[26px] px-2.5 rounded-[7px] text-[11px] font-semibold border bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3] inline-flex items-center gap-1.5">
+                  <Camera size={12} className="text-[#5A8A88]" />
+                  <span>บังคับถ่าย Live Selfie ก่อนลงเวลา</span>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  disabled={isReadOnly}
+                  onClick={() => setAutoModeActive((prev) => !prev)}
+                  className={`h-[26px] px-2.5 rounded-[7px] text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
+                    autoModeActive
+                      ? 'bg-[#5A8A88] text-white border-[#5A8A88]'
+                      : 'bg-[#F0F5F4] text-[#6B8F8E] border-[#D4E4E3]'
+                  }`}
+                >
+                  {autoModeActive ? 'เปิดใช้งานอยู่' : 'ปิดไว้ (สแกนด้วยตนเอง)'}
+                </button>
+              )}
               <span className="text-[10.5px] text-[#6B8F8E] tabular-nums">
                 · อุปกรณ์: <strong className="text-[#2D4A49]">{getOrCreateDeviceIdentity().deviceShortId}</strong> ({getOrCreateDeviceIdentity().deviceLabel})
               </span>
@@ -549,6 +680,86 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
           </div>
         }
       />
+
+      {isDeviceBlocked && deviceVerification && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-rose-900 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-start gap-2.5">
+              <Smartphone size={17} className="text-rose-600 shrink-0 mt-0.5" />
+              <div className="text-xs leading-relaxed">
+                <p className="font-bold text-rose-800">
+                  อุปกรณ์นี้ไม่ได้รับอนุญาตให้ลงเวลาในชื่อ {currentUser.name}
+                </p>
+                <p className="text-[11px] text-rose-700 mt-0.5 tabular-nums">
+                  {deviceVerification.reason}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {!isReadOnly && (
+                <button
+                  type="button"
+                  onClick={() => setShowDeviceRequestForm((prev) => !prev)}
+                  className="h-[32px] px-3 rounded-[8px] bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <Send size={12} />
+                  <span>ขอเปลี่ยนอุปกรณ์เป็นเครื่องนี้</span>
+                </button>
+              )}
+              {onOpenCorrectionsTab && (
+                <button
+                  type="button"
+                  onClick={() => onOpenCorrectionsTab('devices')}
+                  className="h-[32px] px-3 rounded-[8px] bg-white hover:bg-rose-100 border border-rose-200 text-rose-800 text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                >
+                  จัดการอุปกรณ์
+                </button>
+              )}
+            </div>
+          </div>
+
+          {showDeviceRequestForm && (
+            <form
+              onSubmit={handleSubmitQuickDeviceRequest}
+              className="pt-2.5 border-t border-rose-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+            >
+              <input
+                type="text"
+                required
+                value={deviceChangeReason}
+                onChange={(e) => setDeviceChangeReason(e.target.value)}
+                placeholder="ระบุเหตุผล เช่น เปลี่ยนโทรศัพท์เครื่องใหม่ / เครื่องเดิมซ่อม หรือแบตหมด..."
+                className="flex-1 h-[34px] px-3 rounded-[8px] bg-white border border-rose-200 text-[#2D4A49] text-xs outline-none focus:border-rose-400"
+              />
+              <button
+                type="submit"
+                disabled={submittingDeviceRequest || !deviceChangeReason.trim()}
+                className="h-[34px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              >
+                {submittingDeviceRequest ? 'กำลังส่งคำขอ...' : 'ส่งคำขออนุมัติ'}
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+
+      {!isDeviceBlocked &&
+        employeeShift.requireSelfie &&
+        geofenceConfig.autoCheckinEnabled &&
+        gps.withinGeofence &&
+        gps.accuracyAcceptable &&
+        (!todayCheckIn || (todayCheckIn && !todayCheckOut && geofenceConfig.autoCheckoutEnabled)) && (
+          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-[#D4E4E3] bg-[#E8F3F2] text-[#2D4A49] text-xs font-semibold">
+            <Camera size={15} className="text-[#5A8A88] shrink-0" />
+            <span>
+              คุณอยู่ในพื้นที่สาขาแล้ว — บัญชีนี้บังคับยืนยันตัวตนด้วยกล้องหน้า กรุณากดปุ่ม{' '}
+              <strong>
+                {!todayCheckIn ? 'ถ่าย Selfie & Check-in' : 'ถ่าย Selfie & Check-out'}
+              </strong>{' '}
+              ด้านล่างเพื่อลงเวลา
+            </span>
+          </div>
+        )}
 
       {timeSyncMeta.hasClockDrift && (
         <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs font-medium">
@@ -747,11 +958,17 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 onClick={() => handleManualAction('check_in')}
                 className="h-[42px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
               >
-                <LogIn size={15} />
+                {employeeShift.requireSelfie && !todayCheckIn ? (
+                  <Camera size={15} />
+                ) : (
+                  <LogIn size={15} />
+                )}
                 <span>
                   {todayCheckIn
                     ? `เข้างานแล้ว (${todayCheckIn.timeDisplay})`
-                    : 'สแกนเข้างาน (Check-in)'}
+                    : employeeShift.requireSelfie
+                      ? 'ถ่าย Selfie & Check-in'
+                      : 'สแกนเข้างาน (Check-in)'}
                 </span>
               </button>
 
@@ -761,11 +978,17 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 onClick={() => handleManualAction('check_out')}
                 className="h-[42px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
               >
-                <LogOut size={15} />
+                {employeeShift.requireSelfie && todayCheckIn && !todayCheckOut ? (
+                  <Camera size={15} />
+                ) : (
+                  <LogOut size={15} />
+                )}
                 <span>
                   {todayCheckOut
                     ? `ออกงานแล้ว (${todayCheckOut.timeDisplay})`
-                    : 'สแกนออกงาน (Check-out)'}
+                    : employeeShift.requireSelfie
+                      ? 'ถ่าย Selfie & Check-out'
+                      : 'สแกนออกงาน (Check-out)'}
                 </span>
               </button>
             </div>
@@ -971,9 +1194,26 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                         </span>
                       </StandardTd>
                       <StandardTd nowrap className="text-[#6B8F8E]">
-                        <div>{rec.mode === 'auto' ? 'Auto GPS' : 'Manual'}</div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span>{rec.mode === 'auto' ? 'Auto GPS' : 'Manual'}</span>
+                          {rec.selfieUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewSelfieRec(rec)}
+                              className="px-1.5 py-0.5 rounded bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Camera size={10} />
+                              <span>ดูรูป</span>
+                            </button>
+                          )}
+                          {rec.correctedBy && (
+                            <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">
+                              แก้เวลาโดย {rec.correctedBy}
+                            </span>
+                          )}
+                        </div>
                         {rec.deviceShortId && (
-                          <div className="text-[10px] text-[#6B8F8E] tabular-nums">
+                          <div className="text-[10px] text-[#6B8F8E] tabular-nums mt-0.5">
                             {rec.deviceShortId}
                           </div>
                         )}
@@ -1015,6 +1255,60 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
           </StandardTable>
         </StandardTableCard>
       </div>
+
+      {/* Live Selfie Camera Modal */}
+      {pendingSelfieType && (
+        <LiveSelfieCameraModal
+          open={Boolean(pendingSelfieType)}
+          attendanceType={pendingSelfieType}
+          userName={currentUser.name}
+          branchLabel={geofenceConfig.branchLabel}
+          onClose={() => setPendingSelfieType(null)}
+          onConfirm={async (selfie) => {
+            const target = pendingSelfieType;
+            setPendingSelfieType(null);
+            if (target) {
+              await submitManualAttendance(target, selfie);
+            }
+          }}
+        />
+      )}
+
+      {/* Selfie Preview Lightbox */}
+      {previewSelfieRec && previewSelfieRec.selfieUrl && (
+        <div
+          className="fixed inset-0 z-[140] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewSelfieRec(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl max-w-md w-full overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#2D4A49] text-white px-4 py-3 flex items-center justify-between">
+              <div className="text-xs font-bold tabular-nums">
+                หลักฐาน Live Selfie · {previewSelfieRec.userName} ({previewSelfieRec.timeDisplay})
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewSelfieRec(null)}
+                className="p-1 rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer"
+                aria-label="ปิดรูปภาพ"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-4 bg-[#F8FCFC]">
+              <img
+                src={previewSelfieRec.selfieUrl}
+                alt={`Selfie ${previewSelfieRec.userName}`}
+                className="w-full rounded-xl border border-[#D4E4E3] object-contain max-h-[65vh]"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
