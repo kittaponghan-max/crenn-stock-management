@@ -287,6 +287,8 @@ export const getDefaultGeofenceConfig = (branch: string): BranchGeofenceConfig =
     employeeShifts: {},
     autoCheckinEnabled: true,
     autoCheckoutEnabled: false,
+    requireSelfieDefault: true,
+    deviceBindingEnabled: true,
     isConfigured: false,
   };
 };
@@ -364,6 +366,9 @@ const normalizeEmployeeShiftEntry = (
       raw?.dayOffOtMultiplier !== undefined && raw?.dayOffOtMultiplier !== null
         ? normalizeOtMultiplier(raw.dayOffOtMultiplier, 2)
         : undefined,
+    requireSelfie:
+      typeof raw?.requireSelfie === 'boolean' ? raw.requireSelfie : undefined,
+    bypassDeviceBinding: Boolean(raw?.bypassDeviceBinding),
   };
 };
 
@@ -476,6 +481,14 @@ export const normalizeGeofenceConfig = (
       typeof raw.autoCheckoutEnabled === 'boolean'
         ? raw.autoCheckoutEnabled
         : base.autoCheckoutEnabled,
+    requireSelfieDefault:
+      typeof raw.requireSelfieDefault === 'boolean'
+        ? raw.requireSelfieDefault
+        : base.requireSelfieDefault,
+    deviceBindingEnabled:
+      typeof raw.deviceBindingEnabled === 'boolean'
+        ? raw.deviceBindingEnabled
+        : base.deviceBindingEnabled,
     isConfigured: typeof raw.isConfigured === 'boolean' ? raw.isConfigured : true,
     updatedBy: raw.updatedBy,
     updatedAt: raw.updatedAt,
@@ -506,6 +519,8 @@ export interface ResolvedEmployeeShift {
   holidayLabel?: string;
   isCustom: boolean;
   ignored: boolean;
+  requireSelfie: boolean;
+  bypassDeviceBinding: boolean;
 }
 
 /**
@@ -524,13 +539,22 @@ export const resolveEmployeeShift = (
     config.defaultOtMultiplier ?? defaultTemplate?.otMultiplier,
     1.5
   );
+  const branchSelfieDefault =
+    typeof config.requireSelfieDefault === 'boolean' ? config.requireSelfieDefault : true;
 
   const dateYMD = toDateYMD(targetDate);
   const holidayOverride = config.holidayOverrides?.find((h) => h.date === dateYMD);
 
   const buildFromTemplate = (
     tpl: ShiftTemplate,
-    opts: { isCustom: boolean; ignored: boolean; empOtMultiplier?: OtMultiplier; isDayOff?: boolean }
+    opts: {
+      isCustom: boolean;
+      ignored: boolean;
+      empOtMultiplier?: OtMultiplier;
+      isDayOff?: boolean;
+      requireSelfie?: boolean;
+      bypassDeviceBinding?: boolean;
+    }
   ): ResolvedEmployeeShift => {
     const resolvedMultiplier = holidayOverride
       ? holidayOverride.otMultiplier
@@ -562,6 +586,9 @@ export const resolveEmployeeShift = (
       holidayLabel: holidayOverride?.label,
       isCustom: opts.isCustom,
       ignored: opts.ignored,
+      requireSelfie:
+        typeof opts.requireSelfie === 'boolean' ? opts.requireSelfie : branchSelfieDefault,
+      bypassDeviceBinding: Boolean(opts.bypassDeviceBinding),
     };
   };
 
@@ -593,6 +620,8 @@ export const resolveEmployeeShift = (
     holidayLabel: holidayOverride?.label,
     isCustom: false,
     ignored: false,
+    requireSelfie: branchSelfieDefault,
+    bypassDeviceBinding: false,
   };
 
   if (!userName || !config.employeeShifts) return fallback;
@@ -606,6 +635,9 @@ export const resolveEmployeeShift = (
   if (!matched) return fallback;
 
   const isIgnored = Boolean(matched.ignored);
+  const empRequireSelfie =
+    typeof matched.requireSelfie === 'boolean' ? matched.requireSelfie : branchSelfieDefault;
+  const empBypassBinding = Boolean(matched.bypassDeviceBinding);
   const templates = config.shiftTemplates || [];
 
   // 1. Weekly schedule mode (e.g., Mon-Fri Bar shift, Sat Bar shift, Sun OFF)
@@ -626,6 +658,8 @@ export const resolveEmployeeShift = (
         holidayLabel: holidayOverride?.label,
         isCustom: true,
         ignored: isIgnored,
+        requireSelfie: empRequireSelfie,
+        bypassDeviceBinding: empBypassBinding,
       };
     }
     if (assigned && assigned !== 'BRANCH_DEFAULT') {
@@ -635,6 +669,8 @@ export const resolveEmployeeShift = (
           isCustom: true,
           ignored: isIgnored,
           empOtMultiplier: matched.otMultiplier,
+          requireSelfie: empRequireSelfie,
+          bypassDeviceBinding: empBypassBinding,
         });
       }
     }
@@ -652,6 +688,8 @@ export const resolveEmployeeShift = (
         isCustom: tpl.id !== defaultTemplate?.id || Boolean(matched.otMultiplier),
         ignored: isIgnored,
         empOtMultiplier: matched.otMultiplier,
+        requireSelfie: empRequireSelfie,
+        bypassDeviceBinding: empBypassBinding,
       });
     }
   }
@@ -667,6 +705,8 @@ export const resolveEmployeeShift = (
           : fallback.otMultiplier,
       isCustom: Boolean(matched.otMultiplier),
       ignored: isIgnored,
+      requireSelfie: empRequireSelfie,
+      bypassDeviceBinding: empBypassBinding,
     };
   }
 
@@ -704,6 +744,8 @@ export const resolveEmployeeShift = (
     workMinutes: computeShiftWorkMinutes(resolvedStart, resolvedEnd, fallback.breakMinutes),
     isCustom: isDiffFromDefault,
     ignored: isIgnored,
+    requireSelfie: empRequireSelfie,
+    bypassDeviceBinding: empBypassBinding,
   };
 };
 
