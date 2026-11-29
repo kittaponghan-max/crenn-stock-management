@@ -37,6 +37,8 @@ export type PagePermKey =
   | 'hellocrenn_dashboard'
   | 'hellocrenn_scan'
   | 'hellocrenn_history'
+  | 'hellocrenn_corrections'
+  | 'hellocrenn_shifts'
   | 'hellocrenn_settings'
   | 'leaveportal';
 
@@ -91,6 +93,8 @@ export interface UserPermissions {
   hellocrenn_dashboard: PagePermission;
   hellocrenn_scan: PagePermission;
   hellocrenn_history: PagePermission;
+  hellocrenn_corrections: PagePermission;
+  hellocrenn_shifts: PagePermission;
   hellocrenn_settings: PagePermission;
   leaveportal: PagePermission;
 
@@ -140,6 +144,8 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_dashboard: 'edit',
       hellocrenn_scan: 'edit',
       hellocrenn_history: 'edit',
+      hellocrenn_corrections: 'edit',
+      hellocrenn_shifts: 'edit',
       hellocrenn_settings: 'edit',
       leaveportal: 'edit',
     };
@@ -183,6 +189,8 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_dashboard: 'hidden',
       hellocrenn_scan: 'edit',
       hellocrenn_history: 'edit',
+      hellocrenn_corrections: 'edit',
+      hellocrenn_shifts: 'edit',
       hellocrenn_settings: 'edit',
       leaveportal: 'edit',
     };
@@ -226,6 +234,8 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_dashboard: 'hidden',
       hellocrenn_scan: 'edit',
       hellocrenn_history: 'read',
+      hellocrenn_corrections: 'edit',
+      hellocrenn_shifts: 'hidden',
       hellocrenn_settings: 'hidden',
       leaveportal: 'edit',
     };
@@ -269,6 +279,8 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_dashboard: 'hidden',
       hellocrenn_scan: 'edit',
       hellocrenn_history: 'read',
+      hellocrenn_corrections: 'edit',
+      hellocrenn_shifts: 'hidden',
       hellocrenn_settings: 'hidden',
       leaveportal: 'edit',
     };
@@ -312,6 +324,8 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
     hellocrenn_dashboard: 'hidden',
     hellocrenn_scan: 'edit',
     hellocrenn_history: 'read',
+    hellocrenn_corrections: 'edit',
+    hellocrenn_shifts: 'hidden',
     hellocrenn_settings: 'hidden',
     leaveportal: 'edit',
   };
@@ -407,6 +421,31 @@ export const normalizePermissions = (
               ? 'hidden'
               : undefined,
           baseDefaults.hellocrenn_history
+        ),
+        hellocrenn_corrections: toLevel(
+          customDefaults.hellocrenn_corrections !== undefined
+            ? customDefaults.hellocrenn_corrections
+            : customDefaults.hellocrenn === 'hidden'
+              ? 'hidden'
+              : customDefaults.hellocrenn === 'read'
+                ? 'read'
+                : customDefaults.hellocrenn_scan === 'hidden' &&
+                    customDefaults.hellocrenn_history === 'hidden' &&
+                    customDefaults.hellocrenn_dashboard !== 'edit' &&
+                    customDefaults.hellocrenn_settings !== 'edit'
+                  ? 'hidden'
+                  : undefined,
+          baseDefaults.hellocrenn_corrections
+        ),
+        hellocrenn_shifts: toLevel(
+          customDefaults.hellocrenn_shifts !== undefined
+            ? customDefaults.hellocrenn_shifts
+            : customDefaults.hellocrenn === 'hidden'
+              ? 'hidden'
+              : customDefaults.hellocrenn_settings !== undefined
+                ? customDefaults.hellocrenn_settings
+                : undefined,
+          baseDefaults.hellocrenn_shifts
         ),
         hellocrenn_settings: toLevel(
           customDefaults.hellocrenn_settings !== undefined
@@ -607,6 +646,31 @@ export const normalizePermissions = (
             : undefined,
       defaults.hellocrenn_history || 'read'
     ),
+    hellocrenn_corrections: toLevel(
+      parsed.hellocrenn_corrections !== undefined
+        ? parsed.hellocrenn_corrections
+        : parsed.hellocrenn === 'hidden' || parsed.helloCrenn === 'hidden'
+          ? 'hidden'
+          : parsed.hellocrenn === 'read' || parsed.helloCrenn === 'read'
+            ? 'read'
+            : parsed.hellocrenn_scan === 'hidden' &&
+                parsed.hellocrenn_history === 'hidden' &&
+                parsed.hellocrenn_dashboard !== 'edit' &&
+                parsed.hellocrenn_settings !== 'edit'
+              ? 'hidden'
+              : undefined,
+      defaults.hellocrenn_corrections || 'edit'
+    ),
+    hellocrenn_shifts: toLevel(
+      parsed.hellocrenn_shifts !== undefined
+        ? parsed.hellocrenn_shifts
+        : parsed.hellocrenn === 'hidden' || parsed.helloCrenn === 'hidden'
+          ? 'hidden'
+          : parsed.hellocrenn_settings !== undefined
+            ? parsed.hellocrenn_settings
+            : undefined,
+      defaults.hellocrenn_shifts || 'hidden'
+    ),
     hellocrenn_settings: toLevel(
       parsed.hellocrenn_settings !== undefined
         ? parsed.hellocrenn_settings
@@ -670,6 +734,8 @@ export const buildSavePermissions = (perms: UserPermissions) => {
     hellocrenn_dashboard: perms.hellocrenn_dashboard ?? 'hidden',
     hellocrenn_scan: perms.hellocrenn_scan ?? perms.hellocrenn ?? 'edit',
     hellocrenn_history: perms.hellocrenn_history ?? 'read',
+    hellocrenn_corrections: perms.hellocrenn_corrections ?? 'edit',
+    hellocrenn_shifts: perms.hellocrenn_shifts ?? perms.hellocrenn_settings ?? 'hidden',
     hellocrenn_settings: perms.hellocrenn_settings ?? 'hidden',
     leaveportal: perms.leaveportal || 'edit',
 
@@ -708,6 +774,44 @@ export const findRoleTemplate = (
   return matchedKey ? roleTemplates[matchedKey] : undefined;
 };
 
+export const DEFAULT_ROLE_TEMPLATE_KEYS = [
+  'Admin',
+  'Co-founder',
+  'Owner',
+  'Branch Manager',
+  'Senior Baker',
+  'Head Baker',
+  'Barista',
+  'Barista Assistance',
+  'Cashier',
+  'Staff',
+  'Cleaner',
+] as const;
+
+/**
+ * Ensures every role template in a saved map is hydrated with any newly added
+ * permission keys (with safe backward-compatible role defaults), without resetting
+ * existing permissions already configured by an administrator.
+ */
+export const normalizeRoleTemplatesMap = (
+  rawTemplates: Record<string, any> | undefined | null,
+  includeBaseRoles = true
+): RoleTemplateMap => {
+  const normalized: RoleTemplateMap = {};
+  if (includeBaseRoles) {
+    DEFAULT_ROLE_TEMPLATE_KEYS.forEach((roleName) => {
+      normalized[roleName] = applyRoleDefaults(roleName);
+    });
+  }
+  if (rawTemplates && typeof rawTemplates === 'object') {
+    Object.entries(rawTemplates).forEach(([roleKey, tplVal]) => {
+      if (!roleKey || typeof tplVal !== 'object' || tplVal === null) return;
+      normalized[roleKey] = normalizePermissions(tplVal, roleKey);
+    });
+  }
+  return normalized;
+};
+
 export const getCachedRoleTemplates = (branch?: string): Record<string, any> => {
   if (typeof window === 'undefined') return {};
   try {
@@ -720,7 +824,9 @@ export const getCachedRoleTemplates = (branch?: string): Record<string, any> => 
       const raw = localStorage.getItem(k);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') return parsed;
+        if (parsed && typeof parsed === 'object') {
+          return normalizeRoleTemplatesMap(parsed, false);
+        }
       }
     }
   } catch {}
@@ -850,6 +956,8 @@ export const TAB_TO_PERMISSION: Record<string, PagePermKey> = {
   hellocrenn_dashboard: 'hellocrenn_dashboard',
   hellocrenn_scan: 'hellocrenn_scan',
   hellocrenn_history: 'hellocrenn_history',
+  hellocrenn_corrections: 'hellocrenn_corrections',
+  hellocrenn_shifts: 'hellocrenn_shifts',
   hellocrenn_settings: 'hellocrenn_settings',
   leaveportal: 'leaveportal',
 };
