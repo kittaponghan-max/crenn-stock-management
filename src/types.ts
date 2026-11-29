@@ -223,6 +223,8 @@ export interface AppPermissions {
   hellocrenn_dashboard?: PermissionLevel;
   hellocrenn_scan?: PermissionLevel;
   hellocrenn_history?: PermissionLevel;
+  hellocrenn_corrections?: PermissionLevel;
+  hellocrenn_shifts?: PermissionLevel;
   hellocrenn_settings?: PermissionLevel;
   leaveportal?: PermissionLevel;
 }
@@ -248,6 +250,8 @@ export const canAccessHelloCrenn = (
     canViewPage(user, 'hellocrenn_dashboard', roleTemplates) ||
     canViewPage(user, 'hellocrenn_scan', roleTemplates) ||
     canViewPage(user, 'hellocrenn_history', roleTemplates) ||
+    canViewPage(user, 'hellocrenn_corrections', roleTemplates) ||
+    canViewPage(user, 'hellocrenn_shifts', roleTemplates) ||
     canViewPage(user, 'hellocrenn_settings', roleTemplates)
   );
 };
