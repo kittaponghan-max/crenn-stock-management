@@ -37,6 +37,7 @@ import {
   getSyncedNow,
   syncServerTime,
 } from '../../utils/attendanceSecurity';
+import { AttendanceCalendar } from './AttendanceCalendar';
 import {
   PageHeaderBanner,
   StandardDropdown,
@@ -561,6 +562,17 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
           </div>
         </div>
       )}
+
+      {/* Team Monitoring Calendar & Monthly Summary (DESIGN_STANDARD.md §11) */}
+      <AttendanceCalendar
+        mode="team"
+        currentBranch={currentBranch}
+        geofenceConfig={geofenceConfig}
+        attendanceRecords={attendanceRecords}
+        staffMembers={staffMembers}
+        now={now}
+        onPreviewSelfie={setPreviewSelfieRec}
+      />
 
       {/* Staff Attendance Overview Table */}
       <div className="space-y-2">
