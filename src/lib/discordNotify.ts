@@ -36,6 +36,7 @@ export interface DiscordNotifySettings {
   notifyOnHelloCrennCheckin: boolean;
   notifyOnHelloCrennGeofence: boolean;
   notifyOnHelloCrennMissingAlert: boolean;
+  notifyOnHelloCrennCorrection: boolean;
   // Legacy keys kept optional for seamless migration of previously saved configs
   notifyOnWaste?: boolean;
   notifyOnStockSubmit?: boolean;
@@ -85,6 +86,7 @@ export const DEFAULT_DISCORD_NOTIFY_SETTINGS: DiscordNotifySettings = {
   notifyOnHelloCrennCheckin: true,
   notifyOnHelloCrennGeofence: true,
   notifyOnHelloCrennMissingAlert: true,
+  notifyOnHelloCrennCorrection: true,
 };
 
 /**
@@ -127,12 +129,26 @@ export const normalizeDiscordSettings = (raw: any): DiscordNotifySettings => {
     notifyOnHelloCrennCheckin: boolOr(src.notifyOnHelloCrennCheckin, undefined),
     notifyOnHelloCrennGeofence: boolOr(src.notifyOnHelloCrennGeofence, undefined),
     notifyOnHelloCrennMissingAlert: boolOr(src.notifyOnHelloCrennMissingAlert, src.notifyOnHelloCrennCheckin),
+    notifyOnHelloCrennCorrection: boolOr(src.notifyOnHelloCrennCorrection, src.notifyOnHelloCrennCheckin),
   };
 };
 
+export interface DiscordFileAttachment {
+  blob: Blob;
+  filename?: string;
+}
+
 export const sendDiscordNotification = async (
   message: string,
-  eventType?: DiscordNotifyEventKey | 'notifyOnStockSubmit' | 'notifyOnReceiving' | 'notifyOnChecklist' | 'notifyOnWaste' | 'notifyOnLeave' | 'notifyOnProdCalc'
+  eventType?:
+    | DiscordNotifyEventKey
+    | 'notifyOnStockSubmit'
+    | 'notifyOnReceiving'
+    | 'notifyOnChecklist'
+    | 'notifyOnWaste'
+    | 'notifyOnLeave'
+    | 'notifyOnProdCalc',
+  attachment?: DiscordFileAttachment
 ) => {
   try {
     const saved = localStorage.getItem('discordNotifySettings');
@@ -154,18 +170,33 @@ export const sendDiscordNotification = async (
       }
     }
 
-    const response = await fetch(settings.webhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        content: message
-      })
-    });
+    let response: Response;
+    if (attachment?.blob) {
+      const formData = new FormData();
+      formData.append('payload_json', JSON.stringify({ content: message }));
+      formData.append(
+        'files[0]',
+        attachment.blob,
+        attachment.filename || 'attendance-selfie.jpg'
+      );
+      response = await fetch(settings.webhookUrl, {
+        method: 'POST',
+        body: formData,
+      });
+    } else {
+      response = await fetch(settings.webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          content: message,
+        }),
+      });
+    }
 
     if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
 
     return { success: true };
