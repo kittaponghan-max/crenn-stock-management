@@ -18,6 +18,8 @@ import {
   CalendarDays,
   X,
   Sliders,
+  Camera,
+  Smartphone,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import {
@@ -596,7 +598,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       const nextMap: Record<string, EmployeeShiftConfig> = {};
       combinedEmployees.forEach((emp) => {
         const existing = getEmployeeEntry(emp);
-        if (emp.isManual || existing.ignored) {
+        if (emp.isManual || existing.ignored || existing.requireSelfie !== undefined || existing.bypassDeviceBinding) {
           nextMap[emp.name] = {
             ...existing,
             userId: emp.id ?? existing.userId,
@@ -637,6 +639,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           graceMinutes: prev.graceMinutes,
           otStepMinutes: prev.otStepMinutes ?? 30,
           ignored: false,
+          requireSelfie: undefined,
+          bypassDeviceBinding: false,
         };
       } else if (existingKey) {
         delete prevMap[existingKey];
@@ -738,6 +742,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
         const hasCustomData =
           emp.isManual ||
           Boolean(row.ignored) ||
+          row.requireSelfie !== undefined ||
+          Boolean(row.bypassDeviceBinding) ||
           mode !== 'branch_default' ||
           Boolean(row.otMultiplier) ||
           Boolean(draft.employeeShifts?.[emp.name]);
@@ -749,6 +755,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             userRole: emp.role || row.userRole,
             assignmentMode: mode,
             ignored: Boolean(row.ignored),
+            requireSelfie:
+              typeof row.requireSelfie === 'boolean' ? row.requireSelfie : undefined,
+            bypassDeviceBinding: Boolean(row.bypassDeviceBinding),
           };
         }
       });
@@ -1216,7 +1225,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           )}
 
           <StandardTableCard>
-            <StandardTable minWidthClassName="min-w-[900px]">
+            <StandardTable minWidthClassName="min-w-[1040px]">
               <StandardThead>
                 <StandardHeaderRow>
                   <StandardTh align="center" className="w-10">#</StandardTh>
@@ -1224,19 +1233,20 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   <StandardTh className="w-[172px]">รูปแบบกะงาน</StandardTh>
                   <StandardTh className="min-w-[235px]">รายละเอียดกะ / เวลา</StandardTh>
                   <StandardTh className="w-[132px]">ชนิด OT</StandardTh>
+                  <StandardTh align="center" className="w-[155px]">ยืนยันตัวตน (Selfie / เครื่อง)</StandardTh>
                   {canEdit && <StandardTh align="right" className="w-[140px]">จัดการ</StandardTh>}
                 </StandardHeaderRow>
               </StandardThead>
               <StandardTbody>
                 {loadingStaff ? (
                   <StandardTr>
-                    <StandardTd colSpan={canEdit ? 6 : 5} className="text-center py-6 text-[#6B8F8E]">
+                    <StandardTd colSpan={canEdit ? 7 : 6} className="text-center py-6 text-[#6B8F8E]">
                       กำลังโหลดรายชื่อพนักงานในสาขา...
                     </StandardTd>
                   </StandardTr>
                 ) : filteredEmployees.length === 0 ? (
                   <StandardTableEmpty
-                    colSpan={canEdit ? 6 : 5}
+                    colSpan={canEdit ? 7 : 6}
                     icon={<Users size={20} />}
                     title="ไม่พบรายชื่อพนักงาน"
                     description="ตรวจสอบคำค้นหา หรือกดปุ่มเพิ่มพนักงานเพื่อกำหนดกะงานรายบุคคล"
@@ -1437,6 +1447,89 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             <option value="2">OT 2 เท่า</option>
                             <option value="3">OT 3 เท่า</option>
                           </select>
+                        </StandardTd>
+
+                        <StandardTd align="center" nowrap>
+                          {(() => {
+                            const branchSelfieDefault =
+                              typeof draft.requireSelfieDefault === 'boolean'
+                                ? draft.requireSelfieDefault
+                                : true;
+                            const isSelfieCustom = typeof entry.requireSelfie === 'boolean';
+                            const effectiveSelfie = isSelfieCustom
+                              ? Boolean(entry.requireSelfie)
+                              : branchSelfieDefault;
+                            const selfieSelectVal = !isSelfieCustom
+                              ? 'INHERIT'
+                              : entry.requireSelfie
+                                ? 'REQUIRED'
+                                : 'OFF';
+                            return (
+                              <div className="inline-flex flex-col items-center gap-1">
+                                <div className="inline-flex items-center gap-1">
+                                  <Camera
+                                    size={11}
+                                    className={
+                                      effectiveSelfie ? 'text-[#5A8A88]' : 'text-slate-400'
+                                    }
+                                  />
+                                  <select
+                                    disabled={!canEdit || isIgnored}
+                                    value={selfieSelectVal}
+                                    onChange={(e) => {
+                                      const v = e.target.value;
+                                      mutateEmployeeShift(emp, (cur) => ({
+                                        ...cur,
+                                        requireSelfie:
+                                          v === 'INHERIT'
+                                            ? undefined
+                                            : v === 'REQUIRED',
+                                      }));
+                                    }}
+                                    className={`${STANDARD_NATIVE_SELECT_CLASS} h-[28px] text-[10.5px] w-[132px] ${
+                                      isSelfieCustom
+                                        ? effectiveSelfie
+                                          ? 'border-[#5A8A88] bg-[#E8F3F2] font-semibold'
+                                          : 'border-amber-300 bg-amber-50 text-amber-800 font-semibold'
+                                        : ''
+                                    }`}
+                                    aria-label={`ตั้งค่าถ่าย Live Selfie สำหรับ ${emp.name}`}
+                                  >
+                                    <option value="INHERIT">
+                                      ตามสาขา ({branchSelfieDefault ? 'บังคับ' : 'ไม่บังคับ'})
+                                    </option>
+                                    <option value="REQUIRED">บังคับ Live Selfie</option>
+                                    <option value="OFF">ไม่ต้องถ่าย Selfie</option>
+                                  </select>
+                                </div>
+                                <button
+                                  type="button"
+                                  disabled={!canEdit || isIgnored}
+                                  onClick={() =>
+                                    mutateEmployeeShift(emp, (cur) => ({
+                                      ...cur,
+                                      bypassDeviceBinding: !cur.bypassDeviceBinding,
+                                    }))
+                                  }
+                                  className={`h-[22px] px-2 rounded-[5px] border text-[10px] font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap ${
+                                    entry.bypassDeviceBinding
+                                      ? 'border-sky-300 bg-sky-50 text-sky-800 font-semibold'
+                                      : 'border-[#D4E4E3] bg-[#F8FCFC] text-[#6B8F8E] hover:text-[#2D4A49]'
+                                  }`}
+                                  title={
+                                    entry.bypassDeviceBinding
+                                      ? 'ยกเว้น Device Binding (สแกนได้ทุกเครื่อง)'
+                                      : 'ผูกเครื่องตามค่าสาขา (คลิกเพื่อยกเว้นเฉพาะคน)'
+                                  }
+                                >
+                                  <Smartphone size={10} />
+                                  <span>
+                                    {entry.bypassDeviceBinding ? 'ไม่จำกัดเครื่อง' : 'ผูกเครื่อง'}
+                                  </span>
+                                </button>
+                              </div>
+                            );
+                          })()}
                         </StandardTd>
 
                         {canEdit && (
