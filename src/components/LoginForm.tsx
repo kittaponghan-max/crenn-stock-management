@@ -8,6 +8,7 @@ import {
   findRoleTemplate,
   getCachedRoleTemplates,
   normalizePermissions,
+  normalizeRoleTemplatesMap,
 } from '../utils/permissions';
 
 export type AppOption = 'cafe' | 'sop' | 'prodcalc' | 'hellocrenn' | 'leaveportal';
@@ -202,11 +203,12 @@ export function LoginForm({ onLogin }: LoginFormProps) {
           if (!isMounted) return;
 
           if (tplRes.data && tplRes.data.length > 0) {
-            const branchTpl =
+            const rawBranchTpl =
               tplRes.data.find((r: any) => r.branch === selectedBranch)?.setting_value ||
               tplRes.data.find((r: any) => r.branch === 'GLOBAL')?.setting_value ||
               tplRes.data[0]?.setting_value ||
               {};
+            const branchTpl = normalizeRoleTemplatesMap(rawBranchTpl, true);
             setRoleTemplates(branchTpl);
             try {
               localStorage.setItem(`role_permissions_templates_${selectedBranch}`, JSON.stringify(branchTpl));
