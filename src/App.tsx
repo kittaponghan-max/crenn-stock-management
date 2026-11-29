@@ -10,6 +10,7 @@ import {
   PagePermission,
   RoleTemplateMap,
   getCachedRoleTemplates,
+  normalizeRoleTemplatesMap,
   canViewPage,
   canEditPage,
   isReadOnlyPage,
@@ -920,11 +921,12 @@ export default function App() {
         const globalRoleTplRow = (settingsData || []).find((s: any) => s.setting_key === 'role_permissions_templates' && s.branch === 'GLOBAL');
         const effectiveRoleTpl = branchRoleTplRow?.setting_value || globalRoleTplRow?.setting_value;
         if (effectiveRoleTpl && typeof effectiveRoleTpl === 'object') {
-          setRoleTemplates(effectiveRoleTpl);
+          const normalizedTpl = normalizeRoleTemplatesMap(effectiveRoleTpl, true);
+          setRoleTemplates(normalizedTpl);
           try {
-            localStorage.setItem(`role_permissions_templates_${branch}`, JSON.stringify(effectiveRoleTpl));
-            localStorage.setItem('role_permissions_templates_GLOBAL', JSON.stringify(effectiveRoleTpl));
-            localStorage.setItem('role_permissions_templates', JSON.stringify(effectiveRoleTpl));
+            localStorage.setItem(`role_permissions_templates_${branch}`, JSON.stringify(normalizedTpl));
+            localStorage.setItem('role_permissions_templates_GLOBAL', JSON.stringify(normalizedTpl));
+            localStorage.setItem('role_permissions_templates', JSON.stringify(normalizedTpl));
           } catch (e) {}
         } else {
           setRoleTemplates(getCachedRoleTemplates(branch));
@@ -2604,17 +2606,23 @@ export default function App() {
       dashboard: PagePermission;
       scan: PagePermission;
       history: PagePermission;
+      corrections: PagePermission;
+      shifts: PagePermission;
       settings: PagePermission;
     } = {
       dashboard: getPermissionLevel(user, 'hellocrenn_dashboard', roleTemplates),
       scan: getPermissionLevel(user, 'hellocrenn_scan', roleTemplates),
       history: getPermissionLevel(user, 'hellocrenn_history', roleTemplates),
+      corrections: getPermissionLevel(user, 'hellocrenn_corrections', roleTemplates),
+      shifts: getPermissionLevel(user, 'hellocrenn_shifts', roleTemplates),
       settings: getPermissionLevel(user, 'hellocrenn_settings', roleTemplates),
     };
     const hasAnyHelloCrennTab =
       helloCrennTabPerms.dashboard !== 'hidden' ||
       helloCrennTabPerms.scan !== 'hidden' ||
       helloCrennTabPerms.history !== 'hidden' ||
+      helloCrennTabPerms.corrections !== 'hidden' ||
+      helloCrennTabPerms.shifts !== 'hidden' ||
       helloCrennTabPerms.settings !== 'hidden';
 
     if (!canViewPage(user, 'hellocrenn', roleTemplates) || !hasAnyHelloCrennTab) {
