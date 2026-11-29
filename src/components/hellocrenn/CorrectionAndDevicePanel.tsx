@@ -107,6 +107,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
   onRecordsUpdated,
   onPendingCountChange,
 }) => {
+  const effectiveCanApprove = canApproveRequests && !isReadOnly;
   const [subTab, setSubTab] = useState<SubTab>(initialSubTab);
   const [loading, setLoading] = useState<boolean>(true);
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(
@@ -283,7 +284,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
   };
 
   const handleConfirmReview = async () => {
-    if (!reviewingTarget || !canApproveRequests || processingReview) return;
+    if (!reviewingTarget || !effectiveCanApprove || processingReview) return;
     setProcessingReview(true);
     setBanner(null);
     try {
@@ -336,7 +337,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
   };
 
   const handleRevokeBinding = async (binding: EmployeeDeviceBinding) => {
-    if (!canApproveRequests) return;
+    if (!effectiveCanApprove) return;
     const next = await revokeEmployeeDeviceBinding({
       branch: currentUser.branch,
       bindingId: binding.id,
@@ -475,6 +476,14 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
         title="ขอแก้เวลาย้อนหลัง & ผูกอุปกรณ์ (Correction & Device Binding)"
         branchLabel={geofenceConfig.branchLabel}
         subtitle="ยื่นคำขอแก้ไขเวลาที่ลืมสแกน ตรวจสอบและเปลี่ยนเครื่องประจำตัวพนักงาน พร้อมบันทึก Audit Log ทุกขั้นตอน"
+        actions={
+          isReadOnly ? (
+            <div className="h-[32px] px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[11px] font-semibold flex items-center gap-1.5">
+              <ShieldCheck size={13} />
+              <span>โหมดดูอย่างเดียว (Read-Only)</span>
+            </div>
+          ) : undefined
+        }
         toolbar={
           <div className="flex flex-wrap items-center justify-between gap-2 w-full">
             <div className="flex flex-wrap items-center gap-1 bg-[#F0F5F4] p-0.5 rounded-[9px] border border-[#D4E4E3]">
@@ -771,7 +780,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                           )}
                         </StandardTd>
                         <StandardTd align="right" nowrap>
-                          {req.status === 'pending' && canApproveRequests ? (
+                          {req.status === 'pending' && effectiveCanApprove ? (
                             <div className="inline-flex items-center justify-end gap-1.5">
                               <button
                                 type="button"
@@ -1017,7 +1026,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                             )}
                           </StandardTd>
                           <StandardTd align="right" nowrap>
-                            {req.status === 'pending' && canApproveRequests ? (
+                            {req.status === 'pending' && effectiveCanApprove ? (
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
