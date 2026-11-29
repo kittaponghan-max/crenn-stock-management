@@ -10,6 +10,8 @@ import {
   Users,
   ChevronDown,
   ChevronUp,
+  Camera,
+  X,
 } from 'lucide-react';
 import { AttendanceRecord, BranchGeofenceConfig, OtMultiplier } from '../../types/hellocrenn';
 import {
@@ -78,6 +80,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [showStaffOtBreakdown, setShowStaffOtBreakdown] = useState<boolean>(true);
+  const [previewSelfieRec, setPreviewSelfieRec] = useState<AttendanceRecord | null>(null);
   const exportAreaRef = useRef<HTMLDivElement>(null);
 
   const handleRangeChange = (rangeId: RangeId) => {
@@ -241,6 +244,12 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
         'รหัสอุปกรณ์': r.deviceId ? (r.deviceShortId || getDeviceShortId(r.deviceId)) : '-',
         อุปกรณ์: r.deviceLabel || '-',
         'แหล่งเวลา': r.timeSource === 'server' ? 'Server Time' : r.timeSource || '-',
+        'หลักฐาน Live Selfie': r.selfieUrl
+          ? r.selfieUrl.startsWith('http')
+            ? r.selfieUrl
+            : 'แนบรูปภาพแล้ว'
+          : '-',
+        'แก้ไขเวลาโดย': r.correctedBy || '-',
         'ตรวจสอบความปลอดภัย': flags.length > 0 ? flags.join(' | ') : 'ปกติ',
         หมายเหตุ: r.note || '',
       };
@@ -519,8 +528,23 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                     </StandardTd>
                     <StandardTd className="text-[#6B8F8E]">
                       <div>{rec.mode === 'auto' ? 'Auto GPS' : 'Manual'}</div>
-                      {(rec.deviceId || rec.suspiciousFlags?.includes('clock_drift')) && (
+                      {(rec.deviceId || rec.selfieUrl || rec.correctedBy || rec.suspiciousFlags?.includes('clock_drift')) && (
                         <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] tabular-nums">
+                          {rec.selfieUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewSelfieRec(rec)}
+                              className="px-1.5 py-0.5 rounded border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                            >
+                              <Camera size={10} />
+                              <span>ดูรูป</span>
+                            </button>
+                          )}
+                          {rec.correctedBy && (
+                            <span className="px-1.5 py-0.5 rounded border bg-sky-50 text-sky-700 border-sky-200 font-semibold whitespace-nowrap">
+                              แก้เวลาโดย {rec.correctedBy}
+                            </span>
+                          )}
                           {rec.deviceId && (
                             <span
                               className={`px-1.5 py-0.5 rounded border font-semibold whitespace-nowrap ${
@@ -602,6 +626,47 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
           </StandardTbody>
         </StandardTable>
       </StandardTableCard>
+
+      {/* Selfie Preview Lightbox */}
+      {previewSelfieRec && previewSelfieRec.selfieUrl && (
+        <div
+          className="fixed inset-0 z-[140] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewSelfieRec(null)}
+        >
+          <div
+            className="bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl max-w-md w-full overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#2D4A49] text-white px-4 py-3 flex items-center justify-between">
+              <div className="text-xs font-bold tabular-nums">
+                หลักฐาน Live Selfie · {previewSelfieRec.userName} ({formatThaiNumericDate(previewSelfieRec.date)} {previewSelfieRec.timeDisplay})
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewSelfieRec(null)}
+                className="p-1 rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer"
+                aria-label="ปิดรูปภาพ"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="p-4 bg-[#F8FCFC] space-y-2">
+              <img
+                src={previewSelfieRec.selfieUrl}
+                alt={`Selfie ${previewSelfieRec.userName}`}
+                className="w-full rounded-xl border border-[#D4E4E3] object-contain max-h-[65vh]"
+              />
+              {previewSelfieRec.deviceShortId && (
+                <p className="text-[10.5px] text-[#6B8F8E] text-center tabular-nums">
+                  อุปกรณ์: {previewSelfieRec.deviceShortId} ({previewSelfieRec.deviceLabel}) · ระยะห่าง {formatDistanceMeters(previewSelfieRec.distanceMeters)}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
