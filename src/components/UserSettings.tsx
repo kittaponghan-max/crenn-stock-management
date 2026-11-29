@@ -35,6 +35,7 @@ import {
   UserPermissions,
   applyRoleDefaults,
   normalizePermissions,
+  normalizeRoleTemplatesMap,
   buildSavePermissions,
   canViewPage,
   isReadOnlyPage,
@@ -148,7 +149,9 @@ const PERMISSION_GROUPS: PermissionGroup[] = [
       { key: 'hellocrenn_dashboard', name: 'สแกนเวลา: ภาพรวมพนักงานทุกคน (Admin Dashboard)', icon: '📊' },
       { key: 'hellocrenn_scan', name: 'สแกนเวลาตนเอง (My GPS Auto Check-in)', icon: '📡' },
       { key: 'hellocrenn_history', name: 'ประวัติเข้า-ออกงาน (Attendance History)', icon: '🕒' },
-      { key: 'hellocrenn_settings', name: 'ตั้งค่าพิกัดสาขาและกะงาน (Geofence & Shift Config)', icon: '🛰️' },
+      { key: 'hellocrenn_corrections', name: 'ขอแก้เวลา & จัดการอุปกรณ์ (Corrections & Devices)', icon: '📝' },
+      { key: 'hellocrenn_shifts', name: 'ตั้งค่ากะงาน & โอที (Shift & OT Settings)', icon: '📅' },
+      { key: 'hellocrenn_settings', name: 'ตั้งค่าพิกัดสาขา (Branch Geofence Settings)', icon: '🛰️' },
     ]
   },
   {
@@ -162,6 +165,11 @@ const PERMISSION_GROUPS: PermissionGroup[] = [
     ]
   }
 ];
+
+// Single source of truth for all permission keys used by "Select All" presets
+const ALL_PERMISSION_KEYS: (keyof UserPermissions)[] = PERMISSION_GROUPS.flatMap((group) =>
+  group.items.map((item) => item.key)
+);
 
 const APP_FUNCTIONS: { id: keyof AppPermissions; name: string }[] = [
   { id: 'dashboardBar', name: 'สรุปภาพรวมสต็อก บาร์ (Dashboard Bar)' },
@@ -192,8 +200,12 @@ const APP_FUNCTIONS: { id: keyof AppPermissions; name: string }[] = [
   { id: 'hellocrenn_dashboard' as any, name: 'Hello, Crenn: ภาพรวมการลงเวลาพนักงาน (Admin)' },
   { id: 'hellocrenn_scan' as any, name: 'Hello, Crenn: สแกนเวลาตนเอง' },
   { id: 'hellocrenn_history' as any, name: 'Hello, Crenn: ประวัติเข้า-ออกงาน' },
-  { id: 'hellocrenn_settings' as any, name: 'Hello, Crenn: ตั้งค่าพิกัดสาขาและกะงาน' },
+  { id: 'hellocrenn_corrections' as any, name: 'Hello, Crenn: ขอแก้เวลา & จัดการอุปกรณ์' },
+  { id: 'hellocrenn_shifts' as any, name: 'Hello, Crenn: ตั้งค่ากะงาน & โอที' },
+  { id: 'hellocrenn_settings' as any, name: 'Hello, Crenn: ตั้งค่าพิกัดสาขา' },
   { id: 'leaveportal' as any, name: 'ระบบบริหารจัดการการลา (Leave Portal)' },
+  { id: 'leaveDashboard' as any, name: 'Leave Dashboard (ภาพรวมการลาทุกคน)' },
+  { id: 'personnelLeave' as any, name: 'Personnel Leave (ภาพรวมการลาส่วนตัว)' },
   { id: 'leaveHistory' as any, name: 'ประวัติการลาทั้งหมดของทีม (Team Leave History)' }
 ];
 
@@ -226,8 +238,12 @@ const DEFAULT_PERMISSIONS: AppPermissions = {
   hellocrenn_dashboard: 'Hidden',
   hellocrenn_scan: 'Edit',
   hellocrenn_history: 'Review',
+  hellocrenn_corrections: 'Edit',
+  hellocrenn_shifts: 'Hidden',
   hellocrenn_settings: 'Hidden',
   leaveportal: 'Edit',
+  leaveDashboard: 'Review',
+  personnelLeave: 'Edit',
   leaveHistory: 'Review'
 };
 
@@ -655,7 +671,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
         return;
       }
 
-      const currentPerms = templateForm || roleTemplates[oldName] || applyRoleDefaults(oldName);
+      const currentPerms = normalizePermissions(templateForm || roleTemplates[oldName], oldName);
       const updatedTemplates = { ...roleTemplates };
       delete updatedTemplates[oldName];
       updatedTemplates[newName] = currentPerms;
@@ -737,7 +753,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
     const remainingRoles = updatedRoles.filter(r => r !== roleToDelete).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
     const nextRole = remainingRoles.length > 0 ? remainingRoles[0] : 'Barista';
     setSelectedTemplateRole(nextRole);
-    setTemplateForm({ ...(updatedTemplates[nextRole] || applyRoleDefaults(nextRole)) });
+    setTemplateForm(normalizePermissions(updatedTemplates[nextRole], nextRole));
 
     if (supabase) {
       try {
@@ -773,19 +789,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
   // ━━━━ QUICK PRESET HANDLERS ━━━━
   const handlePresetAll = (level: PagePermission) => {
     setIsUserFormDirty(true);
-    const allKeys: (keyof UserPermissions)[] = [
-      'dashboard', 'leaveDashboard', 'personnelLeave', 'leaveHistory', 'dailySales', 'dailyBakery',
-      'bar_stock', 'bar_receiving', 'bar_stockcount', 'bar_waste', 'bar_checkin', 'bar_coffeeWaste',
-      'kitchen_stock', 'kitchen_receiving', 'kitchen_stockcount', 'kitchen_waste', 'kitchen_checkin', 'bakeryPlan',
-      'purchasing', 'orderedItems', 'rndReport', 'maintenanceReport',
-      'history_edit', 'history_checkin', 'history_stock', 'history_receiving', 'history_bakery',
-      'userSettings',
-      'prodcalc', 'prodcalc_ingredients', 'prodcalc_recipes', 'prodcalc_reports',
-      'hellocrenn', 'hellocrenn_dashboard', 'hellocrenn_scan', 'hellocrenn_history', 'hellocrenn_settings',
-      'leaveportal'
-    ];
     const updated: any = { ...formData.permissions };
-    allKeys.forEach(k => {
+    ALL_PERMISSION_KEYS.forEach(k => {
       updated[k] = level;
     });
     setFormData(prev => ({ ...prev, permissions: updated }));
@@ -835,19 +840,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
 
   // ━━━━ QUICK PRESET HANDLERS FOR ROLE TEMPLATE MODAL ━━━━
   const handleTemplatePresetAll = (level: PagePermission) => {
-    const allKeys: (keyof UserPermissions)[] = [
-      'dashboard', 'leaveDashboard', 'personnelLeave', 'leaveHistory', 'dailySales', 'dailyBakery',
-      'bar_stock', 'bar_receiving', 'bar_stockcount', 'bar_waste', 'bar_checkin', 'bar_coffeeWaste',
-      'kitchen_stock', 'kitchen_receiving', 'kitchen_stockcount', 'kitchen_waste', 'kitchen_checkin', 'bakeryPlan',
-      'purchasing', 'orderedItems', 'rndReport', 'maintenanceReport',
-      'history_edit', 'history_checkin', 'history_stock', 'history_receiving', 'history_bakery',
-      'userSettings',
-      'prodcalc', 'prodcalc_ingredients', 'prodcalc_recipes', 'prodcalc_reports',
-      'hellocrenn', 'hellocrenn_dashboard', 'hellocrenn_scan', 'hellocrenn_history', 'hellocrenn_settings',
-      'leaveportal'
-    ];
     const updated: any = { ...templateForm };
-    allKeys.forEach(k => { updated[k] = level; });
+    ALL_PERMISSION_KEYS.forEach(k => { updated[k] = level; });
     setTemplateForm(updated);
   };
 
@@ -970,21 +964,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       }
     }
 
-    const defaultTemplates: Record<string, UserPermissions> = {
-      'Admin': applyRoleDefaults('Admin'),
-      'Co-founder': applyRoleDefaults('Co-founder'),
-      'Owner': applyRoleDefaults('Owner'),
-      'Branch Manager': applyRoleDefaults('Branch Manager'),
-      'Senior Baker': applyRoleDefaults('Senior Baker'),
-      'Head Baker': applyRoleDefaults('Head Baker'),
-      'Barista': applyRoleDefaults('Barista'),
-      'Barista Assistance': applyRoleDefaults('Barista Assistance'),
-      'Cashier': applyRoleDefaults('Cashier'),
-      'Staff': applyRoleDefaults('Staff'),
-      'Cleaner': applyRoleDefaults('Cleaner'),
-    };
-
-    const finalTemplates = { ...defaultTemplates, ...(resolvedTemplates || {}) };
+    const finalTemplates = normalizeRoleTemplatesMap(resolvedTemplates || {}, true);
     setRoleTemplates(finalTemplates);
     onRoleTemplatesUpdated?.(finalTemplates);
 
@@ -2203,8 +2183,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 onClick={() => {
                   const role = 'Barista';
                   setSelectedTemplateRole(role);
-                  const cur = roleTemplates[role] || applyRoleDefaults(role);
-                  setTemplateForm({ ...cur });
+                  const cur = normalizePermissions(roleTemplates[role], role);
+                  setTemplateForm(cur);
                   setIsTemplateModalOpen(true);
                 }}
                 className="flex items-center justify-center gap-1.5 h-[32px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium px-3 rounded-[8px] transition-all cursor-pointer shadow-2xs whitespace-nowrap"
@@ -3486,8 +3466,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     onChange={(e) => {
                       const role = e.target.value;
                       setSelectedTemplateRole(role);
-                      const cur = roleTemplates[role] || applyRoleDefaults(role);
-                      setTemplateForm({ ...cur });
+                      const cur = normalizePermissions(roleTemplates[role], role);
+                      setTemplateForm(cur);
                     }}
                   >
                     {allAvailableRoles.map(role => (
@@ -3580,9 +3560,10 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                       if (!sourceBranch) return;
                       const found = availableBranchTemplates.find(b => b.branch === sourceBranch);
                       if (found && found.data) {
-                        const cur = found.data[selectedTemplateRole] || applyRoleDefaults(selectedTemplateRole);
-                        setTemplateForm({ ...cur });
-                        setRoleTemplates(prev => ({ ...prev, ...found.data }));
+                        const normalizedBranchData = normalizeRoleTemplatesMap(found.data, false);
+                        const cur = normalizePermissions(normalizedBranchData[selectedTemplateRole], selectedTemplateRole);
+                        setTemplateForm(cur);
+                        setRoleTemplates(prev => ({ ...prev, ...normalizedBranchData }));
                       }
                       e.target.value = '';
                     }}
