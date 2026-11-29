@@ -10,6 +10,8 @@ import {
   AlertTriangle,
   ExternalLink,
   ShieldCheck,
+  Camera,
+  Smartphone,
 } from 'lucide-react';
 import {
   AttendanceRecord,
@@ -24,6 +26,7 @@ import {
   resolveEmployeeShift,
 } from '../../utils/gpsUtils';
 import {
+  DeviceVerificationResult,
   fetchApprovedLeaveUsersOnDate,
   fetchBranchAttendanceState,
   getOrCreateDeviceIdentity,
@@ -33,7 +36,9 @@ import {
   recordBranchAttendance,
   runMissingAttendanceAlertCheck,
   syncServerTime,
+  verifyDeviceBindingForUser,
 } from '../../utils/attendanceSecurity';
+import { LiveSelfieCameraModal } from './LiveSelfieCameraModal';
 import { toLocalDateStr } from '../ui';
 
 interface GlobalAttendanceReminderProps {
@@ -66,8 +71,10 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
   const [now, setNow] = useState<Date>(() => getSyncedNow().date);
   const [dismissedUntilMs, setDismissedUntilMs] = useState<number>(0);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [selfieModalOpen, setSelfieModalOpen] = useState<boolean>(false);
   const [noteInput, setNoteInput] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [deviceVerification, setDeviceVerification] = useState<DeviceVerificationResult | null>(null);
   const [scanResult, setScanResult] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -103,6 +110,13 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
     const state = await fetchBranchAttendanceState(branch);
     setGeofenceConfig(state.geofenceConfig);
     setAttendanceRecords(state.attendanceRecords);
+
+    const devRes = await verifyDeviceBindingForUser({
+      branch,
+      userName: currentUser.name,
+      geofenceConfig: state.geofenceConfig,
+    });
+    setDeviceVerification(devRes);
 
     const todayStr = toLocalDateStr(syncedDate);
     const leaveUsers = await fetchApprovedLeaveUsersOnDate(branch, todayStr);
@@ -241,15 +255,96 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
     );
   }, [geofenceConfig.latitude, geofenceConfig.longitude, geofenceConfig.radiusMeters, geofenceConfig.maxAccuracyMeters]);
 
-  const handleOpenQuickScan = () => {
+  const handleOpenQuickScan = async () => {
     setScanResult(null);
     setNoteInput('');
     setModalOpen(true);
     fetchCurrentGps();
+    const devRes = await verifyDeviceBindingForUser({
+      branch,
+      userName: currentUser.name,
+      geofenceConfig,
+    });
+    setDeviceVerification(devRes);
+  };
+
+  const executeQuickScan = async (selfie?: { blob: Blob; fallbackDataUrl: string }) => {
+    if (!pendingType || isSubmitting) return;
+    if (
+      gpsState.status !== 'ready' ||
+      gpsState.latitude === null ||
+      gpsState.longitude === null
+    ) {
+      setScanResult({ type: 'error', message: 'กำลังรอพิกัด GPS หรือไม่พบตำแหน่งปัจจุบัน' });
+      return;
+    }
+
+    setIsSubmitting(true);
+    setScanResult(null);
+    try {
+      const res = await recordBranchAttendance({
+        currentUser: {
+          name: currentUser.name,
+          role: currentUser.role,
+          branch,
+        },
+        geofenceConfig,
+        existingRecords: attendanceRecords,
+        type: pendingType,
+        mode: 'manual',
+        latitude: gpsState.latitude,
+        longitude: gpsState.longitude,
+        distanceMeters: gpsState.distanceMeters ?? 0,
+        accuracyMeters: gpsState.accuracyMeters ?? 0,
+        note: noteInput.trim() || undefined,
+        selfieBlob: selfie?.blob,
+        selfieFallbackDataUrl: selfie?.fallbackDataUrl,
+      });
+
+      setAttendanceRecords(res.nextRecords);
+
+      if (res.record) {
+        const actionLabel = pendingType === 'check_in' ? 'เข้างาน' : 'ออกงาน';
+        setScanResult({
+          type: 'success',
+          message: `บันทึก${actionLabel}สำเร็จ เวลา ${res.record.timeDisplay} (${getStatusLabelTH(res.record.status)})`,
+        });
+        setTimeout(() => {
+          setModalOpen(false);
+        }, 1600);
+      } else if (res.blockedReason) {
+        setScanResult({
+          type: 'error',
+          message: res.blockedReason,
+        });
+        const refreshed = await verifyDeviceBindingForUser({
+          branch,
+          userName: currentUser.name,
+          geofenceConfig,
+        });
+        setDeviceVerification(refreshed);
+      } else {
+        setScanResult({
+          type: 'error',
+          message: 'วันนี้มีการบันทึกเวลารายการนี้ไว้เรียบร้อยแล้ว',
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleConfirmQuickScan = async () => {
     if (!pendingType || isSubmitting) return;
+    if (deviceVerification && !deviceVerification.allowed) {
+      setScanResult({
+        type: 'error',
+        message:
+          deviceVerification.reason ||
+          'อุปกรณ์นี้ไม่ได้รับอนุญาตให้ลงเวลาในชื่อพนักงานคนนี้ กรุณาส่งคำขอเปลี่ยนอุปกรณ์ใน Hello, Crenn',
+      });
+      return;
+    }
     if (
       gpsState.status !== 'ready' ||
       gpsState.latitude === null ||
@@ -273,46 +368,12 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
       return;
     }
 
-    setIsSubmitting(true);
-    setScanResult(null);
-    try {
-      const res = await recordBranchAttendance({
-        currentUser: {
-          name: currentUser.name,
-          role: currentUser.role,
-          branch,
-        },
-        geofenceConfig,
-        existingRecords: attendanceRecords,
-        type: pendingType,
-        mode: 'manual',
-        latitude: gpsState.latitude,
-        longitude: gpsState.longitude,
-        distanceMeters: gpsState.distanceMeters ?? 0,
-        accuracyMeters: gpsState.accuracyMeters ?? 0,
-        note: noteInput.trim() || undefined,
-      });
-
-      setAttendanceRecords(res.nextRecords);
-
-      if (res.record) {
-        const actionLabel = pendingType === 'check_in' ? 'เข้างาน' : 'ออกงาน';
-        setScanResult({
-          type: 'success',
-          message: `บันทึก${actionLabel}สำเร็จ เวลา ${res.record.timeDisplay} (${getStatusLabelTH(res.record.status)})`,
-        });
-        setTimeout(() => {
-          setModalOpen(false);
-        }, 1600);
-      } else {
-        setScanResult({
-          type: 'error',
-          message: 'วันนี้มีการบันทึกเวลารายการนี้ไว้เรียบร้อยแล้ว',
-        });
-      }
-    } finally {
-      setIsSubmitting(false);
+    if (employeeShift.requireSelfie) {
+      setSelfieModalOpen(true);
+      return;
     }
+
+    await executeQuickScan();
   };
 
   const isBannerHidden = Date.now() < dismissedUntilMs;
@@ -535,6 +596,35 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                 />
               </div>
 
+              {deviceVerification && !deviceVerification.allowed && (
+                <div className="px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-[11px] space-y-1.5">
+                  <div className="flex items-start gap-2 font-bold">
+                    <Smartphone size={14} className="text-rose-600 shrink-0 mt-0.5" />
+                    <span>อุปกรณ์นี้ไม่ตรงกับเครื่องที่ผูกสิทธิ์ไว้</span>
+                  </div>
+                  <p className="text-rose-700 leading-relaxed">{deviceVerification.reason}</p>
+                  {onOpenHelloCrenn && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModalOpen(false);
+                        onOpenHelloCrenn();
+                      }}
+                      className="underline font-bold text-rose-900 cursor-pointer"
+                    >
+                      เปิด Hello, Crenn เพื่อส่งคำขอเปลี่ยนอุปกรณ์
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {employeeShift.requireSelfie && (!deviceVerification || deviceVerification.allowed) && (
+                <div className="px-3 py-2 rounded-xl border border-[#D4E4E3] bg-[#E8F3F2] text-[#2D4A49] text-[11px] font-medium flex items-center gap-2">
+                  <Camera size={14} className="text-[#5A8A88] shrink-0" />
+                  <span>ขั้นตอนถัดไป: ระบบจะเปิดกล้องหน้าเพื่อถ่าย Live Selfie ยืนยันตัวตน</span>
+                </div>
+              )}
+
               {scanResult && (
                 <div
                   className={`px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
@@ -564,6 +654,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                   type="button"
                   disabled={
                     isSubmitting ||
+                    Boolean(deviceVerification && !deviceVerification.allowed) ||
                     gpsState.status !== 'ready' ||
                     !gpsState.withinGeofence ||
                     !gpsState.accuracyAcceptable
@@ -571,19 +662,43 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                   onClick={handleConfirmQuickScan}
                   className="h-[36px] px-4 rounded-[9px] bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
-                  {pendingType === 'check_in' ? <LogIn size={14} /> : <LogOut size={14} />}
+                  {employeeShift.requireSelfie ? (
+                    <Camera size={14} />
+                  ) : pendingType === 'check_in' ? (
+                    <LogIn size={14} />
+                  ) : (
+                    <LogOut size={14} />
+                  )}
                   <span>
                     {isSubmitting
                       ? 'กำลังบันทึก...'
-                      : pendingType === 'check_in'
-                        ? 'ยืนยันสแกนเข้างาน'
-                        : 'ยืนยันสแกนออกงาน'}
+                      : employeeShift.requireSelfie
+                        ? pendingType === 'check_in'
+                          ? 'ถ่าย Selfie & เข้างาน'
+                          : 'ถ่าย Selfie & ออกงาน'
+                        : pendingType === 'check_in'
+                          ? 'ยืนยันสแกนเข้างาน'
+                          : 'ยืนยันสแกนออกงาน'}
                   </span>
                 </button>
               </div>
             </div>
           </div>
         </div>
+      )}
+
+      {selfieModalOpen && pendingType && (
+        <LiveSelfieCameraModal
+          open={selfieModalOpen}
+          attendanceType={pendingType}
+          userName={currentUser.name}
+          branchLabel={geofenceConfig.branchLabel}
+          onClose={() => setSelfieModalOpen(false)}
+          onConfirm={async (selfie) => {
+            setSelfieModalOpen(false);
+            await executeQuickScan(selfie);
+          }}
+        />
       )}
     </>
   );
