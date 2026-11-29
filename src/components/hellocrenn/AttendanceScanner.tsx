@@ -44,6 +44,7 @@ import {
   verifyDeviceBindingForUser,
 } from '../../utils/attendanceSecurity';
 import { LiveSelfieCameraModal } from './LiveSelfieCameraModal';
+import { AttendanceCalendar } from './AttendanceCalendar';
 import {
   PageHeaderBanner,
   StandardTableCard,
@@ -1255,6 +1256,17 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
           </StandardTable>
         </StandardTableCard>
       </div>
+
+      {/* Personal Attendance Calendar & Monthly Monitor (DESIGN_STANDARD.md §11) */}
+      <AttendanceCalendar
+        mode="personal"
+        currentBranch={currentUser.branch}
+        currentUserName={currentUser.name}
+        geofenceConfig={geofenceConfig}
+        attendanceRecords={attendanceRecords}
+        now={now}
+        onPreviewSelfie={setPreviewSelfieRec}
+      />
 
       {/* Live Selfie Camera Modal */}
       {pendingSelfieType && (
