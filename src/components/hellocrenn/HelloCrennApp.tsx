@@ -9,6 +9,7 @@ import {
   ChevronUp,
   ChevronRight,
   Loader2,
+  FileClock,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { sendDiscordNotification } from '../../lib/discordNotify';
@@ -26,6 +27,8 @@ import {
 } from '../../utils/gpsUtils';
 import {
   fetchBranchAttendanceState,
+  fetchCorrectionRequests,
+  fetchDeviceChangeRequests,
   getAttendanceStorageKey,
   getGeofenceStorageKey,
   recordBranchAttendance,
@@ -37,6 +40,7 @@ import { AttendanceScanner } from './AttendanceScanner';
 import { AttendanceHistory } from './AttendanceHistory';
 import { GeofenceSettings } from './GeofenceSettings';
 import { ShiftSettings } from './ShiftSettings';
+import { CorrectionAndDevicePanel } from './CorrectionAndDevicePanel';
 
 interface HelloCrennAppProps {
   currentUser: {
@@ -82,7 +86,7 @@ export function HelloCrennApp({
     settings: tabPermissions?.settings ?? (canEditGeofence ? 'edit' : 'read'),
   };
 
-  type HelloCrennTab = 'dashboard' | 'scan' | 'history' | 'settings' | 'shifts';
+  type HelloCrennTab = 'dashboard' | 'scan' | 'history' | 'corrections' | 'settings' | 'shifts';
 
   const [currentTab, setCurrentTab] = useState<HelloCrennTab>(() => {
     if (effectivePerms.dashboard !== 'hidden') return 'dashboard';
@@ -90,6 +94,10 @@ export function HelloCrennApp({
     if (effectivePerms.history !== 'hidden') return 'history';
     return 'settings';
   });
+  const [correctionsSubTab, setCorrectionsSubTab] = useState<'corrections' | 'devices' | 'audit'>(
+    'corrections'
+  );
+  const [pendingRequestCount, setPendingRequestCount] = useState<number>(0);
 
   useEffect(() => {
     if (currentTab === 'dashboard' && effectivePerms.dashboard === 'hidden') {
@@ -215,12 +223,21 @@ export function HelloCrennApp({
 
     const loadFromSupabase = async () => {
       await syncServerTime(false);
-      const state = await fetchBranchAttendanceState(currentUser.branch);
+      const [state, corrList, devReqList] = await Promise.all([
+        fetchBranchAttendanceState(currentUser.branch),
+        fetchCorrectionRequests(currentUser.branch),
+        fetchDeviceChangeRequests(currentUser.branch),
+      ]);
       if (!isMounted) return;
 
       setGeofenceConfig(state.geofenceConfig);
       setAttendanceRecords(state.attendanceRecords);
       setDbStatus(state.dbConnected ? 'connected' : 'offline');
+
+      const pendingCount =
+        corrList.filter((r) => r.status === 'pending').length +
+        devReqList.filter((r) => r.status === 'pending').length;
+      setPendingRequestCount(pendingCount);
 
       await runMissingAttendanceAlertCheck({
         branch: currentUser.branch,
@@ -249,8 +266,10 @@ export function HelloCrennApp({
       distanceMeters: number;
       accuracyMeters: number;
       note?: string;
-    }): Promise<AttendanceRecord | null> => {
-      if (isReadOnly || effectivePerms.scan !== 'edit') return null;
+      selfieBlob?: Blob;
+      selfieFallbackDataUrl?: string;
+    }): Promise<{ record: AttendanceRecord | null; blockedReason?: string }> => {
+      if (isReadOnly || effectivePerms.scan !== 'edit') return { record: null };
 
       const result = await recordBranchAttendance({
         currentUser,
@@ -263,10 +282,12 @@ export function HelloCrennApp({
         distanceMeters: payload.distanceMeters,
         accuracyMeters: payload.accuracyMeters,
         note: payload.note,
+        selfieBlob: payload.selfieBlob,
+        selfieFallbackDataUrl: payload.selfieFallbackDataUrl,
       });
 
       setAttendanceRecords(result.nextRecords);
-      return result.record;
+      return { record: result.record, blockedReason: result.blockedReason };
     },
     [attendanceRecords, currentUser, effectivePerms.scan, geofenceConfig, isReadOnly]
   );
@@ -330,6 +351,8 @@ export function HelloCrennApp({
               shiftEndTime: enriched.shiftEndTime,
               graceMinutes: enriched.graceMinutes,
               otStepMinutes: enriched.otStepMinutes ?? 30,
+              requireSelfieDefault: enriched.requireSelfieDefault ?? true,
+              deviceBindingEnabled: enriched.deviceBindingEnabled ?? true,
               employeeShifts: enriched.employeeShifts || {},
               updatedAt: enriched.updatedAt,
               updatedBy: enriched.updatedBy,
@@ -355,6 +378,7 @@ export function HelloCrennApp({
         `📌 พิกัดร้าน: ${enriched.latitude.toFixed(6)}, ${enriched.longitude.toFixed(6)} (รัศมี ${enriched.radiusMeters} ม.)\n` +
         `⏰ กะมาตรฐาน: ${enriched.shiftStartTime} – ${enriched.shiftEndTime} น. (อนุโลมสาย ${enriched.graceMinutes} นาที | ${otRuleLabel})\n` +
         `📅 ตารางเวลากะงาน: ${templateCount} รูปแบบ | ผูกกะพนักงาน: ${customStaffCount} คน\n` +
+        `📸 Live Selfie: ${enriched.requireSelfieDefault ?? true ? 'บังคับเป็นค่าเริ่มต้น' : 'ไม่บังคับ (เลือกเปิดรายคน)'} | 📱 Device Binding: ${enriched.deviceBindingEnabled ?? true ? 'เปิดใช้งาน' : 'ปิด'}\n` +
         `🤖 Auto Check-in: ${enriched.autoCheckinEnabled ? 'เปิด' : 'ปิด'} | Auto Check-out: ${enriched.autoCheckoutEnabled ? 'เปิด' : 'ปิด'}`,
       'notifyOnHelloCrennGeofence'
     );
@@ -399,13 +423,38 @@ export function HelloCrennApp({
 
   const isScanGroupActive = currentTab === 'dashboard' || currentTab === 'scan';
 
+  const canApproveRequests =
+    !isReadOnly &&
+    (effectivePerms.dashboard === 'edit' || effectivePerms.settings === 'edit');
+
+  const canAccessCorrections =
+    effectivePerms.scan !== 'hidden' ||
+    effectivePerms.history !== 'hidden' ||
+    canApproveRequests;
+
+  const openCorrectionsTab = useCallback((subTab: 'corrections' | 'devices' | 'audit' = 'corrections') => {
+    setCorrectionsSubTab(subTab);
+    setCurrentTab('corrections');
+  }, []);
+
   const singleNavItems: Array<{
-    id: 'history' | 'shifts' | 'settings';
+    id: 'history' | 'corrections' | 'shifts' | 'settings';
     label: string;
+    badgeCount?: number;
     icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
   }> = [
     ...(effectivePerms.history !== 'hidden'
       ? [{ id: 'history' as const, label: 'ประวัติเข้า-ออก', icon: History }]
+      : []),
+    ...(canAccessCorrections
+      ? [
+          {
+            id: 'corrections' as const,
+            label: 'ขอแก้เวลา',
+            badgeCount: canApproveRequests && pendingRequestCount > 0 ? pendingRequestCount : undefined,
+            icon: FileClock,
+          },
+        ]
       : []),
     ...(effectivePerms.settings !== 'hidden'
       ? [
@@ -576,6 +625,11 @@ export function HelloCrennApp({
                   aria-current={isActive ? 'page' : undefined}
                 >
                   <Icon size={18} strokeWidth={1.5} />
+                  {item.badgeCount ? (
+                    <span className="absolute top-1 right-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-600 text-white text-[9px] font-bold flex items-center justify-center tabular-nums">
+                      {item.badgeCount}
+                    </span>
+                  ) : null}
                   <span
                     className={`text-[9px] leading-none whitespace-nowrap mt-[1px] ${
                       isActive ? 'font-semibold text-[#5A8A88]' : 'font-normal'
@@ -795,6 +849,8 @@ export function HelloCrennApp({
             onOpenShiftSettings={
               effectivePerms.settings !== 'hidden' ? () => setCurrentTab('shifts') : undefined
             }
+            pendingRequestCount={canApproveRequests ? pendingRequestCount : 0}
+            onOpenCorrectionsTab={canAccessCorrections ? openCorrectionsTab : undefined}
           />
         )}
 
@@ -807,6 +863,7 @@ export function HelloCrennApp({
             onOpenGeofenceSettings={
               effectivePerms.settings !== 'hidden' ? () => setCurrentTab('settings') : undefined
             }
+            onOpenCorrectionsTab={canAccessCorrections ? openCorrectionsTab : undefined}
             canEditGeofence={canModifyGeofence}
             isReadOnly={isScanReadOnly}
           />
@@ -817,6 +874,19 @@ export function HelloCrennApp({
             records={attendanceRecords}
             currentBranch={currentUser.branch}
             geofenceConfig={geofenceConfig}
+          />
+        )}
+
+        {currentTab === 'corrections' && canAccessCorrections && (
+          <CorrectionAndDevicePanel
+            currentUser={currentUser}
+            geofenceConfig={geofenceConfig}
+            attendanceRecords={attendanceRecords}
+            canApproveRequests={canApproveRequests}
+            isReadOnly={isReadOnly}
+            initialSubTab={correctionsSubTab}
+            onRecordsUpdated={setAttendanceRecords}
+            onPendingCountChange={setPendingRequestCount}
           />
         )}
 
@@ -929,13 +999,18 @@ export function HelloCrennApp({
                   setCurrentTab(item.id);
                   setMobileScanMenuOpen(false);
                 }}
-                className={`flex-1 py-1.5 rounded-xl text-[9.5px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
+                className={`relative flex-1 py-1.5 rounded-xl text-[9.5px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                   isActive
                     ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
                     : 'text-[#A8BCBB] hover:text-[#5A8A88]'
                 }`}
               >
                 <Icon size={16} strokeWidth={1.5} />
+                {item.badgeCount ? (
+                  <span className="absolute top-0.5 right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-amber-600 text-white text-[8.5px] font-bold flex items-center justify-center tabular-nums">
+                    {item.badgeCount}
+                  </span>
+                ) : null}
                 <span>{item.label}</span>
               </button>
             );
