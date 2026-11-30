@@ -81,6 +81,8 @@ interface AttendanceScannerProps {
   }) => Promise<{ record: AttendanceRecord | null; blockedReason?: string }>;
   onOpenGeofenceSettings?: () => void;
   onOpenCorrectionsTab?: (subTab?: 'corrections' | 'devices') => void;
+  canOpenCorrectionRequest?: boolean;
+  canOpenDeviceManage?: boolean;
   canEditGeofence?: boolean;
   isReadOnly?: boolean;
 }
@@ -92,6 +94,8 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
   onRecordAttendance,
   onOpenGeofenceSettings,
   onOpenCorrectionsTab,
+  canOpenCorrectionRequest = true,
+  canOpenDeviceManage = true,
   canEditGeofence = false,
   isReadOnly = false,
 }) => {
@@ -605,7 +609,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 </span>
               )}
             </div>
-            {onOpenCorrectionsTab && (
+            {onOpenCorrectionsTab && canOpenCorrectionRequest && (
               <button
                 type="button"
                 onClick={() => onOpenCorrectionsTab('corrections')}
@@ -707,7 +711,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                   <span>ขอเปลี่ยนอุปกรณ์เป็นเครื่องนี้</span>
                 </button>
               )}
-              {onOpenCorrectionsTab && (
+              {onOpenCorrectionsTab && canOpenDeviceManage && (
                 <button
                   type="button"
                   onClick={() => onOpenCorrectionsTab('devices')}
