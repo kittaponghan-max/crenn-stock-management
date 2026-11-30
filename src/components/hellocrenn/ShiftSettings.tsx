@@ -22,6 +22,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { PagePermission, resolveChildPermission } from '../../utils/permissions';
 import {
   BranchGeofenceConfig,
   DayOfWeekKey,
@@ -69,6 +70,11 @@ interface BranchStaffMember {
 interface ShiftSettingsProps {
   config: BranchGeofenceConfig;
   canEdit: boolean;
+  subTabPermissions?: {
+    templates: PagePermission;
+    employees: PagePermission;
+    holidays: PagePermission;
+  };
   onSaveConfig: (nextConfig: BranchGeofenceConfig) => Promise<void>;
   onOpenGeofenceSettings?: () => void;
 }
@@ -79,12 +85,46 @@ type TemplateModalTab = 'schedule' | 'overtime' | 'advanced';
 export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   config,
   canEdit,
+  subTabPermissions,
   onSaveConfig,
   onOpenGeofenceSettings,
 }) => {
+  const baseShiftPerm: PagePermission = canEdit ? 'edit' : 'read';
+  const permTemplates = resolveChildPermission(
+    baseShiftPerm,
+    subTabPermissions?.templates ?? baseShiftPerm
+  );
+  const permEmployees = resolveChildPermission(
+    baseShiftPerm,
+    subTabPermissions?.employees ?? baseShiftPerm
+  );
+  const permHolidays = resolveChildPermission(
+    baseShiftPerm,
+    subTabPermissions?.holidays ?? baseShiftPerm
+  );
+
+  const visibleTabs = useMemo<ShiftSubTab[]>(() => {
+    const list: ShiftSubTab[] = [];
+    if (permTemplates !== 'hidden') list.push('templates');
+    if (permEmployees !== 'hidden') list.push('employees');
+    if (permHolidays !== 'hidden') list.push('holidays');
+    return list;
+  }, [permTemplates, permEmployees, permHolidays]);
+
+  const canEditTemplates = permTemplates === 'edit';
+  const canEditEmployees = permEmployees === 'edit';
+  const canEditHolidays = permHolidays === 'edit';
+  const canEditAnyShiftTab = canEditTemplates || canEditEmployees || canEditHolidays;
+
   const [draft, setDraft] = useState<BranchGeofenceConfig>(config);
-  const [activeTab, setActiveTab] = useState<ShiftSubTab>('templates');
+  const [activeTab, setActiveTab] = useState<ShiftSubTab>(() => visibleTabs[0] || 'templates');
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (visibleTabs.length > 0 && !visibleTabs.includes(activeTab)) {
+      setActiveTab(visibleTabs[0]);
+    }
+  }, [activeTab, visibleTabs]);
 
   // Templates tab state
   const [templateSearch, setTemplateSearch] = useState('');
@@ -108,7 +148,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   const [newHolidayMult, setNewHolidayMult] = useState<OtMultiplier>(3);
 
   const { isDirty, setIsDirty, isSaving, justSaved, markDirty, runSave } = useSaveState({
-    enableUnloadGuard: canEdit,
+    enableUnloadGuard: canEditAnyShiftTab,
   });
 
   useEffect(() => {
@@ -290,14 +330,14 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
     key: K,
     value: BranchGeofenceConfig[K]
   ) => {
-    if (!canEdit) return;
+    if (!canEditHolidays) return;
     setDraft((prev) => ({ ...prev, [key]: value }));
     markDirty();
   };
 
   // ─── TEMPLATE MODAL HANDLERS ───
   const openCreateTemplate = (scheduleType: ShiftScheduleType) => {
-    if (!canEdit) return;
+    if (!canEditTemplates) return;
     const isOt = scheduleType === 'overtime';
     const isFlex = scheduleType === 'flexible';
     const newTpl = createDefaultShiftTemplate({
@@ -329,7 +369,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   };
 
   const handleDuplicateTemplate = (tpl: ShiftTemplate) => {
-    if (!canEdit) return;
+    if (!canEditTemplates) return;
     const clone: ShiftTemplate = {
       ...tpl,
       id: `tpl_${Date.now()}`,
@@ -343,7 +383,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   };
 
   const handleDeleteTemplate = (tpl: ShiftTemplate) => {
-    if (!canEdit) return;
+    if (!canEditTemplates) return;
     if ((draft.shiftTemplates || []).length <= 1) {
       setNotice('ต้องมีตารางเวลากะงานอย่างน้อย 1 รายการในสาขา');
       return;
@@ -385,7 +425,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   };
 
   const handleSaveTemplateModal = () => {
-    if (!canEdit || !editingTemplate) return;
+    if (!canEditTemplates || !editingTemplate) return;
     const trimmedName = editingTemplate.name.trim() || 'กะงานมาตรฐาน';
     const computedWork =
       editingTemplate.scheduleType === 'flexible'
@@ -455,7 +495,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
     emp: BranchStaffMember,
     updater: (current: EmployeeShiftConfig, prevConfig: BranchGeofenceConfig) => EmployeeShiftConfig
   ) => {
-    if (!canEdit) return;
+    if (!canEditEmployees) return;
     setDraft((prev) => {
       const prevMap = { ...(prev.employeeShifts || {}) };
       const existingKey = Object.keys(prevMap).find(
@@ -554,7 +594,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   };
 
   const handleBulkAssignTemplate = () => {
-    if (!canEdit || !bulkTemplateId) return;
+    if (!canEditEmployees || !bulkTemplateId) return;
     const tpl = templates.find((t) => t.id === bulkTemplateId);
     if (!tpl) return;
     setDraft((prev) => {
@@ -593,7 +633,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   };
 
   const resetAllEmployeesToBranchDefault = () => {
-    if (!canEdit) return;
+    if (!canEditEmployees) return;
     setDraft((prev) => {
       const nextMap: Record<string, EmployeeShiftConfig> = {};
       combinedEmployees.forEach((emp) => {
@@ -621,7 +661,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   };
 
   const resetSingleEmployee = (emp: BranchStaffMember) => {
-    if (!canEdit) return;
+    if (!canEditEmployees) return;
     setDraft((prev) => {
       const prevMap = { ...(prev.employeeShifts || {}) };
       const existingKey = Object.keys(prevMap).find(
@@ -651,7 +691,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   };
 
   const removeManualEmployee = (emp: BranchStaffMember) => {
-    if (!canEdit || !emp.isManual) return;
+    if (!canEditEmployees || !emp.isManual) return;
     setDraft((prev) => {
       const prevMap = { ...(prev.employeeShifts || {}) };
       Object.keys(prevMap).forEach((k) => {
@@ -665,7 +705,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   };
 
   const handleAddManualEmployee = () => {
-    if (!canEdit) return;
+    if (!canEditEmployees) return;
     const trimmed = newStaffName.trim();
     if (!trimmed) return;
     const alreadyExists = combinedEmployees.some(
@@ -699,7 +739,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
 
   // ─── HOLIDAY OT OVERRIDE HANDLERS ───
   const handleAddHoliday = () => {
-    if (!canEdit || !newHolidayDate) return;
+    if (!canEditHolidays || !newHolidayDate) return;
     const exists = (draft.holidayOverrides || []).some((h) => h.date === newHolidayDate);
     if (exists) {
       setNotice(`วันที่ ${formatThaiNumericDate(newHolidayDate)} ถูกตั้งค่าไว้แล้ว`);
@@ -723,7 +763,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   };
 
   const handleRemoveHoliday = (id: string) => {
-    if (!canEdit) return;
+    if (!canEditHolidays) return;
     setDraft((prev) => ({
       ...prev,
       holidayOverrides: (prev.holidayOverrides || []).filter((h) => h.id !== id),
@@ -733,7 +773,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
 
   // ─── SAVE ALL SHIFT & OT CONFIG ───
   const handleSave = async () => {
-    if (!canEdit || !isDirty) return;
+    if (!canEditAnyShiftTab || !isDirty) return;
     await runSave(async () => {
       const cleanedMap: Record<string, EmployeeShiftConfig> = {};
       combinedEmployees.forEach((emp) => {
@@ -816,15 +856,25 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 <ArrowRight size={11} className="text-[#6B8F8E]" />
               </button>
             )}
-            {canEdit ? (
-              <SaveButton
-                isSaving={isSaving}
-                isDirty={isDirty}
-                justSaved={justSaved}
-                onClick={handleSave}
-                disabled={!isDirty}
-                label="บันทึกกะงาน & โอที"
-              />
+            {canEditAnyShiftTab ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {!((activeTab === 'templates' && canEditTemplates) ||
+                  (activeTab === 'employees' && canEditEmployees) ||
+                  (activeTab === 'holidays' && canEditHolidays)) && (
+                  <div className="h-[32px] px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[11px] font-semibold flex items-center gap-1.5">
+                    <Shield size={13} />
+                    <span>แท็บนี้ดูอย่างเดียว (Read-Only)</span>
+                  </div>
+                )}
+                <SaveButton
+                  isSaving={isSaving}
+                  isDirty={isDirty}
+                  justSaved={justSaved}
+                  onClick={handleSave}
+                  disabled={!isDirty}
+                  label="บันทึกกะงาน & โอที"
+                />
+              </div>
             ) : (
               <div className="h-[32px] px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[11px] font-semibold flex items-center gap-1.5">
                 <Shield size={13} />
@@ -836,42 +886,48 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
         toolbar={
           <div className="flex flex-wrap items-center justify-between gap-2 w-full">
             <div className="flex flex-wrap items-center gap-1 bg-[#F0F5F4] p-0.5 rounded-[9px] border border-[#D4E4E3]">
-              <button
-                type="button"
-                onClick={() => setActiveTab('templates')}
-                className={`h-[30px] px-3 rounded-[7px] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === 'templates'
-                    ? 'bg-[#5A8A88] text-white shadow-xs'
-                    : 'text-[#2D4A49] hover:bg-white'
-                }`}
-              >
-                <Clock size={13} />
-                <span>1. ตารางเวลากะงาน ({templates.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('employees')}
-                className={`h-[30px] px-3 rounded-[7px] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === 'employees'
-                    ? 'bg-[#5A8A88] text-white shadow-xs'
-                    : 'text-[#2D4A49] hover:bg-white'
-                }`}
-              >
-                <Users size={13} />
-                <span>2. ผูกกะงานพนักงาน ({combinedEmployees.length})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('holidays')}
-                className={`h-[30px] px-3 rounded-[7px] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === 'holidays'
-                    ? 'bg-[#5A8A88] text-white shadow-xs'
-                    : 'text-[#2D4A49] hover:bg-white'
-                }`}
-              >
-                <Sparkles size={13} />
-                <span>3. ชนิดโอที & วันหยุดพิเศษ</span>
-              </button>
+              {permTemplates !== 'hidden' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('templates')}
+                  className={`h-[30px] px-3 rounded-[7px] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    activeTab === 'templates'
+                      ? 'bg-[#5A8A88] text-white shadow-xs'
+                      : 'text-[#2D4A49] hover:bg-white'
+                  }`}
+                >
+                  <Clock size={13} />
+                  <span>1. ตารางเวลากะงาน ({templates.length})</span>
+                </button>
+              )}
+              {permEmployees !== 'hidden' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('employees')}
+                  className={`h-[30px] px-3 rounded-[7px] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    activeTab === 'employees'
+                      ? 'bg-[#5A8A88] text-white shadow-xs'
+                      : 'text-[#2D4A49] hover:bg-white'
+                  }`}
+                >
+                  <Users size={13} />
+                  <span>2. ผูกกะงานพนักงาน ({combinedEmployees.length})</span>
+                </button>
+              )}
+              {permHolidays !== 'hidden' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('holidays')}
+                  className={`h-[30px] px-3 rounded-[7px] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    activeTab === 'holidays'
+                      ? 'bg-[#5A8A88] text-white shadow-xs'
+                      : 'text-[#2D4A49] hover:bg-white'
+                  }`}
+                >
+                  <Sparkles size={13} />
+                  <span>3. ชนิดโอที & วันหยุดพิเศษ</span>
+                </button>
+              )}
             </div>
 
             <div className="text-[11px] text-[#6B8F8E] flex items-center gap-2">
@@ -906,7 +962,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* TAB 1: SHIFT TEMPLATES LIST (Screenshot 1, 2, 3) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      {activeTab === 'templates' && (
+      {activeTab === 'templates' && permTemplates !== 'hidden' && (
         <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-1 max-w-sm">
@@ -925,7 +981,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               </div>
             </div>
 
-            {canEdit && (
+            {canEditTemplates && (
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -1064,9 +1120,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               title="แก้ไขตารางเวลาและตั้งค่าโอที"
                             >
                               <Pencil size={11} className="text-[#5A8A88] shrink-0" />
-                              <span>{canEdit ? 'ตั้งค่า' : 'ดู'}</span>
+                              <span>{canEditTemplates ? 'ตั้งค่า' : 'ดู'}</span>
                             </button>
-                            {canEdit && (
+                            {canEditTemplates && (
                               <>
                                 <button
                                   type="button"
@@ -1102,7 +1158,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* TAB 2: FLEXIBLE EMPLOYEE SHIFT ASSIGNMENT */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      {activeTab === 'employees' && (
+      {activeTab === 'employees' && permEmployees !== 'hidden' && (
         <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
@@ -1133,7 +1189,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 />
               </div>
 
-              {canEdit && (
+              {canEditEmployees && (
                 <>
                   <div className="flex items-center gap-1 bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] p-0.5">
                     <select
@@ -1180,7 +1236,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             </div>
           </div>
 
-          {canEdit && showAddStaff && (
+          {canEditEmployees && showAddStaff && (
             <div className="flex flex-wrap items-end gap-2.5 p-3 rounded-xl bg-[#F8FCFC] border border-[#D4E4E3]">
               <div className="flex-1 min-w-[180px]">
                 <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
@@ -1234,19 +1290,19 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   <StandardTh className="min-w-[235px]">รายละเอียดกะ / เวลา</StandardTh>
                   <StandardTh className="w-[132px]">ชนิด OT</StandardTh>
                   <StandardTh align="center" className="w-[155px]">ยืนยันตัวตน (Selfie / เครื่อง)</StandardTh>
-                  {canEdit && <StandardTh align="right" className="w-[140px]">จัดการ</StandardTh>}
+                  {canEditEmployees && <StandardTh align="right" className="w-[140px]">จัดการ</StandardTh>}
                 </StandardHeaderRow>
               </StandardThead>
               <StandardTbody>
                 {loadingStaff ? (
                   <StandardTr>
-                    <StandardTd colSpan={canEdit ? 7 : 6} className="text-center py-6 text-[#6B8F8E]">
+                    <StandardTd colSpan={canEditEmployees ? 7 : 6} className="text-center py-6 text-[#6B8F8E]">
                       กำลังโหลดรายชื่อพนักงานในสาขา...
                     </StandardTd>
                   </StandardTr>
                 ) : filteredEmployees.length === 0 ? (
                   <StandardTableEmpty
-                    colSpan={canEdit ? 7 : 6}
+                    colSpan={canEditEmployees ? 7 : 6}
                     icon={<Users size={20} />}
                     title="ไม่พบรายชื่อพนักงาน"
                     description="ตรวจสอบคำค้นหา หรือกดปุ่มเพิ่มพนักงานเพื่อกำหนดกะงานรายบุคคล"
@@ -1289,7 +1345,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
 
                         <StandardTd>
                           <select
-                            disabled={!canEdit || isIgnored}
+                            disabled={!canEditEmployees || isIgnored}
                             value={mode}
                             onChange={(e) =>
                               handleEmployeeModeChange(
@@ -1319,7 +1375,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
 
                           {mode === 'template' && (
                             <select
-                              disabled={!canEdit || isIgnored}
+                              disabled={!canEditEmployees || isIgnored}
                               value={matchedTpl?.id || ''}
                               onChange={(e) => handleAssignEmployeeTemplate(emp, e.target.value)}
                               className={`${STANDARD_NATIVE_SELECT_CLASS} h-[30px] text-[11px] w-full max-w-[230px]`}
@@ -1357,7 +1413,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               <div className="flex items-center gap-1 whitespace-nowrap">
                                 <input
                                   type="time"
-                                  disabled={!canEdit || isIgnored}
+                                  disabled={!canEditEmployees || isIgnored}
                                   value={entry.shiftStartTime}
                                   onChange={(e) =>
                                     mutateEmployeeShift(emp, (cur) => ({
@@ -1371,7 +1427,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 <span className="text-[#6B8F8E] text-[11px]">–</span>
                                 <input
                                   type="time"
-                                  disabled={!canEdit || isIgnored}
+                                  disabled={!canEditEmployees || isIgnored}
                                   value={entry.shiftEndTime}
                                   onChange={(e) =>
                                     mutateEmployeeShift(emp, (cur) => ({
@@ -1390,7 +1446,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                     type="number"
                                     min={0}
                                     max={120}
-                                    disabled={!canEdit || isIgnored}
+                                    disabled={!canEditEmployees || isIgnored}
                                     value={entry.graceMinutes}
                                     onChange={(e) =>
                                       mutateEmployeeShift(emp, (cur) => ({
@@ -1410,7 +1466,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                     min={0}
                                     max={240}
                                     step={5}
-                                    disabled={!canEdit || isIgnored}
+                                    disabled={!canEditEmployees || isIgnored}
                                     value={entry.otStepMinutes}
                                     onChange={(e) =>
                                       mutateEmployeeShift(emp, (cur) => ({
@@ -1430,7 +1486,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
 
                         <StandardTd>
                           <select
-                            disabled={!canEdit || isIgnored}
+                            disabled={!canEditEmployees || isIgnored}
                             value={entry.otMultiplier ? String(entry.otMultiplier) : 'INHERIT'}
                             onChange={(e) => {
                               const val = e.target.value;
@@ -1474,7 +1530,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                     }
                                   />
                                   <select
-                                    disabled={!canEdit || isIgnored}
+                                    disabled={!canEditEmployees || isIgnored}
                                     value={selfieSelectVal}
                                     onChange={(e) => {
                                       const v = e.target.value;
@@ -1504,7 +1560,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 </div>
                                 <button
                                   type="button"
-                                  disabled={!canEdit || isIgnored}
+                                  disabled={!canEditEmployees || isIgnored}
                                   onClick={() =>
                                     mutateEmployeeShift(emp, (cur) => ({
                                       ...cur,
@@ -1532,7 +1588,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           })()}
                         </StandardTd>
 
-                        {canEdit && (
+                        {canEditEmployees && (
                           <StandardTd align="right" nowrap>
                             <div className="inline-flex items-center justify-end gap-1">
                               <button
@@ -1587,7 +1643,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* TAB 3: OT MULTIPLIERS & HOLIDAY OVERRIDES */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      {activeTab === 'holidays' && (
+      {activeTab === 'holidays' && permHolidays !== 'hidden' && (
         <div className="space-y-4">
           <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
             <div className="flex items-center justify-between border-b border-[#E8F3F2] pb-3">
@@ -1609,7 +1665,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 </label>
                 <input
                   type="time"
-                  disabled={!canEdit}
+                  disabled={!canEditHolidays}
                   value={draft.shiftStartTime}
                   onChange={(e) => updateBranchField('shiftStartTime', e.target.value)}
                   className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
@@ -1621,7 +1677,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 </label>
                 <input
                   type="time"
-                  disabled={!canEdit}
+                  disabled={!canEditHolidays}
                   value={draft.shiftEndTime}
                   onChange={(e) => updateBranchField('shiftEndTime', e.target.value)}
                   className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
@@ -1635,7 +1691,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   type="number"
                   min={0}
                   max={120}
-                  disabled={!canEdit}
+                  disabled={!canEditHolidays}
                   value={draft.graceMinutes}
                   onChange={(e) =>
                     updateBranchField('graceMinutes', Math.max(0, parseInt(e.target.value, 10) || 0))
@@ -1652,7 +1708,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   min={0}
                   max={240}
                   step={5}
-                  disabled={!canEdit}
+                  disabled={!canEditHolidays}
                   value={draft.otStepMinutes ?? 30}
                   onChange={(e) =>
                     updateBranchField('otStepMinutes', Math.max(0, parseInt(e.target.value, 10) || 0))
@@ -1665,7 +1721,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   ชนิด OT เริ่มต้นสาขา
                 </label>
                 <select
-                  disabled={!canEdit}
+                  disabled={!canEditHolidays}
                   value={String(draft.defaultOtMultiplier ?? 1.5)}
                   onChange={(e) =>
                     updateBranchField('defaultOtMultiplier', normalizeOtMultiplier(e.target.value))
@@ -1712,7 +1768,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               </p>
             </div>
 
-            {canEdit && (
+            {canEditHolidays && (
               <div className="flex flex-wrap items-end gap-2.5 p-3 rounded-xl bg-[#F8FCFC] border border-[#D4E4E3]">
                 <div>
                   <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
@@ -1771,13 +1827,13 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     <StandardTh>วันที่</StandardTh>
                     <StandardTh>ชื่อวันหยุด / รายละเอียด</StandardTh>
                     <StandardTh align="center">ชนิด OT</StandardTh>
-                    {canEdit && <StandardTh align="right">ลบ</StandardTh>}
+                    {canEditHolidays && <StandardTh align="right">ลบ</StandardTh>}
                   </StandardHeaderRow>
                 </StandardThead>
                 <StandardTbody>
                   {(draft.holidayOverrides || []).length === 0 ? (
                     <StandardTableEmpty
-                      colSpan={canEdit ? 4 : 3}
+                      colSpan={canEditHolidays ? 4 : 3}
                       icon={<CalendarDays size={20} />}
                       title="ยังไม่มีรายการวันหยุดพิเศษ"
                       description="สามารถเพิ่มวันที่ต้องการคิด OT เป็น 2 เท่า หรือ 3 เท่า ได้ที่นี่"
@@ -1802,7 +1858,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             {getOtTypeLabel(hol.otMultiplier)}
                           </span>
                         </StandardTd>
-                        {canEdit && (
+                        {canEditHolidays && (
                           <StandardTd align="right" nowrap>
                             <button
                               type="button"
@@ -1889,7 +1945,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                       </label>
                       <input
                         type="text"
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.name}
                         onChange={(e) =>
                           setEditingTemplate((prev) => (prev ? { ...prev, name: e.target.value } : prev))
@@ -1903,7 +1959,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         รูปแบบตารางเวลา
                       </label>
                       <select
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.scheduleType}
                         onChange={(e) => {
                           const st = e.target.value as ShiftScheduleType;
@@ -1933,7 +1989,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                       </label>
                       <input
                         type="time"
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.checkInTime}
                         onChange={(e) =>
                           setEditingTemplate((prev) => {
@@ -1958,7 +2014,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                       </label>
                       <input
                         type="time"
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.checkOutTime}
                         onChange={(e) =>
                           setEditingTemplate((prev) => {
@@ -1985,7 +2041,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         type="number"
                         min={0}
                         max={240}
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.breakMinutes}
                         onChange={(e) =>
                           setEditingTemplate((prev) => {
@@ -2012,7 +2068,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         type="number"
                         min={0}
                         max={1440}
-                        disabled={!canEdit || editingTemplate.scheduleType !== 'flexible'}
+                        disabled={!canEditTemplates || editingTemplate.scheduleType !== 'flexible'}
                         value={
                           editingTemplate.scheduleType === 'flexible'
                             ? editingTemplate.workMinutes
@@ -2044,7 +2100,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         type="number"
                         min={0}
                         max={480}
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.checkInBeforeMinutes}
                         onChange={(e) =>
                           setEditingTemplate((prev) =>
@@ -2067,7 +2123,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         type="number"
                         min={0}
                         max={480}
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.checkInAfterMinutes}
                         onChange={(e) =>
                           setEditingTemplate((prev) =>
@@ -2090,7 +2146,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         type="number"
                         min={0}
                         max={480}
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.checkOutBeforeMinutes}
                         onChange={(e) =>
                           setEditingTemplate((prev) =>
@@ -2113,7 +2169,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         type="number"
                         min={0}
                         max={720}
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.checkOutAfterMinutes}
                         onChange={(e) =>
                           setEditingTemplate((prev) =>
@@ -2142,7 +2198,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     </div>
                     <input
                       type="checkbox"
-                      disabled={!canEdit}
+                      disabled={!canEditTemplates}
                       checked={editingTemplate.isOvertimeSchedule}
                       onChange={(e) =>
                         setEditingTemplate((prev) =>
@@ -2179,7 +2235,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           <button
                             key={opt.value}
                             type="button"
-                            disabled={!canEdit}
+                            disabled={!canEditTemplates}
                             onClick={() =>
                               setEditingTemplate((prev) =>
                                 prev ? { ...prev, otMultiplier: opt.value } : prev
@@ -2209,7 +2265,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           * เข้าเร็วกว่ากำหนด
                         </label>
                         <select
-                          disabled={!canEdit}
+                          disabled={!canEditTemplates}
                           value={editingTemplate.earlyInRule}
                           onChange={(e) =>
                             setEditingTemplate((prev) =>
@@ -2230,7 +2286,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           type="number"
                           min={0}
                           max={240}
-                          disabled={!canEdit || editingTemplate.earlyInRule === 'ignore'}
+                          disabled={!canEditTemplates || editingTemplate.earlyInRule === 'ignore'}
                           value={editingTemplate.earlyInThresholdMinutes}
                           onChange={(e) =>
                             setEditingTemplate((prev) =>
@@ -2253,7 +2309,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           type="number"
                           min={0}
                           max={240}
-                          disabled={!canEdit || editingTemplate.earlyInRule === 'ignore'}
+                          disabled={!canEditTemplates || editingTemplate.earlyInRule === 'ignore'}
                           value={editingTemplate.earlyInMinOtMinutes}
                           onChange={(e) =>
                             setEditingTemplate((prev) =>
@@ -2279,7 +2335,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           * ออกช้ากว่ากำหนด
                         </label>
                         <select
-                          disabled={!canEdit}
+                          disabled={!canEditTemplates}
                           value={editingTemplate.lateOutRule}
                           onChange={(e) =>
                             setEditingTemplate((prev) =>
@@ -2300,7 +2356,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           type="number"
                           min={0}
                           max={240}
-                          disabled={!canEdit || editingTemplate.lateOutRule === 'ignore'}
+                          disabled={!canEditTemplates || editingTemplate.lateOutRule === 'ignore'}
                           value={editingTemplate.lateOutThresholdMinutes}
                           onChange={(e) =>
                             setEditingTemplate((prev) =>
@@ -2323,7 +2379,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           type="number"
                           min={0}
                           max={240}
-                          disabled={!canEdit || editingTemplate.lateOutRule === 'ignore'}
+                          disabled={!canEditTemplates || editingTemplate.lateOutRule === 'ignore'}
                           value={editingTemplate.lateOutMinOtMinutes}
                           onChange={(e) =>
                             setEditingTemplate((prev) =>
@@ -2348,7 +2404,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         วิธีคำนวณเวลาล่วงเวลา
                       </label>
                       <select
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.otCalculationMode}
                         onChange={(e) =>
                           setEditingTemplate((prev) =>
@@ -2375,7 +2431,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         min={0}
                         max={240}
                         step={5}
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.otStepMinutes}
                         onChange={(e) =>
                           setEditingTemplate((prev) =>
@@ -2428,7 +2484,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         type="number"
                         min={0}
                         max={120}
-                        disabled={!canEdit}
+                        disabled={!canEditTemplates}
                         value={editingTemplate.graceMinutes}
                         onChange={(e) =>
                           setEditingTemplate((prev) =>
@@ -2453,7 +2509,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             <button
                               key={clr}
                               type="button"
-                              disabled={!canEdit}
+                              disabled={!canEditTemplates}
                               onClick={() =>
                                 setEditingTemplate((prev) => (prev ? { ...prev, color: clr } : prev))
                               }
@@ -2482,7 +2538,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               >
                 ปิด
               </button>
-              {canEdit && (
+              {canEditTemplates && (
                 <button
                   type="button"
                   onClick={handleSaveTemplateModal}
@@ -2549,7 +2605,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               </div>
 
               <div className="p-5 overflow-y-auto space-y-3">
-                {canEdit && (
+                {canEditEmployees && (
                   <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[#E8F3F2]">
                     <span className="text-[11px] font-semibold text-[#6B8F8E]">ตั้งค่าด่วน:</span>
                     <button
@@ -2581,7 +2637,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           วัน{day.label}
                         </span>
                         <select
-                          disabled={!canEdit}
+                          disabled={!canEditEmployees}
                           value={currentVal}
                           onChange={(e) => {
                             const val = e.target.value;
@@ -2614,7 +2670,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     ชนิด OT หากมาทำงานในวันหยุด (OFF):
                   </span>
                   <select
-                    disabled={!canEdit}
+                    disabled={!canEditEmployees}
                     value={String(empEntry.dayOffOtMultiplier ?? 2)}
                     onChange={(e) =>
                       mutateEmployeeShift(weeklyModalEmp, (cur) => ({
