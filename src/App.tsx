@@ -2607,22 +2607,44 @@ export default function App() {
       scan: PagePermission;
       history: PagePermission;
       corrections: PagePermission;
+      correctionsRequests: PagePermission;
+      correctionsDevices: PagePermission;
+      correctionsAudit: PagePermission;
       shifts: PagePermission;
+      shiftsTemplates: PagePermission;
+      shiftsEmployees: PagePermission;
+      shiftsHolidays: PagePermission;
       settings: PagePermission;
     } = {
       dashboard: getPermissionLevel(user, 'hellocrenn_dashboard', roleTemplates),
       scan: getPermissionLevel(user, 'hellocrenn_scan', roleTemplates),
       history: getPermissionLevel(user, 'hellocrenn_history', roleTemplates),
       corrections: getPermissionLevel(user, 'hellocrenn_corrections', roleTemplates),
+      correctionsRequests: getPermissionLevel(user, 'hellocrenn_corrections_requests', roleTemplates),
+      correctionsDevices: getPermissionLevel(user, 'hellocrenn_corrections_devices', roleTemplates),
+      correctionsAudit: getPermissionLevel(user, 'hellocrenn_corrections_audit', roleTemplates),
       shifts: getPermissionLevel(user, 'hellocrenn_shifts', roleTemplates),
+      shiftsTemplates: getPermissionLevel(user, 'hellocrenn_shifts_templates', roleTemplates),
+      shiftsEmployees: getPermissionLevel(user, 'hellocrenn_shifts_employees', roleTemplates),
+      shiftsHolidays: getPermissionLevel(user, 'hellocrenn_shifts_holidays', roleTemplates),
       settings: getPermissionLevel(user, 'hellocrenn_settings', roleTemplates),
     };
+    const hasCorrectionsTab =
+      helloCrennTabPerms.corrections !== 'hidden' &&
+      (helloCrennTabPerms.correctionsRequests !== 'hidden' ||
+        helloCrennTabPerms.correctionsDevices !== 'hidden' ||
+        helloCrennTabPerms.correctionsAudit !== 'hidden');
+    const hasShiftsTab =
+      helloCrennTabPerms.shifts !== 'hidden' &&
+      (helloCrennTabPerms.shiftsTemplates !== 'hidden' ||
+        helloCrennTabPerms.shiftsEmployees !== 'hidden' ||
+        helloCrennTabPerms.shiftsHolidays !== 'hidden');
     const hasAnyHelloCrennTab =
       helloCrennTabPerms.dashboard !== 'hidden' ||
       helloCrennTabPerms.scan !== 'hidden' ||
       helloCrennTabPerms.history !== 'hidden' ||
-      helloCrennTabPerms.corrections !== 'hidden' ||
-      helloCrennTabPerms.shifts !== 'hidden' ||
+      hasCorrectionsTab ||
+      hasShiftsTab ||
       helloCrennTabPerms.settings !== 'hidden';
 
     if (!canViewPage(user, 'hellocrenn', roleTemplates) || !hasAnyHelloCrennTab) {
@@ -2821,11 +2843,15 @@ export default function App() {
             />
           )
         ) : activeTab === 'bakeryPlan' ? (
-          !canViewPage(user, 'bakeryPlan', roleTemplates) ? (
+          !canAccessTab(user, 'bakeryPlan', roleTemplates) ? (
             <AccessDeniedPage onNavigate={handleTabNavigate} fallbackRoute={fallbackRoute} pageName="แผนงาน Bakery" />
           ) : (
             <BakeryPlan 
-              isReadOnly={isReadOnlyPage(user, 'bakeryPlan', roleTemplates)} branch={user?.branch} 
+              isReadOnly={isReadOnlyPage(user, 'bakeryPlan', roleTemplates)} branch={user?.branch}
+              subTabPermissions={{
+                production: getPermissionLevel(user, 'bakeryPlan_production', roleTemplates),
+                sales: getPermissionLevel(user, 'bakeryPlan_sales', roleTemplates),
+              }}
               onSave={(weekLabel) => addLog('บันทึกแผนงาน Bakery', 'บันทึกแผนงาน Bakery สัปดาห์ที่ ' + weekLabel)}
             />
           )
