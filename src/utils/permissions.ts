@@ -19,6 +19,8 @@ export type PagePermKey =
   | 'kitchen_waste'
   | 'kitchen_checkin'
   | 'bakeryPlan'
+  | 'bakeryPlan_production'
+  | 'bakeryPlan_sales'
   | 'purchasing'
   | 'orderedItems'
   | 'rndReport'
@@ -38,9 +40,24 @@ export type PagePermKey =
   | 'hellocrenn_scan'
   | 'hellocrenn_history'
   | 'hellocrenn_corrections'
+  | 'hellocrenn_corrections_requests'
+  | 'hellocrenn_corrections_devices'
+  | 'hellocrenn_corrections_audit'
   | 'hellocrenn_shifts'
+  | 'hellocrenn_shifts_templates'
+  | 'hellocrenn_shifts_employees'
+  | 'hellocrenn_shifts_holidays'
   | 'hellocrenn_settings'
   | 'leaveportal';
+
+export const resolveChildPermission = (
+  parent: PagePermission,
+  child: PagePermission
+): PagePermission => {
+  if (parent === 'hidden' || child === 'hidden') return 'hidden';
+  if (parent === 'read' || child === 'read') return 'read';
+  return 'edit';
+};
 
 export interface UserPermissions {
   // General
@@ -66,6 +83,8 @@ export interface UserPermissions {
   kitchen_waste: PagePermission;
   kitchen_checkin: PagePermission;
   bakeryPlan: PagePermission;
+  bakeryPlan_production: PagePermission;
+  bakeryPlan_sales: PagePermission;
 
   // รายงานรวม
   purchasing: PagePermission;
@@ -94,7 +113,13 @@ export interface UserPermissions {
   hellocrenn_scan: PagePermission;
   hellocrenn_history: PagePermission;
   hellocrenn_corrections: PagePermission;
+  hellocrenn_corrections_requests: PagePermission;
+  hellocrenn_corrections_devices: PagePermission;
+  hellocrenn_corrections_audit: PagePermission;
   hellocrenn_shifts: PagePermission;
+  hellocrenn_shifts_templates: PagePermission;
+  hellocrenn_shifts_employees: PagePermission;
+  hellocrenn_shifts_holidays: PagePermission;
   hellocrenn_settings: PagePermission;
   leaveportal: PagePermission;
 
@@ -125,6 +150,8 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       kitchen_waste: 'edit',
       kitchen_checkin: 'edit',
       bakeryPlan: 'edit',
+      bakeryPlan_production: 'edit',
+      bakeryPlan_sales: 'edit',
       purchasing: 'edit',
       orderedItems: 'edit',
       rndReport: 'edit',
@@ -145,7 +172,13 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_scan: 'edit',
       hellocrenn_history: 'edit',
       hellocrenn_corrections: 'edit',
+      hellocrenn_corrections_requests: 'edit',
+      hellocrenn_corrections_devices: 'edit',
+      hellocrenn_corrections_audit: 'edit',
       hellocrenn_shifts: 'edit',
+      hellocrenn_shifts_templates: 'edit',
+      hellocrenn_shifts_employees: 'edit',
+      hellocrenn_shifts_holidays: 'edit',
       hellocrenn_settings: 'edit',
       leaveportal: 'edit',
     };
@@ -170,6 +203,8 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       kitchen_waste: 'edit',
       kitchen_checkin: 'edit',
       bakeryPlan: 'edit',
+      bakeryPlan_production: 'edit',
+      bakeryPlan_sales: 'edit',
       purchasing: 'edit',
       orderedItems: 'edit',
       rndReport: 'edit',
@@ -190,7 +225,13 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_scan: 'edit',
       hellocrenn_history: 'edit',
       hellocrenn_corrections: 'edit',
+      hellocrenn_corrections_requests: 'edit',
+      hellocrenn_corrections_devices: 'edit',
+      hellocrenn_corrections_audit: 'edit',
       hellocrenn_shifts: 'edit',
+      hellocrenn_shifts_templates: 'edit',
+      hellocrenn_shifts_employees: 'edit',
+      hellocrenn_shifts_holidays: 'edit',
       hellocrenn_settings: 'edit',
       leaveportal: 'edit',
     };
@@ -215,6 +256,8 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       kitchen_waste: 'edit',
       kitchen_checkin: 'edit',
       bakeryPlan: 'edit',
+      bakeryPlan_production: 'edit',
+      bakeryPlan_sales: 'edit',
       purchasing: 'read',
       orderedItems: 'read',
       rndReport: 'edit',
@@ -235,7 +278,13 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_scan: 'edit',
       hellocrenn_history: 'read',
       hellocrenn_corrections: 'edit',
+      hellocrenn_corrections_requests: 'edit',
+      hellocrenn_corrections_devices: 'edit',
+      hellocrenn_corrections_audit: 'read',
       hellocrenn_shifts: 'hidden',
+      hellocrenn_shifts_templates: 'hidden',
+      hellocrenn_shifts_employees: 'hidden',
+      hellocrenn_shifts_holidays: 'hidden',
       hellocrenn_settings: 'hidden',
       leaveportal: 'edit',
     };
@@ -260,6 +309,8 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       kitchen_waste: 'hidden',
       kitchen_checkin: 'hidden',
       bakeryPlan: 'hidden',
+      bakeryPlan_production: 'hidden',
+      bakeryPlan_sales: 'hidden',
       purchasing: 'read',
       orderedItems: 'read',
       rndReport: 'read',
@@ -280,7 +331,13 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_scan: 'edit',
       hellocrenn_history: 'read',
       hellocrenn_corrections: 'edit',
+      hellocrenn_corrections_requests: 'edit',
+      hellocrenn_corrections_devices: 'edit',
+      hellocrenn_corrections_audit: 'read',
       hellocrenn_shifts: 'hidden',
+      hellocrenn_shifts_templates: 'hidden',
+      hellocrenn_shifts_employees: 'hidden',
+      hellocrenn_shifts_holidays: 'hidden',
       hellocrenn_settings: 'hidden',
       leaveportal: 'edit',
     };
@@ -305,6 +362,8 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
     kitchen_waste: 'read',
     kitchen_checkin: 'read',
     bakeryPlan: 'read',
+    bakeryPlan_production: 'read',
+    bakeryPlan_sales: 'read',
     purchasing: 'hidden',
     orderedItems: 'hidden',
     rndReport: 'hidden',
@@ -325,7 +384,13 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
     hellocrenn_scan: 'edit',
     hellocrenn_history: 'read',
     hellocrenn_corrections: 'edit',
+    hellocrenn_corrections_requests: 'edit',
+    hellocrenn_corrections_devices: 'edit',
+    hellocrenn_corrections_audit: 'read',
     hellocrenn_shifts: 'hidden',
+    hellocrenn_shifts_templates: 'hidden',
+    hellocrenn_shifts_employees: 'hidden',
+    hellocrenn_shifts_holidays: 'hidden',
     hellocrenn_settings: 'hidden',
     leaveportal: 'edit',
   };
@@ -371,6 +436,18 @@ export const normalizePermissions = (
         kitchen_waste: toLevel(customDefaults.kitchen_waste, baseDefaults.kitchen_waste),
         kitchen_checkin: toLevel(customDefaults.kitchen_checkin, baseDefaults.kitchen_checkin),
         bakeryPlan: toLevel(customDefaults.bakeryPlan, baseDefaults.bakeryPlan),
+        bakeryPlan_production: toLevel(
+          customDefaults.bakeryPlan_production !== undefined
+            ? customDefaults.bakeryPlan_production
+            : customDefaults.bakeryPlan,
+          baseDefaults.bakeryPlan_production
+        ),
+        bakeryPlan_sales: toLevel(
+          customDefaults.bakeryPlan_sales !== undefined
+            ? customDefaults.bakeryPlan_sales
+            : customDefaults.bakeryPlan,
+          baseDefaults.bakeryPlan_sales
+        ),
         purchasing: toLevel(customDefaults.purchasing, baseDefaults.purchasing),
         orderedItems: toLevel(
           customDefaults.orderedItems !== undefined ? customDefaults.orderedItems : customDefaults.purchasing,
@@ -437,6 +514,40 @@ export const normalizePermissions = (
                   : undefined,
           baseDefaults.hellocrenn_corrections
         ),
+        hellocrenn_corrections_requests: toLevel(
+          customDefaults.hellocrenn_corrections_requests !== undefined
+            ? customDefaults.hellocrenn_corrections_requests
+            : customDefaults.hellocrenn_corrections !== undefined
+              ? customDefaults.hellocrenn_corrections
+              : customDefaults.hellocrenn === 'hidden'
+                ? 'hidden'
+                : customDefaults.hellocrenn === 'read'
+                  ? 'read'
+                  : undefined,
+          baseDefaults.hellocrenn_corrections_requests
+        ),
+        hellocrenn_corrections_devices: toLevel(
+          customDefaults.hellocrenn_corrections_devices !== undefined
+            ? customDefaults.hellocrenn_corrections_devices
+            : customDefaults.hellocrenn_corrections !== undefined
+              ? customDefaults.hellocrenn_corrections
+              : customDefaults.hellocrenn === 'hidden'
+                ? 'hidden'
+                : customDefaults.hellocrenn === 'read'
+                  ? 'read'
+                  : undefined,
+          baseDefaults.hellocrenn_corrections_devices
+        ),
+        hellocrenn_corrections_audit: toLevel(
+          customDefaults.hellocrenn_corrections_audit !== undefined
+            ? customDefaults.hellocrenn_corrections_audit
+            : customDefaults.hellocrenn_corrections === 'hidden' || customDefaults.hellocrenn === 'hidden'
+              ? 'hidden'
+              : customDefaults.hellocrenn_corrections === 'read' || customDefaults.hellocrenn === 'read'
+                ? 'read'
+                : undefined,
+          baseDefaults.hellocrenn_corrections_audit
+        ),
         hellocrenn_shifts: toLevel(
           customDefaults.hellocrenn_shifts !== undefined
             ? customDefaults.hellocrenn_shifts
@@ -446,6 +557,42 @@ export const normalizePermissions = (
                 ? customDefaults.hellocrenn_settings
                 : undefined,
           baseDefaults.hellocrenn_shifts
+        ),
+        hellocrenn_shifts_templates: toLevel(
+          customDefaults.hellocrenn_shifts_templates !== undefined
+            ? customDefaults.hellocrenn_shifts_templates
+            : customDefaults.hellocrenn_shifts !== undefined
+              ? customDefaults.hellocrenn_shifts
+              : customDefaults.hellocrenn === 'hidden'
+                ? 'hidden'
+                : customDefaults.hellocrenn_settings !== undefined
+                  ? customDefaults.hellocrenn_settings
+                  : undefined,
+          baseDefaults.hellocrenn_shifts_templates
+        ),
+        hellocrenn_shifts_employees: toLevel(
+          customDefaults.hellocrenn_shifts_employees !== undefined
+            ? customDefaults.hellocrenn_shifts_employees
+            : customDefaults.hellocrenn_shifts !== undefined
+              ? customDefaults.hellocrenn_shifts
+              : customDefaults.hellocrenn === 'hidden'
+                ? 'hidden'
+                : customDefaults.hellocrenn_settings !== undefined
+                  ? customDefaults.hellocrenn_settings
+                  : undefined,
+          baseDefaults.hellocrenn_shifts_employees
+        ),
+        hellocrenn_shifts_holidays: toLevel(
+          customDefaults.hellocrenn_shifts_holidays !== undefined
+            ? customDefaults.hellocrenn_shifts_holidays
+            : customDefaults.hellocrenn_shifts !== undefined
+              ? customDefaults.hellocrenn_shifts
+              : customDefaults.hellocrenn === 'hidden'
+                ? 'hidden'
+                : customDefaults.hellocrenn_settings !== undefined
+                  ? customDefaults.hellocrenn_settings
+                  : undefined,
+          baseDefaults.hellocrenn_shifts_holidays
         ),
         hellocrenn_settings: toLevel(
           customDefaults.hellocrenn_settings !== undefined
@@ -545,6 +692,18 @@ export const normalizePermissions = (
       defaults.kitchen_checkin
     ),
     bakeryPlan: toLevel(parsed.bakeryPlan, defaults.bakeryPlan),
+    bakeryPlan_production: toLevel(
+      parsed.bakeryPlan_production !== undefined
+        ? parsed.bakeryPlan_production
+        : parsed.bakeryPlan,
+      defaults.bakeryPlan_production
+    ),
+    bakeryPlan_sales: toLevel(
+      parsed.bakeryPlan_sales !== undefined
+        ? parsed.bakeryPlan_sales
+        : parsed.bakeryPlan,
+      defaults.bakeryPlan_sales
+    ),
 
     purchasing: toLevel(
       parsed.purchasing !== undefined ? parsed.purchasing : parsed.purchasingReport,
@@ -661,6 +820,44 @@ export const normalizePermissions = (
               : undefined,
       defaults.hellocrenn_corrections || 'edit'
     ),
+    hellocrenn_corrections_requests: toLevel(
+      parsed.hellocrenn_corrections_requests !== undefined
+        ? parsed.hellocrenn_corrections_requests
+        : parsed.hellocrenn_corrections !== undefined
+          ? parsed.hellocrenn_corrections
+          : parsed.hellocrenn === 'hidden' || parsed.helloCrenn === 'hidden'
+            ? 'hidden'
+            : parsed.hellocrenn === 'read' || parsed.helloCrenn === 'read'
+              ? 'read'
+              : undefined,
+      defaults.hellocrenn_corrections_requests || 'edit'
+    ),
+    hellocrenn_corrections_devices: toLevel(
+      parsed.hellocrenn_corrections_devices !== undefined
+        ? parsed.hellocrenn_corrections_devices
+        : parsed.hellocrenn_corrections !== undefined
+          ? parsed.hellocrenn_corrections
+          : parsed.hellocrenn === 'hidden' || parsed.helloCrenn === 'hidden'
+            ? 'hidden'
+            : parsed.hellocrenn === 'read' || parsed.helloCrenn === 'read'
+              ? 'read'
+              : undefined,
+      defaults.hellocrenn_corrections_devices || 'edit'
+    ),
+    hellocrenn_corrections_audit: toLevel(
+      parsed.hellocrenn_corrections_audit !== undefined
+        ? parsed.hellocrenn_corrections_audit
+        : parsed.hellocrenn_corrections === 'hidden' ||
+            parsed.hellocrenn === 'hidden' ||
+            parsed.helloCrenn === 'hidden'
+          ? 'hidden'
+          : parsed.hellocrenn_corrections === 'read' ||
+              parsed.hellocrenn === 'read' ||
+              parsed.helloCrenn === 'read'
+            ? 'read'
+            : undefined,
+      defaults.hellocrenn_corrections_audit || 'read'
+    ),
     hellocrenn_shifts: toLevel(
       parsed.hellocrenn_shifts !== undefined
         ? parsed.hellocrenn_shifts
@@ -670,6 +867,42 @@ export const normalizePermissions = (
             ? parsed.hellocrenn_settings
             : undefined,
       defaults.hellocrenn_shifts || 'hidden'
+    ),
+    hellocrenn_shifts_templates: toLevel(
+      parsed.hellocrenn_shifts_templates !== undefined
+        ? parsed.hellocrenn_shifts_templates
+        : parsed.hellocrenn_shifts !== undefined
+          ? parsed.hellocrenn_shifts
+          : parsed.hellocrenn === 'hidden' || parsed.helloCrenn === 'hidden'
+            ? 'hidden'
+            : parsed.hellocrenn_settings !== undefined
+              ? parsed.hellocrenn_settings
+              : undefined,
+      defaults.hellocrenn_shifts_templates || 'hidden'
+    ),
+    hellocrenn_shifts_employees: toLevel(
+      parsed.hellocrenn_shifts_employees !== undefined
+        ? parsed.hellocrenn_shifts_employees
+        : parsed.hellocrenn_shifts !== undefined
+          ? parsed.hellocrenn_shifts
+          : parsed.hellocrenn === 'hidden' || parsed.helloCrenn === 'hidden'
+            ? 'hidden'
+            : parsed.hellocrenn_settings !== undefined
+              ? parsed.hellocrenn_settings
+              : undefined,
+      defaults.hellocrenn_shifts_employees || 'hidden'
+    ),
+    hellocrenn_shifts_holidays: toLevel(
+      parsed.hellocrenn_shifts_holidays !== undefined
+        ? parsed.hellocrenn_shifts_holidays
+        : parsed.hellocrenn_shifts !== undefined
+          ? parsed.hellocrenn_shifts
+          : parsed.hellocrenn === 'hidden' || parsed.helloCrenn === 'hidden'
+            ? 'hidden'
+            : parsed.hellocrenn_settings !== undefined
+              ? parsed.hellocrenn_settings
+              : undefined,
+      defaults.hellocrenn_shifts_holidays || 'hidden'
     ),
     hellocrenn_settings: toLevel(
       parsed.hellocrenn_settings !== undefined
@@ -715,6 +948,8 @@ export const buildSavePermissions = (perms: UserPermissions) => {
     kitchen_waste: perms.kitchen_waste,
     kitchen_checkin: perms.kitchen_checkin,
     bakeryPlan: perms.bakeryPlan,
+    bakeryPlan_production: perms.bakeryPlan_production ?? perms.bakeryPlan ?? 'read',
+    bakeryPlan_sales: perms.bakeryPlan_sales ?? perms.bakeryPlan ?? 'read',
     purchasing: perms.purchasing,
     orderedItems: perms.orderedItems ?? perms.purchasing,
     rndReport: perms.rndReport,
@@ -735,7 +970,18 @@ export const buildSavePermissions = (perms: UserPermissions) => {
     hellocrenn_scan: perms.hellocrenn_scan ?? perms.hellocrenn ?? 'edit',
     hellocrenn_history: perms.hellocrenn_history ?? 'read',
     hellocrenn_corrections: perms.hellocrenn_corrections ?? 'edit',
+    hellocrenn_corrections_requests:
+      perms.hellocrenn_corrections_requests ?? perms.hellocrenn_corrections ?? 'edit',
+    hellocrenn_corrections_devices:
+      perms.hellocrenn_corrections_devices ?? perms.hellocrenn_corrections ?? 'edit',
+    hellocrenn_corrections_audit: perms.hellocrenn_corrections_audit ?? 'read',
     hellocrenn_shifts: perms.hellocrenn_shifts ?? perms.hellocrenn_settings ?? 'hidden',
+    hellocrenn_shifts_templates:
+      perms.hellocrenn_shifts_templates ?? perms.hellocrenn_shifts ?? perms.hellocrenn_settings ?? 'hidden',
+    hellocrenn_shifts_employees:
+      perms.hellocrenn_shifts_employees ?? perms.hellocrenn_shifts ?? perms.hellocrenn_settings ?? 'hidden',
+    hellocrenn_shifts_holidays:
+      perms.hellocrenn_shifts_holidays ?? perms.hellocrenn_shifts ?? perms.hellocrenn_settings ?? 'hidden',
     hellocrenn_settings: perms.hellocrenn_settings ?? 'hidden',
     leaveportal: perms.leaveportal || 'edit',
 
@@ -938,6 +1184,8 @@ export const TAB_TO_PERMISSION: Record<string, PagePermKey> = {
   bakeryWasteLog: 'kitchen_waste',
   bakeryChecklist: 'kitchen_checkin',
   bakeryPlan: 'bakeryPlan',
+  bakeryPlan_production: 'bakeryPlan_production',
+  bakeryPlan_sales: 'bakeryPlan_sales',
   barPurchasing: 'purchasing',
   orderedItems: 'orderedItems',
   rndReport: 'rndReport',
@@ -957,7 +1205,13 @@ export const TAB_TO_PERMISSION: Record<string, PagePermKey> = {
   hellocrenn_scan: 'hellocrenn_scan',
   hellocrenn_history: 'hellocrenn_history',
   hellocrenn_corrections: 'hellocrenn_corrections',
+  hellocrenn_corrections_requests: 'hellocrenn_corrections_requests',
+  hellocrenn_corrections_devices: 'hellocrenn_corrections_devices',
+  hellocrenn_corrections_audit: 'hellocrenn_corrections_audit',
   hellocrenn_shifts: 'hellocrenn_shifts',
+  hellocrenn_shifts_templates: 'hellocrenn_shifts_templates',
+  hellocrenn_shifts_employees: 'hellocrenn_shifts_employees',
+  hellocrenn_shifts_holidays: 'hellocrenn_shifts_holidays',
   hellocrenn_settings: 'hellocrenn_settings',
   leaveportal: 'leaveportal',
 };
@@ -972,6 +1226,13 @@ export const canAccessTab = (
     return (
       canEditPage(user, 'personnelLeave', roleTemplates) ||
       canEditPage(user, 'leaveDashboard', roleTemplates)
+    );
+  }
+  if (tab === 'bakeryPlan') {
+    return (
+      canViewPage(user, 'bakeryPlan', roleTemplates) &&
+      (canViewPage(user, 'bakeryPlan_production', roleTemplates) ||
+        canViewPage(user, 'bakeryPlan_sales', roleTemplates))
     );
   }
   const permKey = TAB_TO_PERMISSION[tab];
