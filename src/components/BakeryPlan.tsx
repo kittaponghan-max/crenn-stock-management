@@ -27,6 +27,7 @@ import { supabase } from '../lib/supabase';
 import { sendLineNotification } from '../lib/lineNotify';
 import { sendDiscordNotification } from '../lib/discordNotify';
 import { SaveButton, useSaveState, useUnsavedChangesGuard } from './ui/SaveButton';
+import { PagePermission, resolveChildPermission } from '../utils/permissions';
 
 type DropdownOptionKey =
   | 'mixingUnits'
@@ -491,6 +492,10 @@ const CreatableSelectCell: React.FC<CreatableSelectCellProps> = ({
 interface BakeryPlanProps { 
   branch?: string;
   isReadOnly?: boolean;
+  subTabPermissions?: {
+    production: PagePermission;
+    sales: PagePermission;
+  };
   historyData?: any;
   historyWeek?: Date;
   onSave?: (weekLabel: string) => void;
@@ -506,7 +511,17 @@ const DAYS = [
   { key: 'sun', label: 'อาทิตย์' }
 ];
 
-export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSave, branch }: BakeryPlanProps) {
+export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData, historyWeek, onSave, branch }: BakeryPlanProps) {
+  const basePerm: PagePermission = isReadOnly ? 'read' : 'edit';
+  const permProduction = resolveChildPermission(
+    basePerm,
+    subTabPermissions?.production ?? basePerm
+  );
+  const permSales = resolveChildPermission(
+    basePerm,
+    subTabPermissions?.sales ?? basePerm
+  );
+
   const [data, setData] = useState(() => {
     if (historyData) return historyData;
     const saved = localStorage.getItem('bakeryPlanData');
@@ -515,7 +530,18 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
     }
     return BAKERY_PLAN_INITIAL_DATA;
   });
-  const [activeTab, setActiveTab] = useState<'production' | 'sales'>('production');
+  const [activeTab, setActiveTab] = useState<'production' | 'sales'>(() =>
+    permProduction !== 'hidden' ? 'production' : 'sales'
+  );
+  useEffect(() => {
+    if (activeTab === 'production' && permProduction === 'hidden' && permSales !== 'hidden') {
+      setActiveTab('sales');
+    } else if (activeTab === 'sales' && permSales === 'hidden' && permProduction !== 'hidden') {
+      setActiveTab('production');
+    }
+  }, [activeTab, permProduction, permSales]);
+  const effectiveReadOnly =
+    isReadOnly || (activeTab === 'production' ? permProduction !== 'edit' : permSales !== 'edit');
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [activeTab]);
@@ -1433,7 +1459,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
               <tr key={item.id} className="hover:bg-[#F0F5F4]/60 transition-colors group">
                 <td className="whitespace-nowrap py-1.5 pl-2 pr-3 text-[10px] font-medium text-[#2D4A49] sticky left-0 z-10 bg-white group-hover:bg-[#F8FAF9] border-r border-[#D4E4E3] shadow-[1px_0_0_0_#D4E4E3] min-w-[140px] md:min-w-[200px] w-[140px] md:w-[200px] max-w-[140px] md:max-w-[200px]">
                   <div className="flex items-start gap-1.5">
-                    {!isReadOnly && (
+                    {!effectiveReadOnly && (
                       <button onClick={() => handleDeleteItem(section, item.id)} className="mt-0.5 p-1 text-[#6B8F8E] hover:text-[#EF4444] hover:bg-[#FEE2E2] rounded transition-colors opacity-100 sm:opacity-0 group-hover:opacity-100 shrink-0 cursor-pointer" title="ลบรายการ">
                         <Trash2 size={13} />
                       </button>
@@ -1442,7 +1468,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                       {section === 'mixing' ? (
                         <select 
                           value={item.name} 
-                          disabled={isReadOnly}
+                          disabled={effectiveReadOnly}
                           onChange={(e) => {
                              const newName = e.target.value;
                              const options = mixingSettings.filter(s => s.name === newName);
@@ -1470,7 +1496,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                       ) : section === 'cutting' ? (
                         <select
                           value={item.name}
-                          disabled={isReadOnly}
+                          disabled={effectiveReadOnly}
                           onChange={(e) => {
                              const newName = e.target.value;
                              const options = cuttingSettings.filter(s => s.target === newName);
@@ -1499,7 +1525,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                       ) : section === 'items' ? (
                         <select
                           value={item.name}
-                          disabled={isReadOnly}
+                          disabled={effectiveReadOnly}
                           onChange={(e) => {
                              const newName = e.target.value;
                              const options = itemSettings.filter(s => s.targetItem === newName);
@@ -1526,7 +1552,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                           <input 
                             type="text" 
                             value={item.name} 
-                            disabled={isReadOnly}
+                            disabled={effectiveReadOnly}
                             placeholder="ชื่อรายการ"
                             onChange={(e) => handleRowFieldChange(section, item.id, 'name', e.target.value)}
                             className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] font-medium text-[#2D4A49] outline-none"
@@ -1540,7 +1566,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                   {section === 'mixing' ? (
                     <select
                       value={item.unit}
-                      disabled={isReadOnly}
+                      disabled={effectiveReadOnly}
                       onChange={(e) => {
                          const newUnit = e.target.value;
                          const option = mixingSettings.find(s => s.name === item.name && s.unit === newUnit);
@@ -1563,7 +1589,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                   ) : section === 'cutting' ? (
                     <select
                       value={item.sourceDough || ''}
-                      disabled={isReadOnly}
+                      disabled={effectiveReadOnly}
                       onChange={(e) => {
                          const newSource = e.target.value;
                          let updates: any = { sourceDough: newSource };
@@ -1588,7 +1614,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                   ) : section === 'items' ? (
                     <select
                       value={item.unit || ''}
-                      disabled={isReadOnly}
+                      disabled={effectiveReadOnly}
                       onChange={(e) => handleRowFieldChange(section, item.id, 'unit', e.target.value)}
                       className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
                     >
@@ -1601,7 +1627,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                     <input 
                       type="text" 
                       value={item.unit} 
-                      disabled={isReadOnly}
+                      disabled={effectiveReadOnly}
                       placeholder="หน่วย"
                       onChange={(e) => handleRowFieldChange(section, item.id, 'unit', e.target.value)}
                       className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
@@ -1613,7 +1639,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                     {section === 'mixing' ? (
                       <select
                         value={item.size || ''}
-                        disabled={isReadOnly}
+                        disabled={effectiveReadOnly}
                         onChange={(e) => {
                            const newSize = e.target.value;
                            setData(prev => ({
@@ -1631,7 +1657,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                     ) : section === 'cutting' ? (
                       <select
                         value={item.unit || ''}
-                        disabled={isReadOnly}
+                        disabled={effectiveReadOnly}
                         onChange={(e) => handleRowFieldChange(section, item.id, 'unit', e.target.value)}
                         className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
                       >
@@ -1648,23 +1674,23 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                   return (
                     <React.Fragment key={day.key}>
                       <td className="border-l-2 border-b border-r-0 border-l-[#B8D4D2] border-[#D4E4E3] p-0 text-center relative min-w-[48px]">
-                        <input type="text" value={dData?.p || ''} disabled={isReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'p', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[10px] bg-transparent text-[#2D4A49] outline-none font-medium" />
+                        <input type="text" value={dData?.p || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'p', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[10px] bg-transparent text-[#2D4A49] outline-none font-medium" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#FEF3C7]/20">
-                        <input type="text" value={dData?.a || ''} disabled={isReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'a', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#F59E0B] p-0 m-0 text-[10px] bg-transparent text-[#B45309] font-medium outline-none" />
+                        <input type="text" value={dData?.a || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'a', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#F59E0B] p-0 m-0 text-[10px] bg-transparent text-[#B45309] font-medium outline-none" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#DCFCE7]/20">
-                        <input type="text" value={dData?.ac || ''} disabled={isReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'ac', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#22C55E] p-0 m-0 text-[10px] bg-transparent font-bold text-[#15803D] outline-none" />
+                        <input type="text" value={dData?.ac || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'ac', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#22C55E] p-0 m-0 text-[10px] bg-transparent font-bold text-[#15803D] outline-none" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#FEE2E2]/20">
-                        <input type="text" value={dData?.w || ''} disabled={isReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'w', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#EF4444] p-0 m-0 text-[10px] bg-transparent font-medium text-[#DC2626] outline-none" />
+                        <input type="text" value={dData?.w || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'w', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#EF4444] p-0 m-0 text-[10px] bg-transparent font-medium text-[#DC2626] outline-none" />
                       </td>
                     </React.Fragment>
                   );
                 })}
               </tr>
             ))}
-            {!isReadOnly && (
+            {!effectiveReadOnly && (
               <tr className="bg-[#F8FAF9]">
                 <td colSpan={2} className="md:hidden py-2 pl-3 sticky left-0 z-10 bg-[#F8FAF9] border-r border-[#D4E4E3] shadow-[1px_0_0_0_#D4E4E3]">
                   <button onClick={() => handleAddItem(section)} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#5A8A88] hover:text-[#4A7876] hover:bg-[#E8F3F2] px-2.5 py-1 rounded-[6px] border border-[#D4E4E3] transition-colors bg-white shadow-2xs cursor-pointer">
@@ -1732,7 +1758,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
               <tr key={item.id} className="hover:bg-[#F0F5F4]/60 transition-colors group">
                 <td className="whitespace-nowrap py-1.5 px-2 text-[10px] font-medium text-[#6B8F8E] sticky left-0 z-10 bg-white border-r border-[#D4E4E3] min-w-[70px] w-[70px] max-w-[70px] text-center group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3]">
                   <div className="flex items-center gap-1 justify-center">
-                    {!isReadOnly && (
+                    {!effectiveReadOnly && (
                       <button onClick={() => handleDeleteItem('sales', item.id)} className="p-1 text-[#6B8F8E] hover:text-[#EF4444] hover:bg-[#FEE2E2] rounded transition-colors opacity-100 sm:opacity-0 group-hover:opacity-100 shrink-0 cursor-pointer" title="ลบรายการ">
                         <Trash2 size={13} />
                       </button>
@@ -1740,7 +1766,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                     <input 
                       type="text" 
                       value={item.leftoverPlan || ''} 
-                      disabled={isReadOnly}
+                      disabled={effectiveReadOnly}
                       onChange={(e) => handleRowFieldChange('sales', item.id, 'leftoverPlan', e.target.value)}
                       className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
                     />
@@ -1750,7 +1776,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                   <input 
                     type="text" 
                     value={item.name || ''} 
-                    disabled={isReadOnly}
+                    disabled={effectiveReadOnly}
                     placeholder="ชื่อรายการ"
                     onChange={(e) => handleRowFieldChange('sales', item.id, 'name', e.target.value)}
                     className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] font-medium text-[#2D4A49] outline-none"
@@ -1760,7 +1786,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                   <input 
                     type="text" 
                     value={item.unit || ''} 
-                    disabled={isReadOnly}
+                    disabled={effectiveReadOnly}
                     placeholder="หน่วย"
                     onChange={(e) => handleRowFieldChange('sales', item.id, 'unit', e.target.value)}
                     className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
@@ -1771,26 +1797,26 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                   return (
                     <React.Fragment key={day.key}>
                       <td className="border-l-2 border-b border-r-0 border-l-[#B8D4D2] border-[#D4E4E3] p-0 text-center relative min-w-[48px]">
-                        <input type="text" value={dData?.p || ''} disabled={isReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'p', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[10px] bg-transparent text-[#2D4A49] outline-none font-medium" />
+                        <input type="text" value={dData?.p || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'p', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[10px] bg-transparent text-[#2D4A49] outline-none font-medium" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#FEF3C7]/20">
-                        <input type="text" value={dData?.a || ''} disabled={isReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'a', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#F59E0B] p-0 m-0 text-[10px] bg-transparent text-[#B45309] font-medium outline-none" />
+                        <input type="text" value={dData?.a || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'a', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#F59E0B] p-0 m-0 text-[10px] bg-transparent text-[#B45309] font-medium outline-none" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#E8F3F2]/50">
-                        <input type="text" value={dData?.t || ''} disabled={isReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 't', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[10px] bg-transparent font-bold text-[#2D4A49] outline-none" />
+                        <input type="text" value={dData?.t || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 't', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[10px] bg-transparent font-bold text-[#2D4A49] outline-none" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#DCFCE7]/20">
-                        <input type="text" value={dData?.s || ''} disabled={isReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 's', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#22C55E] p-0 m-0 text-[10px] bg-transparent font-bold text-[#15803D] outline-none" />
+                        <input type="text" value={dData?.s || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 's', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#22C55E] p-0 m-0 text-[10px] bg-transparent font-bold text-[#15803D] outline-none" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#FEE2E2]/20">
-                        <input type="text" value={dData?.l || ''} disabled={isReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'l', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#EF4444] p-0 m-0 text-[10px] bg-transparent font-bold text-[#DC2626] outline-none" />
+                        <input type="text" value={dData?.l || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'l', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#EF4444] p-0 m-0 text-[10px] bg-transparent font-bold text-[#DC2626] outline-none" />
                       </td>
                     </React.Fragment>
                   );
                 })}
               </tr>
             ))}
-            {!isReadOnly && (
+            {!effectiveReadOnly && (
               <tr className="bg-[#F8FAF9]">
                 <td colSpan={2} className="md:hidden py-2 pl-3 sticky left-0 z-10 bg-[#F8FAF9] border-r border-[#D4E4E3] shadow-[1px_0_0_0_#D4E4E3]">
                   <button onClick={() => handleAddItem('sales')} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#5A8A88] hover:text-[#4A7876] hover:bg-[#E8F3F2] px-2.5 py-1 rounded-[6px] border border-[#D4E4E3] transition-colors bg-white shadow-2xs cursor-pointer">
@@ -1865,7 +1891,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
           <div className="flex items-center gap-1.5 self-start md:self-auto">
             <button
               type="button"
-              disabled={isReadOnly}
+              disabled={effectiveReadOnly}
               onClick={() => setCurrentWeek(prev => subWeeks(prev, 1))}
               className="w-[30px] h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-40"
               title="สัปดาห์ก่อนหน้า"
@@ -1879,7 +1905,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
 
             <button
               type="button"
-              disabled={isReadOnly}
+              disabled={effectiveReadOnly}
               onClick={() => setCurrentWeek(prev => addWeeks(prev, 1))}
               className="w-[30px] h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-40"
               title="สัปดาห์ถัดไป"
@@ -1906,8 +1932,8 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
                 onChange={(e) => setActiveTab(e.target.value as 'production' | 'sales')}
                 className="appearance-none bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] hover:border-[#5A8A88] text-[#2D4A49] text-[11px] font-medium rounded-[8px] pl-3 pr-8 py-[6px] h-[32px] outline-none focus:ring-1 focus:ring-[#5A8A88] focus:border-[#5A8A88] transition-colors cursor-pointer shadow-2xs"
               >
-                <option value="production">แผนการผลิต</option>
-                <option value="sales">แผนการขาย</option>
+                {permProduction !== 'hidden' && <option value="production">แผนการผลิต</option>}
+                {permSales !== 'hidden' && <option value="sales">แผนการขาย</option>}
               </select>
               <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A8A88] pointer-events-none" />
             </div>
@@ -1915,7 +1941,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
 
           {/* RIGHT: Action Buttons (เลือกแผนงาน, บันทึกเป็นแผนงาน, ตั้งค่าระบบ, บันทึกข้อมูล) */}
           <div className="flex items-center gap-1.5 ml-auto relative shrink-0 flex-wrap sm:flex-nowrap">
-            {!isReadOnly && activeTab === 'production' && (
+            {!effectiveReadOnly && activeTab === 'production' && (
               <>
                 <button
                   type="button"
@@ -1940,7 +1966,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
               </>
             )}
 
-            {!isReadOnly && (
+            {!effectiveReadOnly && (
               <button
                 type="button"
                 onClick={() => openSettings()}
@@ -1952,7 +1978,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
               </button>
             )}
 
-            {!isReadOnly && (
+            {!effectiveReadOnly && (
               <SaveButton
                 onClick={handleSave}
                 isSaving={isSaving}
@@ -1973,7 +1999,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
       {/* ── TABLE CONTAINER ───────────────────────── */}
       <div className="bg-white rounded-2xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] border border-[#D4E4E3] overflow-hidden">
         <div className="p-0 bg-[#F0F5F4]/40 w-full overflow-hidden">
-          {activeTab === 'production' && (
+          {activeTab === 'production' && permProduction !== 'hidden' && (
             <div className="p-3.5 sm:p-5 space-y-8">
               {/* ── SECTION 1: MIXING ───────────────────────── */}
               <section>
@@ -2005,7 +2031,7 @@ export function BakeryPlan({ isReadOnly = false, historyData, historyWeek, onSav
               </section>
             </div>
           )}
-          {activeTab === 'sales' && (
+          {activeTab === 'sales' && permSales !== 'hidden' && (
             <div className="p-3.5 sm:p-5">
               {renderSalesTable()}
             </div>
