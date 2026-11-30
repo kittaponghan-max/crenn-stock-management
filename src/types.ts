@@ -192,6 +192,8 @@ export interface AppPermissions {
   stockTableBar: PermissionLevel;
   stockTableBakery: PermissionLevel;
   bakeryPlan: PermissionLevel;
+  bakeryPlan_production?: PermissionLevel;
+  bakeryPlan_sales?: PermissionLevel;
   // Receiving
   barReceiving: PermissionLevel;
   bakeryReceiving: PermissionLevel;
@@ -224,7 +226,13 @@ export interface AppPermissions {
   hellocrenn_scan?: PermissionLevel;
   hellocrenn_history?: PermissionLevel;
   hellocrenn_corrections?: PermissionLevel;
+  hellocrenn_corrections_requests?: PermissionLevel;
+  hellocrenn_corrections_devices?: PermissionLevel;
+  hellocrenn_corrections_audit?: PermissionLevel;
   hellocrenn_shifts?: PermissionLevel;
+  hellocrenn_shifts_templates?: PermissionLevel;
+  hellocrenn_shifts_employees?: PermissionLevel;
+  hellocrenn_shifts_holidays?: PermissionLevel;
   hellocrenn_settings?: PermissionLevel;
   leaveportal?: PermissionLevel;
 }
@@ -241,17 +249,38 @@ export const canAccessProdCalc = (
   );
 };
 
+export const canAccessBakeryPlan = (
+  user: { name?: string; role?: any; permissions?: any; branch?: string } | null | undefined,
+  roleTemplates?: Record<string, any> | null
+): boolean => {
+  if (!canViewPage(user, 'bakeryPlan', roleTemplates)) return false;
+  return (
+    canViewPage(user, 'bakeryPlan_production', roleTemplates) ||
+    canViewPage(user, 'bakeryPlan_sales', roleTemplates)
+  );
+};
+
 export const canAccessHelloCrenn = (
   user: { name?: string; role?: any; permissions?: any; branch?: string } | null | undefined,
   roleTemplates?: Record<string, any> | null
 ): boolean => {
   if (!canViewPage(user, 'hellocrenn', roleTemplates)) return false;
+  const hasCorrections =
+    canViewPage(user, 'hellocrenn_corrections', roleTemplates) &&
+    (canViewPage(user, 'hellocrenn_corrections_requests', roleTemplates) ||
+      canViewPage(user, 'hellocrenn_corrections_devices', roleTemplates) ||
+      canViewPage(user, 'hellocrenn_corrections_audit', roleTemplates));
+  const hasShifts =
+    canViewPage(user, 'hellocrenn_shifts', roleTemplates) &&
+    (canViewPage(user, 'hellocrenn_shifts_templates', roleTemplates) ||
+      canViewPage(user, 'hellocrenn_shifts_employees', roleTemplates) ||
+      canViewPage(user, 'hellocrenn_shifts_holidays', roleTemplates));
   return (
     canViewPage(user, 'hellocrenn_dashboard', roleTemplates) ||
     canViewPage(user, 'hellocrenn_scan', roleTemplates) ||
     canViewPage(user, 'hellocrenn_history', roleTemplates) ||
-    canViewPage(user, 'hellocrenn_corrections', roleTemplates) ||
-    canViewPage(user, 'hellocrenn_shifts', roleTemplates) ||
+    hasCorrections ||
+    hasShifts ||
     canViewPage(user, 'hellocrenn_settings', roleTemplates)
   );
 };
