@@ -66,6 +66,7 @@ interface PermissionGroup {
     key: keyof UserPermissions;
     name: string;
     icon: string;
+    isSubItem?: boolean;
   }[];
 }
 
@@ -100,7 +101,9 @@ const PERMISSION_GROUPS: PermissionGroup[] = [
       { key: 'kitchen_stockcount', name: 'รายงานตรวจนับสต็อก ครัว', icon: '📋' },
       { key: 'kitchen_waste', name: 'รายงาน Waste/ของเสีย ครัว', icon: '🗑️' },
       { key: 'kitchen_checkin', name: 'Check-in & Check-out ครัว', icon: '✅' },
-      { key: 'bakeryPlan', name: 'แผนงาน Bakery', icon: '🧁' },
+      { key: 'bakeryPlan', name: 'แผนงาน Bakery (Master Switch / หน้าหลัก)', icon: '🧁' },
+      { key: 'bakeryPlan_production', name: 'แผนการผลิต (Production Plan)', icon: '🥐', isSubItem: true },
+      { key: 'bakeryPlan_sales', name: 'แผนการขาย (Sales Forecast & Plan)', icon: '📈', isSubItem: true },
     ]
   },
   {
@@ -136,9 +139,9 @@ const PERMISSION_GROUPS: PermissionGroup[] = [
     name: 'GROUP 7: 🧮 Sub-app: ProdCalc (คำนวณต้นทุนการผลิต)',
     items: [
       { key: 'prodcalc', name: 'เปิดใช้งาน Sub-app ProdCalc (Master Switch)', icon: '🧮' },
-      { key: 'prodcalc_ingredients', name: 'วัตถุดิบ & Yield (Ingredient Pricing)', icon: '🧪' },
-      { key: 'prodcalc_recipes', name: 'สูตรอาหาร / สินค้า & คำนวณราคา (Recipes)', icon: '📖' },
-      { key: 'prodcalc_reports', name: 'รายงานต้นทุนการผลิต (Cost Reports)', icon: '📊' },
+      { key: 'prodcalc_ingredients', name: 'วัตถุดิบ & Yield (Ingredient Pricing)', icon: '🧪', isSubItem: true },
+      { key: 'prodcalc_recipes', name: 'สูตรอาหาร / สินค้า & คำนวณราคา (Recipes)', icon: '📖', isSubItem: true },
+      { key: 'prodcalc_reports', name: 'รายงานต้นทุนการผลิต (Cost Reports)', icon: '📊', isSubItem: true },
     ]
   },
   {
@@ -150,7 +153,13 @@ const PERMISSION_GROUPS: PermissionGroup[] = [
       { key: 'hellocrenn_scan', name: 'สแกนเวลาตนเอง (My GPS Auto Check-in)', icon: '📡' },
       { key: 'hellocrenn_history', name: 'ประวัติเข้า-ออกงาน (Attendance History)', icon: '🕒' },
       { key: 'hellocrenn_corrections', name: 'ขอแก้เวลา & จัดการอุปกรณ์ (Corrections & Devices)', icon: '📝' },
+      { key: 'hellocrenn_corrections_requests', name: '1. ขอแก้เวลาย้อนหลัง (Correction Requests)', icon: '✍️', isSubItem: true },
+      { key: 'hellocrenn_corrections_devices', name: '2. ผูกอุปกรณ์ (Device Binding)', icon: '📱', isSubItem: true },
+      { key: 'hellocrenn_corrections_audit', name: '3. Audit Log (ประวัติตรวจสอบ)', icon: '📜', isSubItem: true },
       { key: 'hellocrenn_shifts', name: 'ตั้งค่ากะงาน & โอที (Shift & OT Settings)', icon: '📅' },
+      { key: 'hellocrenn_shifts_templates', name: '1. ตารางเวลากะงาน (Shift Templates)', icon: '⏰', isSubItem: true },
+      { key: 'hellocrenn_shifts_employees', name: '2. ผูกกะงานพนักงาน & Selfie/Device', icon: '👥', isSubItem: true },
+      { key: 'hellocrenn_shifts_holidays', name: '3. ชนิดโอที & วันหยุดพิเศษ (OT & Holidays)', icon: '✨', isSubItem: true },
       { key: 'hellocrenn_settings', name: 'ตั้งค่าพิกัดสาขา (Branch Geofence Settings)', icon: '🛰️' },
     ]
   },
@@ -159,9 +168,9 @@ const PERMISSION_GROUPS: PermissionGroup[] = [
     name: 'GROUP 9: 🗓️ Sub-app: Leave Portal (ระบบบริหารจัดการการลา)',
     items: [
       { key: 'leaveportal', name: 'เปิดใช้งาน Sub-app Leave Portal (Master Switch)', icon: '🗓️' },
-      { key: 'leaveDashboard', name: 'Leave Dashboard (ภาพรวมการลาทุกคน)', icon: '📊' },
-      { key: 'personnelLeave', name: 'Personnel Leave (ภาพรวมการลาส่วนตัว)', icon: '👤' },
-      { key: 'leaveHistory', name: 'ประวัติการลาทั้งหมดของทีม (Team Leave History)', icon: '📋' },
+      { key: 'leaveDashboard', name: 'Leave Dashboard (ภาพรวมการลาทุกคน)', icon: '📊', isSubItem: true },
+      { key: 'personnelLeave', name: 'Personnel Leave (ภาพรวมการลาส่วนตัว)', icon: '👤', isSubItem: true },
+      { key: 'leaveHistory', name: 'ประวัติการลาทั้งหมดของทีม (Team Leave History)', icon: '📋', isSubItem: true },
     ]
   }
 ];
@@ -176,7 +185,9 @@ const APP_FUNCTIONS: { id: keyof AppPermissions; name: string }[] = [
   { id: 'dashboardBakery', name: 'สรุปภาพรวมสต็อก ครัว (Dashboard Bakery)' },
   { id: 'stockTableBar', name: 'บันทึกสต็อกบาร์ (Stock Table Bar)' },
   { id: 'stockTableBakery', name: 'บันทึกสต็อกครัว (Stock Table Bakery)' },
-  { id: 'bakeryPlan', name: 'แผนงาน Bakery' },
+  { id: 'bakeryPlan', name: 'แผนงาน Bakery (Master Switch)' },
+  { id: 'bakeryPlan_production', name: 'แผนงาน Bakery: แผนการผลิต' },
+  { id: 'bakeryPlan_sales', name: 'แผนงาน Bakery: แผนการขาย' },
   { id: 'barReceiving', name: 'รายงานตรวจรับวัตถุดิบ บาร์ (Receiving)' },
   { id: 'bakeryReceiving', name: 'รายงานตรวจรับวัตถุดิบ ครัว (Receiving)' },
   { id: 'dailyStockCountBar', name: 'รายงานนับสต็อกบาร์รายวัน' },
@@ -201,7 +212,13 @@ const APP_FUNCTIONS: { id: keyof AppPermissions; name: string }[] = [
   { id: 'hellocrenn_scan' as any, name: 'Hello, Crenn: สแกนเวลาตนเอง' },
   { id: 'hellocrenn_history' as any, name: 'Hello, Crenn: ประวัติเข้า-ออกงาน' },
   { id: 'hellocrenn_corrections' as any, name: 'Hello, Crenn: ขอแก้เวลา & จัดการอุปกรณ์' },
+  { id: 'hellocrenn_corrections_requests' as any, name: 'Hello, Crenn: 1. ขอแก้เวลาย้อนหลัง' },
+  { id: 'hellocrenn_corrections_devices' as any, name: 'Hello, Crenn: 2. ผูกอุปกรณ์ (Device)' },
+  { id: 'hellocrenn_corrections_audit' as any, name: 'Hello, Crenn: 3. Audit Log' },
   { id: 'hellocrenn_shifts' as any, name: 'Hello, Crenn: ตั้งค่ากะงาน & โอที' },
+  { id: 'hellocrenn_shifts_templates' as any, name: 'Hello, Crenn: 1. ตารางเวลากะงาน' },
+  { id: 'hellocrenn_shifts_employees' as any, name: 'Hello, Crenn: 2. ผูกกะงานพนักงาน' },
+  { id: 'hellocrenn_shifts_holidays' as any, name: 'Hello, Crenn: 3. ชนิดโอที & วันหยุดพิเศษ' },
   { id: 'hellocrenn_settings' as any, name: 'Hello, Crenn: ตั้งค่าพิกัดสาขา' },
   { id: 'leaveportal' as any, name: 'ระบบบริหารจัดการการลา (Leave Portal)' },
   { id: 'leaveDashboard' as any, name: 'Leave Dashboard (ภาพรวมการลาทุกคน)' },
@@ -215,6 +232,8 @@ const DEFAULT_PERMISSIONS: AppPermissions = {
   stockTableBar: 'Edit',
   stockTableBakery: 'Edit',
   bakeryPlan: 'Edit',
+  bakeryPlan_production: 'Edit',
+  bakeryPlan_sales: 'Edit',
   barReceiving: 'Edit',
   bakeryReceiving: 'Edit',
   dailyStockCountBar: 'Edit',
@@ -239,7 +258,13 @@ const DEFAULT_PERMISSIONS: AppPermissions = {
   hellocrenn_scan: 'Edit',
   hellocrenn_history: 'Review',
   hellocrenn_corrections: 'Edit',
+  hellocrenn_corrections_requests: 'Edit',
+  hellocrenn_corrections_devices: 'Edit',
+  hellocrenn_corrections_audit: 'Review',
   hellocrenn_shifts: 'Hidden',
+  hellocrenn_shifts_templates: 'Hidden',
+  hellocrenn_shifts_employees: 'Hidden',
+  hellocrenn_shifts_holidays: 'Hidden',
   hellocrenn_settings: 'Hidden',
   leaveportal: 'Edit',
   leaveDashboard: 'Review',
@@ -2520,9 +2545,22 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                         return (
                           <div 
                             key={item.key} 
-                            className="flex items-center justify-between px-3.5 py-2 min-h-[40px] hover:bg-[#FAFDFD] transition-colors gap-2"
+                            className={`flex items-center justify-between py-2 min-h-[40px] hover:bg-[#FAFDFD] transition-colors gap-2 ${
+                              item.isSubItem
+                                ? 'pl-8 pr-3.5 bg-[#FAFDFD] border-l-[3px] border-l-[#5A8A88]/45'
+                                : 'px-3.5'
+                            }`}
                           >
-                            <div className="flex items-center gap-2 text-[11px] font-medium text-[#2D4A49]">
+                            <div
+                              className={`flex items-center gap-2 font-medium text-[#2D4A49] ${
+                                item.isSubItem ? 'text-[10.5px]' : 'text-[11px]'
+                              }`}
+                            >
+                              {item.isSubItem && (
+                                <span className="text-[11px] font-bold text-[#5A8A88] shrink-0" aria-hidden="true">
+                                  ↳
+                                </span>
+                              )}
                               <span className="text-[13px] shrink-0">{item.icon}</span>
                               <span>{item.name}</span>
                             </div>
@@ -3660,9 +3698,25 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                           </td>
                         </tr>
                         {group.items.map(func => (
-                          <tr key={func.key} className="hover:bg-[#F8FAFA] transition-colors">
-                            <td className="p-2 pl-4 font-medium text-[#2D4A49] flex items-center gap-2 text-[11px]">
-                              <span className="text-[12px]">{func.icon}</span>
+                          <tr
+                            key={func.key}
+                            className={`hover:bg-[#F4F9F8] transition-colors ${
+                              func.isSubItem ? 'bg-[#FAFDFD]' : ''
+                            }`}
+                          >
+                            <td
+                              className={`py-2 pr-2 font-medium text-[#2D4A49] flex items-center gap-2 ${
+                                func.isSubItem
+                                  ? 'pl-8 border-l-[3px] border-l-[#5A8A88]/45 text-[10.5px]'
+                                  : 'pl-4 text-[11px]'
+                              }`}
+                            >
+                              {func.isSubItem && (
+                                <span className="text-[11px] font-bold text-[#5A8A88] shrink-0" aria-hidden="true">
+                                  ↳
+                                </span>
+                              )}
+                              <span className="text-[12px] shrink-0">{func.icon}</span>
                               <span>{func.name}</span>
                             </td>
                             <td className="p-2 text-center">
