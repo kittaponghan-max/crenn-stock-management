@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { sendDiscordNotification } from '../../lib/discordNotify';
-import { PagePermission } from '../../utils/permissions';
+import { PagePermission, resolveChildPermission } from '../../utils/permissions';
 import {
   AttendanceMode,
   AttendanceRecord,
@@ -59,7 +59,13 @@ interface HelloCrennAppProps {
     scan: PagePermission;
     history: PagePermission;
     corrections?: PagePermission;
+    correctionsRequests?: PagePermission;
+    correctionsDevices?: PagePermission;
+    correctionsAudit?: PagePermission;
     shifts?: PagePermission;
+    shiftsTemplates?: PagePermission;
+    shiftsEmployees?: PagePermission;
+    shiftsHolidays?: PagePermission;
     settings: PagePermission;
   };
 }
@@ -81,39 +87,88 @@ export function HelloCrennApp({
     roleUpper === 'ADMIN' ||
     roleUpper === 'OWNER';
 
+  const rawCorrectionsPerm: PagePermission =
+    tabPermissions?.corrections ??
+    (tabPermissions?.scan !== 'hidden' || tabPermissions?.history !== 'hidden' || isDefaultAdminRole
+      ? 'edit'
+      : 'hidden');
+  const rawShiftsPerm: PagePermission =
+    tabPermissions?.shifts ?? tabPermissions?.settings ?? (canEditGeofence ? 'edit' : 'read');
+
   const effectivePerms = {
     dashboard: tabPermissions?.dashboard ?? (isDefaultAdminRole ? 'edit' : 'hidden'),
     scan: tabPermissions?.scan ?? 'edit',
     history: tabPermissions?.history ?? 'edit',
-    corrections:
-      tabPermissions?.corrections ??
-      (tabPermissions?.scan !== 'hidden' || tabPermissions?.history !== 'hidden' || isDefaultAdminRole
-        ? 'edit'
-        : 'hidden'),
-    shifts: tabPermissions?.shifts ?? tabPermissions?.settings ?? (canEditGeofence ? 'edit' : 'read'),
+    corrections: rawCorrectionsPerm,
+    correctionsRequests: resolveChildPermission(
+      rawCorrectionsPerm,
+      tabPermissions?.correctionsRequests ?? rawCorrectionsPerm
+    ),
+    correctionsDevices: resolveChildPermission(
+      rawCorrectionsPerm,
+      tabPermissions?.correctionsDevices ?? rawCorrectionsPerm
+    ),
+    correctionsAudit: resolveChildPermission(
+      rawCorrectionsPerm,
+      tabPermissions?.correctionsAudit ??
+        (rawCorrectionsPerm === 'hidden'
+          ? 'hidden'
+          : isDefaultAdminRole || roleUpper === 'BRANCH MANAGER' || roleUpper === 'BRANCHMANAGER'
+            ? 'edit'
+            : 'read')
+    ),
+    shifts: rawShiftsPerm,
+    shiftsTemplates: resolveChildPermission(
+      rawShiftsPerm,
+      tabPermissions?.shiftsTemplates ?? rawShiftsPerm
+    ),
+    shiftsEmployees: resolveChildPermission(
+      rawShiftsPerm,
+      tabPermissions?.shiftsEmployees ?? rawShiftsPerm
+    ),
+    shiftsHolidays: resolveChildPermission(
+      rawShiftsPerm,
+      tabPermissions?.shiftsHolidays ?? rawShiftsPerm
+    ),
     settings: tabPermissions?.settings ?? (canEditGeofence ? 'edit' : 'read'),
   };
 
   type HelloCrennTab = 'dashboard' | 'scan' | 'history' | 'corrections' | 'settings' | 'shifts';
 
+  const hasVisibleCorrectionsSub =
+    effectivePerms.corrections !== 'hidden' &&
+    (effectivePerms.correctionsRequests !== 'hidden' ||
+      effectivePerms.correctionsDevices !== 'hidden' ||
+      effectivePerms.correctionsAudit !== 'hidden');
+  const hasVisibleShiftsSub =
+    effectivePerms.shifts !== 'hidden' &&
+    (effectivePerms.shiftsTemplates !== 'hidden' ||
+      effectivePerms.shiftsEmployees !== 'hidden' ||
+      effectivePerms.shiftsHolidays !== 'hidden');
+
   const getFirstVisibleTab = useCallback((): HelloCrennTab => {
     if (effectivePerms.dashboard !== 'hidden') return 'dashboard';
     if (effectivePerms.scan !== 'hidden') return 'scan';
     if (effectivePerms.history !== 'hidden') return 'history';
-    if (effectivePerms.corrections !== 'hidden') return 'corrections';
-    if (effectivePerms.shifts !== 'hidden') return 'shifts';
+    if (hasVisibleCorrectionsSub) return 'corrections';
+    if (hasVisibleShiftsSub) return 'shifts';
     return 'settings';
   }, [
     effectivePerms.dashboard,
     effectivePerms.scan,
     effectivePerms.history,
-    effectivePerms.corrections,
-    effectivePerms.shifts,
+    hasVisibleCorrectionsSub,
+    hasVisibleShiftsSub,
   ]);
 
   const [currentTab, setCurrentTab] = useState<HelloCrennTab>(() => getFirstVisibleTab());
   const [correctionsSubTab, setCorrectionsSubTab] = useState<'corrections' | 'devices' | 'audit'>(
-    'corrections'
+    () =>
+      effectivePerms.correctionsRequests !== 'hidden'
+        ? 'corrections'
+        : effectivePerms.correctionsDevices !== 'hidden'
+          ? 'devices'
+          : 'audit'
   );
   const [pendingRequestCount, setPendingRequestCount] = useState<number>(0);
 
@@ -124,9 +179,9 @@ export function HelloCrennApp({
       setCurrentTab(getFirstVisibleTab());
     } else if (currentTab === 'history' && effectivePerms.history === 'hidden') {
       setCurrentTab(getFirstVisibleTab());
-    } else if (currentTab === 'corrections' && effectivePerms.corrections === 'hidden') {
+    } else if (currentTab === 'corrections' && !hasVisibleCorrectionsSub) {
       setCurrentTab(getFirstVisibleTab());
-    } else if (currentTab === 'shifts' && effectivePerms.shifts === 'hidden') {
+    } else if (currentTab === 'shifts' && !hasVisibleShiftsSub) {
       setCurrentTab(getFirstVisibleTab());
     } else if (currentTab === 'settings' && effectivePerms.settings === 'hidden') {
       setCurrentTab(getFirstVisibleTab());
@@ -136,8 +191,8 @@ export function HelloCrennApp({
     effectivePerms.dashboard,
     effectivePerms.scan,
     effectivePerms.history,
-    effectivePerms.corrections,
-    effectivePerms.shifts,
+    hasVisibleCorrectionsSub,
+    hasVisibleShiftsSub,
     effectivePerms.settings,
     getFirstVisibleTab,
   ]);
@@ -296,7 +351,15 @@ export function HelloCrennApp({
   ) => {
     if (isReadOnly) return;
     if (source === 'geofence' && effectivePerms.settings !== 'edit') return;
-    if (source === 'shifts' && effectivePerms.shifts !== 'edit') return;
+    if (
+      source === 'shifts' &&
+      (effectivePerms.shifts !== 'edit' ||
+        (effectivePerms.shiftsTemplates !== 'edit' &&
+          effectivePerms.shiftsEmployees !== 'edit' &&
+          effectivePerms.shiftsHolidays !== 'edit'))
+    ) {
+      return;
+    }
     const enriched: BranchGeofenceConfig = {
       ...nextConfig,
       branch: currentUser.branch,
@@ -426,10 +489,15 @@ export function HelloCrennApp({
 
   const isScanGroupActive = currentTab === 'dashboard' || currentTab === 'scan';
 
-  const canAccessCorrections = effectivePerms.corrections !== 'hidden';
-  const canViewShifts = effectivePerms.shifts !== 'hidden';
+  const canAccessCorrections = hasVisibleCorrectionsSub;
+  const canViewShifts = hasVisibleShiftsSub;
   const isCorrectionsReadOnly = isReadOnly || effectivePerms.corrections !== 'edit';
-  const canModifyShifts = !isReadOnly && effectivePerms.shifts === 'edit';
+  const canModifyShifts =
+    !isReadOnly &&
+    effectivePerms.shifts === 'edit' &&
+    (effectivePerms.shiftsTemplates === 'edit' ||
+      effectivePerms.shiftsEmployees === 'edit' ||
+      effectivePerms.shiftsHolidays === 'edit');
 
   const canApproveRequests =
     !isCorrectionsReadOnly &&
@@ -440,10 +508,23 @@ export function HelloCrennApp({
   const openCorrectionsTab = useCallback(
     (subTab: 'corrections' | 'devices' | 'audit' = 'corrections') => {
       if (!canAccessCorrections) return;
-      setCorrectionsSubTab(subTab);
+      let targetSub = subTab;
+      if (targetSub === 'corrections' && effectivePerms.correctionsRequests === 'hidden') {
+        targetSub = effectivePerms.correctionsDevices !== 'hidden' ? 'devices' : 'audit';
+      } else if (targetSub === 'devices' && effectivePerms.correctionsDevices === 'hidden') {
+        targetSub = effectivePerms.correctionsRequests !== 'hidden' ? 'corrections' : 'audit';
+      } else if (targetSub === 'audit' && effectivePerms.correctionsAudit === 'hidden') {
+        targetSub = effectivePerms.correctionsRequests !== 'hidden' ? 'corrections' : 'devices';
+      }
+      setCorrectionsSubTab(targetSub);
       setCurrentTab('corrections');
     },
-    [canAccessCorrections]
+    [
+      canAccessCorrections,
+      effectivePerms.correctionsRequests,
+      effectivePerms.correctionsDevices,
+      effectivePerms.correctionsAudit,
+    ]
   );
 
   const singleNavItems: Array<{
@@ -866,6 +947,8 @@ export function HelloCrennApp({
               effectivePerms.settings !== 'hidden' ? () => setCurrentTab('settings') : undefined
             }
             onOpenCorrectionsTab={canAccessCorrections ? openCorrectionsTab : undefined}
+            canOpenCorrectionRequest={effectivePerms.correctionsRequests !== 'hidden'}
+            canOpenDeviceManage={effectivePerms.correctionsDevices !== 'hidden'}
             canEditGeofence={canModifyGeofence}
             isReadOnly={isScanReadOnly}
           />
@@ -887,6 +970,11 @@ export function HelloCrennApp({
             canApproveRequests={canApproveRequests}
             isReadOnly={isCorrectionsReadOnly}
             initialSubTab={correctionsSubTab}
+            subTabPermissions={{
+              corrections: effectivePerms.correctionsRequests,
+              devices: effectivePerms.correctionsDevices,
+              audit: effectivePerms.correctionsAudit,
+            }}
             onRecordsUpdated={setAttendanceRecords}
             onPendingCountChange={setPendingRequestCount}
           />
@@ -895,7 +983,12 @@ export function HelloCrennApp({
         {currentTab === 'shifts' && canViewShifts && (
           <ShiftSettings
             config={geofenceConfig}
-            canEdit={canModifyShifts}
+            canEdit={!isReadOnly && effectivePerms.shifts === 'edit'}
+            subTabPermissions={{
+              templates: effectivePerms.shiftsTemplates,
+              employees: effectivePerms.shiftsEmployees,
+              holidays: effectivePerms.shiftsHolidays,
+            }}
             onSaveConfig={(next) => handleSaveGeofenceConfig(next, 'shifts')}
             onOpenGeofenceSettings={
               effectivePerms.settings !== 'hidden' ? () => setCurrentTab('settings') : undefined
