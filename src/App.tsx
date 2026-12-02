@@ -57,7 +57,7 @@ import { HelloCrennApp } from './components/hellocrenn/HelloCrennApp';
 import { GlobalAttendanceReminder } from './components/hellocrenn/GlobalAttendanceReminder';
 import { LeavePortalApp } from './components/leaveportal/LeavePortalApp';
 import { LeaveRequestModal } from './components/LeaveRequestModal';
-import { exportElementToPng } from './components/ui';
+import { exportElementToPng, SaveButton, useSaveState } from './components/ui';
 
 // Initial data from user request
 const INITIAL_INGREDIENTS: Ingredient[] = [
@@ -462,6 +462,11 @@ export default function App() {
     handleSave: () => Promise<boolean>;
     handleDiscard: () => void;
   } | null>(null);
+
+  // Standard 4-state Save controllers for App-level modals
+  const stockImportSave = useSaveState({ enableUnloadGuard: false });
+  const ingredientImportSave = useSaveState({ enableUnloadGuard: false });
+  const unsavedPromptSave = useSaveState({ enableUnloadGuard: false });
 
   // Tab Navigation Interceptor
   const handleTabNavigate = (targetTab: string) => {
@@ -1854,25 +1859,27 @@ export default function App() {
   
   const handleConfirmStockImport = async () => {
     if (!stockImportPreviewData) return;
-    const { updatedStockRecords, parsedRecordsCount, upsertsToDb, skippedNewIngredients } = stockImportPreviewData;
+    await stockImportSave.runSave(async () => {
+      const { updatedStockRecords, parsedRecordsCount, upsertsToDb, skippedNewIngredients } = stockImportPreviewData;
 
-    setStockRecord(updatedStockRecords);
-    setIsStockDirty(true);
-    addLog('นำเข้ายอดสต็อกรายสัปดาห์', `นำเข้าข้อมูลยอดสต็อก ${parsedRecordsCount} รายการจากไฟล์ Excel`);
-    if (supabase && upsertsToDb.length > 0) {
-      const { error } = await supabase.from('stock_records').upsert(upsertsToDb, {
-        onConflict: 'record_date,ingredient_id,branch'
-      });
-      if (error) {
-        console.error('Supabase stock upsert error:', error);
-        alert(`นำเข้าสำเร็จบนหน้าจอชั่วคราว แต่บันทึกลงฐานข้อมูลล้มเหลว: ${error.message}`);
+      setStockRecord(updatedStockRecords);
+      setIsStockDirty(true);
+      addLog('นำเข้ายอดสต็อกรายสัปดาห์', `นำเข้าข้อมูลยอดสต็อก ${parsedRecordsCount} รายการจากไฟล์ Excel`);
+      if (supabase && upsertsToDb.length > 0) {
+        const { error } = await supabase.from('stock_records').upsert(upsertsToDb, {
+          onConflict: 'record_date,ingredient_id,branch'
+        });
+        if (error) {
+          console.error('Supabase stock upsert error:', error);
+          alert(`นำเข้าสำเร็จบนหน้าจอชั่วคราว แต่บันทึกลงฐานข้อมูลล้มเหลว: ${error.message}`);
+        } else {
+          alert(`นำเข้ายอดสต็อกสำเร็จจำนวน ${parsedRecordsCount} รายการ และบันทึกลงฐานข้อมูลแล้ว` + (skippedNewIngredients.length > 0 ? `\n\nคำเตือน: ข้ามรายการ ${skippedNewIngredients.length} รายการ (${skippedNewIngredients.slice(0, 3).join(', ')}${skippedNewIngredients.length > 3 ? '...' : ''}) เนื่องจากยังไม่มีรายชื่อในระบบ กรุณาใช้ปุ่ม "โหลดเทมเพลต" เพื่อเพิ่มวัตถุดิบใหม่ก่อน` : ''));
+        }
       } else {
-        alert(`นำเข้ายอดสต็อกสำเร็จจำนวน ${parsedRecordsCount} รายการ และบันทึกลงฐานข้อมูลแล้ว` + (skippedNewIngredients.length > 0 ? `\n\nคำเตือน: ข้ามรายการ ${skippedNewIngredients.length} รายการ (${skippedNewIngredients.slice(0, 3).join(', ')}${skippedNewIngredients.length > 3 ? '...' : ''}) เนื่องจากยังไม่มีรายชื่อในระบบ กรุณาใช้ปุ่ม "โหลดเทมเพลต" เพื่อเพิ่มวัตถุดิบใหม่ก่อน` : ''));
+        alert(`นำเข้ายอดสต็อกสำเร็จจำนวน ${parsedRecordsCount} รายการ (บันทึกในเครื่องชั่วคราว)` + (skippedNewIngredients.length > 0 ? `\n\nคำเตือน: ข้ามรายการ ${skippedNewIngredients.length} รายการเนื่องจากไม่มีในระบบ กรุณาเพิ่มวัตถุดิบในระบบก่อน` : ''));
       }
-    } else {
-      alert(`นำเข้ายอดสต็อกสำเร็จจำนวน ${parsedRecordsCount} รายการ (บันทึกในเครื่องชั่วคราว)` + (skippedNewIngredients.length > 0 ? `\n\nคำเตือน: ข้ามรายการ ${skippedNewIngredients.length} รายการเนื่องจากไม่มีในระบบ กรุณาเพิ่มวัตถุดิบในระบบก่อน` : ''));
-    }
-    setStockImportPreviewData(null);
+      setStockImportPreviewData(null);
+    });
   };
 
   const handleDeletePreviewItem = (indexToDelete: number) => {
@@ -1888,72 +1895,74 @@ export default function App() {
 
   const handleConfirmImport = async () => {
     if (!importPreviewData) return;
-    const newIngredients = importPreviewData;
-    
-    // Calculate days for the current week's date range to initialize default stock counts to 0
-    const daysCount = Math.max(1, Math.min(7, differenceInDays(dateRange.end, dateRange.start) + 1));
-    const weekDays = Array.from({ length: daysCount }).map((_, i) => addDays(dateRange.start, i));
-    
-    const updatedStockRecords = { ...stockRecord };
-    const defaultStockDb: any[] = [];
-    newIngredients.forEach(ing => {
-      weekDays.forEach(day => {
-        const dateKey = format(day, 'yyyy-MM-dd');
-        if (!updatedStockRecords[dateKey]) {
-          updatedStockRecords[dateKey] = {};
-        }
-        updatedStockRecords[dateKey][ing.id] = { in: 0, out: 0, remaining: 0 };
-        
-        defaultStockDb.push({
-          branch: user?.branch || 'Rayong',
-          record_date: dateKey,
-          ingredient_id: ing.id,
-          stock_in: 0,
-          stock_out: 0,
-          remaining: 0
+    await ingredientImportSave.runSave(async () => {
+      const newIngredients = importPreviewData;
+      
+      // Calculate days for the current week's date range to initialize default stock counts to 0
+      const daysCount = Math.max(1, Math.min(7, differenceInDays(dateRange.end, dateRange.start) + 1));
+      const weekDays = Array.from({ length: daysCount }).map((_, i) => addDays(dateRange.start, i));
+      
+      const updatedStockRecords = { ...stockRecord };
+      const defaultStockDb: any[] = [];
+      newIngredients.forEach(ing => {
+        weekDays.forEach(day => {
+          const dateKey = format(day, 'yyyy-MM-dd');
+          if (!updatedStockRecords[dateKey]) {
+            updatedStockRecords[dateKey] = {};
+          }
+          updatedStockRecords[dateKey][ing.id] = { in: 0, out: 0, remaining: 0 };
+          
+          defaultStockDb.push({
+            branch: user?.branch || 'Rayong',
+            record_date: dateKey,
+            ingredient_id: ing.id,
+            stock_in: 0,
+            stock_out: 0,
+            remaining: 0
+          });
         });
       });
-    });
 
-    // Insert into state and db
-    setIngredients(prev => [...prev, ...newIngredients]);
-    addLog('นำเข้าข้อมูลวัตถุดิบ', `นำเข้าข้อมูลจำนวน ${newIngredients.length} รายการ`);
-    
-    if (supabase) {
-      const insertData = newIngredients.map(ing => ({
-        branch: user?.branch || 'Rayong',
-        id: ing.id,
-        name: ing.name,
-        brand: ing.brand,
-        size_per_unit: ing.sizePerUnit,
-        min_stock: ing.minStock,
-        min_order: ing.minOrder,
-        supplier: ing.supplier,
-        unit: ing.unit,
-        category: ing.category,
-        image: ing.image,
-        department: ing.department
-      }));
+      // Insert into state and db
+      setIngredients(prev => [...prev, ...newIngredients]);
+      addLog('นำเข้าข้อมูลวัตถุดิบ', `นำเข้าข้อมูลจำนวน ${newIngredients.length} รายการ`);
       
-      const { error } = await supabase.from('ingredients').insert(insertData);
-      if (error) {
-        console.error('Error saving imported ingredients:', error);
-        setImportError('เกิดข้อผิดพลาดในการบันทึกข้อมูลลงฐานข้อมูล');
-      } else {
-        if (defaultStockDb.length > 0) {
-          const { error: stockError } = await supabase
-            .from('stock_records')
-            .upsert(defaultStockDb, { onConflict: 'record_date,ingredient_id,branch' });
-          if (stockError) {
-            console.error('Error saving default stock records:', stockError);
+      if (supabase) {
+        const insertData = newIngredients.map(ing => ({
+          branch: user?.branch || 'Rayong',
+          id: ing.id,
+          name: ing.name,
+          brand: ing.brand,
+          size_per_unit: ing.sizePerUnit,
+          min_stock: ing.minStock,
+          min_order: ing.minOrder,
+          supplier: ing.supplier,
+          unit: ing.unit,
+          category: ing.category,
+          image: ing.image,
+          department: ing.department
+        }));
+        
+        const { error } = await supabase.from('ingredients').insert(insertData);
+        if (error) {
+          console.error('Error saving imported ingredients:', error);
+          setImportError('เกิดข้อผิดพลาดในการบันทึกข้อมูลลงฐานข้อมูล');
+        } else {
+          if (defaultStockDb.length > 0) {
+            const { error: stockError } = await supabase
+              .from('stock_records')
+              .upsert(defaultStockDb, { onConflict: 'record_date,ingredient_id,branch' });
+            if (stockError) {
+              console.error('Error saving default stock records:', stockError);
+            }
           }
+          setImportPreviewData(null);
+          alert(`นำเข้าข้อมูลวัตถุดิบสำเร็จ ${newIngredients.length} รายการ (เริ่มตั้งค่าสต็อกเริ่มต้นเป็น 0 ทุกวันในสัปดาห์นี้)`);
         }
+      } else {
         setImportPreviewData(null);
-        alert(`นำเข้าข้อมูลวัตถุดิบสำเร็จ ${newIngredients.length} รายการ (เริ่มตั้งค่าสต็อกเริ่มต้นเป็น 0 ทุกวันในสัปดาห์นี้)`);
       }
-    } else {
-      setImportPreviewData(null);
-    }
+    });
   };
 
   const handleUpdateStock = async (ingredientId: string, date: Date, field: 'in' | 'out' | 'remaining', value: number | undefined) => {
@@ -3494,20 +3503,21 @@ export default function App() {
               </p>
             </div>
 
-            <div className="p-6 border-t border-slate-100 flex justify-end gap-3 bg-slate-50">
+            <div className="p-6 border-t border-slate-100 flex justify-end items-center gap-3 bg-slate-50">
               <button 
+                type="button"
                 onClick={() => setStockImportPreviewData(null)}
-                className="px-5 py-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-200 transition-colors"
+                className="h-[32px] px-4 rounded-[8px] text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button 
+              <SaveButton
+                label="บันทึก"
+                isSaving={stockImportSave.isSaving}
+                isDirty={true}
+                justSaved={stockImportSave.justSaved}
                 onClick={handleConfirmStockImport}
-                className="px-5 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors flex items-center gap-2 shadow-lg shadow-emerald-500/30"
-              >
-                <Check size={18} strokeWidth={3} />
-                ยืนยันนำเข้าสต็อก
-              </button>
+              />
             </div>
           </div>
         </div>
@@ -3618,20 +3628,21 @@ export default function App() {
               </div>
             </div>
 
-            <div className="p-6 border-t border-slate-100 flex justify-end gap-3 bg-slate-50 shrink-0">
+            <div className="p-6 border-t border-slate-100 flex justify-end items-center gap-3 bg-slate-50 shrink-0">
               <button 
+                type="button"
                 onClick={() => setImportPreviewData(null)}
-                className="px-5 py-2.5 rounded-xl font-bold text-slate-600 hover:bg-slate-200 transition-colors"
+                className="h-[32px] px-4 rounded-[8px] text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button 
+              <SaveButton
+                label="บันทึก"
+                isSaving={ingredientImportSave.isSaving}
+                isDirty={true}
+                justSaved={ingredientImportSave.justSaved}
                 onClick={handleConfirmImport}
-                className="px-5 py-2.5 rounded-xl font-bold bg-emerald-600 text-white hover:bg-emerald-500 hover:shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2"
-              >
-                <FileUp size={18} />
-                ยืนยันการนำเข้าข้อมูล ({importPreviewData.length} รายการ)
-              </button>
+              />
             </div>
           </div>
         </div>
@@ -3699,7 +3710,7 @@ export default function App() {
                   }}
                   className="w-full sm:w-auto px-3.5 py-2 rounded-lg text-xs font-medium text-[#6B8F8E] hover:bg-[#F0F5F4] transition-colors cursor-pointer text-center"
                 >
-                  ยกเลิก (อยู่หน้านี้ต่อ)
+                  ปิด
                 </button>
                 <button
                   type="button"
@@ -3718,12 +3729,18 @@ export default function App() {
                 >
                   ละทิ้งการเปลี่ยนแปลง (Discard)
                 </button>
-                <button
-                  type="button"
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={unsavedPromptSave.isSaving}
+                  isDirty={true}
+                  justSaved={unsavedPromptSave.justSaved}
+                  className="w-full sm:w-auto justify-center"
                   onClick={async () => {
-                    if (dailySalesHandlerRef.current) {
-                      await dailySalesHandlerRef.current.handleSave();
-                    }
+                    await unsavedPromptSave.runSave(async () => {
+                      if (dailySalesHandlerRef.current) {
+                        await dailySalesHandlerRef.current.handleSave();
+                      }
+                    });
                     setIsDailySalesDirty(false);
                     setShowDailySalesUnsavedPrompt(false);
                     if (pendingNavTab === '__LOGOUT__') {
@@ -3733,10 +3750,7 @@ export default function App() {
                     }
                     setPendingNavTab(null);
                   }}
-                  className="w-full sm:w-auto px-4 py-2 rounded-lg text-xs font-semibold bg-[#2D4A49] hover:bg-[#203635] text-white shadow-xs transition-colors cursor-pointer text-center"
-                >
-                  บันทึกข้อมูล (Save)
-                </button>
+                />
               </div>
             </div>
           </div>
@@ -3764,7 +3778,7 @@ export default function App() {
                   }}
                   className="w-full sm:w-auto px-3.5 py-2 rounded-lg text-xs font-medium text-[#6B8F8E] hover:bg-[#F0F5F4] transition-colors cursor-pointer text-center"
                 >
-                  ยกเลิก (อยู่หน้านี้ต่อ)
+                  ปิด
                 </button>
                 <button
                   type="button"
@@ -3783,12 +3797,18 @@ export default function App() {
                 >
                   ละทิ้งการเปลี่ยนแปลง (Discard)
                 </button>
-                <button
-                  type="button"
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={unsavedPromptSave.isSaving}
+                  isDirty={true}
+                  justSaved={unsavedPromptSave.justSaved}
+                  className="w-full sm:w-auto justify-center"
                   onClick={async () => {
-                    if (dailyBakeryHandlerRef.current) {
-                      await dailyBakeryHandlerRef.current.handleSave();
-                    }
+                    await unsavedPromptSave.runSave(async () => {
+                      if (dailyBakeryHandlerRef.current) {
+                        await dailyBakeryHandlerRef.current.handleSave();
+                      }
+                    });
                     setIsDailyBakeryDirty(false);
                     setShowDailyBakeryUnsavedPrompt(false);
                     if (pendingNavTab === '__LOGOUT__') {
@@ -3798,10 +3818,7 @@ export default function App() {
                     }
                     setPendingNavTab(null);
                   }}
-                  className="w-full sm:w-auto px-4 py-2 rounded-lg text-xs font-semibold bg-[#2D4A49] hover:bg-[#203635] text-white shadow-xs transition-colors cursor-pointer text-center"
-                >
-                  บันทึกข้อมูล (Save)
-                </button>
+                />
               </div>
             </div>
           </div>
