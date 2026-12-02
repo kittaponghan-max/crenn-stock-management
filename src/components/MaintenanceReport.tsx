@@ -53,7 +53,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { sendDiscordNotification } from '../lib/discordNotify';
 import { generateUUID } from '../lib/utils';
-import { normalizeDateRange, exportElementToPng } from './ui';
+import { normalizeDateRange, exportElementToPng, SaveButton, useSaveState } from './ui';
 
 const DEFAULT_VENDORS: MaintenanceVendorMaster[] = [
   { id: 'v-1', branch: 'Rayong', name: 'ทีมงานภายในร้าน (Internal)', serviceDetails: 'ดูแลรักษาและซ่อมบำรุงทั่วไป', phone: '-' },
@@ -299,6 +299,54 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
   const [activeCategoryModalIndex, setActiveCategoryModalIndex] = useState<number>(0);
   const [activeVendorModalIndex, setActiveVendorModalIndex] = useState<number>(0);
 
+  // Standard 4-state Save controllers & form refs for Maintenance modals
+  const mainFormSave = useSaveState({ enableUnloadGuard: false });
+  const equipMasterSave = useSaveState({ enableUnloadGuard: false });
+  const catMasterSave = useSaveState({ enableUnloadGuard: false });
+  const vendorMasterSave = useSaveState({ enableUnloadGuard: false });
+  const editEquipMasterSave = useSaveState({ enableUnloadGuard: false });
+
+  const mainFormRef = useRef<HTMLFormElement>(null);
+  const equipMasterFormRef = useRef<HTMLFormElement>(null);
+  const catMasterFormRef = useRef<HTMLFormElement>(null);
+  const vendorMasterFormRef = useRef<HTMLFormElement>(null);
+  const editEquipMasterFormRef = useRef<HTMLFormElement>(null);
+  const modalCloseTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (modalCloseTimerRef.current !== null) {
+        window.clearTimeout(modalCloseTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (showAddEquipmentModal) equipMasterSave.setIsDirty(false);
+  }, [showAddEquipmentModal]);
+
+  useEffect(() => {
+    if (showAddCategoryModal) catMasterSave.setIsDirty(false);
+  }, [showAddCategoryModal]);
+
+  useEffect(() => {
+    if (showAddVendorModal) vendorMasterSave.setIsDirty(false);
+  }, [showAddVendorModal]);
+
+  useEffect(() => {
+    if (editingEquipmentMaster) editEquipMasterSave.setIsDirty(false);
+  }, [editingEquipmentMaster?.id]);
+
+  const scheduleModalClose = useCallback((closeFn: () => void) => {
+    if (modalCloseTimerRef.current !== null) {
+      window.clearTimeout(modalCloseTimerRef.current);
+    }
+    modalCloseTimerRef.current = window.setTimeout(() => {
+      closeFn();
+      modalCloseTimerRef.current = null;
+    }, 300);
+  }, []);
+
   // Equipment names collected from existing records in this branch (for rapid selection & preserving old names)
   const branchHistoricalEquipments = useMemo(() => {
     const set = new Set<string>();
@@ -389,6 +437,7 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
 
   // Equipment Row Handlers for Form
   const handleAddEquipmentRow = () => {
+    mainFormSave.markDirty();
     setFormData(prev => {
       const prevFirst = prev.equipments[0];
       return {
@@ -419,6 +468,7 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
 
   const handleRemoveEquipmentRow = (index: number) => {
     if (formData.equipments.length <= 1) return;
+    mainFormSave.markDirty();
     setFormData(prev => ({
       ...prev,
       equipments: prev.equipments.filter((_, i) => i !== index)
@@ -426,6 +476,7 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
   };
 
   const handleCopyFromFirstEquipment = (targetIndex: number) => {
+    mainFormSave.markDirty();
     setFormData(prev => {
       const first = prev.equipments[0];
       if (!first || targetIndex === 0) return prev;
@@ -443,6 +494,7 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
   };
 
   const handleEquipmentChange = (index: number, field: keyof MaintenanceEquipmentItem, value: any) => {
+    mainFormSave.markDirty();
     setFormData(prev => {
       const updated = [...prev.equipments];
       const target = { ...updated[index], [field]: value };
@@ -471,6 +523,7 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
 
   // Part / Cost Row Handlers for Form (per equipment)
   const handleAddPartRow = (eqIndex: number) => {
+    mainFormSave.markDirty();
     setFormData(prev => {
       const updated = [...prev.equipments];
       const parts = updated[eqIndex]?.partsItems || [];
@@ -486,6 +539,7 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
   };
 
   const handleRemovePartRow = (eqIndex: number, partIndex: number) => {
+    mainFormSave.markDirty();
     setFormData(prev => {
       const updated = [...prev.equipments];
       const parts = updated[eqIndex]?.partsItems || [];
@@ -499,6 +553,7 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
   };
 
   const handlePartChange = (eqIndex: number, partIndex: number, field: keyof MaintenancePartItem, value: any) => {
+    mainFormSave.markDirty();
     setFormData(prev => {
       const updated = [...prev.equipments];
       const parts = [...(updated[eqIndex]?.partsItems || [])];
@@ -770,67 +825,71 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
     e.preventDefault();
     if (!newEquipment.name.trim()) return;
 
-    const targetBranch = formData.branch;
-    const newItem: MaintenanceEquipmentMaster = {
-      id: generateUUID(),
-      branch: targetBranch,
-      name: newEquipment.name.trim(),
-      code: newEquipment.code.trim(),
-      category: newEquipment.category.trim() || 'General',
-      department: newEquipment.department
-    };
-
-    // If re-creating a previously hidden item name, unhide it
-    const currentHidden = hiddenEquipmentsByBranch[targetBranch] || [];
-    if (currentHidden.includes(newItem.name)) {
-      void persistHiddenEquipments(
-        targetBranch,
-        currentHidden.filter(n => n !== newItem.name)
-      );
-    }
-
-    const updated = [newItem, ...equipmentMasters];
-    setEquipmentMasters(updated);
-    try {
-      localStorage.setItem(`cafe-maintenance-equipment-${targetBranch}`, JSON.stringify(updated.filter(x => x.branch === targetBranch)));
-    } catch {}
-
-    if (supabase) {
-      try {
-        await supabase.from('maintenance_equipment').upsert({
-          id: newItem.id,
-          branch: newItem.branch,
-          name: newItem.name,
-          code: newItem.code,
-          category: newItem.category,
-          department: newItem.department
-        });
-        await supabase.from('app_settings').upsert({
-          branch: targetBranch,
-          setting_key: `maint_equip_${targetBranch}`,
-          setting_value: updated.filter(x => x.branch === targetBranch),
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'branch,setting_key' });
-      } catch (err) {
-        console.warn('Save equipment master to Supabase error:', err);
-      }
-    }
-
-    setFormData(prev => {
-      const updatedEquips = [...prev.equipments];
-      const targetIdx = activeEquipmentModalIndex >= 0 && activeEquipmentModalIndex < updatedEquips.length ? activeEquipmentModalIndex : 0;
-      updatedEquips[targetIdx] = {
-        ...updatedEquips[targetIdx],
-        equipmentName: newItem.name,
-        equipmentCode: newItem.code || updatedEquips[targetIdx].equipmentCode,
-        category: newItem.category || updatedEquips[targetIdx].category,
-        department: newItem.department || updatedEquips[targetIdx].department
+    await equipMasterSave.runSave(async () => {
+      const targetBranch = formData.branch;
+      const newItem: MaintenanceEquipmentMaster = {
+        id: generateUUID(),
+        branch: targetBranch,
+        name: newEquipment.name.trim(),
+        code: newEquipment.code.trim(),
+        category: newEquipment.category.trim() || 'General',
+        department: newEquipment.department
       };
-      return { ...prev, equipments: updatedEquips };
+
+      // If re-creating a previously hidden item name, unhide it
+      const currentHidden = hiddenEquipmentsByBranch[targetBranch] || [];
+      if (currentHidden.includes(newItem.name)) {
+        void persistHiddenEquipments(
+          targetBranch,
+          currentHidden.filter(n => n !== newItem.name)
+        );
+      }
+
+      const updated = [newItem, ...equipmentMasters];
+      setEquipmentMasters(updated);
+      try {
+        localStorage.setItem(`cafe-maintenance-equipment-${targetBranch}`, JSON.stringify(updated.filter(x => x.branch === targetBranch)));
+      } catch {}
+
+      if (supabase) {
+        try {
+          await supabase.from('maintenance_equipment').upsert({
+            id: newItem.id,
+            branch: newItem.branch,
+            name: newItem.name,
+            code: newItem.code,
+            category: newItem.category,
+            department: newItem.department
+          });
+          await supabase.from('app_settings').upsert({
+            branch: targetBranch,
+            setting_key: `maint_equip_${targetBranch}`,
+            setting_value: updated.filter(x => x.branch === targetBranch),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'branch,setting_key' });
+        } catch (err) {
+          console.warn('Save equipment master to Supabase error:', err);
+        }
+      }
+
+      setFormData(prev => {
+        const updatedEquips = [...prev.equipments];
+        const targetIdx = activeEquipmentModalIndex >= 0 && activeEquipmentModalIndex < updatedEquips.length ? activeEquipmentModalIndex : 0;
+        updatedEquips[targetIdx] = {
+          ...updatedEquips[targetIdx],
+          equipmentName: newItem.name,
+          equipmentCode: newItem.code || updatedEquips[targetIdx].equipmentCode,
+          category: newItem.category || updatedEquips[targetIdx].category,
+          department: newItem.department || updatedEquips[targetIdx].department
+        };
+        return { ...prev, equipments: updatedEquips };
+      });
     });
 
-    setNewEquipment({ name: '', code: '', category: 'Coffee Machine', department: 'Bar' });
-    setShowAddEquipmentModal(false);
+    scheduleModalClose(() => {
+      setNewEquipment({ name: '', code: '', category: 'Coffee Machine', department: 'Bar' });
+      setShowAddEquipmentModal(false);
+    });
   };
 
   const handleDeleteEquipmentMaster = async (
@@ -890,192 +949,204 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
     e.preventDefault();
     if (!editingEquipmentMaster || !editingEquipmentMaster.name.trim()) return;
 
-    const targetBranch = formData.branch;
-    const trimmedName = editingEquipmentMaster.name.trim();
-    const originalName = (editingEquipmentMaster.originalName || editingEquipmentMaster.name).trim();
-    const isExistingMaster =
-      editingEquipmentMaster.sourceType === 'master' ||
-      equipmentMasters.some(m => m.id === editingEquipmentMaster.id);
+    await editEquipMasterSave.runSave(async () => {
+      const targetBranch = formData.branch;
+      const trimmedName = editingEquipmentMaster.name.trim();
+      const originalName = (editingEquipmentMaster.originalName || editingEquipmentMaster.name).trim();
+      const isExistingMaster =
+        editingEquipmentMaster.sourceType === 'master' ||
+        equipmentMasters.some(m => m.id === editingEquipmentMaster.id);
 
-    const savedItem: MaintenanceEquipmentMaster = {
-      id: isExistingMaster ? editingEquipmentMaster.id : generateUUID(),
-      branch: targetBranch,
-      name: trimmedName,
-      code: (editingEquipmentMaster.code || '').trim(),
-      category: (editingEquipmentMaster.category || '').trim() || 'General',
-      department: editingEquipmentMaster.department || 'Bar',
-    };
+      const savedItem: MaintenanceEquipmentMaster = {
+        id: isExistingMaster ? editingEquipmentMaster.id : generateUUID(),
+        branch: targetBranch,
+        name: trimmedName,
+        code: (editingEquipmentMaster.code || '').trim(),
+        category: (editingEquipmentMaster.category || '').trim() || 'General',
+        department: editingEquipmentMaster.department || 'Bar',
+      };
 
-    const updated = isExistingMaster
-      ? equipmentMasters.map(m => (m.id === savedItem.id ? savedItem : m))
-      : [savedItem, ...equipmentMasters];
+      const updated = isExistingMaster
+        ? equipmentMasters.map(m => (m.id === savedItem.id ? savedItem : m))
+        : [savedItem, ...equipmentMasters];
 
-    setEquipmentMasters(updated);
+      setEquipmentMasters(updated);
 
-    try {
-      localStorage.setItem(`cafe-maintenance-equipment-${targetBranch}`, JSON.stringify(updated.filter(x => x.branch === targetBranch)));
-    } catch {}
-
-    // Manage hidden names when renaming an item that also exists in presets or historical records
-    const currentHidden = hiddenEquipmentsByBranch[targetBranch] || [];
-    let nextHidden = currentHidden.filter(n => n !== trimmedName);
-    if (
-      originalName &&
-      originalName !== trimmedName &&
-      (PRESET_EQUIPMENT.some(p => p.name.trim() === originalName) ||
-        branchHistoricalEquipments.some(n => n.trim() === originalName))
-    ) {
-      if (!nextHidden.includes(originalName)) {
-        nextHidden = [...nextHidden, originalName];
-      }
-    }
-    if (nextHidden.length !== currentHidden.length || nextHidden.some((v, i) => v !== currentHidden[i])) {
-      await persistHiddenEquipments(targetBranch, nextHidden);
-    }
-
-    if (supabase) {
       try {
-        await supabase.from('maintenance_equipment').upsert({
-          id: savedItem.id,
-          branch: savedItem.branch,
-          name: savedItem.name,
-          code: savedItem.code,
-          category: savedItem.category,
-          department: savedItem.department
-        });
-        await supabase.from('app_settings').upsert({
-          branch: targetBranch,
-          setting_key: `maint_equip_${targetBranch}`,
-          setting_value: updated.filter(x => x.branch === targetBranch),
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'branch,setting_key' });
-      } catch (err) {
-        console.warn('Update equipment master error:', err);
-      }
-    }
+        localStorage.setItem(`cafe-maintenance-equipment-${targetBranch}`, JSON.stringify(updated.filter(x => x.branch === targetBranch)));
+      } catch {}
 
-    setFormData(prev => ({
-      ...prev,
-      equipments: prev.equipments.map(eq => {
-        if (eq.equipmentName.trim() === originalName) {
-          return {
-            ...eq,
-            equipmentName: savedItem.name,
-            equipmentCode: savedItem.code || eq.equipmentCode,
-            category: savedItem.category || eq.category,
-            department: savedItem.department || eq.department
-          };
+      // Manage hidden names when renaming an item that also exists in presets or historical records
+      const currentHidden = hiddenEquipmentsByBranch[targetBranch] || [];
+      let nextHidden = currentHidden.filter(n => n !== trimmedName);
+      if (
+        originalName &&
+        originalName !== trimmedName &&
+        (PRESET_EQUIPMENT.some(p => p.name.trim() === originalName) ||
+          branchHistoricalEquipments.some(n => n.trim() === originalName))
+      ) {
+        if (!nextHidden.includes(originalName)) {
+          nextHidden = [...nextHidden, originalName];
         }
-        return eq;
-      })
-    }));
+      }
+      if (nextHidden.length !== currentHidden.length || nextHidden.some((v, i) => v !== currentHidden[i])) {
+        await persistHiddenEquipments(targetBranch, nextHidden);
+      }
 
-    setEditingEquipmentMaster(null);
+      if (supabase) {
+        try {
+          await supabase.from('maintenance_equipment').upsert({
+            id: savedItem.id,
+            branch: savedItem.branch,
+            name: savedItem.name,
+            code: savedItem.code,
+            category: savedItem.category,
+            department: savedItem.department
+          });
+          await supabase.from('app_settings').upsert({
+            branch: targetBranch,
+            setting_key: `maint_equip_${targetBranch}`,
+            setting_value: updated.filter(x => x.branch === targetBranch),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'branch,setting_key' });
+        } catch (err) {
+          console.warn('Update equipment master error:', err);
+        }
+      }
+
+      setFormData(prev => ({
+        ...prev,
+        equipments: prev.equipments.map(eq => {
+          if (eq.equipmentName.trim() === originalName) {
+            return {
+              ...eq,
+              equipmentName: savedItem.name,
+              equipmentCode: savedItem.code || eq.equipmentCode,
+              category: savedItem.category || eq.category,
+              department: savedItem.department || eq.department
+            };
+          }
+          return eq;
+        })
+      }));
+    });
+
+    scheduleModalClose(() => {
+      setEditingEquipmentMaster(null);
+    });
   };
 
   const handleSaveCategoryMaster = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCategoryName.trim()) return;
 
-    const targetBranch = formData.branch;
-    const newItem: MaintenanceCategoryMaster = {
-      id: generateUUID(),
-      branch: targetBranch,
-      name: newCategoryName.trim()
-    };
-
-    const updated = [newItem, ...categoryMasters];
-    setCategoryMasters(updated);
-    try {
-      localStorage.setItem(`cafe-maintenance-categories-${targetBranch}`, JSON.stringify(updated.filter(x => x.branch === targetBranch)));
-    } catch {}
-
-    if (supabase) {
-      try {
-        await supabase.from('maintenance_categories').upsert({
-          id: newItem.id,
-          branch: newItem.branch,
-          name: newItem.name
-        });
-        await supabase.from('app_settings').upsert({
-          branch: targetBranch,
-          setting_key: `maint_cat_${targetBranch}`,
-          setting_value: updated.filter(x => x.branch === targetBranch),
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'branch,setting_key' });
-      } catch (err) {
-        console.warn('Save category master to Supabase error:', err);
-      }
-    }
-
-    setFormData(prev => {
-      const updatedEquips = [...prev.equipments];
-      const targetIdx = activeCategoryModalIndex >= 0 && activeCategoryModalIndex < updatedEquips.length ? activeCategoryModalIndex : 0;
-      updatedEquips[targetIdx] = {
-        ...updatedEquips[targetIdx],
-        category: newItem.name
+    await catMasterSave.runSave(async () => {
+      const targetBranch = formData.branch;
+      const newItem: MaintenanceCategoryMaster = {
+        id: generateUUID(),
+        branch: targetBranch,
+        name: newCategoryName.trim()
       };
-      return { ...prev, equipments: updatedEquips };
+
+      const updated = [newItem, ...categoryMasters];
+      setCategoryMasters(updated);
+      try {
+        localStorage.setItem(`cafe-maintenance-categories-${targetBranch}`, JSON.stringify(updated.filter(x => x.branch === targetBranch)));
+      } catch {}
+
+      if (supabase) {
+        try {
+          await supabase.from('maintenance_categories').upsert({
+            id: newItem.id,
+            branch: newItem.branch,
+            name: newItem.name
+          });
+          await supabase.from('app_settings').upsert({
+            branch: targetBranch,
+            setting_key: `maint_cat_${targetBranch}`,
+            setting_value: updated.filter(x => x.branch === targetBranch),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'branch,setting_key' });
+        } catch (err) {
+          console.warn('Save category master to Supabase error:', err);
+        }
+      }
+
+      setFormData(prev => {
+        const updatedEquips = [...prev.equipments];
+        const targetIdx = activeCategoryModalIndex >= 0 && activeCategoryModalIndex < updatedEquips.length ? activeCategoryModalIndex : 0;
+        updatedEquips[targetIdx] = {
+          ...updatedEquips[targetIdx],
+          category: newItem.name
+        };
+        return { ...prev, equipments: updatedEquips };
+      });
     });
 
-    setNewCategoryName('');
-    setShowAddCategoryModal(false);
+    scheduleModalClose(() => {
+      setNewCategoryName('');
+      setShowAddCategoryModal(false);
+    });
   };
 
   const handleSaveVendorMaster = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newVendor.name.trim()) return;
 
-    const targetBranch = formData.branch;
-    const newItem: MaintenanceVendorMaster = {
-      id: generateUUID(),
-      branch: targetBranch,
-      name: newVendor.name.trim(),
-      serviceDetails: newVendor.serviceDetails.trim(),
-      phone: newVendor.phone.trim()
-    };
-
-    const updated = [newItem, ...vendorMasters];
-    setVendorMasters(updated);
-    try {
-      localStorage.setItem(`cafe-maintenance-vendors-${targetBranch}`, JSON.stringify(updated.filter(x => x.branch === targetBranch)));
-    } catch {}
-
-    if (supabase) {
-      try {
-        await supabase.from('maintenance_vendors').upsert({
-          id: newItem.id,
-          branch: newItem.branch,
-          name: newItem.name,
-          service_details: newItem.serviceDetails,
-          phone: newItem.phone
-        });
-        await supabase.from('app_settings').upsert({
-          branch: targetBranch,
-          setting_key: `maint_vendor_${targetBranch}`,
-          setting_value: updated.filter(x => x.branch === targetBranch),
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'branch,setting_key' });
-      } catch (err) {
-        console.warn('Save vendor master to Supabase error:', err);
-      }
-    }
-
-    // Set technicianName and auto-fill contactNumber for active equipment card
-    setFormData(prev => {
-      const updatedEquips = [...prev.equipments];
-      const targetIdx = activeVendorModalIndex >= 0 && activeVendorModalIndex < updatedEquips.length ? activeVendorModalIndex : 0;
-      updatedEquips[targetIdx] = {
-        ...updatedEquips[targetIdx],
-        performedBy: 'Vendor',
-        technicianName: newItem.name,
-        contactNumber: newItem.phone || updatedEquips[targetIdx].contactNumber || '-'
+    await vendorMasterSave.runSave(async () => {
+      const targetBranch = formData.branch;
+      const newItem: MaintenanceVendorMaster = {
+        id: generateUUID(),
+        branch: targetBranch,
+        name: newVendor.name.trim(),
+        serviceDetails: newVendor.serviceDetails.trim(),
+        phone: newVendor.phone.trim()
       };
-      return { ...prev, equipments: updatedEquips };
+
+      const updated = [newItem, ...vendorMasters];
+      setVendorMasters(updated);
+      try {
+        localStorage.setItem(`cafe-maintenance-vendors-${targetBranch}`, JSON.stringify(updated.filter(x => x.branch === targetBranch)));
+      } catch {}
+
+      if (supabase) {
+        try {
+          await supabase.from('maintenance_vendors').upsert({
+            id: newItem.id,
+            branch: newItem.branch,
+            name: newItem.name,
+            service_details: newItem.serviceDetails,
+            phone: newItem.phone
+          });
+          await supabase.from('app_settings').upsert({
+            branch: targetBranch,
+            setting_key: `maint_vendor_${targetBranch}`,
+            setting_value: updated.filter(x => x.branch === targetBranch),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'branch,setting_key' });
+        } catch (err) {
+          console.warn('Save vendor master to Supabase error:', err);
+        }
+      }
+
+      // Set technicianName and auto-fill contactNumber for active equipment card
+      setFormData(prev => {
+        const updatedEquips = [...prev.equipments];
+        const targetIdx = activeVendorModalIndex >= 0 && activeVendorModalIndex < updatedEquips.length ? activeVendorModalIndex : 0;
+        updatedEquips[targetIdx] = {
+          ...updatedEquips[targetIdx],
+          performedBy: 'Vendor',
+          technicianName: newItem.name,
+          contactNumber: newItem.phone || updatedEquips[targetIdx].contactNumber || '-'
+        };
+        return { ...prev, equipments: updatedEquips };
+      });
     });
 
-    setNewVendor({ name: '', serviceDetails: '', phone: '' });
-    setShowAddVendorModal(false);
+    scheduleModalClose(() => {
+      setNewVendor({ name: '', serviceDetails: '', phone: '' });
+      setShowAddVendorModal(false);
+    });
   };
 
   // Helper to sync to LocalStorage
@@ -1233,6 +1304,7 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
   // Open Form for Adding New Record
   const openNewForm = () => {
     setEditingRecord(null);
+    mainFormSave.setIsDirty(false);
     setFormData({
       date: format(new Date(), 'yyyy-MM-dd'),
       time: format(new Date(), 'HH:mm'),
@@ -1265,6 +1337,7 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
   // Open Form for Editing Record
   const openEditForm = (rec: MaintenanceRecord) => {
     setEditingRecord(rec);
+    mainFormSave.setIsDirty(false);
 
     // Build partsItems array from rec
     let loadedPartItems: MaintenancePartItem[] = [];
@@ -1357,6 +1430,7 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
 
   // Handle Preset Select
   const handleSelectPreset = (preset: typeof PRESET_EQUIPMENT[0]) => {
+    mainFormSave.markDirty();
     setFormData(prev => {
       const updated = [...prev.equipments];
       if (updated.length === 1 && !updated[0].equipmentName.trim()) {
@@ -1423,136 +1497,140 @@ export const MaintenanceReport: React.FC<MaintenanceReportProps> = ({
     setIsSaving(true);
     setFormError(null);
 
-    const now = new Date();
-    const recordsToSave: MaintenanceRecord[] = equipments.map((eq, eqIdx) => {
-      const validParts = (eq.partsItems || []).filter(p => p.name.trim() || (typeof p.cost === 'number' && p.cost > 0));
-      const combinedParts = validParts.map(p => {
-        const c = typeof p.cost === 'number' ? p.cost : parseFloat(String(p.cost)) || 0;
-        return c > 0 ? `${p.name.trim()} (฿${c.toLocaleString('th-TH')})` : p.name.trim();
-      }).filter(Boolean).join(', ');
+    await mainFormSave.runSave(async () => {
+      const now = new Date();
+      const recordsToSave: MaintenanceRecord[] = equipments.map((eq, eqIdx) => {
+        const validParts = (eq.partsItems || []).filter(p => p.name.trim() || (typeof p.cost === 'number' && p.cost > 0));
+        const combinedParts = validParts.map(p => {
+          const c = typeof p.cost === 'number' ? p.cost : parseFloat(String(p.cost)) || 0;
+          return c > 0 ? `${p.name.trim()} (฿${c.toLocaleString('th-TH')})` : p.name.trim();
+        }).filter(Boolean).join(', ');
 
-      const totalCost = validParts.reduce((sum, item) => {
-        const c = typeof item.cost === 'number' ? item.cost : parseFloat(String(item.cost)) || 0;
-        return sum + c;
-      }, 0);
+        const totalCost = validParts.reduce((sum, item) => {
+          const c = typeof item.cost === 'number' ? item.cost : parseFloat(String(item.cost)) || 0;
+          return sum + c;
+        }, 0);
 
-      const recordId = (editingRecord && eqIdx === 0) ? editingRecord.id : generateUUID();
-      const timestamp = (editingRecord && eqIdx === 0) 
-        ? editingRecord.timestamp 
-        : new Date(now.getTime() + eqIdx * 1000).toISOString();
+        const recordId = (editingRecord && eqIdx === 0) ? editingRecord.id : generateUUID();
+        const timestamp = (editingRecord && eqIdx === 0) 
+          ? editingRecord.timestamp 
+          : new Date(now.getTime() + eqIdx * 1000).toISOString();
 
-      return {
-        id: recordId,
-        timestamp,
-        date: formData.date || format(new Date(), 'yyyy-MM-dd'),
-        time: formData.time,
-        branch: formData.branch,
-        department: eq.department || formData.department,
-        equipmentName: eq.equipmentName.trim(),
-        equipmentCode: eq.equipmentCode.trim(),
-        category: eq.category.trim() || 'General',
-        maintenanceType: eq.maintenanceType || 'Preventive',
-        status: eq.status || 'Completed',
-        details: eq.details.trim(),
-        partsReplaced: combinedParts,
-        cost: totalCost,
-        performedBy: eq.performedBy || 'Internal',
-        technicianName: (eq.technicianName || '').trim(),
-        contactNumber: (eq.contactNumber || '').trim(),
-        nextServiceDate: eq.nextServiceDate || undefined,
-        imageUrl: (eq.imageUrls && eq.imageUrls[0]) || '',
-        imageUrls: eq.imageUrls || [],
-        recorderName: (editingRecord && eqIdx === 0) ? editingRecord.recorderName : (currentUser || 'Unknown'),
-        notes: (eq.notes || '').trim(),
-        partsItems: validParts
-      };
+        return {
+          id: recordId,
+          timestamp,
+          date: formData.date || format(new Date(), 'yyyy-MM-dd'),
+          time: formData.time,
+          branch: formData.branch,
+          department: eq.department || formData.department,
+          equipmentName: eq.equipmentName.trim(),
+          equipmentCode: eq.equipmentCode.trim(),
+          category: eq.category.trim() || 'General',
+          maintenanceType: eq.maintenanceType || 'Preventive',
+          status: eq.status || 'Completed',
+          details: eq.details.trim(),
+          partsReplaced: combinedParts,
+          cost: totalCost,
+          performedBy: eq.performedBy || 'Internal',
+          technicianName: (eq.technicianName || '').trim(),
+          contactNumber: (eq.contactNumber || '').trim(),
+          nextServiceDate: eq.nextServiceDate || undefined,
+          imageUrl: (eq.imageUrls && eq.imageUrls[0]) || '',
+          imageUrls: eq.imageUrls || [],
+          recorderName: (editingRecord && eqIdx === 0) ? editingRecord.recorderName : (currentUser || 'Unknown'),
+          notes: (eq.notes || '').trim(),
+          partsItems: validParts
+        };
+      });
+
+      // Try Supabase upsert for each independent equipment record
+      if (supabase) {
+        try {
+          const payloads = recordsToSave.map(recordToSave => ({
+            id: recordToSave.id,
+            date: recordToSave.date,
+            time: recordToSave.time,
+            branch: recordToSave.branch,
+            department: recordToSave.department,
+            equipment_name: recordToSave.equipmentName,
+            equipment_code: recordToSave.equipmentCode,
+            category: recordToSave.category,
+            maintenance_type: recordToSave.maintenanceType,
+            status: recordToSave.status,
+            details: recordToSave.details,
+            parts_replaced: recordToSave.partsReplaced,
+            cost: recordToSave.cost,
+            performed_by: recordToSave.performedBy,
+            technician_name: recordToSave.technicianName,
+            contact_number: recordToSave.contactNumber,
+            next_service_date: recordToSave.nextServiceDate || null,
+            image_url: recordToSave.imageUrl,
+            image_urls: recordToSave.imageUrls,
+            recorder_name: recordToSave.recorderName,
+            notes: recordToSave.notes,
+            timestamp: recordToSave.timestamp
+          }));
+
+          const { error } = await supabase
+            .from('maintenance_records')
+            .upsert(payloads);
+
+          if (error) {
+            console.warn('Supabase upsert failed, saving locally:', error.message);
+            setIsUsingLocalStorage(true);
+          } else {
+            setIsUsingLocalStorage(false);
+          }
+        } catch (err) {
+          console.warn('Supabase upsert exception, saving locally:', err);
+          setIsUsingLocalStorage(true);
+        }
+      }
+
+      let updatedList: MaintenanceRecord[] = [];
+      if (editingRecord) {
+        const primaryRecord = recordsToSave[0];
+        const additionalRecords = recordsToSave.slice(1);
+        updatedList = records.map(r => r.id === editingRecord.id ? primaryRecord : r);
+        if (additionalRecords.length > 0) {
+          updatedList = [...additionalRecords, ...updatedList];
+        }
+      } else {
+        updatedList = [...recordsToSave, ...records];
+      }
+
+      setRecords(updatedList);
+      saveToLocalStorage(updatedList);
+
+      if (viewingRecord) {
+        const updatedView = recordsToSave.find(r => r.id === viewingRecord.id);
+        if (updatedView) {
+          setViewingRecord(updatedView);
+        }
+      }
+
+      // Send Discord Notification (non-blocking)
+      const eqSummary = recordsToSave
+        .slice(0, 5)
+        .map(r => `- ${r.equipmentName} (${MAINTENANCE_TYPE_CONFIG[r.maintenanceType]?.sub || r.maintenanceType} · ${STATUS_CONFIG[r.status]?.label || r.status}${r.cost > 0 ? ` · ฿${r.cost.toLocaleString('th-TH')}` : ''})`)
+        .join('\n');
+      const eqMore = recordsToSave.length > 5 ? `\n...และอีก ${recordsToSave.length - 5} รายการ` : '';
+      sendDiscordNotification(
+        `🔧 **[${editingRecord ? 'อัปเดตรายงานบำรุงรักษา' : 'รายงานบำรุงรักษาเครื่องมือ'} - สาขา ${formData.branch}]**\n` +
+        `👤 ผู้บันทึก: ${currentUser || 'Admin'}\n` +
+        `📅 วันที่/เวลา: ${formData.date} ${formData.time || ''}\n` +
+        `🏷️ แผนก: ${formData.department}\n` +
+        eqSummary +
+        eqMore,
+        'notifyOnMaintenance'
+      );
     });
 
-    // Try Supabase upsert for each independent equipment record
-    if (supabase) {
-      try {
-        const payloads = recordsToSave.map(recordToSave => ({
-          id: recordToSave.id,
-          date: recordToSave.date,
-          time: recordToSave.time,
-          branch: recordToSave.branch,
-          department: recordToSave.department,
-          equipment_name: recordToSave.equipmentName,
-          equipment_code: recordToSave.equipmentCode,
-          category: recordToSave.category,
-          maintenance_type: recordToSave.maintenanceType,
-          status: recordToSave.status,
-          details: recordToSave.details,
-          parts_replaced: recordToSave.partsReplaced,
-          cost: recordToSave.cost,
-          performed_by: recordToSave.performedBy,
-          technician_name: recordToSave.technicianName,
-          contact_number: recordToSave.contactNumber,
-          next_service_date: recordToSave.nextServiceDate || null,
-          image_url: recordToSave.imageUrl,
-          image_urls: recordToSave.imageUrls,
-          recorder_name: recordToSave.recorderName,
-          notes: recordToSave.notes,
-          timestamp: recordToSave.timestamp
-        }));
-
-        const { error } = await supabase
-          .from('maintenance_records')
-          .upsert(payloads);
-
-        if (error) {
-          console.warn('Supabase upsert failed, saving locally:', error.message);
-          setIsUsingLocalStorage(true);
-        } else {
-          setIsUsingLocalStorage(false);
-        }
-      } catch (err) {
-        console.warn('Supabase upsert exception, saving locally:', err);
-        setIsUsingLocalStorage(true);
-      }
-    }
-
-    let updatedList: MaintenanceRecord[] = [];
-    if (editingRecord) {
-      const primaryRecord = recordsToSave[0];
-      const additionalRecords = recordsToSave.slice(1);
-      updatedList = records.map(r => r.id === editingRecord.id ? primaryRecord : r);
-      if (additionalRecords.length > 0) {
-        updatedList = [...additionalRecords, ...updatedList];
-      }
-    } else {
-      updatedList = [...recordsToSave, ...records];
-    }
-
-    setRecords(updatedList);
-    saveToLocalStorage(updatedList);
-
-    if (viewingRecord) {
-      const updatedView = recordsToSave.find(r => r.id === viewingRecord.id);
-      if (updatedView) {
-        setViewingRecord(updatedView);
-      }
-    }
-
-    // Send Discord Notification (non-blocking)
-    const eqSummary = recordsToSave
-      .slice(0, 5)
-      .map(r => `- ${r.equipmentName} (${MAINTENANCE_TYPE_CONFIG[r.maintenanceType]?.sub || r.maintenanceType} · ${STATUS_CONFIG[r.status]?.label || r.status}${r.cost > 0 ? ` · ฿${r.cost.toLocaleString('th-TH')}` : ''})`)
-      .join('\n');
-    const eqMore = recordsToSave.length > 5 ? `\n...และอีก ${recordsToSave.length - 5} รายการ` : '';
-    sendDiscordNotification(
-      `🔧 **[${editingRecord ? 'อัปเดตรายงานบำรุงรักษา' : 'รายงานบำรุงรักษาเครื่องมือ'} - สาขา ${formData.branch}]**\n` +
-      `👤 ผู้บันทึก: ${currentUser || 'Admin'}\n` +
-      `📅 วันที่/เวลา: ${formData.date} ${formData.time || ''}\n` +
-      `🏷️ แผนก: ${formData.department}\n` +
-      eqSummary +
-      eqMore,
-      'notifyOnMaintenance'
-    );
-
     setIsSaving(false);
-    setIsFormOpen(false);
-    setEditingRecord(null);
+    scheduleModalClose(() => {
+      setIsFormOpen(false);
+      setEditingRecord(null);
+    });
   };
 
   // Delete Record
@@ -2379,7 +2457,7 @@ WITH CHECK (true);`;
             </div>
 
             {/* Modal Body Form */}
-            <form onSubmit={handleSave} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+            <form ref={mainFormRef} onSubmit={handleSave} onChangeCapture={() => mainFormSave.markDirty()} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
               
               {formError && (
                 <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
@@ -3046,16 +3124,15 @@ WITH CHECK (true);`;
                   onClick={() => setIsFormOpen(false)}
                   className="px-3.5 h-[32px] text-[11px] sm:text-[12px] font-medium text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] rounded-[8px] border border-[#D4E4E3] cursor-pointer"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="px-4 h-[32px] text-[11px] sm:text-[12px] font-[600] text-white bg-[#2D4A49] hover:bg-[#203635] rounded-[8px] shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  {isSaving && <Loader2 size={13} className="animate-spin" />}
-                  <span>{editingRecord ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}</span>
-                </button>
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={mainFormSave.isSaving}
+                  isDirty={mainFormSave.isDirty}
+                  justSaved={mainFormSave.justSaved}
+                  onClick={() => mainFormRef.current?.requestSubmit()}
+                />
               </div>
 
             </form>
@@ -3239,9 +3316,8 @@ WITH CHECK (true);`;
 
       {/* ── 8. LIGHTBOX IMAGE MODAL ── */}
       {lightboxImage && (
-        <div 
-          onClick={() => setLightboxImage(null)}
-          className="fixed inset-0 z-60 bg-black/85 flex items-center justify-center p-4 cursor-pointer"
+        <div
+          className="fixed inset-0 z-60 bg-black/85 flex items-center justify-center p-4"
         >
           <div className="relative max-w-3xl max-h-[90vh]">
             <img
@@ -3367,7 +3443,7 @@ WITH CHECK (true);`;
               </button>
             </div>
 
-            <form onSubmit={handleSaveEquipmentMaster} className="p-4 space-y-3 text-xs">
+            <form ref={equipMasterFormRef} onSubmit={handleSaveEquipmentMaster} onChangeCapture={() => equipMasterSave.markDirty()} className="p-4 space-y-3 text-xs">
               <div>
                 <label className="block font-bold text-[#2D4A49] mb-1">ชื่อเครื่องมือ / อุปกรณ์ *</label>
                 <input
@@ -3422,14 +3498,15 @@ WITH CHECK (true);`;
                   onClick={() => setShowAddEquipmentModal(false)}
                   className="h-[32px] px-3.5 text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="submit"
-                  className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-[600] text-white bg-[#2D4A49] hover:bg-[#203635] rounded-[8px] shadow-xs cursor-pointer"
-                >
-                  บันทึกข้อมูล
-                </button>
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={equipMasterSave.isSaving}
+                  isDirty={equipMasterSave.isDirty}
+                  justSaved={equipMasterSave.justSaved}
+                  onClick={() => equipMasterFormRef.current?.requestSubmit()}
+                />
               </div>
             </form>
           </div>
@@ -3454,7 +3531,7 @@ WITH CHECK (true);`;
               </button>
             </div>
 
-            <form onSubmit={handleSaveCategoryMaster} className="p-4 space-y-3 text-xs">
+            <form ref={catMasterFormRef} onSubmit={handleSaveCategoryMaster} onChangeCapture={() => catMasterSave.markDirty()} className="p-4 space-y-3 text-xs">
               <div>
                 <label className="block font-bold text-[#2D4A49] mb-1">ชื่อหมวดหมู่ *</label>
                 <input
@@ -3473,14 +3550,15 @@ WITH CHECK (true);`;
                   onClick={() => setShowAddCategoryModal(false)}
                   className="h-[32px] px-3.5 text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="submit"
-                  className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-[600] text-white bg-[#2D4A49] hover:bg-[#203635] rounded-[8px] shadow-xs cursor-pointer"
-                >
-                  บันทึกหมวดหมู่
-                </button>
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={catMasterSave.isSaving}
+                  isDirty={catMasterSave.isDirty}
+                  justSaved={catMasterSave.justSaved}
+                  onClick={() => catMasterFormRef.current?.requestSubmit()}
+                />
               </div>
             </form>
           </div>
@@ -3505,7 +3583,7 @@ WITH CHECK (true);`;
               </button>
             </div>
 
-            <form onSubmit={handleSaveVendorMaster} className="p-4 space-y-3 text-xs">
+            <form ref={vendorMasterFormRef} onSubmit={handleSaveVendorMaster} onChangeCapture={() => vendorMasterSave.markDirty()} className="p-4 space-y-3 text-xs">
               <div>
                 <label className="block font-bold text-[#2D4A49] mb-1">ชื่อช่าง / บริษัทบริการ *</label>
                 <input
@@ -3547,14 +3625,15 @@ WITH CHECK (true);`;
                   onClick={() => setShowAddVendorModal(false)}
                   className="h-[32px] px-3.5 text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="submit"
-                  className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-[600] text-white bg-[#2D4A49] hover:bg-[#203635] rounded-[8px] shadow-xs cursor-pointer"
-                >
-                  บันทึกรายชื่อช่าง
-                </button>
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={vendorMasterSave.isSaving}
+                  isDirty={vendorMasterSave.isDirty}
+                  justSaved={vendorMasterSave.justSaved}
+                  onClick={() => vendorMasterFormRef.current?.requestSubmit()}
+                />
               </div>
             </form>
           </div>
@@ -3585,7 +3664,7 @@ WITH CHECK (true);`;
 
             <div className="p-4 space-y-3 text-xs max-h-[75vh] overflow-y-auto">
               {editingEquipmentMaster ? (
-                <form onSubmit={handleSaveEditEquipmentMaster} className="bg-[#F4F8F7] p-3.5 rounded-xl border border-[#D4E4E3] space-y-3">
+                <form ref={editEquipMasterFormRef} onSubmit={handleSaveEditEquipmentMaster} onChangeCapture={() => editEquipMasterSave.markDirty()} className="bg-[#F4F8F7] p-3.5 rounded-xl border border-[#D4E4E3] space-y-3">
                   <div className="flex items-center justify-between font-bold text-[#2D4A49]">
                     <span>แก้ไขอุปกรณ์: {editingEquipmentMaster.originalName || editingEquipmentMaster.name}</span>
                     <button
@@ -3593,7 +3672,7 @@ WITH CHECK (true);`;
                       onClick={() => setEditingEquipmentMaster(null)}
                       className="text-slate-500 hover:text-slate-700 text-[10px] cursor-pointer"
                     >
-                      ยกเลิก
+                      ปิด
                     </button>
                   </div>
 
@@ -3648,14 +3727,15 @@ WITH CHECK (true);`;
                       onClick={() => setEditingEquipmentMaster(null)}
                       className="h-[32px] px-3.5 text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                     >
-                      ยกเลิก
+                      ปิด
                     </button>
-                    <button
-                      type="submit"
-                      className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-[600] text-white bg-[#2D4A49] hover:bg-[#203635] rounded-[8px] shadow-xs cursor-pointer"
-                    >
-                      บันทึกการแก้ไข
-                    </button>
+                    <SaveButton
+                      label="บันทึก"
+                      isSaving={editEquipMasterSave.isSaving}
+                      isDirty={editEquipMasterSave.isDirty}
+                      justSaved={editEquipMasterSave.justSaved}
+                      onClick={() => editEquipMasterFormRef.current?.requestSubmit()}
+                    />
                   </div>
                 </form>
               ) : (
