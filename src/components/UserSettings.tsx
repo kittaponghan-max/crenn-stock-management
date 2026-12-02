@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { 
   Plus, 
   Trash2, 
@@ -30,6 +30,7 @@ import { supabase } from '../lib/supabase';
 import { DEFAULT_DISCORD_NOTIFY_SETTINGS, normalizeDiscordSettings } from '../lib/discordNotify';
 import { UserRole } from './LoginForm';
 import { AppUser, AppPermissions } from '../types';
+import { SaveButton, useSaveState } from './ui';
 import {
   PagePermission,
   UserPermissions,
@@ -596,6 +597,29 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
   const [roleActionModal, setRoleActionModal] = useState<{ mode: 'create' | 'rename' | null; initialName: string }>({ mode: null, initialName: '' });
   const [roleInputText, setRoleInputText] = useState('');
 
+  // Standard 4-state Save controllers for Role Template & Role Action modals
+  const templateSave = useSaveState({ enableUnloadGuard: false });
+  const roleActionSave = useSaveState({ enableUnloadGuard: false });
+  const modalCloseTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (modalCloseTimerRef.current !== null) {
+        window.clearTimeout(modalCloseTimerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleModalClose = useCallback((closeFn: () => void) => {
+    if (modalCloseTimerRef.current !== null) {
+      window.clearTimeout(modalCloseTimerRef.current);
+    }
+    modalCloseTimerRef.current = window.setTimeout(() => {
+      closeFn();
+      modalCloseTimerRef.current = null;
+    }, 300);
+  }, []);
+
   // Standard roles list default
   const DEFAULT_ROLES_LIST = useMemo(() => [
     'Admin',
@@ -637,12 +661,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
   // Handle open modal for creating a new role
   const handleOpenCreateRole = () => {
     setRoleInputText('');
+    roleActionSave.setIsDirty(false);
     setRoleActionModal({ mode: 'create', initialName: '' });
   };
 
   // Handle open modal for renaming current role
   const handleOpenRenameRole = () => {
     setRoleInputText(selectedTemplateRole);
+    roleActionSave.setIsDirty(false);
     setRoleActionModal({ mode: 'rename', initialName: selectedTemplateRole });
   };
 
@@ -651,107 +677,114 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
     const newName = roleInputText.trim();
     if (!newName) return;
 
-    if (roleActionModal.mode === 'create') {
-      const alreadyExists = allAvailableRoles.some(r => r.toLowerCase().trim() === newName.toLowerCase().trim());
-      const defaultPerms = applyRoleDefaults(newName);
-      const updatedTemplates = { ...roleTemplates, [newName]: defaultPerms };
-      
-      const updatedRoles = Array.from(new Set([...configuredRoles, newName]));
-      setConfiguredRoles(updatedRoles);
-      try {
-        localStorage.setItem('crenn_configured_roles', JSON.stringify(updatedRoles));
-      } catch (e) {}
-
-      setCustomRoles(prev => Array.from(new Set([...prev, newName])));
-      setRoleTemplates(updatedTemplates);
-      onRoleTemplatesUpdated?.(updatedTemplates);
-      setSelectedTemplateRole(newName);
-      setTemplateForm({ ...defaultPerms });
-
-      // Save to Supabase
-      if (supabase) {
-        try {
-          const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong';
-          await supabase.from('app_settings').upsert([
-            { branch: 'GLOBAL', setting_key: 'role_permissions_templates', setting_value: updatedTemplates },
-            { branch: activeBr, setting_key: 'role_permissions_templates', setting_value: updatedTemplates },
-            { branch: 'GLOBAL', setting_key: 'configured_roles_list', setting_value: updatedRoles },
-            { branch: activeBr, setting_key: 'configured_roles_list', setting_value: updatedRoles }
-          ], { onConflict: 'branch,setting_key' });
-        } catch (e) {
-          console.warn('Supabase create role template error:', e);
-        }
-      }
-
-      setUserSaveStatus({
-        type: 'success',
-        message: alreadyExists 
-          ? `เลือกตำแหน่ง "${newName}" และโหลดการตั้งค่าสิทธิ์เรียบร้อยแล้ว`
-          : `สร้างตำแหน่งใหม่ "${newName}" และกำหนดสิทธิ์เริ่มต้นเรียบร้อยแล้ว`
-      });
-    } else if (roleActionModal.mode === 'rename') {
+    if (roleActionModal.mode === 'rename') {
       const oldName = roleActionModal.initialName;
       if (oldName.toLowerCase().trim() === newName.toLowerCase().trim()) {
         setRoleActionModal({ mode: null, initialName: '' });
         return;
       }
-
-      const currentPerms = normalizePermissions(templateForm || roleTemplates[oldName], oldName);
-      const updatedTemplates = { ...roleTemplates };
-      delete updatedTemplates[oldName];
-      updatedTemplates[newName] = currentPerms;
-
-      const updatedRoles = configuredRoles.map(r => r === oldName ? newName : r);
-      if (!updatedRoles.includes(newName)) updatedRoles.push(newName);
-      setConfiguredRoles(updatedRoles);
-      try {
-        localStorage.setItem('crenn_configured_roles', JSON.stringify(updatedRoles));
-      } catch (e) {}
-
-      setRoleTemplates(updatedTemplates);
-      onRoleTemplatesUpdated?.(updatedTemplates);
-      setSelectedTemplateRole(newName);
-      setCustomRoles(prev => prev.map(r => r === oldName ? newName : r));
-
-      // Rename role for matching users in local state and Supabase app_users
-      const updatedUsersList = users.map(u => {
-        if ((u.role || '').toLowerCase().trim() === oldName.toLowerCase().trim()) {
-          return { ...u, role: newName };
-        }
-        return u;
-      });
-      setUsers(updatedUsersList);
-
-      if (supabase) {
-        try {
-          const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong';
-          await supabase.from('app_settings').upsert([
-            { branch: 'GLOBAL', setting_key: 'role_permissions_templates', setting_value: updatedTemplates },
-            { branch: activeBr, setting_key: 'role_permissions_templates', setting_value: updatedTemplates },
-            { branch: 'GLOBAL', setting_key: 'configured_roles_list', setting_value: updatedRoles },
-            { branch: activeBr, setting_key: 'configured_roles_list', setting_value: updatedRoles }
-          ], { onConflict: 'branch,setting_key' });
-
-          // Update app_users table roles
-          const { data: dbUsers } = await supabase.from('app_users').select('id, role');
-          if (dbUsers) {
-            const matchingUsers = dbUsers.filter(u => (u.role || '').toLowerCase().trim() === oldName.toLowerCase().trim());
-            for (const tu of matchingUsers) {
-              await supabase.from('app_users').update({ role: newName }).eq('id', tu.id);
-            }
-          }
-        } catch (e) {
-          console.warn('Supabase rename role error:', e);
-        }
-      }
-
-      setUserSaveStatus({
-        type: 'success',
-        message: `เปลี่ยนชื่อตำแหน่งจาก "${oldName}" เป็น "${newName}" เรียบร้อยแล้ว`
-      });
     }
 
-    setRoleActionModal({ mode: null, initialName: '' });
+    await roleActionSave.runSave(async () => {
+      if (roleActionModal.mode === 'create') {
+        const alreadyExists = allAvailableRoles.some(r => r.toLowerCase().trim() === newName.toLowerCase().trim());
+        const defaultPerms = applyRoleDefaults(newName);
+        const updatedTemplates = { ...roleTemplates, [newName]: defaultPerms };
+        
+        const updatedRoles = Array.from(new Set([...configuredRoles, newName]));
+        setConfiguredRoles(updatedRoles);
+        try {
+          localStorage.setItem('crenn_configured_roles', JSON.stringify(updatedRoles));
+        } catch (e) {}
+
+        setCustomRoles(prev => Array.from(new Set([...prev, newName])));
+        setRoleTemplates(updatedTemplates);
+        onRoleTemplatesUpdated?.(updatedTemplates);
+        setSelectedTemplateRole(newName);
+        setTemplateForm({ ...defaultPerms });
+
+        // Save to Supabase
+        if (supabase) {
+          try {
+            const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong';
+            await supabase.from('app_settings').upsert([
+              { branch: 'GLOBAL', setting_key: 'role_permissions_templates', setting_value: updatedTemplates },
+              { branch: activeBr, setting_key: 'role_permissions_templates', setting_value: updatedTemplates },
+              { branch: 'GLOBAL', setting_key: 'configured_roles_list', setting_value: updatedRoles },
+              { branch: activeBr, setting_key: 'configured_roles_list', setting_value: updatedRoles }
+            ], { onConflict: 'branch,setting_key' });
+          } catch (e) {
+            console.warn('Supabase create role template error:', e);
+          }
+        }
+
+        setUserSaveStatus({
+          type: 'success',
+          message: alreadyExists 
+            ? `เลือกตำแหน่ง "${newName}" และโหลดการตั้งค่าสิทธิ์เรียบร้อยแล้ว`
+            : `สร้างตำแหน่งใหม่ "${newName}" และกำหนดสิทธิ์เริ่มต้นเรียบร้อยแล้ว`
+        });
+      } else if (roleActionModal.mode === 'rename') {
+        const oldName = roleActionModal.initialName;
+        const currentPerms = normalizePermissions(templateForm || roleTemplates[oldName], oldName);
+        const updatedTemplates = { ...roleTemplates };
+        delete updatedTemplates[oldName];
+        updatedTemplates[newName] = currentPerms;
+
+        const updatedRoles = configuredRoles.map(r => r === oldName ? newName : r);
+        if (!updatedRoles.includes(newName)) updatedRoles.push(newName);
+        setConfiguredRoles(updatedRoles);
+        try {
+          localStorage.setItem('crenn_configured_roles', JSON.stringify(updatedRoles));
+        } catch (e) {}
+
+        setRoleTemplates(updatedTemplates);
+        onRoleTemplatesUpdated?.(updatedTemplates);
+        setSelectedTemplateRole(newName);
+        setCustomRoles(prev => prev.map(r => r === oldName ? newName : r));
+
+        // Rename role for matching users in local state and Supabase app_users
+        const updatedUsersList = users.map(u => {
+          if ((u.role || '').toLowerCase().trim() === oldName.toLowerCase().trim()) {
+            return { ...u, role: newName };
+          }
+          return u;
+        });
+        setUsers(updatedUsersList);
+
+        if (supabase) {
+          try {
+            const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong';
+            await supabase.from('app_settings').upsert([
+              { branch: 'GLOBAL', setting_key: 'role_permissions_templates', setting_value: updatedTemplates },
+              { branch: activeBr, setting_key: 'role_permissions_templates', setting_value: updatedTemplates },
+              { branch: 'GLOBAL', setting_key: 'configured_roles_list', setting_value: updatedRoles },
+              { branch: activeBr, setting_key: 'configured_roles_list', setting_value: updatedRoles }
+            ], { onConflict: 'branch,setting_key' });
+
+            // Update app_users table roles
+            const { data: dbUsers } = await supabase.from('app_users').select('id, role');
+            if (dbUsers) {
+              const matchingUsers = dbUsers.filter(u => (u.role || '').toLowerCase().trim() === oldName.toLowerCase().trim());
+              for (const tu of matchingUsers) {
+                await supabase.from('app_users').update({ role: newName }).eq('id', tu.id);
+              }
+            }
+          } catch (e) {
+            console.warn('Supabase rename role error:', e);
+          }
+        }
+
+        setUserSaveStatus({
+          type: 'success',
+          message: `เปลี่ยนชื่อตำแหน่งจาก "${oldName}" เป็น "${newName}" เรียบร้อยแล้ว`
+        });
+      }
+    });
+
+    scheduleModalClose(() => {
+      setRoleActionModal({ mode: null, initialName: '' });
+    });
   };
 
   // Handle deleting current selected role template
@@ -865,12 +898,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
 
   // ━━━━ QUICK PRESET HANDLERS FOR ROLE TEMPLATE MODAL ━━━━
   const handleTemplatePresetAll = (level: PagePermission) => {
+    templateSave.markDirty();
     const updated: any = { ...templateForm };
     ALL_PERMISSION_KEYS.forEach(k => { updated[k] = level; });
     setTemplateForm(updated);
   };
 
   const handleTemplatePresetBarFull = () => {
+    templateSave.markDirty();
     const barKeys: (keyof UserPermissions)[] = ['bar_stock', 'bar_receiving', 'bar_stockcount', 'bar_waste', 'bar_checkin', 'bar_coffeeWaste'];
     const updated: any = { ...templateForm };
     barKeys.forEach(k => { updated[k] = 'edit'; });
@@ -878,6 +913,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
   };
 
   const handleTemplatePresetKitchenFull = () => {
+    templateSave.markDirty();
     const kitchenKeys: (keyof UserPermissions)[] = ['kitchen_stock', 'kitchen_receiving', 'kitchen_stockcount', 'kitchen_waste', 'kitchen_checkin', 'bakeryPlan', 'dailyBakery'];
     const updated: any = { ...templateForm };
     kitchenKeys.forEach(k => { updated[k] = 'edit'; });
@@ -885,6 +921,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
   };
 
   const handleTemplatePresetBarOnly = () => {
+    templateSave.markDirty();
     const barKeys: (keyof UserPermissions)[] = ['bar_stock', 'bar_receiving', 'bar_stockcount', 'bar_waste', 'bar_checkin', 'bar_coffeeWaste'];
     const kitchenKeys: (keyof UserPermissions)[] = ['kitchen_stock', 'kitchen_receiving', 'kitchen_stockcount', 'kitchen_waste', 'kitchen_checkin', 'bakeryPlan', 'dailyBakery'];
     const updated: any = { ...templateForm };
@@ -894,6 +931,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
   };
 
   const handleTemplatePresetKitchenOnly = () => {
+    templateSave.markDirty();
     const barKeys: (keyof UserPermissions)[] = ['bar_stock', 'bar_receiving', 'bar_stockcount', 'bar_waste', 'bar_checkin', 'bar_coffeeWaste'];
     const kitchenKeys: (keyof UserPermissions)[] = ['kitchen_stock', 'kitchen_receiving', 'kitchen_stockcount', 'kitchen_waste', 'kitchen_checkin', 'bakeryPlan', 'dailyBakery'];
     const updated: any = { ...templateForm };
@@ -1017,147 +1055,152 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
   const handleSaveRoleTemplate = async () => {
     if (effectiveReadOnly) return;
     setIsSavingTemplate(true);
-    const newSavePerms = buildSavePermissions(templateForm);
-    const updatedTemplates = { ...roleTemplates, [selectedTemplateRole]: templateForm };
-    
-    const normalizedSelectedRole = (selectedTemplateRole || '').toLowerCase().trim();
-    
-    // Update local users state for all accounts with matching role
-    const updatedUsersList = users.map(u => {
-      const uRole = (u.role || '').toLowerCase().trim();
-      if (uRole === normalizedSelectedRole) {
-        return {
-          ...u,
-          permissions: newSavePerms
-        };
-      }
-      return u;
-    });
-
-    if (supabase) {
-      try {
-        const branchesToUpdate = new Set<string>(['GLOBAL', 'Rayong', selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong']);
-
-        // If sync across all branches is enabled, query all active branches
-        if (syncAcrossAllBranches) {
-          try {
-            const { data: userBranches } = await supabase.from('app_users').select('branch');
-            if (userBranches) {
-              userBranches.forEach(u => { if (u.branch) branchesToUpdate.add(u.branch); });
-            }
-            const { data: settingsBranches } = await supabase.from('app_settings').select('branch');
-            if (settingsBranches) {
-              settingsBranches.forEach(s => { if (s.branch) branchesToUpdate.add(s.branch); });
-            }
-          } catch (be) {
-            console.warn('Could not query all branches list:', be);
-          }
+    await templateSave.runSave(async () => {
+      const newSavePerms = buildSavePermissions(templateForm);
+      const updatedTemplates = { ...roleTemplates, [selectedTemplateRole]: templateForm };
+      
+      const normalizedSelectedRole = (selectedTemplateRole || '').toLowerCase().trim();
+      
+      // Update local users state for all accounts with matching role
+      const updatedUsersList = users.map(u => {
+        const uRole = (u.role || '').toLowerCase().trim();
+        if (uRole === normalizedSelectedRole) {
+          return {
+            ...u,
+            permissions: newSavePerms
+          };
         }
-
-        const upsertPayload = Array.from(branchesToUpdate).map(b => ({ 
-          branch: b,
-          setting_key: 'role_permissions_templates',
-          setting_value: updatedTemplates
-        }));
-
-        const { error } = await supabase.from('app_settings').upsert(upsertPayload, { onConflict: 'branch,setting_key' });
-        if (error) {
-          console.warn('Error saving role template to supabase:', error.message);
-        }
-
-        // Deploy template permissions directly to all matching user accounts in Supabase app_users table
-        try {
-          const { data: dbUsers } = await supabase.from('app_users').select('id, role');
-          if (dbUsers) {
-            const matchingDbUsers = dbUsers.filter(u => (u.role || '').toLowerCase().trim() === normalizedSelectedRole);
-            for (const tu of matchingDbUsers) {
-              await supabase
-                .from('app_users')
-                .update({ permissions: newSavePerms })
-                .eq('id', tu.id);
-            }
-          }
-        } catch (dbErr) {
-          console.warn('Error deploying role template to app_users table:', dbErr);
-        }
-
-        // Update cloud permissions map backup in app_settings
-        try {
-          const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : (branch || 'Rayong');
-          const { data: existingRows } = await supabase
-            .from('app_settings')
-            .select('branch, setting_value')
-            .eq('setting_key', 'user_permissions_map');
-
-          const branchRow = (existingRows || []).find((r: any) => r.branch === activeBr);
-          const currentMap: Record<string, any> = (branchRow?.setting_value && typeof branchRow.setting_value === 'object')
-            ? { ...branchRow.setting_value }
-            : {};
-          updatedUsersList.forEach(u => {
-            if ((u.role || '').toLowerCase().trim() === normalizedSelectedRole) {
-              currentMap[u.id] = newSavePerms;
-              currentMap[u.name] = newSavePerms;
-            }
-          });
-
-          await supabase
-            .from('app_settings')
-            .upsert({
-              branch: activeBr,
-              setting_key: 'user_permissions_map',
-              setting_value: currentMap
-            }, { onConflict: 'branch,setting_key' });
-        } catch (mapErr) {
-          console.warn('Cloud user_permissions_map update error:', mapErr);
-        }
-      } catch (err: any) {
-        console.warn('Supabase role template error:', err);
-      }
-    }
-    
-    // Save to local storage backups for all matching users
-    updatedUsersList.forEach(u => {
-      if ((u.role || '').toLowerCase().trim() === normalizedSelectedRole) {
-        try {
-          localStorage.setItem(`cafe_user_permissions_${u.id}`, JSON.stringify(newSavePerms));
-          localStorage.setItem(`cafe_user_permissions_${u.name}`, JSON.stringify(newSavePerms));
-        } catch (e) {
-          console.warn(e);
-        }
-      }
-    });
-
-    localStorage.setItem('role_permissions_templates', JSON.stringify(updatedTemplates));
-    localStorage.setItem('role_permissions_templates_global', JSON.stringify(updatedTemplates));
-    if (selectedBranchFilter !== 'ALL') {
-      localStorage.setItem(`role_permissions_templates_${selectedBranchFilter}`, JSON.stringify(updatedTemplates));
-    }
-
-    setUsers(updatedUsersList);
-    const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong';
-    localStorage.setItem(`cafe-app-users-${activeBr}`, JSON.stringify(updatedUsersList));
-    localStorage.setItem('cafe-app-users', JSON.stringify(updatedUsersList));
-    localStorage.setItem('app_users', JSON.stringify(updatedUsersList));
-
-    // Update current active user if role matches
-    if (currentUser && (currentUser.role || '').toLowerCase().trim() === normalizedSelectedRole && onCurrentUserUpdated) {
-      onCurrentUserUpdated({
-        name: currentUser.name,
-        role: currentUser.role as UserRole,
-        permissions: newSavePerms as any
+        return u;
       });
-    }
 
-    setRoleTemplates(updatedTemplates);
-    onRoleTemplatesUpdated?.(updatedTemplates);
-    setIsSavingTemplate(false);
+      if (supabase) {
+        try {
+          const branchesToUpdate = new Set<string>(['GLOBAL', 'Rayong', selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong']);
 
-    const affectedCount = updatedUsersList.filter(u => (u.role || '').toLowerCase().trim() === normalizedSelectedRole).length;
-    setUserSaveStatus({
-      type: 'success',
-      message: `บันทึก Default Authority สำหรับตำแหน่ง "${selectedTemplateRole}" และอัปเดตสิทธิ์ไปยังบัญชีผู้ใช้อย่างถูกต้องครบถ้วนแล้ว (${affectedCount} บัญชี)`
+          // If sync across all branches is enabled, query all active branches
+          if (syncAcrossAllBranches) {
+            try {
+              const { data: userBranches } = await supabase.from('app_users').select('branch');
+              if (userBranches) {
+                userBranches.forEach(u => { if (u.branch) branchesToUpdate.add(u.branch); });
+              }
+              const { data: settingsBranches } = await supabase.from('app_settings').select('branch');
+              if (settingsBranches) {
+                settingsBranches.forEach(s => { if (s.branch) branchesToUpdate.add(s.branch); });
+              }
+            } catch (be) {
+              console.warn('Could not query all branches list:', be);
+            }
+          }
+
+          const upsertPayload = Array.from(branchesToUpdate).map(b => ({ 
+            branch: b,
+            setting_key: 'role_permissions_templates',
+            setting_value: updatedTemplates
+          }));
+
+          const { error } = await supabase.from('app_settings').upsert(upsertPayload, { onConflict: 'branch,setting_key' });
+          if (error) {
+            console.warn('Error saving role template to supabase:', error.message);
+          }
+
+          // Deploy template permissions directly to all matching user accounts in Supabase app_users table
+          try {
+            const { data: dbUsers } = await supabase.from('app_users').select('id, role');
+            if (dbUsers) {
+              const matchingDbUsers = dbUsers.filter(u => (u.role || '').toLowerCase().trim() === normalizedSelectedRole);
+              for (const tu of matchingDbUsers) {
+                await supabase
+                  .from('app_users')
+                  .update({ permissions: newSavePerms })
+                  .eq('id', tu.id);
+              }
+            }
+          } catch (dbErr) {
+            console.warn('Error deploying role template to app_users table:', dbErr);
+          }
+
+          // Update cloud permissions map backup in app_settings
+          try {
+            const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : (branch || 'Rayong');
+            const { data: existingRows } = await supabase
+              .from('app_settings')
+              .select('branch, setting_value')
+              .eq('setting_key', 'user_permissions_map');
+
+            const branchRow = (existingRows || []).find((r: any) => r.branch === activeBr);
+            const currentMap: Record<string, any> = (branchRow?.setting_value && typeof branchRow.setting_value === 'object')
+              ? { ...branchRow.setting_value }
+              : {};
+            updatedUsersList.forEach(u => {
+              if ((u.role || '').toLowerCase().trim() === normalizedSelectedRole) {
+                currentMap[u.id] = newSavePerms;
+                currentMap[u.name] = newSavePerms;
+              }
+            });
+
+            await supabase
+              .from('app_settings')
+              .upsert({
+                branch: activeBr,
+                setting_key: 'user_permissions_map',
+                setting_value: currentMap
+              }, { onConflict: 'branch,setting_key' });
+          } catch (mapErr) {
+            console.warn('Cloud user_permissions_map update error:', mapErr);
+          }
+        } catch (err: any) {
+          console.warn('Supabase role template error:', err);
+        }
+      }
+      
+      // Save to local storage backups for all matching users
+      updatedUsersList.forEach(u => {
+        if ((u.role || '').toLowerCase().trim() === normalizedSelectedRole) {
+          try {
+            localStorage.setItem(`cafe_user_permissions_${u.id}`, JSON.stringify(newSavePerms));
+            localStorage.setItem(`cafe_user_permissions_${u.name}`, JSON.stringify(newSavePerms));
+          } catch (e) {
+            console.warn(e);
+          }
+        }
+      });
+
+      localStorage.setItem('role_permissions_templates', JSON.stringify(updatedTemplates));
+      localStorage.setItem('role_permissions_templates_global', JSON.stringify(updatedTemplates));
+      if (selectedBranchFilter !== 'ALL') {
+        localStorage.setItem(`role_permissions_templates_${selectedBranchFilter}`, JSON.stringify(updatedTemplates));
+      }
+
+      setUsers(updatedUsersList);
+      const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong';
+      localStorage.setItem(`cafe-app-users-${activeBr}`, JSON.stringify(updatedUsersList));
+      localStorage.setItem('cafe-app-users', JSON.stringify(updatedUsersList));
+      localStorage.setItem('app_users', JSON.stringify(updatedUsersList));
+
+      // Update current active user if role matches
+      if (currentUser && (currentUser.role || '').toLowerCase().trim() === normalizedSelectedRole && onCurrentUserUpdated) {
+        onCurrentUserUpdated({
+          name: currentUser.name,
+          role: currentUser.role as UserRole,
+          permissions: newSavePerms as any
+        });
+      }
+
+      setRoleTemplates(updatedTemplates);
+      onRoleTemplatesUpdated?.(updatedTemplates);
+
+      const affectedCount = updatedUsersList.filter(u => (u.role || '').toLowerCase().trim() === normalizedSelectedRole).length;
+      setUserSaveStatus({
+        type: 'success',
+        message: `บันทึก Default Authority สำหรับตำแหน่ง "${selectedTemplateRole}" และอัปเดตสิทธิ์ไปยังบัญชีผู้ใช้อย่างถูกต้องครบถ้วนแล้ว (${affectedCount} บัญชี)`
+      });
     });
-    setIsTemplateModalOpen(false);
+
+    setIsSavingTemplate(false);
+    scheduleModalClose(() => {
+      setIsTemplateModalOpen(false);
+    });
   };
 
   const fetchUsers = async () => {
@@ -2210,6 +2253,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   setSelectedTemplateRole(role);
                   const cur = normalizePermissions(roleTemplates[role], role);
                   setTemplateForm(cur);
+                  templateSave.setIsDirty(false);
                   setIsTemplateModalOpen(true);
                 }}
                 className="flex items-center justify-center gap-1.5 h-[32px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium px-3 rounded-[8px] transition-all cursor-pointer shadow-2xs whitespace-nowrap"
@@ -3506,6 +3550,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                       setSelectedTemplateRole(role);
                       const cur = normalizePermissions(roleTemplates[role], role);
                       setTemplateForm(cur);
+                      templateSave.setIsDirty(false);
                     }}
                   >
                     {allAvailableRoles.map(role => (
@@ -3575,6 +3620,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     onClick={() => {
                       const def = applyRoleDefaults(selectedTemplateRole);
                       setTemplateForm({ ...def });
+                      templateSave.markDirty();
                     }}
                     className="flex items-center gap-1 bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
                     title="รีเซ็ตเป็นค่ามาตรฐานระบบ"
@@ -3602,6 +3648,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                         const cur = normalizePermissions(normalizedBranchData[selectedTemplateRole], selectedTemplateRole);
                         setTemplateForm(cur);
                         setRoleTemplates(prev => ({ ...prev, ...normalizedBranchData }));
+                        templateSave.markDirty();
                       }
                       e.target.value = '';
                     }}
@@ -3678,7 +3725,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3.5 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto p-3.5 custom-scrollbar" onChangeCapture={() => templateSave.markDirty()}>
               <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-xs">
                 <table className="w-full text-left bg-white text-[11px]">
                   <thead>
@@ -3788,15 +3835,13 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 >
                   ปิด
                 </button>
-                <button 
-                  type="button" 
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={templateSave.isSaving || isSavingTemplate}
+                  isDirty={templateSave.isDirty}
+                  justSaved={templateSave.justSaved}
                   onClick={handleSaveRoleTemplate}
-                  disabled={isSavingTemplate}
-                  className="h-[32px] px-3.5 bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] rounded-[8px] transition-colors flex items-center gap-1.5 shadow-xs disabled:opacity-50 cursor-pointer"
-                >
-                  {isSavingTemplate ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
-                  <span>{isSavingTemplate ? 'กำลังบันทึกและอัปเดตบัญชี...' : `บันทึก Default & ปรับใช้กับทุกบัญชี (${users.filter(u => (u.role || '').toLowerCase().trim() === (selectedTemplateRole || '').toLowerCase().trim()).length})`}</span>
-                </button>
+                />
               </div>
             </div>
           </div>
@@ -3828,7 +3873,10 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               <input
                 type="text"
                 value={roleInputText}
-                onChange={(e) => setRoleInputText(e.target.value)}
+                onChange={(e) => {
+                  setRoleInputText(e.target.value);
+                  roleActionSave.markDirty();
+                }}
                 placeholder="เช่น Assistant Manager, Bar Supervisor..."
                 className="w-full px-3 py-2 border border-[#D4E4E3] rounded-xl text-xs font-bold text-[#2D4A49] outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20"
                 autoFocus
@@ -3845,18 +3893,18 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               <button
                 type="button"
                 onClick={() => setRoleActionModal({ mode: null, initialName: '' })}
-                className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+                className="h-[32px] px-3.5 text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] transition-colors cursor-pointer"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button
-                type="button"
-                onClick={handleSaveRoleAction}
+              <SaveButton
+                label="บันทึก"
+                isSaving={roleActionSave.isSaving}
+                isDirty={roleActionSave.isDirty}
+                justSaved={roleActionSave.justSaved}
                 disabled={!roleInputText.trim()}
-                className="px-4 py-1.5 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer disabled:opacity-50"
-              >
-                บันทึก
-              </button>
+                onClick={handleSaveRoleAction}
+              />
             </div>
           </div>
         </div>
@@ -4183,42 +4231,13 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 >
                   ปิด
                 </button>
-                {/* Save Button (Matches DailyBakeryRecord design & function) */}
-                <button
-                  type="button"
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={isSavingLeaveQuotas}
+                  isDirty={isLeaveQuotasDirty}
+                  justSaved={justSavedLeaveQuotas}
                   onClick={handleSaveAllLeaveQuotas}
-                  disabled={isSavingLeaveQuotas}
-                  className={`flex items-center gap-1.5 text-white text-[11px] sm:text-[12px] font-[600] rounded-[8px] px-3.5 py-[6px] h-[32px] transition-all shadow-xs disabled:opacity-50 cursor-pointer whitespace-nowrap ${
-                    justSavedLeaveQuotas
-                      ? 'bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-400/50'
-                      : isLeaveQuotasDirty
-                        ? 'bg-[#1E3A39] hover:bg-[#162D2C] ring-2 ring-amber-400/70'
-                        : 'bg-[#2D4A49] hover:bg-[#203635]'
-                  }`}
-                >
-                  {isSavingLeaveQuotas ? (
-                    <>
-                      <Loader2 size={13} className="animate-spin" />
-                      <span>กำลังบันทึก...</span>
-                    </>
-                  ) : justSavedLeaveQuotas ? (
-                    <>
-                      <CheckCircle2 size={13} className="text-white" />
-                      <span>บันทึกสำเร็จ</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save size={13} />
-                      <span>บันทึกข้อมูล</span>
-                      {isLeaveQuotasDirty && (
-                        <span
-                          className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse ml-0.5"
-                          title="มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก"
-                        />
-                      )}
-                    </>
-                  )}
-                </button>
+                />
               </div>
             </div>
           </div>
