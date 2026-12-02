@@ -892,11 +892,9 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
       {cancelTarget && (
         <div
           className="fixed inset-0 z-[300] flex items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
-          onClick={handleCloseCancelModal}
         >
           <div
             className="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-[#D4E4E3] overflow-hidden flex flex-col animate-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="bg-[#2D4A49] text-white px-5 py-4 flex items-center justify-between">
               <div className="flex items-center gap-3 min-w-0">
