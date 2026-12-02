@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
-import { CheckCircle2, Circle, ClipboardList, Save, Send, Clock, MapPin, Coffee, Package, CreditCard, Sparkles, AlertCircle, Calendar, User, Printer, LogOut, ChevronDown, FileDown, ChefHat, Check, Download } from 'lucide-react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { CheckCircle2, Circle, ClipboardList, Save, Send, Clock, MapPin, Coffee, Package, CreditCard, Sparkles, AlertCircle, Calendar, User, Printer, LogOut, ChevronDown, FileDown, ChefHat, Check, Download, Image as ImageIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
 import { format } from 'date-fns';
 import { Ingredient } from '../types';
+import { exportElementToPng, SaveButton, useSaveState } from './ui';
 
 interface ChecklistItem {
   id: string;
@@ -56,6 +57,20 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
 
   const [isExportDropdownOpen, setIsExportDropdownOpen] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const confirmCloseTimerRef = useRef<number | null>(null);
+  const {
+    isSaving: isSavingConfirm,
+    justSaved: justSavedConfirm,
+    runSave: runConfirmSave,
+  } = useSaveState({ enableUnloadGuard: false });
+
+  useEffect(() => {
+    return () => {
+      if (confirmCloseTimerRef.current !== null) {
+        window.clearTimeout(confirmCloseTimerRef.current);
+      }
+    };
+  }, []);
 
   const initialCheckIn: ChecklistCategory[] = [
     {
@@ -230,19 +245,25 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
     setShowConfirm(true);
   };
 
-  const confirmSubmit = () => {
-    setShowConfirm(false);
-    
-    onSave(type, {
-      timestamp: new Date().toISOString(),
-      reportDate,
-      reporterName,
-      department: 'Bakery',
-      categories: categories.map(cat => ({
-        title: cat.title,
-        items: cat.items.map(i => ({ label: i.label, checked: i.checked }))
-      }))
+  const confirmSubmit = async () => {
+    await runConfirmSave(async () => {
+      await Promise.resolve(onSave(type, {
+        timestamp: new Date().toISOString(),
+        reportDate,
+        reporterName,
+        department: 'Bakery',
+        categories: categories.map(cat => ({
+          title: cat.title,
+          items: cat.items.map(i => ({ label: i.label, checked: i.checked }))
+        }))
+      }));
     });
+    if (confirmCloseTimerRef.current !== null) {
+      window.clearTimeout(confirmCloseTimerRef.current);
+    }
+    confirmCloseTimerRef.current = window.setTimeout(() => {
+      setShowConfirm(false);
+    }, 350);
   };
 
   const exportPDF = async () => {
@@ -398,7 +419,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                   setIsExportDropdownOpen(!isExportDropdownOpen);
                 }}
                 className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
-                title="ส่งออกข้อมูล (Excel, PDF)"
+                title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
               >
                 <Download size={13} className="text-[#5A8A88]" />
                 <span>ส่งออก</span>
@@ -406,7 +427,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
               </button>
 
               {isExportDropdownOpen && (
-                <div className="absolute right-0 mt-1.5 w-36 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute right-0 mt-1.5 w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -418,6 +439,22 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                   >
                     <Download size={13} className="text-[#5A8A88]" />
                     <span>Excel (.xlsx)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsExportDropdownOpen(false);
+                      exportElementToPng({
+                        elementId: 'checklist-report',
+                        fileName: `Bakery_${type}_${format(new Date(reportDate), 'yyyyMMdd')}`,
+                        backgroundColor: '#F0F5F4',
+                      });
+                    }}
+                    className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <ImageIcon size={13} className="text-[#5A8A88]" />
+                    <span>รูปภาพ (.png)</span>
                   </button>
                   <button
                     type="button"
@@ -600,18 +637,19 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                 <button
                   type="button"
                   onClick={() => setShowConfirm(false)}
-                  className="px-3.5 h-[32px] bg-[#F0F5F4] text-[#2D4A49] rounded-[8px] border border-[#D4E4E3] text-[11px] sm:text-[12px] font-[600] hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                  disabled={isSavingConfirm}
+                  className="px-3.5 h-[32px] bg-[#F0F5F4] text-[#2D4A49] rounded-[8px] border border-[#D4E4E3] text-[11px] sm:text-[12px] font-[600] hover:bg-[#E8F3F2] transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="button"
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={isSavingConfirm}
+                  isDirty={true}
+                  justSaved={justSavedConfirm}
                   onClick={confirmSubmit}
-                  className="px-3.5 h-[32px] bg-[#2D4A49] text-white rounded-[8px] text-[11px] sm:text-[12px] font-[600] hover:bg-[#203635] transition-colors shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
-                >
-                  <Save size={14} />
-                  บันทึก
-                </button>
+                  className="w-full justify-center"
+                />
               </div>
             </div>
           </motion.div>
