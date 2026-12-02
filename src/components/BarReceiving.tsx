@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useObsoleteIngredients, isIngredientActive } from '../utils/obsoleteIngredients';
+import { SaveButton, useSaveState } from './ui';
 
 interface BarReceivingProps {
   ingredients: Ingredient[];
@@ -162,6 +163,20 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
   const [rows, setRows] = useState<RowData[]>(Array.from({ length: 10 }, createEmptyRow));
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
+  const confirmCloseTimerRef = useRef<number | null>(null);
+  const {
+    isSaving: isSavingConfirm,
+    justSaved: justSavedConfirm,
+    runSave: runConfirmSave,
+  } = useSaveState({ enableUnloadGuard: false });
+
+  useEffect(() => {
+    return () => {
+      if (confirmCloseTimerRef.current !== null) {
+        window.clearTimeout(confirmCloseTimerRef.current);
+      }
+    };
+  }, []);
 
   const obsoleteMap = useObsoleteIngredients();
 
@@ -233,20 +248,27 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
     setShowConfirmModal(true);
   };
 
-  const handleConfirmSubmit = () => {
-    // Only process valid rows
-    validRows.forEach(row => {
-      onAddRecord({
-        date,
-        ingredientId: row.ingredientId,
-        supplier: row.supplier,
-        quantity: Number(row.quantity),
-        expiryDate: row.expiryDate
+  const handleConfirmSubmit = async () => {
+    await runConfirmSave(async () => {
+      // Only process valid rows
+      validRows.forEach(row => {
+        onAddRecord({
+          date,
+          ingredientId: row.ingredientId,
+          supplier: row.supplier,
+          quantity: Number(row.quantity),
+          expiryDate: row.expiryDate
+        });
       });
-    });
 
-    clearForm();
-    setShowConfirmModal(false);
+      clearForm();
+    });
+    if (confirmCloseTimerRef.current !== null) {
+      window.clearTimeout(confirmCloseTimerRef.current);
+    }
+    confirmCloseTimerRef.current = window.setTimeout(() => {
+      setShowConfirmModal(false);
+    }, 350);
   };
 
   const getIngredientUnit = (id: string) => {
@@ -866,8 +888,8 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
 
       {/* Confirmation Modal */}
       {showConfirmModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4" onClick={() => setShowConfirmModal(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center border border-[#D4E4E3] transform transition-all animate-in zoom-in-95 duration-150" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center border border-[#D4E4E3] transform transition-all animate-in zoom-in-95 duration-150">
             <div className="w-14 h-14 bg-[#E8F3F2] text-[#5A8A88] rounded-full flex items-center justify-center mx-auto mb-3.5">
               <Package size={28} />
             </div>
@@ -879,17 +901,19 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[12px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] transition-colors border border-[#D4E4E3] cursor-pointer"
+                disabled={isSavingConfirm}
+                className="flex-1 h-[32px] px-3.5 rounded-[8px] text-[11px] sm:text-[12px] font-[600] text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] transition-colors border border-[#D4E4E3] cursor-pointer disabled:opacity-50"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button
-                type="button"
+              <SaveButton
+                label="บันทึก"
+                isSaving={isSavingConfirm}
+                isDirty={true}
+                justSaved={justSavedConfirm}
                 onClick={handleConfirmSubmit}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[12px] font-semibold text-white bg-[#2D4A49] hover:bg-[#1D3A39] transition-colors shadow-xs cursor-pointer"
-              >
-                ยืนยันบันทึก
-              </button>
+                className="flex-1 justify-center"
+              />
             </div>
           </div>
         </div>
@@ -897,8 +921,8 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
 
       {/* Delete Item Modal */}
       {itemToDelete && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4" onClick={() => setItemToDelete(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center border border-[#D4E4E3] transform transition-all animate-in zoom-in-95 duration-150" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center border border-[#D4E4E3] transform transition-all animate-in zoom-in-95 duration-150">
             <div className="w-14 h-14 bg-[#FEE2E2] text-[#EF4444] rounded-full flex items-center justify-center mx-auto mb-3.5">
               <AlertCircle size={28} />
             </div>
@@ -933,11 +957,9 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
       {showImagePreview && selectedImageUrl && (
         <div 
           className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-[4px] p-4 animate-in fade-in duration-150"
-          onClick={() => !isAnalyzing && setShowImagePreview(false)}
         >
           <div 
             className="bg-white rounded-[20px] p-6 max-w-[500px] w-[90%] max-h-[85vh] overflow-y-auto border border-[#D4E4E3] shadow-2xl animate-in zoom-in-95 duration-150 flex flex-col gap-4"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-[#F0F5F4]">
               <div className="flex items-center gap-2">
@@ -1016,11 +1038,9 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
       {showScanResults && (
         <div 
           className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-[4px] p-4 animate-in fade-in duration-150"
-          onClick={() => setShowScanResults(false)}
         >
           <div 
             className="bg-white rounded-[20px] p-6 max-w-[520px] w-[95%] max-h-[85vh] overflow-y-auto border border-[#D4E4E3] shadow-2xl animate-in zoom-in-95 duration-150 flex flex-col gap-4"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-2 border-b border-[#F0F5F4]">
               <div>
