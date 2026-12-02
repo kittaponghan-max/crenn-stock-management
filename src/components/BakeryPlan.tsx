@@ -656,6 +656,24 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
   useUnsavedChangesGuard(!isSettingsOpen && isDirty);
   useUnsavedChangesGuard(isSettingsOpen && isSettingsDirty);
 
+  const {
+    isDirty: isSaveTemplateDirty,
+    setIsDirty: setIsSaveTemplateDirty,
+    isSaving: isSavingTemplate,
+    justSaved: justSavedTemplate,
+    markDirty: markSaveTemplateDirty,
+    runSave: runSaveTemplate,
+  } = useSaveState({ enableUnloadGuard: false });
+
+  const {
+    isDirty: isCreateTemplateDirty,
+    setIsDirty: setIsCreateTemplateDirty,
+    isSaving: isCreatingTemplate,
+    justSaved: justCreatedTemplate,
+    markDirty: markCreateTemplateDirty,
+    runSave: runCreateTemplate,
+  } = useSaveState({ enableUnloadGuard: false });
+
   const [saveSettingsError, setSaveSettingsError] = useState<string | null>(null);
   const [saveSettingsSuccess, setSaveSettingsSuccess] = useState<string | null>(null);
   const closeSettingsTimerRef = useRef<number | null>(null);
@@ -871,13 +889,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
     }]);
   };
 
-  const handleSaveCreatedTemplate = () => {
-    if (!createTemplateName.trim()) return;
+  const handleSaveCreatedTemplate = async () => {
+    if (!createTemplateName.trim() || isCreatingTemplate) return;
     if (doughTemplates.length >= 20) {
       alert('บันทึกแผนงานได้สูงสุด 20 แผนงานเท่านั้น');
       return;
     }
-    
+
     // Map back to have a, ac, w as ''
     const mixingData = createTemplateItems.map((row: any) => ({
       ...row,
@@ -902,8 +920,12 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
     }));
 
     const newTemplate = { id: Date.now().toString(), name: createTemplateName, mixingData, cuttingData };
-    saveDoughTemplates([...doughTemplates, newTemplate]);
-    setShowCreateTemplateModal(false);
+    await runCreateTemplate(async () => {
+      await saveDoughTemplates([...doughTemplates, newTemplate]);
+    });
+    window.setTimeout(() => {
+      setShowCreateTemplateModal(false);
+    }, 450);
   };
 
   // Fetch settings from Supabase on mount
@@ -968,8 +990,8 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
     }
   };
 
-  const handleSaveTemplate = () => {
-    if (!templateNameInput.trim()) return;
+  const handleSaveTemplate = async () => {
+    if (!templateNameInput.trim() || isSavingTemplate) return;
     if (doughTemplates.length >= 20) {
       alert('บันทึกแผนงานได้สูงสุด 20 แผนงานเท่านั้น กรุณาลบแผนงานเก่าออกก่อนตกลง');
       return;
@@ -999,9 +1021,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
     }));
 
     const newTemplate = { id: Date.now().toString(), name: templateNameInput, mixingData, cuttingData };
-    saveDoughTemplates([...doughTemplates, newTemplate]);
-    setShowSaveTemplateModal(false);
-    setTemplateNameInput('');
+    await runSaveTemplate(async () => {
+      await saveDoughTemplates([...doughTemplates, newTemplate]);
+    });
+    window.setTimeout(() => {
+      setShowSaveTemplateModal(false);
+      setTemplateNameInput('');
+    }, 450);
   };
 
   const handleDeleteTemplate = (index: number) => {
@@ -2050,11 +2076,18 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
       {/* ── SAVE TEMPLATE MODAL ───────────────────────── */}
       {showSaveTemplateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200" onClick={() => setShowSaveTemplateModal(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9]">
               <h3 className="text-[13px] font-bold text-[#2D4A49]">บันทึกเป็นแผนงาน</h3>
-              <button onClick={() => setShowSaveTemplateModal(false)} className="text-[#6B8F8E] hover:text-[#2D4A49] transition-colors p-1 rounded-lg hover:bg-[#E8F3F2] cursor-pointer">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSaveTemplateDirty(false);
+                  setShowSaveTemplateModal(false);
+                }}
+                className="text-[#6B8F8E] hover:text-[#2D4A49] transition-colors p-1 rounded-lg hover:bg-[#E8F3F2] cursor-pointer"
+              >
                 <X size={15} />
               </button>
             </div>
@@ -2066,7 +2099,10 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   className="w-full px-3 py-1.5 bg-white border border-[#D4E4E3] rounded-lg focus:ring-2 focus:ring-[#5A8A88]/15 focus:border-[#5A8A88] outline-none text-[11px] text-[#2D4A49] shadow-xs"
                   placeholder="เช่น แผนงานช่วง High Season"
                   value={templateNameInput}
-                  onChange={e => setTemplateNameInput(e.target.value)}
+                  onChange={e => {
+                    setTemplateNameInput(e.target.value);
+                    markSaveTemplateDirty();
+                  }}
                   autoFocus
                 />
               </div>
@@ -2074,20 +2110,27 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             <div className="p-3 border-t border-[#D4E4E3] bg-[#F8FAF9] flex justify-end gap-2">
               <button 
                 type="button"
-                onClick={() => setShowSaveTemplateModal(false)}
-                className="px-3 py-1.5 text-[11px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-lg transition-colors cursor-pointer"
+                onClick={() => {
+                  setIsSaveTemplateDirty(false);
+                  setShowSaveTemplateModal(false);
+                }}
+                disabled={isSavingTemplate}
+                className="h-[32px] px-3.5 text-[11px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] transition-colors cursor-pointer disabled:opacity-50"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button 
-                type="button"
-                onClick={handleSaveTemplate}
+              <SaveButton
+                onClick={() => {
+                  void handleSaveTemplate();
+                }}
+                isSaving={isSavingTemplate}
+                isDirty={isSaveTemplateDirty}
+                justSaved={justSavedTemplate}
                 disabled={!templateNameInput.trim()}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-bold rounded-lg transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
-              >
-                <Save size={13} />
-                <span>บันทึกแผนงาน</span>
-              </button>
+                label="บันทึก"
+                savingLabel="กำลังบันทึก..."
+                savedLabel="บันทึกสำเร็จ"
+              />
             </div>
           </div>
         </div>
@@ -2095,8 +2138,8 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
       {/* ── LOAD TEMPLATE MODAL ───────────────────────── */}
       {showLoadTemplateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200" onClick={() => setShowLoadTemplateModal(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200 max-h-[80vh]" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200 max-h-[80vh]">
             <div className="flex items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9]">
               <h3 className="text-[13px] font-bold text-[#2D4A49]">เลือกใช้แผนงาน</h3>
               <button onClick={() => setShowLoadTemplateModal(false)} className="text-[#6B8F8E] hover:text-[#2D4A49] transition-colors p-1 rounded-lg hover:bg-[#E8F3F2] cursor-pointer">
@@ -2155,8 +2198,11 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
       {/* ── CREATE TEMPLATE MODAL ───────────────────────── */}
       {showCreateTemplateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200" onClick={() => setShowCreateTemplateModal(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200 max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+          <div
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200 max-h-[90vh]"
+            onChangeCapture={markCreateTemplateDirty}
+          >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9] gap-3">
               <h3 className="text-[14px] font-bold text-[#2D4A49] flex items-center gap-2">
                 <PlusCircle size={16} className="text-[#5A8A88]" />
@@ -2170,7 +2216,14 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   value={createTemplateName}
                   onChange={e => setCreateTemplateName(e.target.value)}
                 />
-                <button onClick={() => setShowCreateTemplateModal(false)} className="text-[#6B8F8E] hover:text-[#2D4A49] transition-colors p-1 rounded-lg hover:bg-[#E8F3F2] cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsCreateTemplateDirty(false);
+                    setShowCreateTemplateModal(false);
+                  }}
+                  className="text-[#6B8F8E] hover:text-[#2D4A49] transition-colors p-1 rounded-lg hover:bg-[#E8F3F2] cursor-pointer"
+                >
                   <X size={15} />
                 </button>
               </div>
@@ -2433,19 +2486,28 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
             <div className="p-3 border-t border-[#D4E4E3] bg-[#F8FAF9] flex justify-end gap-2">
               <button 
-                onClick={() => setShowCreateTemplateModal(false)}
-                className="px-3 py-1.5 text-[11px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-lg transition-colors cursor-pointer"
+                type="button"
+                onClick={() => {
+                  setIsCreateTemplateDirty(false);
+                  setShowCreateTemplateModal(false);
+                }}
+                disabled={isCreatingTemplate}
+                className="h-[32px] px-3.5 text-[11px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] transition-colors cursor-pointer disabled:opacity-50"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button 
-                onClick={handleSaveCreatedTemplate}
+              <SaveButton
+                onClick={() => {
+                  void handleSaveCreatedTemplate();
+                }}
+                isSaving={isCreatingTemplate}
+                isDirty={isCreateTemplateDirty}
+                justSaved={justCreatedTemplate}
                 disabled={!createTemplateName.trim()}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-bold rounded-lg transition-all disabled:opacity-50 cursor-pointer shadow-xs"
-              >
-                <Save size={13} />
-                <span>บันทึกเป็นแผนงาน</span>
-              </button>
+                label="บันทึก"
+                savingLabel="กำลังบันทึก..."
+                savedLabel="บันทึกสำเร็จ"
+              />
             </div>
           </div>
         </div>
@@ -2453,8 +2515,8 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
       {/* ── SETTINGS MODAL ───────────────────────── */}
       {isSettingsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200" onClick={closeSettings}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9]">
               <h3 className="text-[14px] font-bold text-[#2D4A49] flex items-center gap-2">
                 <Settings size={16} className="text-[#5A8A88]" />
@@ -2828,7 +2890,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 isSaving={isSavingSettings}
                 isDirty={isSettingsDirty}
                 justSaved={justSavedSettings}
-                label="บันทึกการตั้งค่า"
+                label="บันทึก"
                 savingLabel="กำลังบันทึก..."
                 savedLabel="บันทึกสำเร็จ"
                 dirtyTooltip="มีการแก้ไขการตั้งค่าที่ยังไม่ได้บันทึก"
