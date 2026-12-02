@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { sendDiscordNotification } from '../../lib/discordNotify';
 import { ProdcalcIngredientPrice, SourcingOption } from '../../types/prodcalc';
@@ -32,7 +32,9 @@ import {
   StandardTbody,
   StandardTr,
   StandardTd,
-  StandardTableEmpty
+  StandardTableEmpty,
+  SaveButton,
+  useSaveState
 } from '../ui';
 
 interface IngredientPricingProps {
@@ -56,6 +58,27 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
 
   // Edit Modal State for detailed editing
   const [editingItem, setEditingItem] = useState<ProdcalcIngredientPrice | null>(null);
+  const closeModalTimerRef = useRef<number | null>(null);
+  const {
+    isDirty: isEditDirty,
+    setIsDirty: setIsEditDirty,
+    isSaving: isEditSaving,
+    justSaved: justSavedEdit,
+    markDirty: markEditDirty,
+    runSave: runEditSave,
+  } = useSaveState({ enableUnloadGuard: false });
+
+  useEffect(() => {
+    return () => {
+      if (closeModalTimerRef.current !== null) {
+        window.clearTimeout(closeModalTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    setIsEditDirty(false);
+  }, [editingItem?.id, setIsEditDirty]);
 
   const storageKey = `prodcalc-ingredient-prices-${currentBranch}`;
 
@@ -949,7 +972,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                   min="1"
                   max="100"
                   value={editingItem.yield_pct}
-                  onChange={(e) => setEditingItem({ ...editingItem, yield_pct: Number(e.target.value) })}
+                  onChange={(e) => { setEditingItem({ ...editingItem, yield_pct: Number(e.target.value) }); markEditDirty(); }}
                   className="flex-1 accent-[#5A8A88] cursor-pointer"
                 />
                 <input
@@ -957,7 +980,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                   min="1"
                   max="100"
                   value={editingItem.yield_pct}
-                  onChange={(e) => setEditingItem({ ...editingItem, yield_pct: Math.min(100, Math.max(1, Number(e.target.value) || 100)) })}
+                  onChange={(e) => { setEditingItem({ ...editingItem, yield_pct: Math.min(100, Math.max(1, Number(e.target.value) || 100)) }); markEditDirty(); }}
                   className="w-14 h-[30px] text-center rounded-[8px] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-bold tabular-nums outline-none focus:border-[#5A8A88]"
                 />
               </div>
@@ -985,30 +1008,37 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white text-[#2D4A49] text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                disabled={isEditSaving}
+                className="h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white text-[#2D4A49] text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  handleUpdateItem(editingItem);
-                  const effectiveCost = calculateEffectiveCost(editingItem.sourcing, editingItem.yield_pct);
-                  const unitLabel = editingItem.sourcing.find(s => s.is_default)?.unit || editingItem.ingredient_unit;
-                  sendDiscordNotification(
-                    `🧮 **[อัปเดต Yield & ต้นทุน ProdCalc - สาขา ${currentBranch}]**\n` +
-                    `📦 วัตถุดิบ: ${editingItem.ingredient_name}\n` +
-                    `🧪 Yield: ${editingItem.yield_pct}%\n` +
-                    `💰 ต้นทุนสุทธิ: ฿${effectiveCost.toFixed(2)} / ${unitLabel}`,
-                    'notifyOnProdCalcIngredients'
-                  );
-                  setEditingItem(null);
+              <SaveButton
+                label="บันทึก"
+                isSaving={isEditSaving}
+                isDirty={isEditDirty}
+                justSaved={justSavedEdit}
+                onClick={async () => {
+                  await runEditSave(async () => {
+                    handleUpdateItem(editingItem);
+                    const effectiveCost = calculateEffectiveCost(editingItem.sourcing, editingItem.yield_pct);
+                    const unitLabel = editingItem.sourcing.find(s => s.is_default)?.unit || editingItem.ingredient_unit;
+                    sendDiscordNotification(
+                      `🧮 **[อัปเดต Yield & ต้นทุน ProdCalc - สาขา ${currentBranch}]**\n` +
+                      `📦 วัตถุดิบ: ${editingItem.ingredient_name}\n` +
+                      `🧪 Yield: ${editingItem.yield_pct}%\n` +
+                      `💰 ต้นทุนสุทธิ: ฿${effectiveCost.toFixed(2)} / ${unitLabel}`,
+                      'notifyOnProdCalcIngredients'
+                    );
+                  });
+                  if (closeModalTimerRef.current !== null) {
+                    window.clearTimeout(closeModalTimerRef.current);
+                  }
+                  closeModalTimerRef.current = window.setTimeout(() => {
+                    setEditingItem(null);
+                  }, 350);
                 }}
-                className="h-[32px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                <Save size={13} />
-                <span>บันทึกการเปลี่ยนแปลง</span>
-              </button>
+              />
             </div>
           </div>
         </div>
