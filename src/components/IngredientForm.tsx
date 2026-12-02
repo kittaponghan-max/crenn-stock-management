@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Ingredient, BAR_CATEGORIES, BAKERY_CATEGORIES } from '../types';
 import { 
   X, 
@@ -20,6 +20,7 @@ import {
   Calculator
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { SaveButton, useSaveState } from './ui/SaveButton';
 
 // หน่วยพื้นฐานตามรูปภาพแนบ + หน่วยบรรจุและนับสต็อกมาตรฐานของคาเฟ่
 export const DEFAULT_UNITS: string[] = [
@@ -136,6 +137,20 @@ interface IngredientFormProps {
 }
 
 export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmit, onClose }: IngredientFormProps) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const { isDirty, isSaving, justSaved, markDirty, runSave } = useSaveState({
+    enableUnloadGuard: false,
+  });
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
   const initialSuppliers = initialData?.supplier ? initialData.supplier.split(',').map(s => s.trim()) : [''];
   let initialPrimary = 0;
   const cleanedSuppliers = initialSuppliers.map((s, i) => {
@@ -406,8 +421,10 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
     return null;
   })();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
+    await runSave(async () => {
     const formattedSuppliers = suppliers.map((s, i) => {
       const trimmed = s.trim();
       if (!trimmed) return null;
@@ -473,19 +490,22 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
       }
     } catch {}
 
-    onSubmit({
-      ...formData,
-      sizePerUnit: finalSizePerUnit,
-      unit: finalUnit,
-      pack_qty_1: Number(q1) || 1,
-      pack_unit_1: u1 || 'kg',
-      pack_qty_2: Number(q2) || 1,
-      pack_unit_2: u2 || 'ถุง',
-      ...purchaseSpecPayload,
-      supplier: formattedSuppliers.join(', '),
-      id: targetId,
+      onSubmit({
+        ...formData,
+        sizePerUnit: finalSizePerUnit,
+        unit: finalUnit,
+        pack_qty_1: Number(q1) || 1,
+        pack_unit_1: u1 || 'kg',
+        pack_qty_2: Number(q2) || 1,
+        pack_unit_2: u2 || 'ถุง',
+        ...purchaseSpecPayload,
+        supplier: formattedSuppliers.join(', '),
+        id: targetId,
+      });
     });
-    onClose();
+    closeTimerRef.current = window.setTimeout(() => {
+      onClose();
+    }, 350);
   };
 
   return (
@@ -508,7 +528,13 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
 
         {/* Scrollable Content */}
         <div className="p-3.5 sm:p-4 overflow-y-auto bg-[#F8FAFA] scrollbar-thin">
-          <form id="ingredient-form" onSubmit={handleSubmit} className="space-y-3">
+          <form
+            ref={formRef}
+            id="ingredient-form"
+            onSubmit={handleSubmit}
+            onChangeCapture={markDirty}
+            className="space-y-3"
+          >
             
             {/* Section 1: Basic Info */}
             <div className="bg-white p-3 rounded-lg border border-[#D4E4E3] shadow-2xs space-y-2.5">
@@ -1084,17 +1110,21 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-1.5 text-[#5A8A88] bg-white border border-[#D4E4E3] rounded-lg hover:bg-[#F0F5F4] font-medium transition-colors text-[11px] h-[32px] cursor-pointer shadow-2xs"
+            disabled={isSaving}
+            className="px-3.5 py-1.5 text-[#5A8A88] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] font-medium transition-colors text-[11px] h-[32px] cursor-pointer shadow-2xs disabled:opacity-50"
           >
-            ยกเลิก
+            ปิด
           </button>
-          <button
-            type="submit"
-            form="ingredient-form"
-            className="px-4 py-1.5 bg-[#2D4A49] text-white rounded-lg hover:bg-[#1E3635] font-semibold transition-colors text-[11px] shadow-xs flex items-center gap-1.5 h-[32px] cursor-pointer"
-          >
-            {initialData ? 'บันทึกการแก้ไข' : 'เพิ่มรายการใหม่'}
-          </button>
+          <SaveButton
+            onClick={() => formRef.current?.requestSubmit()}
+            isSaving={isSaving}
+            isDirty={isDirty}
+            justSaved={justSaved}
+            label="บันทึก"
+            savingLabel="กำลังบันทึก..."
+            savedLabel="บันทึกสำเร็จ"
+            dirtyTooltip="มีการแก้ไขข้อมูลวัตถุดิบที่ยังไม่ได้บันทึก"
+          />
         </div>
       </div>
 
@@ -1267,9 +1297,9 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   setEditingUnitIndex(null);
                   setEditingUnitName('');
                 }}
-                className="px-4 py-1.5 bg-[#2D4A49] hover:bg-[#1E3635] text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer shadow-xs"
+                className="h-[32px] px-4 bg-[#2D4A49] hover:bg-[#1E3635] text-white text-[11px] font-semibold rounded-[8px] transition-colors cursor-pointer shadow-xs"
               >
-                เสร็จสิ้น
+                ปิด
               </button>
             </div>
           </div>
