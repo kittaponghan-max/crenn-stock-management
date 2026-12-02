@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { CheckCircle2, Circle, Clock, MapPin, Coffee, Sparkles, AlertCircle, Calendar, User, Printer, LogOut, ChevronDown, FileDown, Check, ShieldCheck, Thermometer, Gauge, Droplets, Download, Image as ImageIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
@@ -6,7 +6,7 @@ import { format } from 'date-fns';
 import { Ingredient } from '../types';
 import * as XLSX from 'xlsx';
 import { useObsoleteIngredients, isIngredientActive } from '../utils/obsoleteIngredients';
-import { exportElementToPng } from './ui';
+import { exportElementToPng, SaveButton, useSaveState } from './ui';
 
 interface ChecklistItem {
   id: string;
@@ -47,6 +47,20 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
 
   const [isExportDropdownOpen, setIsExportDropdownOpen] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const confirmCloseTimerRef = useRef<number | null>(null);
+  const {
+    isSaving: isSavingConfirm,
+    justSaved: justSavedConfirm,
+    runSave: runConfirmSave,
+  } = useSaveState({ enableUnloadGuard: false });
+
+  useEffect(() => {
+    return () => {
+      if (confirmCloseTimerRef.current !== null) {
+        window.clearTimeout(confirmCloseTimerRef.current);
+      }
+    };
+  }, []);
   const [coffeeWeights, setCoffeeWeights] = useState<Record<string, string>>({});
   const [coffeeDialIn, setCoffeeDialIn] = useState<Record<string, { dose: string; yield: string; time: string }>>({});
   const [cashInDrawer, setCashInDrawer] = useState<string>('');
@@ -372,37 +386,46 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
     setShowConfirm(true);
   };
 
-  const confirmSubmit = () => {
-    setShowConfirm(false);
-    
+  const confirmSubmit = async () => {
     // Check if coffee weights are filled if the item is checked
     const weighItem = categories.find(c => c.id === 'equipment' || c.id === 'equipment_out')?.items.find(i => i.id === 'e_coffee_weigh');
     if (weighItem?.checked) {
       const unfilled = coffeeIngredients.some(ing => !coffeeWeights[ing.id]);
       if (unfilled) {
-        if (!window.confirm('คุณยังกรอกน้ำหนักเมล็ดกาแฟไม่ครบ ต้องการบันทึกใช่หรือไม่?')) return;
+        if (!window.confirm('คุณยังกรอกน้ำหนักเมล็ดกาแฟไม่ครบ ต้องการบันทึกใช่หรือไม่?')) {
+          setShowConfirm(false);
+          return;
+        }
       }
     }
 
-    onSave(type, {
-      timestamp: new Date().toISOString(),
-      reportDate,
-      reporterName,
-      branch,
-      coffeeWeights,
-      coffeeDialIn: type === 'Check-in' ? coffeeDialIn : undefined,
-      machineStatus: type === 'Check-in' ? machineStatus : undefined,
-      waterQuality: type === 'Check-in' ? waterQuality : undefined,
-      fridgeStatus: type === 'Check-in' ? fridgeStatus : undefined,
-      cashInDrawer: type === 'Check-in' ? cashInDrawer : undefined,
-      cupCounts: type === 'Check-in' ? cupCounts : undefined,
-      cupUsage: type === 'Check-out' ? cupUsage : undefined,
-      salesSummary: type === 'Check-out' ? salesSummary : undefined,
-      categories: categories.map(cat => ({
-        title: cat.title,
-        items: cat.items.map(i => ({ label: i.label, checked: i.checked }))
-      }))
+    await runConfirmSave(async () => {
+      await Promise.resolve(onSave(type, {
+        timestamp: new Date().toISOString(),
+        reportDate,
+        reporterName,
+        branch,
+        coffeeWeights,
+        coffeeDialIn: type === 'Check-in' ? coffeeDialIn : undefined,
+        machineStatus: type === 'Check-in' ? machineStatus : undefined,
+        waterQuality: type === 'Check-in' ? waterQuality : undefined,
+        fridgeStatus: type === 'Check-in' ? fridgeStatus : undefined,
+        cashInDrawer: type === 'Check-in' ? cashInDrawer : undefined,
+        cupCounts: type === 'Check-in' ? cupCounts : undefined,
+        cupUsage: type === 'Check-out' ? cupUsage : undefined,
+        salesSummary: type === 'Check-out' ? salesSummary : undefined,
+        categories: categories.map(cat => ({
+          title: cat.title,
+          items: cat.items.map(i => ({ label: i.label, checked: i.checked }))
+        }))
+      }));
     });
+    if (confirmCloseTimerRef.current !== null) {
+      window.clearTimeout(confirmCloseTimerRef.current);
+    }
+    confirmCloseTimerRef.current = window.setTimeout(() => {
+      setShowConfirm(false);
+    }, 350);
   };
 
   const exportPDF = async () => {
@@ -1271,17 +1294,19 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                 <button
                   type="button"
                   onClick={() => setShowConfirm(false)}
-                  className="px-3.5 h-[32px] bg-[#F0F5F4] text-[#2D4A49] rounded-[8px] border border-[#D4E4E3] text-[11px] sm:text-[12px] font-[600] hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                  disabled={isSavingConfirm}
+                  className="px-3.5 h-[32px] bg-[#F0F5F4] text-[#2D4A49] rounded-[8px] border border-[#D4E4E3] text-[11px] sm:text-[12px] font-[600] hover:bg-[#E8F3F2] transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="button"
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={isSavingConfirm}
+                  isDirty={true}
+                  justSaved={justSavedConfirm}
                   onClick={confirmSubmit}
-                  className="px-3.5 h-[32px] bg-[#2D4A49] text-white rounded-[8px] text-[11px] sm:text-[12px] font-[600] hover:bg-[#203635] transition-colors shadow-xs cursor-pointer"
-                >
-                  ยืนยันบันทึก
-                </button>
+                  className="w-full justify-center"
+                />
               </div>
             </div>
           </motion.div>
