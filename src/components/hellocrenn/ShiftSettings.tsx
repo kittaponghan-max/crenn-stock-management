@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   CalendarClock,
   Clock,
@@ -141,6 +141,12 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   const [newStaffRole, setNewStaffRole] = useState('Staff');
   const [bulkTemplateId, setBulkTemplateId] = useState<string>('');
   const [weeklyModalEmp, setWeeklyModalEmp] = useState<BranchStaffMember | null>(null);
+  const [weeklyDraft, setWeeklyDraft] = useState<{
+    weeklySchedule: Partial<Record<DayOfWeekKey, string>>;
+    dayOffOtMultiplier: OtMultiplier;
+  } | null>(null);
+  const [modalSaveError, setModalSaveError] = useState<string | null>(null);
+  const modalCloseTimerRef = useRef<number | null>(null);
 
   // Holiday override inputs
   const [newHolidayDate, setNewHolidayDate] = useState('');
@@ -150,6 +156,17 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   const { isDirty, setIsDirty, isSaving, justSaved, markDirty, runSave } = useSaveState({
     enableUnloadGuard: canEditAnyShiftTab,
   });
+
+  const templateSave = useSaveState({ enableUnloadGuard: false });
+  const weeklySave = useSaveState({ enableUnloadGuard: false });
+
+  useEffect(() => {
+    return () => {
+      if (modalCloseTimerRef.current !== null) {
+        window.clearTimeout(modalCloseTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     setDraft(config);
@@ -357,12 +374,24 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       otStepMinutes: draft.otStepMinutes ?? 30,
       otMultiplier: isOt ? 2 : draft.defaultOtMultiplier ?? 1.5,
     });
+    if (modalCloseTimerRef.current !== null) {
+      window.clearTimeout(modalCloseTimerRef.current);
+      modalCloseTimerRef.current = null;
+    }
+    setModalSaveError(null);
+    templateSave.setIsDirty(true);
     setEditingTemplate(newTpl);
     setIsNewTemplate(true);
     setTemplateModalTab('schedule');
   };
 
   const openEditTemplate = (tpl: ShiftTemplate) => {
+    if (modalCloseTimerRef.current !== null) {
+      window.clearTimeout(modalCloseTimerRef.current);
+      modalCloseTimerRef.current = null;
+    }
+    setModalSaveError(null);
+    templateSave.setIsDirty(false);
     setEditingTemplate({ ...tpl });
     setIsNewTemplate(false);
     setTemplateModalTab('schedule');
@@ -424,8 +453,80 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
     markDirty();
   };
 
-  const handleSaveTemplateModal = () => {
-    if (!canEditTemplates || !editingTemplate) return;
+  const buildCleanedEmployeeShifts = (sourceDraft: BranchGeofenceConfig) => {
+    const cleanedMap: Record<string, EmployeeShiftConfig> = {};
+    const sourceEmpMap = sourceDraft.employeeShifts || {};
+    const resolveFromDraft = (emp: BranchStaffMember): EmployeeShiftConfig => {
+      const matchedKey = Object.keys(sourceEmpMap).find(
+        (k) => k.trim().toLowerCase() === emp.name.trim().toLowerCase()
+      );
+      const existing = matchedKey ? sourceEmpMap[matchedKey] : undefined;
+      return {
+        userId: emp.id ?? existing?.userId,
+        userName: emp.name,
+        userRole: emp.role || existing?.userRole || 'Staff',
+        shiftStartTime: existing?.shiftStartTime || sourceDraft.shiftStartTime || '08:00',
+        shiftEndTime: existing?.shiftEndTime || sourceDraft.shiftEndTime || '17:00',
+        graceMinutes: existing?.graceMinutes ?? sourceDraft.graceMinutes ?? 15,
+        otStepMinutes: existing?.otStepMinutes ?? sourceDraft.otStepMinutes ?? 30,
+        otMultiplier: existing?.otMultiplier,
+        ignored: Boolean(existing?.ignored),
+        requireSelfie: existing?.requireSelfie,
+        bypassDeviceBinding: Boolean(existing?.bypassDeviceBinding),
+        assignmentMode: existing?.assignmentMode,
+        shiftTemplateId: existing?.shiftTemplateId,
+        weeklySchedule: existing?.weeklySchedule,
+        dayOffOtMultiplier: existing?.dayOffOtMultiplier,
+      };
+    };
+
+    combinedEmployees.forEach((emp) => {
+      const row = resolveFromDraft(emp);
+      const mode = resolveAssignmentMode(row);
+      const hasCustomData =
+        emp.isManual ||
+        Boolean(row.ignored) ||
+        row.requireSelfie !== undefined ||
+        Boolean(row.bypassDeviceBinding) ||
+        mode !== 'branch_default' ||
+        Boolean(row.otMultiplier) ||
+        Boolean(sourceEmpMap[emp.name]);
+      if (hasCustomData) {
+        cleanedMap[emp.name] = {
+          ...row,
+          userId: emp.id ?? row.userId,
+          userName: emp.name,
+          userRole: emp.role || row.userRole,
+          assignmentMode: mode,
+          ignored: Boolean(row.ignored),
+          requireSelfie:
+            typeof row.requireSelfie === 'boolean' ? row.requireSelfie : undefined,
+          bypassDeviceBinding: Boolean(row.bypassDeviceBinding),
+        };
+      }
+    });
+    return cleanedMap;
+  };
+
+  const closeTemplateModal = () => {
+    if (templateSave.isSaving) return;
+    if (modalCloseTimerRef.current !== null) {
+      window.clearTimeout(modalCloseTimerRef.current);
+      modalCloseTimerRef.current = null;
+    }
+    setModalSaveError(null);
+    templateSave.setIsDirty(false);
+    setEditingTemplate(null);
+  };
+
+  const handleSaveTemplateModal = async () => {
+    if (!canEditTemplates || !editingTemplate || templateSave.isSaving) return;
+    if (modalCloseTimerRef.current !== null) {
+      window.clearTimeout(modalCloseTimerRef.current);
+      modalCloseTimerRef.current = null;
+    }
+    setModalSaveError(null);
+
     const trimmedName = editingTemplate.name.trim() || 'กะงานมาตรฐาน';
     const computedWork =
       editingTemplate.scheduleType === 'flexible'
@@ -443,51 +544,141 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
         editingTemplate.isOvertimeSchedule || editingTemplate.scheduleType === 'overtime',
     };
 
-    setDraft((prev) => {
-      const currentList = prev.shiftTemplates || [];
-      const exists = currentList.some((t) => t.id === finalized.id);
-      const nextList = exists
-        ? currentList.map((t) => (t.id === finalized.id ? finalized : t))
-        : [...currentList, finalized];
+    const currentList = draft.shiftTemplates || [];
+    const exists = currentList.some((t) => t.id === finalized.id);
+    const nextList = exists
+      ? currentList.map((t) => (t.id === finalized.id ? finalized : t))
+      : [...currentList, finalized];
 
-      // Keep branch defaults aligned if editing the primary/default template
-      const isPrimary = finalized.id === 'tpl_default' || currentList[0]?.id === finalized.id;
-      const nextEmpShifts: Record<string, EmployeeShiftConfig> = {
-        ...(prev.employeeShifts || {}),
-      };
-      // Refresh shiftStartTime/shiftEndTime on employees explicitly linked to this template
-      (Object.entries(nextEmpShifts) as Array<[string, EmployeeShiftConfig]>).forEach(
-        ([k, emp]) => {
-          if (emp.assignmentMode === 'template' && emp.shiftTemplateId === finalized.id) {
-            nextEmpShifts[k] = {
-              ...emp,
-              shiftStartTime: finalized.checkInTime,
-              shiftEndTime: finalized.checkOutTime,
-              graceMinutes: finalized.graceMinutes,
-              otStepMinutes: finalized.otStepMinutes,
-            };
-          }
+    const isPrimary = finalized.id === 'tpl_default' || currentList[0]?.id === finalized.id;
+    const nextEmpShifts: Record<string, EmployeeShiftConfig> = {
+      ...(draft.employeeShifts || {}),
+    };
+    (Object.entries(nextEmpShifts) as Array<[string, EmployeeShiftConfig]>).forEach(
+      ([k, emp]) => {
+        if (emp.assignmentMode === 'template' && emp.shiftTemplateId === finalized.id) {
+          nextEmpShifts[k] = {
+            ...emp,
+            shiftStartTime: finalized.checkInTime,
+            shiftEndTime: finalized.checkOutTime,
+            graceMinutes: finalized.graceMinutes,
+            otStepMinutes: finalized.otStepMinutes,
+          };
         }
-      );
+      }
+    );
 
-      return {
-        ...prev,
-        ...(isPrimary
-          ? {
-              shiftStartTime: finalized.checkInTime,
-              shiftEndTime: finalized.checkOutTime,
-              graceMinutes: finalized.graceMinutes,
-              otStepMinutes: finalized.otStepMinutes,
-              defaultOtMultiplier: finalized.otMultiplier,
-            }
-          : {}),
-        shiftTemplates: nextList,
-        employeeShifts: nextEmpShifts,
-      };
+    const nextDraft: BranchGeofenceConfig = {
+      ...draft,
+      ...(isPrimary
+        ? {
+            shiftStartTime: finalized.checkInTime,
+            shiftEndTime: finalized.checkOutTime,
+            graceMinutes: finalized.graceMinutes,
+            otStepMinutes: finalized.otStepMinutes,
+            defaultOtMultiplier: finalized.otMultiplier,
+          }
+        : {}),
+      shiftTemplates: nextList,
+      employeeShifts: nextEmpShifts,
+    };
+
+    try {
+      await templateSave.runSave(async () => {
+        setDraft(nextDraft);
+        const cleanedMap = buildCleanedEmployeeShifts(nextDraft);
+        await onSaveConfig({
+          ...config,
+          ...nextDraft,
+          employeeShifts: cleanedMap,
+          updatedAt: new Date().toISOString(),
+        });
+      });
+      modalCloseTimerRef.current = window.setTimeout(() => {
+        setEditingTemplate(null);
+        setModalSaveError(null);
+        modalCloseTimerRef.current = null;
+      }, 650);
+    } catch (err: any) {
+      setModalSaveError(err?.message || 'เกิดข้อผิดพลาดในการบันทึกตารางเวลา');
+    }
+  };
+
+  const openWeeklyModal = (emp: BranchStaffMember) => {
+    if (modalCloseTimerRef.current !== null) {
+      window.clearTimeout(modalCloseTimerRef.current);
+      modalCloseTimerRef.current = null;
+    }
+    const entry = getEmployeeEntry(emp);
+    setModalSaveError(null);
+    weeklySave.setIsDirty(false);
+    setWeeklyDraft({
+      weeklySchedule: { ...(entry.weeklySchedule || {}) },
+      dayOffOtMultiplier: normalizeOtMultiplier(entry.dayOffOtMultiplier, 2),
     });
+    setWeeklyModalEmp(emp);
+  };
 
-    setEditingTemplate(null);
-    markDirty();
+  const closeWeeklyModal = () => {
+    if (weeklySave.isSaving) return;
+    if (modalCloseTimerRef.current !== null) {
+      window.clearTimeout(modalCloseTimerRef.current);
+      modalCloseTimerRef.current = null;
+    }
+    setModalSaveError(null);
+    weeklySave.setIsDirty(false);
+    setWeeklyDraft(null);
+    setWeeklyModalEmp(null);
+  };
+
+  const handleSaveWeeklyModal = async () => {
+    if (!canEditEmployees || !weeklyModalEmp || !weeklyDraft || weeklySave.isSaving) return;
+    if (modalCloseTimerRef.current !== null) {
+      window.clearTimeout(modalCloseTimerRef.current);
+      modalCloseTimerRef.current = null;
+    }
+    setModalSaveError(null);
+
+    const prevMap = { ...(draft.employeeShifts || {}) };
+    const existingKey = Object.keys(prevMap).find(
+      (k) => k.trim().toLowerCase() === weeklyModalEmp.name.trim().toLowerCase()
+    );
+    const currentEntry = getEmployeeEntry(weeklyModalEmp);
+    prevMap[existingKey || weeklyModalEmp.name] = {
+      ...currentEntry,
+      userId: weeklyModalEmp.id ?? currentEntry.userId,
+      userName: weeklyModalEmp.name,
+      userRole: weeklyModalEmp.role || currentEntry.userRole,
+      assignmentMode: 'weekly',
+      weeklySchedule: { ...weeklyDraft.weeklySchedule },
+      dayOffOtMultiplier: weeklyDraft.dayOffOtMultiplier,
+    };
+
+    const nextDraft: BranchGeofenceConfig = {
+      ...draft,
+      employeeShifts: prevMap,
+    };
+
+    try {
+      await weeklySave.runSave(async () => {
+        setDraft(nextDraft);
+        const cleanedMap = buildCleanedEmployeeShifts(nextDraft);
+        await onSaveConfig({
+          ...config,
+          ...nextDraft,
+          employeeShifts: cleanedMap,
+          updatedAt: new Date().toISOString(),
+        });
+      });
+      modalCloseTimerRef.current = window.setTimeout(() => {
+        setWeeklyDraft(null);
+        setWeeklyModalEmp(null);
+        setModalSaveError(null);
+        modalCloseTimerRef.current = null;
+      }, 650);
+    } catch (err: any) {
+      setModalSaveError(err?.message || 'เกิดข้อผิดพลาดในการบันทึกตารางกะงานรายวัน');
+    }
   };
 
   // ─── EMPLOYEE SHIFT ASSIGNMENT HANDLERS ───
@@ -1399,7 +1590,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               <button
                                 type="button"
                                 disabled={isIgnored}
-                                onClick={() => setWeeklyModalEmp(emp)}
+                                onClick={() => openWeeklyModal(emp)}
                                 className="h-[28px] px-2 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45 whitespace-nowrap shrink-0"
                               >
                                 <CalendarDays size={11} className="text-[#5A8A88] shrink-0" />
@@ -1885,11 +2076,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       {editingTemplate && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4"
-          onClick={() => setEditingTemplate(null)}
         >
           <div
             className="w-full max-w-2xl bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-            onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div className="px-5 py-3.5 bg-[#2D4A49] text-white flex items-center justify-between">
@@ -1903,8 +2092,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => setEditingTemplate(null)}
-                className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center cursor-pointer"
+                onClick={closeTemplateModal}
+                disabled={templateSave.isSaving}
+                className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center cursor-pointer disabled:opacity-50"
               >
                 <X size={16} />
               </button>
@@ -1935,7 +2125,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             </div>
 
             {/* Modal Body */}
-            <div className="p-5 overflow-y-auto space-y-4">
+            <div
+              className="p-5 overflow-y-auto space-y-4"
+              onChangeCapture={() => templateSave.markDirty()}
+            >
               {templateModalTab === 'schedule' && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2236,11 +2429,12 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             key={opt.value}
                             type="button"
                             disabled={!canEditTemplates}
-                            onClick={() =>
+                            onClick={() => {
+                              templateSave.markDirty();
                               setEditingTemplate((prev) =>
                                 prev ? { ...prev, otMultiplier: opt.value } : prev
-                              )
-                            }
+                              );
+                            }}
                             className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                               selected
                                 ? 'bg-[#E8F3F2] border-[#5A8A88] ring-1 ring-[#5A8A88]'
@@ -2510,9 +2704,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               key={clr}
                               type="button"
                               disabled={!canEditTemplates}
-                              onClick={() =>
-                                setEditingTemplate((prev) => (prev ? { ...prev, color: clr } : prev))
-                              }
+                              onClick={() => {
+                                templateSave.markDirty();
+                                setEditingTemplate((prev) => (prev ? { ...prev, color: clr } : prev));
+                              }}
                               className={`w-7 h-7 rounded-full border-2 cursor-pointer transition-transform ${
                                 editingTemplate.color === clr
                                   ? 'border-slate-900 scale-110'
@@ -2529,23 +2724,36 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               )}
             </div>
 
+            {modalSaveError && (
+              <div className="mx-5 mb-2 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium">
+                {modalSaveError}
+              </div>
+            )}
+
             {/* Modal Footer */}
             <div className="px-5 py-3 bg-[#F8FCFC] border-t border-[#E8F3F2] flex items-center justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setEditingTemplate(null)}
-                className="h-[34px] px-3.5 rounded-[8px] bg-white border border-[#D4E4E3] text-xs font-medium text-[#6B8F8E] cursor-pointer"
+                onClick={closeTemplateModal}
+                disabled={templateSave.isSaving}
+                className="h-[32px] px-3.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
               >
                 ปิด
               </button>
               {canEditTemplates && (
-                <button
-                  type="button"
-                  onClick={handleSaveTemplateModal}
-                  className="h-[34px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-semibold cursor-pointer"
-                >
-                  ตกลง (อัปเดตตารางเวลา)
-                </button>
+                <SaveButton
+                  onClick={() => {
+                    void handleSaveTemplateModal();
+                  }}
+                  isSaving={templateSave.isSaving}
+                  isDirty={templateSave.isDirty}
+                  justSaved={templateSave.justSaved}
+                  disabled={!editingTemplate.name.trim()}
+                  label="บันทึก"
+                  savingLabel="กำลังบันทึก..."
+                  savedLabel="บันทึกสำเร็จ"
+                  dirtyTooltip="มีการแก้ไขตารางเวลาที่ยังไม่ได้บันทึก"
+                />
               )}
             </div>
           </div>
@@ -2555,36 +2763,38 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* MODAL 2: WEEKLY SCHEDULE (MON - SUN) FOR AN EMPLOYEE */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      {weeklyModalEmp && (() => {
+      {weeklyModalEmp && weeklyDraft && (() => {
         const empEntry = getEmployeeEntry(weeklyModalEmp);
-        const weekly = empEntry.weeklySchedule || {};
+        const weekly = weeklyDraft.weeklySchedule || {};
         const defaultTplId = templates[0]?.id || 'BRANCH_DEFAULT';
 
         const applyQuickWeek = (mode: 'mon_fri' | 'mon_sat') => {
           const targetTpl = empEntry.shiftTemplateId || defaultTplId;
-          mutateEmployeeShift(weeklyModalEmp, (cur) => ({
-            ...cur,
-            assignmentMode: 'weekly',
-            weeklySchedule: {
-              mon: targetTpl,
-              tue: targetTpl,
-              wed: targetTpl,
-              thu: targetTpl,
-              fri: targetTpl,
-              sat: mode === 'mon_sat' ? targetTpl : 'OFF',
-              sun: 'OFF',
-            },
-          }));
+          setWeeklyDraft((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  weeklySchedule: {
+                    mon: targetTpl,
+                    tue: targetTpl,
+                    wed: targetTpl,
+                    thu: targetTpl,
+                    fri: targetTpl,
+                    sat: mode === 'mon_sat' ? targetTpl : 'OFF',
+                    sun: 'OFF',
+                  },
+                }
+              : prev
+          );
+          weeklySave.markDirty();
         };
 
         return (
           <div
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4"
-            onClick={() => setWeeklyModalEmp(null)}
           >
             <div
               className="w-full max-w-lg bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
-              onClick={(e) => e.stopPropagation()}
             >
               <div className="px-5 py-3.5 bg-[#2D4A49] text-white flex items-center justify-between">
                 <div>
@@ -2597,8 +2807,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setWeeklyModalEmp(null)}
-                  className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center cursor-pointer"
+                  onClick={closeWeeklyModal}
+                  disabled={weeklySave.isSaving}
+                  className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center cursor-pointer disabled:opacity-50"
                 >
                   <X size={16} />
                 </button>
@@ -2641,14 +2852,18 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           value={currentVal}
                           onChange={(e) => {
                             const val = e.target.value;
-                            mutateEmployeeShift(weeklyModalEmp, (cur) => ({
-                              ...cur,
-                              assignmentMode: 'weekly',
-                              weeklySchedule: {
-                                ...(cur.weeklySchedule || {}),
-                                [day.key]: val,
-                              },
-                            }));
+                            setWeeklyDraft((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    weeklySchedule: {
+                                      ...(prev.weeklySchedule || {}),
+                                      [day.key]: val,
+                                    },
+                                  }
+                                : prev
+                            );
+                            weeklySave.markDirty();
                           }}
                           className={`${STANDARD_NATIVE_SELECT_CLASS} flex-1 h-[32px] text-xs`}
                         >
@@ -2671,13 +2886,14 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   </span>
                   <select
                     disabled={!canEditEmployees}
-                    value={String(empEntry.dayOffOtMultiplier ?? 2)}
-                    onChange={(e) =>
-                      mutateEmployeeShift(weeklyModalEmp, (cur) => ({
-                        ...cur,
-                        dayOffOtMultiplier: normalizeOtMultiplier(e.target.value, 2),
-                      }))
-                    }
+                    value={String(weeklyDraft.dayOffOtMultiplier ?? 2)}
+                    onChange={(e) => {
+                      const nextMult = normalizeOtMultiplier(e.target.value, 2);
+                      setWeeklyDraft((prev) =>
+                        prev ? { ...prev, dayOffOtMultiplier: nextMult } : prev
+                      );
+                      weeklySave.markDirty();
+                    }}
                     className={`${STANDARD_NATIVE_SELECT_CLASS} h-[32px] text-xs`}
                   >
                     <option value="1.5">OT 1.5 เท่า</option>
@@ -2687,14 +2903,35 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 </div>
               </div>
 
-              <div className="px-5 py-3 bg-[#F8FCFC] border-t border-[#E8F3F2] flex justify-end">
+              {modalSaveError && (
+                <div className="mx-5 mb-2 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium">
+                  {modalSaveError}
+                </div>
+              )}
+
+              <div className="px-5 py-3 bg-[#F8FCFC] border-t border-[#E8F3F2] flex items-center justify-end gap-2">
                 <button
                   type="button"
-                  onClick={() => setWeeklyModalEmp(null)}
-                  className="h-[34px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-semibold cursor-pointer"
+                  onClick={closeWeeklyModal}
+                  disabled={weeklySave.isSaving}
+                  className="h-[32px] px-3.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  เสร็จสิ้น
+                  ปิด
                 </button>
+                {canEditEmployees && (
+                  <SaveButton
+                    onClick={() => {
+                      void handleSaveWeeklyModal();
+                    }}
+                    isSaving={weeklySave.isSaving}
+                    isDirty={weeklySave.isDirty}
+                    justSaved={weeklySave.justSaved}
+                    label="บันทึก"
+                    savingLabel="กำลังบันทึก..."
+                    savedLabel="บันทึกสำเร็จ"
+                    dirtyTooltip="มีการแก้ไขตารางกะงานที่ยังไม่ได้บันทึก"
+                  />
+                )}
               </div>
             </div>
           </div>
