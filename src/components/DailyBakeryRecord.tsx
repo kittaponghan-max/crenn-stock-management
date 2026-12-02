@@ -33,7 +33,7 @@ import {
   safeLocalStorageGetItem, 
   safeLocalStorageSetItem 
 } from '../utils/safeStorage';
-import { exportRowsToXlsx, exportElementToPng } from './ui';
+import { exportRowsToXlsx, exportElementToPng, SaveButton, useSaveState } from './ui';
 
 export interface DailyBakeryRecordProps {
   user?: {
@@ -177,6 +177,28 @@ export function DailyBakeryRecord({
   const [newItemName, setNewItemName] = useState('');
   const [newItemCat, setNewItemCat] = useState('');
   const [newCatName, setNewCatName] = useState('');
+
+  // Standard 4-state Save controller for Add/Edit/Import modals
+  const modalSave = useSaveState({ enableUnloadGuard: false });
+  const modalCloseTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (modalCloseTimerRef.current !== null) {
+        window.clearTimeout(modalCloseTimerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleModalClose = useCallback((closeFn: () => void) => {
+    if (modalCloseTimerRef.current !== null) {
+      window.clearTimeout(modalCloseTimerRef.current);
+    }
+    modalCloseTimerRef.current = window.setTimeout(() => {
+      closeFn();
+      modalCloseTimerRef.current = null;
+    }, 300);
+  }, []);
 
   // Baseline snapshots for tracking unsaved changes
   const originalItemsRef = useRef<BakeryItemDef[]>([]);
@@ -506,10 +528,11 @@ export function DailyBakeryRecord({
     if (isReadOnly) return;
     setNewItemCat(categoryName || (categories[0]?.name || 'ครัวซอง & เดนิส'));
     setNewItemName('');
+    modalSave.setIsDirty(false);
     setShowAddItemModal(true);
   };
 
-  const confirmAddItem = () => {
+  const confirmAddItem = async () => {
     if (isReadOnly) return;
     const trimmed = newItemName.trim();
     if (!trimmed) return;
@@ -517,40 +540,50 @@ export function DailyBakeryRecord({
     const newId = `custom-${Date.now()}`;
     const newItem: BakeryItemDef = { id: newId, name: trimmed, category: cat };
 
-    setBakeryItems(prev => [...prev, newItem]);
-    setShowAddItemModal(false);
-    setNewItemName('');
+    await modalSave.runSave(async () => {
+      setBakeryItems(prev => [...prev, newItem]);
+    });
+    scheduleModalClose(() => {
+      setShowAddItemModal(false);
+      setNewItemName('');
+    });
   };
 
   // Edit Item Name / Category
   const startEditItem = (item: BakeryItemDef) => {
     if (isReadOnly) return;
+    modalSave.setIsDirty(false);
     setEditingItem({ id: item.id, name: item.name, category: item.category });
   };
 
-  const saveEditItem = () => {
+  const saveEditItem = async () => {
     if (isReadOnly || !editingItem) return;
     const trimmed = editingItem.name.trim();
     if (!trimmed) return;
 
-    setBakeryItems(prev => prev.map(i => {
-      if (i.id === editingItem.id) {
-        if (i.name !== trimmed) {
-          setRecords(prevRecs => {
-            const updated = { ...prevRecs };
-            if (updated[i.name]) {
-              updated[trimmed] = updated[i.name];
-              delete updated[i.name];
-            }
-            return updated;
-          });
+    const targetItem = editingItem;
+    await modalSave.runSave(async () => {
+      setBakeryItems(prev => prev.map(i => {
+        if (i.id === targetItem.id) {
+          if (i.name !== trimmed) {
+            setRecords(prevRecs => {
+              const updated = { ...prevRecs };
+              if (updated[i.name]) {
+                updated[trimmed] = updated[i.name];
+                delete updated[i.name];
+              }
+              return updated;
+            });
+          }
+          return { ...i, name: trimmed, category: targetItem.category };
         }
-        return { ...i, name: trimmed, category: editingItem.category };
-      }
-      return i;
-    }));
+        return i;
+      }));
+    });
 
-    setEditingItem(null);
+    scheduleModalClose(() => {
+      setEditingItem(null);
+    });
   };
 
   // Delete Item (replaces window.confirm with Custom React Modal)
@@ -569,28 +602,34 @@ export function DailyBakeryRecord({
   const handleAddCategory = () => {
     if (isReadOnly) return;
     setNewCatName('');
+    modalSave.setIsDirty(false);
     setShowAddCatModal(true);
   };
 
-  const confirmAddCategory = () => {
+  const confirmAddCategory = async () => {
     if (isReadOnly) return;
     const trimmed = newCatName.trim();
     if (!trimmed) return;
     const newId = `cat-item-${Date.now()}`;
     const newItem: BakeryItemDef = { id: newId, name: `รายการใหม่ (${trimmed})`, category: trimmed };
 
-    setBakeryItems(prev => [...prev, newItem]);
-    setShowAddCatModal(false);
-    setNewCatName('');
+    await modalSave.runSave(async () => {
+      setBakeryItems(prev => [...prev, newItem]);
+    });
+    scheduleModalClose(() => {
+      setShowAddCatModal(false);
+      setNewCatName('');
+    });
   };
 
   // Edit Category Name
   const startEditCategory = (catName: string) => {
     if (isReadOnly) return;
+    modalSave.setIsDirty(false);
     setEditingCat({ oldName: catName, newName: catName });
   };
 
-  const saveEditCategory = () => {
+  const saveEditCategory = async () => {
     if (isReadOnly || !editingCat) return;
     const oldN = editingCat.oldName;
     const newN = editingCat.newName.trim();
@@ -599,14 +638,18 @@ export function DailyBakeryRecord({
       return;
     }
 
-    setBakeryItems(prev => prev.map(i => {
-      if (i.category === oldN) {
-        return { ...i, category: newN };
-      }
-      return i;
-    }));
+    await modalSave.runSave(async () => {
+      setBakeryItems(prev => prev.map(i => {
+        if (i.category === oldN) {
+          return { ...i, category: newN };
+        }
+        return i;
+      }));
+    });
 
-    setEditingCat(null);
+    scheduleModalClose(() => {
+      setEditingCat(null);
+    });
   };
 
   // Delete Category (replaces window.confirm with Custom React Modal)
@@ -1183,6 +1226,7 @@ export function DailyBakeryRecord({
         return;
       }
 
+      modalSave.setIsDirty(true);
       setImportPreview({
         fileName: file.name,
         items: parsed,
@@ -1198,57 +1242,61 @@ export function DailyBakeryRecord({
     }
   };
 
-  const confirmImportExcel = () => {
+  const confirmImportExcel = async () => {
     if (isReadOnly || !importPreview) return;
 
     const { items, importMode } = importPreview;
 
-    if (importMode === 'replace') {
-      const newItemsList: BakeryItemDef[] = items.map((it, idx) => ({
-        id: `import-${Date.now()}-${idx}`,
-        name: it.name,
-        category: it.category,
-      }));
-      setBakeryItems(newItemsList);
-      safeLocalStorageSetItem(`cafe_bakery_items_${currentBranch}`, JSON.stringify(newItemsList));
-      setSaveStatus({
-        type: 'success',
-        message: `นำเข้ารายการขนมใหม่ ${newItemsList.length} รายการสำเร็จ (กรุณากดปุ่ม "บันทึกข้อมูล" เพื่อบันทึกลงฐานข้อมูล)`,
-      });
-    } else {
-      // Append mode: only add items whose name doesn't already exist
-      const existingNames = new Set(bakeryItems.map(b => b.name.trim().toLowerCase()));
-      const toAdd: BakeryItemDef[] = [];
-
-      items.forEach((it, idx) => {
-        const key = it.name.trim().toLowerCase();
-        if (!existingNames.has(key)) {
-          existingNames.add(key);
-          toAdd.push({
-            id: `import-${Date.now()}-${idx}`,
-            name: it.name.trim(),
-            category: it.category.trim() || 'เบเกอรี่ทั่วไป',
-          });
-        }
-      });
-
-      if (toAdd.length === 0) {
-        setSaveStatus({
-          type: 'info',
-          message: 'รายการขนมทั้งหมดในไฟล์มีอยู่ในระบบอยู่แล้ว (ไม่มีรายการใหม่)',
-        });
-      } else {
-        const updatedList = [...bakeryItems, ...toAdd];
-        setBakeryItems(updatedList);
-        safeLocalStorageSetItem(`cafe_bakery_items_${currentBranch}`, JSON.stringify(updatedList));
+    await modalSave.runSave(async () => {
+      if (importMode === 'replace') {
+        const newItemsList: BakeryItemDef[] = items.map((it, idx) => ({
+          id: `import-${Date.now()}-${idx}`,
+          name: it.name,
+          category: it.category,
+        }));
+        setBakeryItems(newItemsList);
+        safeLocalStorageSetItem(`cafe_bakery_items_${currentBranch}`, JSON.stringify(newItemsList));
         setSaveStatus({
           type: 'success',
-          message: `เพิ่มรายการขนมใหม่ ${toAdd.length} รายการ จาก Excel เรียบร้อยแล้ว (กรุณากดปุ่ม "บันทึกข้อมูล" เพื่อบันทึกลงฐานข้อมูล)`,
+          message: `นำเข้ารายการขนมใหม่ ${newItemsList.length} รายการสำเร็จ (กรุณากดปุ่ม "บันทึกข้อมูล" เพื่อบันทึกลงฐานข้อมูล)`,
         });
-      }
-    }
+      } else {
+        // Append mode: only add items whose name doesn't already exist
+        const existingNames = new Set(bakeryItems.map(b => b.name.trim().toLowerCase()));
+        const toAdd: BakeryItemDef[] = [];
 
-    setImportPreview(null);
+        items.forEach((it, idx) => {
+          const key = it.name.trim().toLowerCase();
+          if (!existingNames.has(key)) {
+            existingNames.add(key);
+            toAdd.push({
+              id: `import-${Date.now()}-${idx}`,
+              name: it.name.trim(),
+              category: it.category.trim() || 'เบเกอรี่ทั่วไป',
+            });
+          }
+        });
+
+        if (toAdd.length === 0) {
+          setSaveStatus({
+            type: 'info',
+            message: 'รายการขนมทั้งหมดในไฟล์มีอยู่ในระบบอยู่แล้ว (ไม่มีรายการใหม่)',
+          });
+        } else {
+          const updatedList = [...bakeryItems, ...toAdd];
+          setBakeryItems(updatedList);
+          safeLocalStorageSetItem(`cafe_bakery_items_${currentBranch}`, JSON.stringify(updatedList));
+          setSaveStatus({
+            type: 'success',
+            message: `เพิ่มรายการขนมใหม่ ${toAdd.length} รายการ จาก Excel เรียบร้อยแล้ว (กรุณากดปุ่ม "บันทึกข้อมูล" เพื่อบันทึกลงฐานข้อมูล)`,
+          });
+        }
+      }
+    });
+
+    scheduleModalClose(() => {
+      setImportPreview(null);
+    });
   };
 
   const handleDownloadSampleExcel = () => {
@@ -2132,7 +2180,10 @@ export function DailyBakeryRecord({
                 <input
                   type="text"
                   value={newItemCat}
-                  onChange={(e) => setNewItemCat(e.target.value)}
+                  onChange={(e) => {
+                    setNewItemCat(e.target.value);
+                    modalSave.markDirty();
+                  }}
                   placeholder="เช่น ครัวซอง & เดนิส, เค้ก"
                   className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                 />
@@ -2145,8 +2196,11 @@ export function DailyBakeryRecord({
                 <input
                   type="text"
                   value={newItemName}
-                  onChange={(e) => setNewItemName(e.target.value)}
-                  placeholder="เช่น พายแอปเปิ้ล, คุกกี้แมคคาเดเมีย"
+                  onChange={(e) => {
+                    setNewItemName(e.target.value);
+                    modalSave.markDirty();
+                  }}
+                  placeholder="เช่น พายแอปเปิล, คุกกี้แมคคาเดเมีย"
                   className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                   autoFocus
                 />
@@ -2156,18 +2210,18 @@ export function DailyBakeryRecord({
                 <button
                   type="button"
                   onClick={() => setShowAddItemModal(false)}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B8F8E] hover:bg-[#F0F5F4] transition-colors"
+                  className="h-[32px] px-3.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="button"
-                  onClick={confirmAddItem}
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={modalSave.isSaving}
+                  isDirty={modalSave.isDirty}
+                  justSaved={modalSave.justSaved}
                   disabled={!newItemName.trim()}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#5A8A88] hover:bg-[#4A7A78] text-white transition-colors disabled:opacity-50"
-                >
-                  บันทึกรายการ
-                </button>
+                  onClick={confirmAddItem}
+                />
               </div>
             </div>
           </div>
@@ -2200,7 +2254,10 @@ export function DailyBakeryRecord({
                 <input
                   type="text"
                   value={newCatName}
-                  onChange={(e) => setNewCatName(e.target.value)}
+                  onChange={(e) => {
+                    setNewCatName(e.target.value);
+                    modalSave.markDirty();
+                  }}
                   placeholder="เช่น ขนมปังสด, พาสทรี้สด, เครื่องดื่มร้อน"
                   className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                   autoFocus
@@ -2211,18 +2268,18 @@ export function DailyBakeryRecord({
                 <button
                   type="button"
                   onClick={() => setShowAddCatModal(false)}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B8F8E] hover:bg-[#F0F5F4] transition-colors"
+                  className="h-[32px] px-3.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="button"
-                  onClick={confirmAddCategory}
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={modalSave.isSaving}
+                  isDirty={modalSave.isDirty}
+                  justSaved={modalSave.justSaved}
                   disabled={!newCatName.trim()}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#5A8A88] hover:bg-[#4A7A78] text-white transition-colors disabled:opacity-50"
-                >
-                  บันทึกหมวดหมู่
-                </button>
+                  onClick={confirmAddCategory}
+                />
               </div>
             </div>
           </div>
@@ -2255,7 +2312,10 @@ export function DailyBakeryRecord({
                 <input
                   type="text"
                   value={editingItem.category}
-                  onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
+                  onChange={(e) => {
+                    setEditingItem({ ...editingItem, category: e.target.value });
+                    modalSave.markDirty();
+                  }}
                   className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                 />
               </div>
@@ -2267,7 +2327,10 @@ export function DailyBakeryRecord({
                 <input
                   type="text"
                   value={editingItem.name}
-                  onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })}
+                  onChange={(e) => {
+                    setEditingItem({ ...editingItem, name: e.target.value });
+                    modalSave.markDirty();
+                  }}
                   className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                   autoFocus
                 />
@@ -2277,18 +2340,18 @@ export function DailyBakeryRecord({
                 <button
                   type="button"
                   onClick={() => setEditingItem(null)}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B8F8E] hover:bg-[#F0F5F4] transition-colors"
+                  className="h-[32px] px-3.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="button"
-                  onClick={saveEditItem}
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={modalSave.isSaving}
+                  isDirty={modalSave.isDirty}
+                  justSaved={modalSave.justSaved}
                   disabled={!editingItem.name.trim()}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#5A8A88] hover:bg-[#4A7A78] text-white transition-colors disabled:opacity-50"
-                >
-                  บันทึกการแก้ไข
-                </button>
+                  onClick={saveEditItem}
+                />
               </div>
             </div>
           </div>
@@ -2321,7 +2384,10 @@ export function DailyBakeryRecord({
                 <input
                   type="text"
                   value={editingCat.newName}
-                  onChange={(e) => setEditingCat({ ...editingCat, newName: e.target.value })}
+                  onChange={(e) => {
+                    setEditingCat({ ...editingCat, newName: e.target.value });
+                    modalSave.markDirty();
+                  }}
                   className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                   autoFocus
                 />
@@ -2331,18 +2397,18 @@ export function DailyBakeryRecord({
                 <button
                   type="button"
                   onClick={() => setEditingCat(null)}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B8F8E] hover:bg-[#F0F5F4] transition-colors"
+                  className="h-[32px] px-3.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="button"
-                  onClick={saveEditCategory}
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={modalSave.isSaving}
+                  isDirty={modalSave.isDirty}
+                  justSaved={modalSave.justSaved}
                   disabled={!editingCat.newName.trim()}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#5A8A88] hover:bg-[#4A7A78] text-white transition-colors disabled:opacity-50"
-                >
-                  บันทึกการแก้ไข
-                </button>
+                  onClick={saveEditCategory}
+                />
               </div>
             </div>
           </div>
@@ -2507,17 +2573,17 @@ export function DailyBakeryRecord({
               <button
                 type="button"
                 onClick={() => setImportPreview(null)}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#6B8F8E] hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                className="h-[32px] px-3.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] transition-colors cursor-pointer"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button
-                type="button"
+              <SaveButton
+                label="บันทึก"
+                isSaving={modalSave.isSaving}
+                isDirty={modalSave.isDirty}
+                justSaved={modalSave.justSaved}
                 onClick={confirmImportExcel}
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#2D4A49] hover:bg-[#203635] text-white transition-colors cursor-pointer shadow-xs"
-              >
-                ยืนยันการนำเข้า ({importPreview.items.length} รายการ)
-              </button>
+              />
             </div>
           </div>
         </div>
