@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { ShoppingCart, Send, Calendar as CalendarIcon, RotateCcw, Clock, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useObsoleteIngredients, isIngredientActive } from '../utils/obsoleteIngredients';
+import { SaveButton, useSaveState } from './ui';
 
 interface DailyStockCountProps {
   ingredients: Ingredient[];
@@ -16,8 +17,21 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const confirmCloseTimerRef = useRef<number | null>(null);
+  const {
+    isSaving: isSubmitting,
+    justSaved: justSavedConfirm,
+    runSave: runConfirmSave,
+  } = useSaveState({ enableUnloadGuard: false });
+
+  useEffect(() => {
+    return () => {
+      if (confirmCloseTimerRef.current !== null) {
+        window.clearTimeout(confirmCloseTimerRef.current);
+      }
+    };
+  }, []);
 
   const obsoleteMap = useObsoleteIngredients();
   const activeIngredients = useMemo(() => {
@@ -65,11 +79,16 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
   };
 
   const handleConfirmSubmit = async () => {
-    setIsSubmitting(true);
-    await onSubmit(selectedDate, counts);
-    setCounts({}); // Clear the count data for the next entry
-    setShowConfirmModal(false);
-    setIsSubmitting(false);
+    await runConfirmSave(async () => {
+      await onSubmit(selectedDate, counts);
+      setCounts({}); // Clear the count data for the next entry
+    });
+    if (confirmCloseTimerRef.current !== null) {
+      window.clearTimeout(confirmCloseTimerRef.current);
+    }
+    confirmCloseTimerRef.current = window.setTimeout(() => {
+      setShowConfirmModal(false);
+    }, 350);
   };
 
   return (
@@ -252,11 +271,9 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
       {selectedImage && (
         <div 
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-          onClick={() => setSelectedImage(null)}
         >
           <div 
             className="relative max-w-3xl max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 border border-[#D4E4E3]"
-            onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={() => setSelectedImage(null)}
@@ -276,8 +293,8 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
       )}
 
       {showConfirmModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setShowConfirmModal(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center transform transition-all animate-in zoom-in-95 duration-200 border border-[#D4E4E3]" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center transform transition-all animate-in zoom-in-95 duration-200 border border-[#D4E4E3]">
             <div className="w-16 h-16 bg-[#E8F3F2] text-[#5A8A88] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#B8D4D2]">
               <Send size={32} />
             </div>
@@ -287,17 +304,21 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
             </p>
             <div className="flex gap-3 justify-center">
               <button
+                type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[14px] font-bold text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] transition-colors border border-[#D4E4E3]"
+                disabled={isSubmitting}
+                className="flex-1 h-[32px] px-3.5 rounded-[8px] text-[11px] sm:text-[12px] font-[600] text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] transition-colors border border-[#D4E4E3] cursor-pointer disabled:opacity-50"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button
+              <SaveButton
+                label="บันทึก"
+                isSaving={isSubmitting}
+                isDirty={true}
+                justSaved={justSavedConfirm}
                 onClick={handleConfirmSubmit}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[14px] font-bold text-white bg-[#5A8A88] hover:bg-[#4A7A78] transition-colors shadow-md"
-              >
-                ยืนยันส่งรายงาน
-              </button>
+                className="flex-1 justify-center"
+              />
             </div>
           </div>
         </div>
