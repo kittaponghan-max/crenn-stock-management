@@ -26,7 +26,7 @@ import { Ingredient } from '../types';
 import { cn } from '../lib/utils';
 import { supabase } from '../lib/supabase';
 import { sendDiscordNotification } from '../lib/discordNotify';
-import { normalizeDateRange, exportElementToPng } from './ui';
+import { normalizeDateRange, exportElementToPng, SaveButton, useSaveState } from './ui';
 
 export interface OrderRecord {
   id?: string;
@@ -95,8 +95,18 @@ export const OrderedItemsReport: React.FC<OrderedItemsReportProps> = ({
     }, 3000);
   };
 
+  const {
+    isDirty: isEditDirty,
+    setIsDirty: setIsEditDirty,
+    isSaving: isEditSaving,
+    justSaved: justSavedEdit,
+    markDirty: markEditDirty,
+    runSave: runEditSave,
+  } = useSaveState({ enableUnloadGuard: false });
+
   const openEditModal = (order: OrderRecord, item?: any) => {
     if (isReadOnly) return;
+    setIsEditDirty(false);
     setEditingOrder({
       ...order,
       order_unit: order.order_unit || item?.unit || "",
@@ -118,9 +128,10 @@ export const OrderedItemsReport: React.FC<OrderedItemsReportProps> = ({
   };
 
   const handleEditSave = async () => {
-    if (isReadOnly || !editingOrder) return;
+    if (isReadOnly || !editingOrder || isEditSaving) return;
     setIsSaving(true);
     try {
+      await runEditSave(async () => {
       const currentBranch = branch || editingOrder.branch || "Rayong";
       const nowIso = new Date().toISOString();
 
@@ -171,8 +182,11 @@ export const OrderedItemsReport: React.FC<OrderedItemsReportProps> = ({
         `🔢 จำนวนใหม่: ${editForm.order_qty} ${editForm.order_unit || editingOrder.order_unit || ''} (วันสั่ง ${editForm.order_date})`,
         'notifyOnOrderedItems'
       );
-      setEditingOrder(null);
       showToast("✅ แก้ไขคำสั่งซื้อสำเร็จ");
+      });
+      window.setTimeout(() => {
+        setEditingOrder(null);
+      }, 350);
 
     } catch (err: any) {
       showToast(`❌ เกิดข้อผิดพลาด: ${err.message}`, "error");
@@ -247,19 +261,6 @@ export const OrderedItemsReport: React.FC<OrderedItemsReportProps> = ({
     category?: string;
     unit?: string;
   } | null>(null);
-
-  // Close image preview on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setPreviewImage(null);
-      }
-    };
-    if (previewImage) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [previewImage]);
 
   // Close dropdowns on outside click or Escape
   useEffect(() => {
@@ -1401,11 +1402,9 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
       {previewImage && (
         <div 
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200"
-          onClick={() => setPreviewImage(null)}
         >
           <div 
             className="relative max-w-lg w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 bg-[#F8FAFA] border-b border-[#D4E4E3]">
@@ -1516,9 +1515,10 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                 <input
                   type="date"
                   value={editForm.order_date}
-                  onChange={e => setEditForm(prev =>
-                    ({ ...prev, order_date: e.target.value })
-                  )}
+                  onChange={e => {
+                    setEditForm(prev => ({ ...prev, order_date: e.target.value }));
+                    markEditDirty();
+                  }}
                   className="w-full h-[32px] border border-[#D4E4E3] rounded-[8px] px-2.5 text-[11px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] tabular-nums"
                 />
               </div>
@@ -1533,11 +1533,13 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                     type="number"
                     min="1"
                     value={editForm.order_qty}
-                    onChange={e => setEditForm(prev =>
-                      ({ ...prev,
-                         order_qty: parseInt(e.target.value) || 0
-                      })
-                    )}
+                    onChange={e => {
+                      setEditForm(prev => ({
+                        ...prev,
+                        order_qty: parseInt(e.target.value) || 0
+                      }));
+                      markEditDirty();
+                    }}
                     className="flex-1 h-[32px] border border-[#D4E4E3] rounded-[8px] px-2.5 text-[12px] font-semibold text-[#2D4A49] text-center focus:outline-none focus:border-[#5A8A88] tabular-nums"
                   />
                   <span className="text-[11px] font-medium text-[#6B8F8E] pr-1">
@@ -1548,23 +1550,29 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-2 mt-5">
+            <div className="flex justify-end gap-2 mt-5">
               <button
                 type="button"
-                onClick={() => setEditingOrder(null)}
-                disabled={isSaving}
-                className="flex-1 h-[32px] rounded-[8px] border border-[#D4E4E3] bg-[#F0F5F4] hover:bg-[#E8F3F2] text-[#2D4A49] text-[11px] sm:text-[12px] font-[500] transition-colors cursor-pointer disabled:cursor-not-allowed"
+                onClick={() => {
+                  setIsEditDirty(false);
+                  setEditingOrder(null);
+                }}
+                disabled={isEditSaving}
+                className="h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-[#F0F5F4] hover:bg-[#E8F3F2] text-[#2D4A49] text-[11px] sm:text-[12px] font-[500] transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
-                ยกเลิก
+                ปิด
               </button>
-              <button
-                type="button"
-                onClick={() => handleEditSave()}
-                disabled={isSaving}
-                className="flex-1 h-[32px] rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-wait flex items-center justify-center gap-1.5 shadow-xs"
-              >
-                {isSaving ? "กำลังบันทึก..." : "บันทึกการแก้ไข"}
-              </button>
+              <SaveButton
+                onClick={() => {
+                  void handleEditSave();
+                }}
+                isSaving={isEditSaving}
+                isDirty={isEditDirty}
+                justSaved={justSavedEdit}
+                label="บันทึก"
+                savingLabel="กำลังบันทึก..."
+                savedLabel="บันทึกสำเร็จ"
+              />
             </div>
           </div>
         </div>
