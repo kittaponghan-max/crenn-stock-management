@@ -28,7 +28,7 @@ import { Ingredient } from '../types';
 import { cn } from '../lib/utils';
 import { supabase } from '../lib/supabase';
 import { sendDiscordNotification } from '../lib/discordNotify';
-import { exportElementToPng } from './ui';
+import { exportElementToPng, SaveButton, useSaveState } from './ui';
 import {
   useObsoleteIngredients,
   isIngredientActive,
@@ -405,18 +405,11 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
     unit?: string;
   } | null>(null);
 
-  // Close image preview on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setPreviewImage(null);
-      }
-    };
-    if (previewImage) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [previewImage]);
+  const {
+    isSaving: isSavingReorder,
+    justSaved: justSavedReorder,
+    runSave: runReorderSave,
+  } = useSaveState({ enableUnloadGuard: false });
 
 
   // Format datetime for display: DD/MM HH:MM น.
@@ -2299,11 +2292,9 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
       {previewImage && (
         <div 
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200"
-          onClick={() => setPreviewImage(null)}
         >
           <div 
             className="relative max-w-lg w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 bg-[#F8FAFA] border-b border-[#D4E4E3]">
@@ -2606,46 +2597,33 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
             </p>
 
             {/* Actions */}
-            <div style={{ display: "flex", gap: "10px" }}>
+            <div className="flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={handleCancelReorder}
-                style={{
-                  flex: 1,
-                  padding: "10px 14px",
-                  borderRadius: "10px",
-                  border: "1px solid #D1D5DB",
-                  background: "#F3F4F6",
-                  color: "#374151",
-                  fontSize: "12px",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
+                disabled={isSavingReorder}
+                className="h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-[#F0F5F4] hover:bg-[#E8F3F2] text-[#2D4A49] text-[11px] sm:text-[12px] font-medium transition-colors cursor-pointer disabled:opacity-50"
               >
-                ยกเลิก (ไม่สั่งซ้ำ)
+                ปิด
               </button>
-              <button
-                type="button"
+              <SaveButton
                 onClick={() => {
                   const { supplierId, supplierItems } = reorderWarning;
-                  setReorderWarning(prev => ({ ...prev, show: false, items: [] }));
-                  handleSaveSupplier(supplierId, supplierItems);
+                  void runReorderSave(async () => {
+                    await handleSaveSupplier(supplierId, supplierItems);
+                  }).then(() => {
+                    window.setTimeout(() => {
+                      setReorderWarning(prev => ({ ...prev, show: false, items: [] }));
+                    }, 350);
+                  });
                 }}
-                style={{
-                  flex: 1,
-                  padding: "10px 14px",
-                  borderRadius: "10px",
-                  border: "none",
-                  background: "#D97706",
-                  color: "#FFFFFF",
-                  fontSize: "12px",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  boxShadow: "0 2px 4px rgba(217, 119, 6, 0.25)",
-                }}
-              >
-                ยืนยัน (อัปเดตคำสั่งซื้อ)
-              </button>
+                isSaving={isSavingReorder}
+                isDirty={true}
+                justSaved={justSavedReorder}
+                label="บันทึก"
+                savingLabel="กำลังบันทึก..."
+                savedLabel="บันทึกสำเร็จ"
+              />
             </div>
           </div>
         </div>
