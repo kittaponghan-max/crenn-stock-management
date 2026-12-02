@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { Trash2, Plus, X, Upload, Save, AlertTriangle, AlertCircle, Camera, Edit2, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 import { cn, generateUUID } from '../lib/utils';
 import { supabase } from '../lib/supabase';
+import { SaveButton, useSaveState } from './ui';
 
 interface WasteReportProps {
   department: 'Bar' | 'Bakery';
@@ -55,6 +56,14 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
   const [selectedLog, setSelectedLog] = useState<WasteLogEntry | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editFormData, setEditFormData] = useState({ cause: '', solution: '' });
+  const {
+    isDirty: isEditDirty,
+    setIsDirty: setIsEditDirty,
+    isSaving: isEditSaving,
+    justSaved: justSavedEdit,
+    markDirty: markEditDirty,
+    runSave: runEditSave,
+  } = useSaveState({ enableUnloadGuard: false });
   
   const [entryDate, setEntryDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [wasteItems, setWasteItems] = useState<WasteFormItem[]>([createNewItem()]);
@@ -215,6 +224,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
   const handleCloseLogDetail = () => {
     setSelectedLog(null);
     setIsEditing(false);
+    setIsEditDirty(false);
     setEditFormData({ cause: '', solution: '' });
   };
 
@@ -226,6 +236,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
       cause: current.cause || '',
       solution: current.solution || ''
     });
+    setIsEditDirty(false);
     setIsEditing(true);
   };
 
@@ -237,6 +248,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
         solution: current.solution || ''
       });
     }
+    setIsEditDirty(false);
     setIsEditing(false);
   };
 
@@ -253,13 +265,15 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
     }
 
     if (onUpdate) {
-      await onUpdate(current.id, {
-        cause: trimmedCause,
-        solution: trimmedSolution
+      await runEditSave(async () => {
+        await onUpdate(current.id, {
+          cause: trimmedCause,
+          solution: trimmedSolution
+        });
+        setSelectedLog(prev => prev ? { ...prev, cause: trimmedCause, solution: trimmedSolution } : null);
+        setIsEditing(false);
+        await fetchData();
       });
-      setSelectedLog(prev => prev ? { ...prev, cause: trimmedCause, solution: trimmedSolution } : null);
-      setIsEditing(false);
-      await fetchData();
     }
   };
 
@@ -1030,11 +1044,9 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
       {selectedImage && (
         <div 
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-xs p-4"
-          onClick={() => setSelectedImage(null)}
         >
           <div 
             className="relative max-w-4xl max-h-[90vh] bg-transparent rounded-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 flex items-center justify-center"
-            onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={() => setSelectedImage(null)}
@@ -1057,11 +1069,9 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
       {activeSelectedLog && (
         <div 
           className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
-          onClick={handleCloseLogDetail}
         >
           <div 
             className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200 border border-[#D4E4E3]"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 bg-white border-b border-[#D4E4E3] px-5 py-3.5 flex items-center justify-between z-10">
               <h3 className="text-[15px] font-bold text-[#2D4A49]">รายละเอียดรายการของเสีย</h3>
@@ -1116,7 +1126,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                   {isEditing ? (
                     <textarea 
                       value={editFormData.cause}
-                      onChange={(e) => setEditFormData({ ...editFormData, cause: e.target.value })}
+                      onChange={(e) => { setEditFormData({ ...editFormData, cause: e.target.value }); markEditDirty(); }}
                       placeholder="ระบุสาเหตุที่เสียหาย"
                       className="w-full bg-white border border-[#D4E4E3] rounded-lg p-2 text-[#2D4A49] outline-none focus:ring-2 focus:ring-[#5A8A88]/20 min-h-[70px] text-[12px]"
                     />
@@ -1132,7 +1142,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                   {isEditing ? (
                     <textarea 
                       value={editFormData.solution}
-                      onChange={(e) => setEditFormData({ ...editFormData, solution: e.target.value })}
+                      onChange={(e) => { setEditFormData({ ...editFormData, solution: e.target.value }); markEditDirty(); }}
                       placeholder="ระบุวิธีการแก้ไขปัญหา"
                       className="w-full bg-white border border-[#D4E4E3] rounded-lg p-2 text-[#2D4A49] outline-none focus:ring-2 focus:ring-[#5A8A88]/20 min-h-[70px] text-[12px]"
                     />
@@ -1149,17 +1159,18 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                   <button 
                     type="button"
                     onClick={handleCancelEdit}
-                    className="h-[32px] px-3.5 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#6B8F8E] font-medium rounded-[8px] text-[11px] transition-colors cursor-pointer"
+                    disabled={isEditSaving}
+                    className="h-[32px] px-3.5 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#6B8F8E] font-medium rounded-[8px] text-[11px] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     ยกเลิก
                   </button>
-                  <button 
-                    type="button"
+                  <SaveButton
+                    label="บันทึก"
+                    isSaving={isEditSaving}
+                    isDirty={isEditDirty}
+                    justSaved={justSavedEdit}
                     onClick={handleSaveEdit}
-                    className="h-[32px] px-3.5 bg-[#2D4A49] hover:bg-[#203635] text-white font-[600] rounded-[8px] text-[11px] sm:text-[12px] transition-colors cursor-pointer"
-                  >
-                    บันทึก
-                  </button>
+                  />
                 </>
               ) : (
                 <>
