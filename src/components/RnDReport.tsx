@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { ChefHat, Plus, X, Camera, Save, Coffee, Search, Edit, RefreshCw, Loader2, Calendar, User, Lightbulb, ChevronLeft, Sparkles, Image as ImageIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { supabase } from '../lib/supabase';
+import { SaveButton, useSaveState } from './ui';
 
 interface RnDReportProps {
   reports: RnDReportEntry[];
@@ -30,6 +31,24 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
   const [editingId, setEditingId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [zoomImageUrl, setZoomImageUrl] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const {
+    isDirty: isFormDirty,
+    setIsDirty: setIsFormDirty,
+    isSaving: isFormSaving,
+    justSaved: justSavedForm,
+    markDirty: markFormDirty,
+    runSave: runFormSave,
+  } = useSaveState({ enableUnloadGuard: false });
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
   
   const [formData, setFormData] = useState<{
     date: string;
@@ -232,6 +251,7 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
               ...prev, 
               imageUrls: [...prev.imageUrls, compressedDataUrl] 
             }));
+            markFormDirty();
           };
           img.src = reader.result as string;
         };
@@ -245,6 +265,7 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
       ...prev,
       imageUrls: prev.imageUrls.filter((_, index) => index !== indexToRemove)
     }));
+    markFormDirty();
   };
 
   const updateArrayField = (field: 'taste' | 'flavor' | 'tasteResult' | 'improvements', index: number, value: string) => {
@@ -253,10 +274,12 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
       newArray[index] = value;
       return { ...prev, [field]: newArray };
     });
+    markFormDirty();
   };
 
   const addArrayField = (field: 'taste' | 'flavor' | 'tasteResult' | 'improvements') => {
     setFormData(prev => ({ ...prev, [field]: [...prev[field], ''] }));
+    markFormDirty();
   };
 
   const removeArrayField = (field: 'taste' | 'flavor' | 'tasteResult' | 'improvements', indexToRemove: number) => {
@@ -264,6 +287,7 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
       ...prev,
       [field]: prev[field].length > 1 ? prev[field].filter((_, index) => index !== indexToRemove) : ['']
     }));
+    markFormDirty();
   };
 
   const openEditForm = (report: RnDReportEntry) => {
@@ -282,6 +306,7 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
       imageUrls: report.imageUrls || (report.imageUrl ? [report.imageUrl] : [])
     });
     setEditingId(report.id);
+    setIsFormDirty(false);
     setIsFormOpen(true);
   };
 
@@ -301,10 +326,11 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
       imageUrls: []
     });
     setEditingId(null);
+    setIsFormDirty(false);
     setIsFormOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isReadOnly) return;
     const payload = {
@@ -322,29 +348,36 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
       recorderName: currentUser
     };
 
-    if (editingId && onUpdate) {
-      onUpdate(editingId, payload);
-      fetchData();
-    } else {
-      onSave(payload);
-      fetchData();
-    }
-
-    setFormData({
-      date: format(new Date(), 'yyyy-MM-dd'),
-      menuNameTH: '',
-      menuNameEN: '',
-      productLooks: '',
-      component: '',
-      taste: [''],
-      flavor: [''],
-      tasteResult: [''],
-      improvements: [''],
-      commenterName: currentUser || '',
-      imageUrls: []
+    await runFormSave(async () => {
+      if (editingId && onUpdate) {
+        await Promise.resolve(onUpdate(editingId, payload));
+        await fetchData();
+      } else {
+        await Promise.resolve(onSave(payload));
+        await fetchData();
+      }
     });
-    setEditingId(null);
-    setIsFormOpen(false);
+
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      setFormData({
+        date: format(new Date(), 'yyyy-MM-dd'),
+        menuNameTH: '',
+        menuNameEN: '',
+        productLooks: '',
+        component: '',
+        taste: [''],
+        flavor: [''],
+        tasteResult: [''],
+        improvements: [''],
+        commenterName: currentUser || '',
+        imageUrls: []
+      });
+      setEditingId(null);
+      setIsFormOpen(false);
+    }, 350);
   };
 
   const filteredReports = effectiveReports.filter(r => 
@@ -435,7 +468,7 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
               </button>
             </div>
             
-            <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5 max-h-[80vh] overflow-y-auto custom-scrollbar">
+            <form ref={formRef} onSubmit={handleSubmit} onChangeCapture={markFormDirty} className="p-5 sm:p-6 space-y-5 max-h-[80vh] overflow-y-auto custom-scrollbar">
               {/* Basic Info Box */}
               <div className="bg-[#F8FAF9] p-4 sm:p-5 rounded-xl border border-[#E2EAE9] space-y-4">
                 <h4 className="font-bold text-[13px] text-[#2D4A49] border-b border-[#E2EAE9] pb-2 flex items-center gap-2">
@@ -692,17 +725,18 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
                 <button
                   type="button"
                   onClick={() => { setIsFormOpen(false); setEditingId(null); }}
-                  className="h-[32px] px-3.5 bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] rounded-[8px] text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                  disabled={isFormSaving}
+                  className="h-[32px] px-3.5 bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] rounded-[8px] text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
-                <button
-                  type="submit"
-                  className="h-[32px] px-3.5 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] text-[11px] sm:text-[12px] font-[600] transition-all shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
-                >
-                  <Save size={14} />
-                  <span>{editingId ? 'บันทึกการแก้ไข' : 'บันทึกรายงาน R&D'}</span>
-                </button>
+                <SaveButton
+                  label="บันทึก"
+                  isSaving={isFormSaving}
+                  isDirty={isFormDirty}
+                  justSaved={justSavedForm}
+                  onClick={() => formRef.current?.requestSubmit()}
+                />
               </div>
             </form>
           </div>
@@ -937,8 +971,7 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
       {/* Lightbox Image Zoom Modal */}
       {zoomImageUrl && (
         <div 
-          onClick={() => setZoomImageUrl(null)}
-          className="fixed inset-0 bg-black/70 backdrop-blur-xs z-[200] flex items-center justify-center p-4 cursor-pointer"
+          className="fixed inset-0 bg-black/70 backdrop-blur-xs z-[200] flex items-center justify-center p-4"
         >
           <div className="relative max-w-2xl max-h-[85vh] bg-white rounded-2xl overflow-hidden p-2 shadow-2xl">
             <img src={zoomImageUrl} alt="Enlarged preview" className="max-w-full max-h-[80vh] object-contain rounded-xl" />
