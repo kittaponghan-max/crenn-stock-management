@@ -860,11 +860,9 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
           className="fixed inset-0 z-[140] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
-          onClick={() => setPreviewSelfieRec(null)}
         >
           <div
             className="bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl max-w-md w-full overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="bg-[#2D4A49] text-white px-4 py-3 flex items-center justify-between">
               <div className="text-xs font-bold tabular-nums">
