@@ -856,11 +856,9 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
       {itemToObsolete && (
         <div 
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" 
-          onClick={() => !isSubmittingObsolete && setItemToObsolete(null)}
         >
           <div 
             className="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full text-left transform transition-all animate-in zoom-in-95 duration-200 border border-[#D4E4E3]" 
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="w-12 h-12 bg-amber-100 text-[#F59E0B] rounded-xl flex items-center justify-center shrink-0">
@@ -940,11 +938,9 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
       {itemToRestore && (
         <div 
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" 
-          onClick={() => !isSubmittingObsolete && setItemToRestore(null)}
         >
           <div 
             className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center transform transition-all animate-in zoom-in-95 duration-200 border border-[#D4E4E3]" 
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3">
               <Eye size={28} />
@@ -978,11 +974,9 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
       {selectedImage && (
         <div 
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-          onClick={() => setSelectedImage(null)}
         >
           <div 
             className="relative max-w-3xl max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#D4E4E3]"
-            onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={() => setSelectedImage(null)}
@@ -1002,8 +996,8 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
       )}
 
       {dayToClear && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setDayToClear(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center transform transition-all animate-in zoom-in-95 duration-200 border border-[#D4E4E3]" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center transform transition-all animate-in zoom-in-95 duration-200 border border-[#D4E4E3]">
             <div className="w-16 h-16 bg-red-100 text-[#EF4444] rounded-full flex items-center justify-center mx-auto mb-4">
               <RotateCcw size={32} />
             </div>
@@ -1035,8 +1029,8 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
       )}
 
       {itemToClear && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setItemToClear(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center transform transition-all animate-in zoom-in-95 duration-200 border border-[#D4E4E3]" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center transform transition-all animate-in zoom-in-95 duration-200 border border-[#D4E4E3]">
             <div className="w-16 h-16 bg-amber-100 text-[#F59E0B] rounded-full flex items-center justify-center mx-auto mb-4">
               <RotateCcw size={32} />
             </div>
@@ -1066,8 +1060,8 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
       )}
 
       {itemToDelete && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setItemToDelete(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center transform transition-all border border-[#D4E4E3]" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center transform transition-all border border-[#D4E4E3]">
             <div className="w-16 h-16 bg-red-100 text-[#EF4444] rounded-full flex items-center justify-center mx-auto mb-4">
               <AlertTriangle size={32} />
             </div>
