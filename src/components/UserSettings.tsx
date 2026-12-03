@@ -29,7 +29,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { DEFAULT_DISCORD_NOTIFY_SETTINGS, normalizeDiscordSettings } from '../lib/discordNotify';
 import { UserRole } from './LoginForm';
-import { AppUser, AppPermissions } from '../types';
+import { AppUser, AppPermissions, Branch } from '../types';
 import { SaveButton, useSaveState } from './ui';
 import {
   PagePermission,
@@ -550,6 +550,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
   const [formData, setFormData] = useState<{
     name: string;
     role: UserRole;
+    branch: Branch;
     password: string;
     avatar: string;
     birthDate: string;
@@ -557,6 +558,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
   }>({
     name: '',
     role: 'Barista' as UserRole,
+    branch: (initialBranch === 'Bangkok' ? 'Bangkok' : 'Rayong') as Branch,
     password: '',
     avatar: '',
     birthDate: '',
@@ -618,6 +620,50 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       closeFn();
       modalCloseTimerRef.current = null;
     }, 300);
+  }, []);
+
+  const syncUsersToLocalStorage = useCallback((list: AppUser[], filterBranch: string) => {
+    if (typeof window === 'undefined') return;
+    try {
+      const cleanByBranch = (br: Branch) =>
+        list.filter((u) => u && normalizeBranchKey(u.branch) === normalizeBranchKey(br));
+
+      if (filterBranch === 'ALL') {
+        localStorage.setItem('cafe-app-users-Rayong', JSON.stringify(cleanByBranch('Rayong')));
+        localStorage.setItem('cafe-app-users-Bangkok', JSON.stringify(cleanByBranch('Bangkok')));
+        localStorage.setItem('cafe-app-users', JSON.stringify(list));
+        localStorage.setItem('app_users', JSON.stringify(list));
+      } else {
+        const targetBr: Branch = normalizeBranchKey(filterBranch) === 'bangkok' ? 'Bangkok' : 'Rayong';
+        const branchFiltered = list.filter(
+          (u) => u && (!u.branch || normalizeBranchKey(u.branch) === normalizeBranchKey(targetBr))
+        ).map((u) => ({ ...u, branch: (u.branch || targetBr) as Branch }));
+        localStorage.setItem(`cafe-app-users-${targetBr}`, JSON.stringify(branchFiltered));
+
+        const otherBr: Branch = targetBr === 'Rayong' ? 'Bangkok' : 'Rayong';
+        let otherBranchUsers: AppUser[] = [];
+        try {
+          const otherRaw = localStorage.getItem(`cafe-app-users-${otherBr}`);
+          if (otherRaw) {
+            const parsedOther = JSON.parse(otherRaw);
+            if (Array.isArray(parsedOther)) {
+              const movedOrUpdatedIds = new Set(branchFiltered.map((u) => u.id));
+              otherBranchUsers = parsedOther.filter(
+                (u: any) =>
+                  u &&
+                  normalizeBranchKey(u.branch) === normalizeBranchKey(otherBr) &&
+                  !movedOrUpdatedIds.has(u.id)
+              );
+            }
+          }
+        } catch {}
+        const combined = [...branchFiltered, ...otherBranchUsers];
+        localStorage.setItem('cafe-app-users', JSON.stringify(combined));
+        localStorage.setItem('app_users', JSON.stringify(combined));
+      }
+    } catch (e) {
+      console.warn('syncUsersToLocalStorage error:', e);
+    }
   }, []);
 
   // Standard roles list default
@@ -1173,10 +1219,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       }
 
       setUsers(updatedUsersList);
-      const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong';
-      localStorage.setItem(`cafe-app-users-${activeBr}`, JSON.stringify(updatedUsersList));
-      localStorage.setItem('cafe-app-users', JSON.stringify(updatedUsersList));
-      localStorage.setItem('app_users', JSON.stringify(updatedUsersList));
+      syncUsersToLocalStorage(updatedUsersList, selectedBranchFilter);
 
       // Update current active user if role matches
       if (currentUser && (currentUser.role || '').toLowerCase().trim() === normalizedSelectedRole && onCurrentUserUpdated) {
@@ -1213,13 +1256,18 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       const savedBranch = activeBranch !== 'ALL' ? localStorage.getItem(`cafe-app-users-${activeBranch}`) : null;
       const savedGlobal = localStorage.getItem('cafe-app-users');
       if (savedBranch) {
-        localSavedUsers = JSON.parse(savedBranch);
+        const parsedBranch = JSON.parse(savedBranch);
+        if (Array.isArray(parsedBranch)) {
+          localSavedUsers = parsedBranch.filter(
+            (u: any) => u && (!u.branch || normalizeBranchKey(u.branch) === normalizeBranchKey(activeBranch))
+          );
+        }
       } else if (savedGlobal) {
         const parsed = JSON.parse(savedGlobal);
         if (Array.isArray(parsed)) {
           localSavedUsers = activeBranch === 'ALL' 
             ? parsed 
-            : parsed.filter((u: any) => u.branch === activeBranch);
+            : parsed.filter((u: any) => u && normalizeBranchKey(u.branch) === normalizeBranchKey(activeBranch));
         }
       }
     } catch (e) {
@@ -1259,7 +1307,12 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
         }
 
         if (!error && data) {
-          const merged = (data as AppUser[]).map(dbUser => {
+          const branchScopedDbUsers = activeBranch === 'ALL'
+            ? (data as AppUser[])
+            : (data as AppUser[]).filter(
+                (dbUser) => dbUser && (!dbUser.branch || normalizeBranchKey(dbUser.branch) === normalizeBranchKey(activeBranch))
+              );
+          const merged = branchScopedDbUsers.map(dbUser => {
             const localUser = localSavedUsers.find(u => u.id === dbUser.id || u.name === dbUser.name);
             let userSpecificSaved: any = null;
             try {
@@ -1286,11 +1339,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             };
           });
           setUsers(merged);
-          if (activeBranch && activeBranch !== 'ALL') {
-            localStorage.setItem(`cafe-app-users-${activeBranch}`, JSON.stringify(merged));
-          }
-          localStorage.setItem('cafe-app-users', JSON.stringify(merged));
-          localStorage.setItem('app_users', JSON.stringify(merged));
+          syncUsersToLocalStorage(merged, activeBranch);
         } else {
           setUsers(localSavedUsers);
         }
@@ -1821,9 +1870,16 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
 
     const targetUserId = editingUser ? editingUser.id : (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15));
 
-    const targetBranch = selectedBranchFilter !== 'ALL'
-      ? selectedBranchFilter
-      : (branch || user?.branch || currentUser?.branch || 'Rayong');
+    const targetBranch: Branch =
+      formData.branch ||
+      (editingUser?.branch && normalizeBranchKey(editingUser.branch) === 'bangkok'
+        ? 'Bangkok'
+        : editingUser?.branch && normalizeBranchKey(editingUser.branch) === 'rayong'
+          ? 'Rayong'
+          : undefined) ||
+      (selectedBranchFilter !== 'ALL'
+        ? (normalizeBranchKey(selectedBranchFilter) === 'bangkok' ? 'Bangkok' : 'Rayong')
+        : (branch === 'Bangkok' || user?.branch === 'Bangkok' || currentUser?.branch === 'Bangkok' ? 'Bangkok' : 'Rayong'));
 
     const cleanBirthDate = (formData.birthDate || '').trim();
     const payload: any = {
@@ -2000,17 +2056,44 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       }
     }
 
-    // 5. Update local state and localStorage
+    // 5. Update local state and localStorage (strictly separated per branch)
     let updatedUsers = [...users];
     if (editingUser) {
       updatedUsers = updatedUsers.map(u => u.id === editingUser.id ? { ...u, ...payload } : u);
-    } else {
+      if (selectedBranchFilter !== 'ALL' && normalizeBranchKey(targetBranch) !== normalizeBranchKey(selectedBranchFilter)) {
+        updatedUsers = updatedUsers.filter(u => u.id !== editingUser.id);
+      }
+    } else if (selectedBranchFilter === 'ALL' || normalizeBranchKey(targetBranch) === normalizeBranchKey(selectedBranchFilter)) {
       updatedUsers.push({ ...payload });
     }
     setUsers(updatedUsers);
-    localStorage.setItem(`cafe-app-users-${targetBranch}`, JSON.stringify(updatedUsers));
-    localStorage.setItem('cafe-app-users', JSON.stringify(updatedUsers));
-    localStorage.setItem('app_users', JSON.stringify(updatedUsers));
+    syncUsersToLocalStorage(updatedUsers, selectedBranchFilter);
+
+    // Ensure moved/created user is removed from old branch cache & added to target branch cache
+    if (typeof window !== 'undefined') {
+      try {
+        if (editingUser?.branch && normalizeBranchKey(editingUser.branch) !== normalizeBranchKey(targetBranch)) {
+          const oldBr: Branch = normalizeBranchKey(editingUser.branch) === 'bangkok' ? 'Bangkok' : 'Rayong';
+          const oldRaw = localStorage.getItem(`cafe-app-users-${oldBr}`);
+          if (oldRaw) {
+            const parsedOld = JSON.parse(oldRaw);
+            if (Array.isArray(parsedOld)) {
+              localStorage.setItem(
+                `cafe-app-users-${oldBr}`,
+                JSON.stringify(parsedOld.filter((u: any) => u && u.id !== editingUser.id))
+              );
+            }
+          }
+        }
+        const targetRaw = localStorage.getItem(`cafe-app-users-${targetBranch}`);
+        const parsedTarget = targetRaw ? JSON.parse(targetRaw) : [];
+        const cleanTarget = Array.isArray(parsedTarget)
+          ? parsedTarget.filter((u: any) => u && u.id !== payload.id && (!u.branch || normalizeBranchKey(u.branch) === normalizeBranchKey(targetBranch)))
+          : [];
+        cleanTarget.push({ ...payload });
+        localStorage.setItem(`cafe-app-users-${targetBranch}`, JSON.stringify(cleanTarget));
+      } catch {}
+    }
 
     // 6. Check if we just updated the currently logged in user
     if (editingUser && currentUser && (currentUser.name === editingUser.name || currentUser.name === payload.name) && onCurrentUserUpdated) {
@@ -2048,7 +2131,13 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       setActiveModalTab('general');
       setUserSaveStatus(null);
       const defaultPerms = applyRoleDefaults('Barista');
-      setFormData({ name: '', role: 'Barista', password: '', avatar: '', birthDate: '', permissions: defaultPerms });
+      const resetBranch: Branch =
+        selectedBranchFilter === 'Bangkok'
+          ? 'Bangkok'
+          : selectedBranchFilter === 'Rayong'
+            ? 'Rayong'
+            : (branch === 'Bangkok' || user?.branch === 'Bangkok' || currentUser?.branch === 'Bangkok' ? 'Bangkok' : 'Rayong');
+      setFormData({ name: '', role: 'Barista', branch: resetBranch, password: '', avatar: '', birthDate: '', permissions: defaultPerms });
       fetchUsers();
     }, 1200);
   };
@@ -2066,10 +2155,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
     }
     const updatedUsers = users.map(u => u.id === userId ? { ...u, password: passwordForm.password } : u);
     setUsers(updatedUsers);
-    const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong';
-    localStorage.setItem(`cafe-app-users-${activeBr}`, JSON.stringify(updatedUsers));
-    localStorage.setItem('cafe-app-users', JSON.stringify(updatedUsers));
-    localStorage.setItem('app_users', JSON.stringify(updatedUsers));
+    syncUsersToLocalStorage(updatedUsers, selectedBranchFilter);
 
     setIsChangingPassword(null);
     setPasswordForm({ password: '' });
@@ -2098,10 +2184,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
     }
     const updatedUsers = users.filter(u => u.id !== id);
     setUsers(updatedUsers);
-    const activeBr = selectedBranchFilter !== 'ALL' ? selectedBranchFilter : 'Rayong';
-    localStorage.setItem(`cafe-app-users-${activeBr}`, JSON.stringify(updatedUsers));
-    localStorage.setItem('cafe-app-users', JSON.stringify(updatedUsers));
-    localStorage.setItem('app_users', JSON.stringify(updatedUsers));
+    syncUsersToLocalStorage(updatedUsers, selectedBranchFilter);
     setUserToDelete(null);
   };
 
@@ -2120,9 +2203,18 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
     }
     const normalized = normalizePermissions(existingPermissions, user.role, getRoleDefaults(user.role));
     const existingBirthDate = getEmployeeBirthDate(annualLeaveQuotas, user);
+    const existingBranch: Branch =
+      normalizeBranchKey(user.branch) === 'bangkok'
+        ? 'Bangkok'
+        : normalizeBranchKey(user.branch) === 'rayong'
+          ? 'Rayong'
+          : selectedBranchFilter === 'Bangkok'
+            ? 'Bangkok'
+            : 'Rayong';
     setFormData({
       name: user.name,
       role: user.role as UserRole,
+      branch: existingBranch,
       password: '',
       avatar: user.avatar || user.image || '',
       birthDate: existingBirthDate,
@@ -2268,7 +2360,13 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 onClick={() => {
                   setEditingUser(null);
                   const defaultPerms = getRoleDefaults('Barista');
-                  setFormData({ name: '', role: 'Barista', password: '', avatar: '', birthDate: '', permissions: defaultPerms });
+                  const defaultBranch: Branch =
+                    selectedBranchFilter === 'Bangkok'
+                      ? 'Bangkok'
+                      : selectedBranchFilter === 'Rayong'
+                        ? 'Rayong'
+                        : (branch === 'Bangkok' || user?.branch === 'Bangkok' || currentUser?.branch === 'Bangkok' ? 'Bangkok' : 'Rayong');
+                  setFormData({ name: '', role: 'Barista', branch: defaultBranch, password: '', avatar: '', birthDate: '', permissions: defaultPerms });
                   const newDraft: Record<string, EmployeeAnnualLeaveQuota> = {};
                   leaveQuotaYearOptions.forEach((yr) => {
                     newDraft[yr] = { ...DEFAULT_ANNUAL_LEAVE_QUOTA };
@@ -2440,6 +2538,20 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     {allAvailableRoles.map(role => (
                       <option key={role} value={role}>{role}</option>
                     ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">สาขา (Branch)</label>
+                  <select
+                    className="w-full h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none bg-white text-[11px] font-medium text-[#2D4A49] transition-all cursor-pointer"
+                    value={formData.branch}
+                    onChange={(e) => {
+                      setIsUserFormDirty(true);
+                      setFormData(prev => ({ ...prev, branch: e.target.value as Branch }));
+                    }}
+                  >
+                    <option value="Rayong">📍 สาขาระยอง (Rayong)</option>
+                    <option value="Bangkok">📍 สาขากรุงเทพฯ (Bangkok)</option>
                   </select>
                 </div>
                 <div>
