@@ -10,6 +10,12 @@ import {
   normalizePermissions,
   normalizeRoleTemplatesMap,
 } from '../utils/permissions';
+import { normalizeBranchKey } from '../utils/leaveQuotas';
+
+const isSameBranch = (userBranch: unknown, targetBranch: Branch): boolean => {
+  if (typeof userBranch !== 'string' || !userBranch.trim()) return false;
+  return normalizeBranchKey(userBranch) === normalizeBranchKey(targetBranch);
+};
 
 export type AppOption = 'cafe' | 'sop' | 'prodcalc' | 'hellocrenn' | 'leaveportal';
 
@@ -105,8 +111,9 @@ export function LoginForm({ onLogin }: LoginFormProps) {
   const [selectedApp, setSelectedApp] = useState<AppOption>('cafe');
   const [showAppDropdown, setShowAppDropdown] = useState<boolean>(false);
   const appDropdownRef = useRef<HTMLDivElement>(null);
+  const userDropdownRef = useRef<HTMLDivElement>(null);
 
-  // STEP 4 — Close dropdown on outside click
+  // STEP 4 — Close dropdowns on outside click
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
       if (
@@ -114,6 +121,12 @@ export function LoginForm({ onLogin }: LoginFormProps) {
         !appDropdownRef.current.contains(e.target as Node)
       ) {
         setShowAppDropdown(false);
+      }
+      if (
+        userDropdownRef.current &&
+        !userDropdownRef.current.contains(e.target as Node)
+      ) {
+        setShowUserDropdown(false);
       }
     };
     document.addEventListener('mousedown', handleOutside);
@@ -183,6 +196,8 @@ export function LoginForm({ onLogin }: LoginFormProps) {
     }
 
     let isMounted = true;
+    setUsers([]);
+    setShowUserDropdown(false);
 
     const fetchUsers = async () => {
       if (supabase) {
@@ -237,7 +252,13 @@ export function LoginForm({ onLogin }: LoginFormProps) {
             console.warn('Supabase fetch users error:', queryError);
             loadFallbackUsers();
           } else if (data && data.length > 0) {
-            setUsers(data as AppUser[]);
+            const branchUsers = (data as AppUser[]).filter(
+              (u) => u && u.name && isSameBranch(u.branch, selectedBranch)
+            );
+            setUsers(branchUsers);
+            try {
+              localStorage.setItem(`cafe-app-users-${selectedBranch}`, JSON.stringify(branchUsers));
+            } catch {}
           } else {
             // Seed default users for this branch if empty
             const defaultUsers = [
@@ -253,7 +274,13 @@ export function LoginForm({ onLogin }: LoginFormProps) {
             if (!isMounted) return;
 
             if (insertedUsers && insertedUsers.length > 0) {
-              setUsers(insertedUsers as AppUser[]);
+              const branchUsers = (insertedUsers as AppUser[]).filter(
+                (u) => u && u.name && isSameBranch(u.branch, selectedBranch)
+              );
+              setUsers(branchUsers);
+              try {
+                localStorage.setItem(`cafe-app-users-${selectedBranch}`, JSON.stringify(branchUsers));
+              } catch {}
             } else {
               loadFallbackUsers();
             }
@@ -273,7 +300,20 @@ export function LoginForm({ onLogin }: LoginFormProps) {
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          setUsers(parsed);
+          const filtered = Array.isArray(parsed)
+            ? parsed.filter(
+                (u: any) =>
+                  u &&
+                  u.name &&
+                  (!u.branch || isSameBranch(u.branch, selectedBranch))
+              )
+            : [];
+          setUsers(filtered);
+          if (Array.isArray(parsed) && filtered.length !== parsed.length) {
+            try {
+              localStorage.setItem(`cafe-app-users-${selectedBranch}`, JSON.stringify(filtered));
+            } catch {}
+          }
         } catch {
           setUsers([]);
         }
@@ -337,10 +377,11 @@ export function LoginForm({ onLogin }: LoginFormProps) {
     const query = username.trim().toLowerCase();
     const matchedUser = users.find(
       (u) =>
-        u.name.toLowerCase() === query ||
-        u.role.toLowerCase() === query ||
-        `${u.name} (${u.role})`.toLowerCase() === query ||
-        u.id === username.trim()
+        (!u.branch || isSameBranch(u.branch, selectedBranch)) &&
+        (u.name.toLowerCase() === query ||
+          u.role.toLowerCase() === query ||
+          `${u.name} (${u.role})`.toLowerCase() === query ||
+          u.id === username.trim())
     );
 
     if (!matchedUser) {
@@ -464,10 +505,11 @@ export function LoginForm({ onLogin }: LoginFormProps) {
     const query = username.trim().toLowerCase();
     const matchedUser = users.find(
       (u) =>
-        u.name.toLowerCase() === query ||
-        u.role.toLowerCase() === query ||
-        `${u.name} (${u.role})`.toLowerCase() === query ||
-        u.id === username.trim()
+        (!u.branch || isSameBranch(u.branch, selectedBranch)) &&
+        (u.name.toLowerCase() === query ||
+          u.role.toLowerCase() === query ||
+          `${u.name} (${u.role})`.toLowerCase() === query ||
+          u.id === username.trim())
     );
 
     if (!matchedUser) {
@@ -633,6 +675,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                   value={selectedBranch}
                   onChange={(e) => {
                     setSelectedBranch(e.target.value as Branch);
+                    setUsers([]);
                     setUsername('');
                     setError('');
                     setShowUserDropdown(false);
@@ -655,7 +698,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               </div>
 
               {/* Field 2: Username */}
-              <div className="relative w-full">
+              <div ref={userDropdownRef} className="relative w-full">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <User size={18} className="text-[#7A9E9C] md:text-[#5A8A88] shrink-0" />
                 </div>
