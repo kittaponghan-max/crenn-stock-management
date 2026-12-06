@@ -563,7 +563,7 @@ export function HelloCrennApp({
     effectivePerms.settings === 'edit';
 
   return (
-    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-24 md:pb-12">
+    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-28">
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 1: TOP NAVIGATION BAR (Matches Main App TopNav & DESIGN_STANDARD §8) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
@@ -1007,19 +1007,25 @@ export function HelloCrennApp({
       </main>
 
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      {/* MOBILE BOTTOM NAVIGATION */}
+      {/* FLOATING BOTTOM NAVIGATION (Desktop, Tablet & Mobile) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <div className="md:hidden fixed bottom-3 left-4 right-4 z-40" ref={mobileScanMenuRef}>
-        <div className="relative bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-1">
+      <nav
+        aria-label="เมนูนำทางล่าง Hello, Crenn"
+        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 print:hidden pointer-events-none select-none"
+      >
+        <div
+          ref={mobileScanMenuRef}
+          className="pointer-events-auto relative max-w-xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-1"
+        >
           {scanSubItems.length > 0 && (
             <div className="relative flex-1">
               <button
                 type="button"
                 onClick={() => setMobileScanMenuOpen((prev) => !prev)}
-                className={`w-full py-1.5 rounded-xl text-[9.5px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
+                className={`w-full py-1.5 rounded-xl text-[9.5px] md:text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                   isScanGroupActive || mobileScanMenuOpen
                     ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
-                    : 'text-[#A8BCBB] hover:text-[#5A8A88]'
+                    : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
                 }`}
                 aria-expanded={mobileScanMenuOpen}
                 aria-haspopup="menu"
@@ -1096,10 +1102,10 @@ export function HelloCrennApp({
                   setCurrentTab(item.id);
                   setMobileScanMenuOpen(false);
                 }}
-                className={`relative flex-1 py-1.5 rounded-xl text-[9.5px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
+                className={`relative flex-1 py-1.5 rounded-xl text-[9.5px] md:text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                   isActive
                     ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
-                    : 'text-[#A8BCBB] hover:text-[#5A8A88]'
+                    : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
                 }`}
               >
                 <Icon size={16} strokeWidth={1.5} />
@@ -1113,7 +1119,7 @@ export function HelloCrennApp({
             );
           })}
         </div>
-      </div>
+      </nav>
     </div>
   );
 }
