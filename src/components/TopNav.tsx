@@ -35,7 +35,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   user,
 }) => {
   return (
-    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs px-4 py-3 w-full">
+    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-3 w-full">
       <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex items-center justify-between">
         
         {/* Brand Name CRENN */}
