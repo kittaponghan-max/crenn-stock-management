@@ -801,7 +801,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
               <button
                 type="button"
                 onClick={onOpenLeaveModal}
-                className="px-3.5 py-1.5 rounded-full bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold shadow-xs hover:shadow-sm transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
+                className="min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-full bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold shadow-xs hover:shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
               >
                 <Plus size={14} className="shrink-0" />
                 <span>ทำรายการลาหยุด (Leave Request)</span>
