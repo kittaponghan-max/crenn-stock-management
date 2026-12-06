@@ -193,7 +193,7 @@ export function LeavePortalApp({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-24 md:pb-12">
+    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-28">
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 1: TOP NAVIGATION BAR (Matches Main App TopNav & DESIGN_STANDARD §8) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
@@ -505,10 +505,13 @@ export function LeavePortalApp({
       />
 
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      {/* MOBILE BOTTOM NAVIGATION */}
+      {/* FLOATING BOTTOM NAVIGATION (Desktop, Tablet & Mobile) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <div className="md:hidden fixed bottom-3 left-4 right-4 z-40">
-        <div className="bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-1">
+      <nav
+        aria-label="เมนูนำทางล่าง Leave Portal"
+        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 print:hidden pointer-events-none select-none"
+      >
+        <div className="pointer-events-auto max-w-xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
@@ -517,14 +520,15 @@ export function LeavePortalApp({
                 key={item.id}
                 type="button"
                 onClick={() => setCurrentTab(item.id)}
-                className={`flex-1 py-1.5 rounded-xl text-[9.5px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
+                className={`flex-1 py-1.5 rounded-xl text-[9.5px] md:text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                   isActive
                     ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
-                    : 'text-[#A8BCBB] hover:text-[#5A8A88]'
+                    : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
                 }`}
               >
                 <Icon size={16} strokeWidth={1.5} />
-                <span>{item.mobileLabel}</span>
+                <span className="md:hidden">{item.mobileLabel}</span>
+                <span className="hidden md:inline">{item.label}</span>
               </button>
             );
           })}
@@ -533,14 +537,14 @@ export function LeavePortalApp({
             <button
               type="button"
               onClick={() => setShowLeaveModal(true)}
-              className="flex-1 py-1.5 rounded-xl text-[9.5px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap text-[#A8BCBB] hover:text-[#5A8A88]"
+              className="flex-1 py-1.5 rounded-xl text-[9.5px] md:text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]"
             >
               <CalendarPlus size={16} strokeWidth={1.5} />
               <span>ยื่นคำขอลา</span>
             </button>
           )}
         </div>
-      </div>
+      </nav>
     </div>
   );
 }
