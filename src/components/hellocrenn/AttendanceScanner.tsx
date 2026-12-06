@@ -961,7 +961,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 type="button"
                 disabled={!canCheckIn}
                 onClick={() => handleManualAction('check_in')}
-                className="h-[42px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                className="min-h-[44px] md:min-h-0 md:h-[42px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
               >
                 {employeeShift.requireSelfie && !todayCheckIn ? (
                   <Camera size={15} />
@@ -981,7 +981,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 type="button"
                 disabled={!canCheckOut}
                 onClick={() => handleManualAction('check_out')}
-                className="h-[42px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                className="min-h-[44px] md:min-h-0 md:h-[42px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
               >
                 {employeeShift.requireSelfie && todayCheckIn && !todayCheckOut ? (
                   <Camera size={15} />
