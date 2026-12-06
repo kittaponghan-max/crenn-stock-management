@@ -315,7 +315,7 @@ export function BakeryPlanHistory({ onBack, branch }: { onBack: () => void; bran
         <button
           type="button"
           onClick={scrollToTop}
-          className="fixed bottom-[80px] right-5 z-40 bg-[#5A8A88] hover:bg-[#4A7A78] text-white rounded-[10px] px-4 py-2.5 shadow-[0_4px_12px_rgba(90,138,136,0.3)] flex items-center gap-1.5 transition-all duration-150 cursor-pointer text-xs font-medium animate-in fade-in slide-in-from-bottom-2"
+          className="fixed bottom-[88px] right-5 z-40 print:hidden bg-[#5A8A88] hover:bg-[#4A7A78] text-white rounded-[10px] px-4 py-2.5 shadow-[0_4px_12px_rgba(90,138,136,0.3)] flex items-center gap-1.5 transition-all duration-150 cursor-pointer text-xs font-medium animate-in fade-in slide-in-from-bottom-2"
         >
           <ChevronUp size={14} className="text-white" />
           <span>เลื่อนขึ้นบนสุด</span>
