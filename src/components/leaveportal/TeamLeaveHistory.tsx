@@ -20,6 +20,7 @@ import {
   mapSupabaseLeaveRow,
   normalizeLocalLeaveRecord,
 } from '../LeaveRequestModal';
+import { getLeaveTypeStyle } from '../../utils/leaveTypeStyles';
 import {
   ExportButton,
   PageHeaderBanner,
@@ -780,7 +781,9 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                   }
                 />
               ) : (
-                filteredRecords.map((item, idx) => (
+                filteredRecords.map((item, idx) => {
+                  const leaveStyle = getLeaveTypeStyle(item.leaveType, item.leaveTypeName);
+                  return (
                   <StandardTr key={item.id}>
                     <StandardTd align="center" numeric className="text-[#6B8F8E] font-medium">
                       {idx + 1}
@@ -794,7 +797,10 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                       </span>
                     </StandardTd>
                     <StandardTd className="whitespace-nowrap font-medium text-slate-700">
-                      {item.leaveTypeName}
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${leaveStyle.badgeClass}`}>
+                        <span>{leaveStyle.emoji}</span>
+                        <span>{item.leaveTypeName}</span>
+                      </span>
                     </StandardTd>
                     <StandardTd numeric className="whitespace-nowrap font-medium text-slate-800">
                       {item.fromDate} ถึง {item.toDate}
@@ -881,7 +887,8 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                       )}
                     </StandardTd>
                   </StandardTr>
-                ))
+                  );
+                })
               )}
             </StandardTbody>
           </StandardTable>
