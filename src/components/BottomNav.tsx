@@ -59,7 +59,7 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showBranchModal, setShowBranchModal] = useState(false);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
-  const bottomNavRef = useRef<HTMLElement>(null);
+  const bottomNavRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const clearCloseTimer = () => {
@@ -354,13 +354,15 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
 
   return (
     <>
-      {/* Bottom Navigation Bar */}
-      <nav 
-        ref={bottomNavRef}
+      {/* Floating Bottom Navigation Bar (Desktop, Tablet & Mobile) */}
+      <nav
         aria-label="Main Navigation"
-        className="w-full bg-white border-t border-[#D4E4E3] shadow-lg select-none overflow-visible pb-[env(safe-area-inset-bottom)] h-[56px] md:h-[64px] flex items-center shrink-0 flex-shrink-0 z-[100]"
+        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 print:hidden pointer-events-none select-none"
       >
-        <div className="w-full max-w-xl mx-auto flex items-center justify-between px-1 md:px-2 relative overflow-visible h-full">
+        <div
+          ref={bottomNavRef}
+          className="pointer-events-auto w-full max-w-2xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-0.5 md:gap-1 relative overflow-visible"
+        >
           {visibleNavTabs.map(tab => {
             const Icon = tab.icon;
             const active = isTabActive(tab.id);
@@ -376,7 +378,7 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
                   onClick={() => handleTabClick(tab)}
                   onMouseEnter={() => handleTabMouseEnter(tab)}
                   onMouseLeave={() => handleTabMouseLeave(tab)}
-                  className={`flex flex-col items-center justify-center w-full min-w-0 py-[5px] px-[2px] md:px-2 md:py-1.5 rounded-lg md:rounded-full transition-all select-none cursor-pointer relative ${
+                  className={`flex flex-col items-center justify-center w-full min-w-0 py-1.5 px-1 md:px-1.5 rounded-xl transition-all select-none cursor-pointer relative ${
                     active || isOpen
                       ? 'bg-[#E8F3F2] shadow-xs text-[#5A8A88]'
                       : 'hover:bg-[#F0F5F4] text-[#A8BCBB]'
@@ -436,21 +438,21 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
                     onMouseLeave={handleDropdownMouseLeave}
                     style={{
                       position: 'absolute',
-                      bottom: 'calc(100% + 6px)',
-                      maxHeight: '70vh',
+                      bottom: 'calc(100% + 10px)',
+                      maxHeight: 'min(65vh, calc(100vh - 140px))',
                       overflowY: 'auto',
                       background: '#FFFFFF',
                       border: '1px solid #D4E4E3',
-                      borderRadius: '12px',
+                      borderRadius: '14px',
                       padding: '6px',
-                      boxShadow: '0 -8px 24px rgba(45,74,73,0.12)',
+                      boxShadow: '0 -8px 24px rgba(45,74,73,0.14)',
                       zIndex: 200,
                     }}
-                    className={`absolute bottom-[calc(100%+6px)] ${tab.alignmentClass || 'left-1/2 -translate-x-1/2'} ${tab.dropdownWidth || 'w-[220px]'} bg-white border border-[#D4E4E3] rounded-[12px] p-1.5 shadow-[-8px_24px_rgba(45,74,73,0.12)] z-[200] max-h-[70vh] overflow-y-auto animate-in fade-in slide-in-from-bottom-2 duration-150`}
+                    className={`absolute bottom-[calc(100%+10px)] ${tab.alignmentClass || 'left-1/2 -translate-x-1/2'} ${tab.dropdownWidth || 'w-[220px]'} bg-white border border-[#D4E4E3] rounded-[14px] p-1.5 shadow-[0_-8px_24px_rgba(45,74,73,0.14)] z-[200] overflow-y-auto animate-in fade-in slide-in-from-bottom-2 duration-150`}
                   >
                     {/* Invisible hover bridge to prevent mouseleave between button and upward menu */}
                     <div 
-                      className="absolute -bottom-3 left-0 right-0 h-3 bg-transparent" 
+                      className="absolute -bottom-3.5 left-0 right-0 h-3.5 bg-transparent" 
                       aria-hidden="true" 
                     />
 
