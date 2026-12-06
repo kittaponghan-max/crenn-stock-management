@@ -35,6 +35,14 @@ import {
   getEmployeeQuotaForYear,
   parseBirthMonthDay,
 } from '../utils/leaveQuotas';
+import {
+  CanonicalLeaveType,
+  LEAVE_TYPE_ORDER,
+  LEAVE_TYPE_STYLES,
+  LeaveTypeStyleSpec,
+  getLeaveTypeStyle,
+  resolveCanonicalLeaveType,
+} from '../utils/leaveTypeStyles';
 
 export interface LeaveDashboardProps {
   user?: any;
@@ -839,12 +847,31 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 {isPersonalActive ? (displayTodayLeaves.length > 0 ? '' : '(ทำงาน)') : 'คน'}
               </span>
             </div>
-            <p className="text-[8.5px] sm:text-[9.5px] text-amber-600 font-medium mt-1 sm:mt-1.5 truncate">
-              {isPersonalActive
-                ? (displayTodayLeaves.length > 0 ? displayTodayLeaves[0].leaveTypeName : 'คุณปฏิบัติงานตามปกติ')
-                : (displayTodayLeaves.length > 0 ? displayTodayLeaves.map(l => l.userName).join(', ') : 'ไม่มีพนักงานลาในวันนี้')
-              }
-            </p>
+            {isPersonalActive && displayTodayLeaves.length > 0 ? (
+              (() => {
+                const todayStyle = getLeaveTypeStyle(
+                  displayTodayLeaves[0].leaveType,
+                  displayTodayLeaves[0].leaveTypeName
+                );
+                return (
+                  <div className="mt-1 sm:mt-1.5">
+                    <span
+                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[8.5px] sm:text-[9.5px] font-bold max-w-full truncate ${todayStyle.badgeClass}`}
+                    >
+                      <span>{todayStyle.emoji}</span>
+                      <span className="truncate">{displayTodayLeaves[0].leaveTypeName}</span>
+                    </span>
+                  </div>
+                );
+              })()
+            ) : (
+              <p className="text-[8.5px] sm:text-[9.5px] text-amber-600 font-medium mt-1 sm:mt-1.5 truncate">
+                {isPersonalActive
+                  ? 'คุณปฏิบัติงานตามปกติ'
+                  : (displayTodayLeaves.length > 0 ? displayTodayLeaves.map(l => l.userName).join(', ') : 'ไม่มีพนักงานลาในวันนี้')
+                }
+              </p>
+            )}
             <div className="w-full bg-slate-100 h-1 rounded-full mt-2 overflow-hidden">
               <div 
                 className={`h-full rounded-full ${isPersonalActive && displayTodayLeaves.length === 0 ? 'bg-emerald-500' : 'bg-amber-500'}`} 
@@ -1013,33 +1040,54 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
               const isSelected = selectedDateFilter === cell.dateStr;
               const isToday = cell.dateStr === todayStr;
 
+              const distinctLeaveTypes: CanonicalLeaveType[] = Array.from(
+                new Set(
+                  cell.leaveItems.map((item) =>
+                    resolveCanonicalLeaveType(item.leaveType, item.leaveTypeName)
+                  )
+                )
+              );
+              const singleLeaveStyle =
+                distinctLeaveTypes.length === 1 ? LEAVE_TYPE_STYLES[distinctLeaveTypes[0]] : null;
+
               const cellSurfaceClass = isSelected
                 ? 'bg-[#2D4A49] text-white border-[#2D4A49] shadow-md ring-2 ring-[#5A8A88]/40'
-                : hasPending && hasApproved
-                ? `bg-gradient-to-br from-amber-50 to-emerald-50 border-amber-300 text-slate-800 hover:brightness-95 ${isToday ? 'ring-2 ring-[#5A8A88]' : ''}`
-                : hasPending
-                ? `bg-amber-50/90 border-amber-300 text-amber-950 hover:bg-amber-100/75 ${isToday ? 'ring-2 ring-[#5A8A88]' : ''}`
-                : hasApproved
-                ? `bg-emerald-50/90 border-emerald-300 text-emerald-950 hover:bg-emerald-100/75 ${isToday ? 'ring-2 ring-[#5A8A88]' : ''}`
+                : hasLeaves && singleLeaveStyle
+                ? `${singleLeaveStyle.calendarCellSurfaceClass} ${isToday ? 'ring-2 ring-[#5A8A88]' : ''}`
+                : hasLeaves
+                ? `bg-gradient-to-br from-[#F4F9F8] to-white border-[#5A8A88]/75 text-[#2D4A49] hover:bg-[#EAF2F1]/80 ${isToday ? 'ring-2 ring-[#5A8A88]' : ''}`
                 : isToday
                 ? 'bg-[#E8F3F2] border-[#5A8A88] text-[#2D4A49] font-bold'
                 : hasBirthdays
                 ? 'bg-pink-50/75 border-pink-200 text-pink-950 hover:bg-pink-100/70'
                 : 'bg-white border-[#D4E4E3]/80 hover:bg-[#F4F9F8] text-slate-700';
 
-              const badges: Array<{ key: string; kind: 'birthday' | 'pending' | 'approved'; label: string; title: string }> = [
+              const badges: Array<{
+                key: string;
+                kind: 'birthday' | 'leave';
+                status?: 'Approved' | 'Pending';
+                leaveStyle?: LeaveTypeStyleSpec;
+                label: string;
+                title: string;
+              }> = [
                 ...cell.birthdayItems.map((b, bIdx) => ({
                   key: `bday-${b.id}-${bIdx}`,
                   kind: 'birthday' as const,
                   label: `🎂 ${b.name.split(' ')[0]}`,
                   title: `วันเกิด: ${b.name} (${b.role})`,
                 })),
-                ...cell.leaveItems.map((item, lIdx) => ({
-                  key: `leave-${item.id}-${lIdx}`,
-                  kind: item.status === 'Approved' ? ('approved' as const) : ('pending' as const),
-                  label: `${item.status === 'Approved' ? '✓' : '⏳'} ${item.userName.split(' ')[0]}`,
-                  title: `${item.userName}: ${item.leaveTypeName} (${item.status === 'Approved' ? 'อนุมัติแล้ว' : 'รออนุมัติ'})`,
-                })),
+                ...cell.leaveItems.map((item, lIdx) => {
+                  const leaveStyle = getLeaveTypeStyle(item.leaveType, item.leaveTypeName);
+                  const isApproved = item.status === 'Approved';
+                  return {
+                    key: `leave-${item.id}-${lIdx}`,
+                    kind: 'leave' as const,
+                    status: isApproved ? ('Approved' as const) : ('Pending' as const),
+                    leaveStyle,
+                    label: `${isApproved ? '✓' : '⏳'} ${item.userName.split(' ')[0]}`,
+                    title: `${item.userName}: ${item.leaveTypeName} (${isApproved ? 'อนุมัติแล้ว' : 'รออนุมัติ'})`,
+                  };
+                }),
               ];
 
               return (
@@ -1056,15 +1104,17 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                   className={`min-h-[78px] rounded-xl p-1.5 flex flex-col justify-between text-left transition-all border cursor-pointer relative overflow-hidden ${cellSurfaceClass}`}
                 >
                   <div className="flex items-center justify-between w-full gap-0.5">
-                    <span className={`text-[11px] font-bold leading-none ${
+                    <span className={`text-[11px] font-bold leading-none tabular-nums ${
                       isSelected
                         ? 'text-white'
                         : isToday
                         ? 'text-[#5A8A88]'
-                        : hasPending && !hasApproved
-                        ? 'text-amber-800'
-                        : hasApproved && !hasPending
-                        ? 'text-emerald-800'
+                        : singleLeaveStyle
+                        ? singleLeaveStyle.dayNumberTextClass
+                        : hasLeaves
+                        ? 'text-[#2D4A49]'
+                        : hasBirthdays
+                        ? 'text-pink-800'
                         : 'text-slate-700'
                     }`}>
                       {cell.dayNum}
@@ -1082,33 +1132,37 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                     </div>
                   </div>
 
-                  {/* Birthday & Leave Status Badges */}
+                  {/* Birthday & Leave-Type Color Badges */}
                   {badges.length > 0 && (
                     <div className="space-y-0.5 w-full mt-1">
-                      {badges.slice(0, 2).map((badge) => (
-                        <div
-                          key={badge.key}
-                          className={`text-[9px] px-1 py-0.5 rounded truncate font-semibold leading-tight ${
-                            isSelected
-                              ? badge.kind === 'birthday'
-                                ? 'bg-pink-400/30 text-white'
-                                : badge.kind === 'approved'
-                                ? 'bg-emerald-400/30 text-emerald-100'
-                                : 'bg-amber-400/30 text-amber-100'
-                              : badge.kind === 'birthday'
-                              ? 'bg-pink-100 text-pink-800 border border-pink-200/70'
-                              : badge.kind === 'approved'
-                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-200/70'
-                              : 'bg-amber-100 text-amber-800 border border-amber-200/70'
-                          }`}
-                          title={badge.title}
-                        >
-                          <span className="truncate">{badge.label}</span>
-                        </div>
-                      ))}
+                      {badges.slice(0, 2).map((badge) => {
+                        const chipStyle =
+                          badge.kind === 'birthday'
+                            ? isSelected
+                              ? 'bg-pink-400/30 text-white border border-pink-300/40'
+                              : 'bg-pink-100 text-pink-800 border border-pink-200/80'
+                            : isSelected
+                              ? `${badge.leaveStyle?.calendarChipSelectedClass || 'bg-slate-400/30 text-white border border-slate-300/40'} ${badge.status === 'Pending' ? 'border-dashed' : ''}`
+                              : `${badge.leaveStyle?.calendarChipClass || 'bg-slate-100 text-slate-800 border border-slate-300'} ${badge.status === 'Pending' ? 'border-dashed' : ''}`;
+                        return (
+                          <div
+                            key={badge.key}
+                            className={`text-[9px] px-1 py-0.5 rounded truncate font-semibold leading-tight ${chipStyle}`}
+                            title={badge.title}
+                          >
+                            <span className="truncate">{badge.label}</span>
+                          </div>
+                        );
+                      })}
                       {badges.length > 2 && (
-                        <p className={`text-[8px] font-bold leading-tight ${
-                          isSelected ? 'text-emerald-200' : hasPending ? 'text-amber-700' : hasApproved ? 'text-emerald-700' : 'text-pink-700'
+                        <p className={`text-[8px] font-bold leading-tight tabular-nums ${
+                          isSelected
+                            ? 'text-emerald-200'
+                            : singleLeaveStyle
+                            ? singleLeaveStyle.dayNumberTextClass
+                            : hasBirthdays
+                            ? 'text-pink-700'
+                            : 'text-[#5A8A88]'
                         }`}>
                           +{badges.length - 2} รายการ
                         </p>
@@ -1120,24 +1174,37 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
             })}
           </div>
 
-          {/* Calendar Status Legend */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-slate-100 text-[10px] sm:text-[11px] text-[#6B8F8E]">
-            <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-300 inline-block" />
-              อนุมัติแล้ว (Approved)
-            </span>
-            <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-2.5 h-2.5 rounded bg-amber-100 border border-amber-300 inline-block" />
-              รออนุมัติ (Pending)
-            </span>
-            <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-2.5 h-2.5 rounded bg-pink-100 border border-pink-200 inline-block" />
-              🎂 วันเกิดพนักงาน (Birthday)
-            </span>
-            <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-2.5 h-2.5 rounded bg-[#E8F3F2] border border-[#5A8A88] inline-block" />
-              วันนี้ (Today)
-            </span>
+          {/* Calendar Leave-Type & Status Legend */}
+          <div className="pt-2.5 border-t border-slate-100 space-y-1.5 text-[10px] sm:text-[10.5px] text-[#6B8F8E]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span className="text-[10px] font-bold text-[#2D4A49]">ประเภทการลา:</span>
+              {LEAVE_TYPE_ORDER.map((typeKey) => {
+                const spec = LEAVE_TYPE_STYLES[typeKey];
+                return (
+                  <span key={typeKey} className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                    <span className={`w-2.5 h-2.5 rounded inline-block shrink-0 ${spec.swatchClass}`} />
+                    <span>
+                      {spec.emoji} {typeKey === 'birthday' ? 'ลาวันเกิด / วันเกิดพนักงาน' : spec.shortLabelTh}
+                    </span>
+                  </span>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px]">
+              <span className="text-[10px] font-bold text-[#2D4A49]">สถานะ:</span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
+                <span>✓ อนุมัติแล้ว (ขอบทึบ)</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
+                <span>⏳ รออนุมัติ (ขอบเส้นประ)</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="w-2.5 h-2.5 rounded bg-[#E8F3F2] border border-[#5A8A88] inline-block" />
+                <span>วันนี้ (Today)</span>
+              </span>
+            </div>
           </div>
 
           {/* Selected Date Detail Drawer */}
@@ -1153,7 +1220,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                       month: 'long',
                       year: 'numeric',
                     })}{' '}
-                    <span className="text-[#5A8A88] font-semibold">({selectedDayDetails.dateStr})</span>
+                    <span className="text-[#5A8A88] font-semibold tabular-nums">({selectedDayDetails.dateStr})</span>
                   </span>
                 </span>
                 <button
@@ -1175,7 +1242,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                   {selectedDayDetails.birthdayItems.map((b) => (
                     <div
                       key={`detail-bday-${b.id}`}
-                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-pink-50 border border-pink-200 text-[11px]"
+                      className="flex items-center justify-between gap-2 p-2 rounded-lg bg-pink-50 border border-pink-200 border-l-4 border-l-pink-500 text-[11px]"
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-xs shrink-0">🎂</span>
@@ -1189,40 +1256,40 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                   ))}
 
                   {/* Leaves on Selected Date */}
-                  {selectedDayDetails.leaveItems.map((item) => (
-                    <div
-                      key={`detail-leave-${item.id}`}
-                      className={`p-2 rounded-lg border text-[11px] space-y-1 ${
-                        item.status === 'Approved'
-                          ? 'bg-emerald-50/70 border-emerald-200'
-                          : 'bg-amber-50/70 border-amber-200'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-bold text-[#2D4A49] truncate">{item.userName}</span>
-                          <span className="text-[9.5px] font-semibold text-[#5A8A88] bg-white px-1.5 py-0.5 rounded border border-[#D4E4E3] shrink-0">
-                            {item.leaveTypeName}
+                  {selectedDayDetails.leaveItems.map((item) => {
+                    const leaveStyle = getLeaveTypeStyle(item.leaveType, item.leaveTypeName);
+                    return (
+                      <div
+                        key={`detail-leave-${item.id}`}
+                        className={`p-2 rounded-lg border text-[11px] space-y-1 ${leaveStyle.detailCardSurfaceClass}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                            <span className="font-bold text-[#2D4A49] truncate">{item.userName}</span>
+                            <span className={`inline-flex items-center gap-1 text-[9.5px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${leaveStyle.badgeClass}`}>
+                              <span>{leaveStyle.emoji}</span>
+                              <span>{item.leaveTypeName}</span>
+                            </span>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${
+                            item.status === 'Approved'
+                              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                              : 'bg-amber-100 text-amber-800 border border-amber-300'
+                          }`}>
+                            {item.status === 'Approved' ? '✅ อนุมัติแล้ว' : '⏳ รออนุมัติ'}
                           </span>
                         </div>
-                        <span className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold shrink-0 ${
-                          item.status === 'Approved'
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                            : 'bg-amber-100 text-amber-800 border border-amber-300'
-                        }`}>
-                          {item.status === 'Approved' ? '✅ อนุมัติแล้ว' : '⏳ รออนุมัติ'}
-                        </span>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-600">
+                          <span className="tabular-nums">
+                            🗓️ {item.fromDate === item.toDate ? item.fromDate : `${item.fromDate} ถึง ${item.toDate}`} ({item.totalDays} วัน)
+                          </span>
+                          <span className="text-slate-500 truncate max-w-[260px]" title={item.description}>
+                            เหตุผล: {item.description || '-'}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-600">
-                        <span>
-                          🗓️ {item.fromDate === item.toDate ? item.fromDate : `${item.fromDate} ถึง ${item.toDate}`} ({item.totalDays} วัน)
-                        </span>
-                        <span className="text-slate-500 truncate max-w-[260px]" title={item.description}>
-                          เหตุผล: {item.description || '-'}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1265,10 +1332,12 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                   </p>
                 </div>
               ) : (
-                displayApprovalQueueLeaves.map((record) => (
+                displayApprovalQueueLeaves.map((record) => {
+                  const leaveStyle = getLeaveTypeStyle(record.leaveType, record.leaveTypeName);
+                  return (
                   <div
                     key={record.id}
-                    className="p-2.5 sm:p-3 bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl space-y-2 hover:border-[#5A8A88] transition-colors"
+                    className={`p-2.5 sm:p-3 bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl space-y-2 hover:border-[#5A8A88] transition-colors ${leaveStyle.cardAccentBorderClass}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
@@ -1301,17 +1370,23 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                     </div>
 
                     <div className="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-[#D4E4E3]/60">
-                      <span className="font-semibold text-slate-700">
+                      <span className="font-semibold text-slate-700 tabular-nums">
                         🗓️ {record.fromDate} ถึง {record.toDate}
                       </span>
-                      <span className="font-bold text-[#5A8A88]">
+                      <span className="font-bold text-[#5A8A88] tabular-nums">
                         ({record.totalDays} วัน)
                       </span>
                     </div>
 
-                    <p className="text-[10px] sm:text-[11px] text-slate-600 truncate bg-slate-50 px-2 py-1 rounded">
-                      <span className="font-semibold text-slate-700">{record.leaveTypeName}:</span> {record.description || '-'}
-                    </p>
+                    <div className="flex items-center gap-1.5 bg-slate-50 px-2 py-1 rounded min-w-0">
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-bold shrink-0 ${leaveStyle.badgeClass}`}>
+                        <span>{leaveStyle.emoji}</span>
+                        <span>{leaveStyle.shortLabelTh}</span>
+                      </span>
+                      <span className="text-[10px] sm:text-[11px] text-slate-600 truncate" title={record.description || '-'}>
+                        {record.description || '-'}
+                      </span>
+                    </div>
 
                     {record.status === 'Cancelled' && (
                       <p className="text-[10px] text-slate-600 bg-slate-100 px-2 py-1 rounded border border-slate-200">
@@ -1352,7 +1427,8 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                       )
                     )}
                   </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>
@@ -1448,10 +1524,10 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                     <div>
                       <div className="flex justify-between text-[10.5px] sm:text-[11px] mb-0.5">
                         <span className="font-semibold text-slate-700">🏖️ ลาพักร้อน (Vacation Leave)</span>
-                        <span className="font-bold text-emerald-700">{emp.vacationRemaining} / {emp.vacationTotal} วัน</span>
+                        <span className="font-bold text-sky-700 tabular-nums">{emp.vacationRemaining} / {emp.vacationTotal} วัน</span>
                       </div>
                       <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-                        <div className="bg-emerald-600 h-full rounded-full" style={{ width: `${emp.vacationTotal > 0 ? Math.min(100, (emp.vacationRemaining / emp.vacationTotal) * 100) : 0}%` }} />
+                        <div className="bg-sky-500 h-full rounded-full" style={{ width: `${emp.vacationTotal > 0 ? Math.min(100, (emp.vacationRemaining / emp.vacationTotal) * 100) : 0}%` }} />
                       </div>
                     </div>
 
@@ -1459,10 +1535,10 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                     <div>
                       <div className="flex justify-between text-[10.5px] sm:text-[11px] mb-0.5">
                         <span className="font-semibold text-slate-700">🎂 ลาพักประจำวันเกิด (Birthday Leave)</span>
-                        <span className="font-bold text-amber-600">{emp.birthdayRemaining} / {emp.birthdayTotal} วัน</span>
+                        <span className="font-bold text-pink-600 tabular-nums">{emp.birthdayRemaining} / {emp.birthdayTotal} วัน</span>
                       </div>
                       <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-                        <div className="bg-amber-500 h-full rounded-full" style={{ width: `${emp.birthdayTotal > 0 ? Math.min(100, (emp.birthdayRemaining / emp.birthdayTotal) * 100) : 0}%` }} />
+                        <div className="bg-pink-500 h-full rounded-full" style={{ width: `${emp.birthdayTotal > 0 ? Math.min(100, (emp.birthdayRemaining / emp.birthdayTotal) * 100) : 0}%` }} />
                       </div>
                     </div>
 
@@ -1470,7 +1546,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                     <div>
                       <div className="flex justify-between text-[10.5px] sm:text-[11px] mb-0.5">
                         <span className="font-semibold text-slate-700">💼 ลากิจ (Personal Leave)</span>
-                        <span className="font-bold text-purple-700">{emp.personalRemaining} / {emp.personalTotal} วัน</span>
+                        <span className="font-bold text-purple-700 tabular-nums">{emp.personalRemaining} / {emp.personalTotal} วัน</span>
                       </div>
                       <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
                         <div className="bg-purple-600 h-full rounded-full" style={{ width: `${emp.personalTotal > 0 ? Math.min(100, (emp.personalRemaining / emp.personalTotal) * 100) : 0}%` }} />
@@ -1481,7 +1557,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                     <div>
                       <div className="flex justify-between text-[10.5px] sm:text-[11px] mb-0.5">
                         <span className="font-semibold text-slate-700">🤒 ลาป่วย (Sick Leave)</span>
-                        <span className="font-bold text-rose-600">{emp.sickRemaining} / {emp.sickTotal} วัน</span>
+                        <span className="font-bold text-rose-600 tabular-nums">{emp.sickRemaining} / {emp.sickTotal} วัน</span>
                       </div>
                       <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
                         <div className="bg-rose-500 h-full rounded-full" style={{ width: `${emp.sickTotal > 0 ? Math.min(100, (emp.sickRemaining / emp.sickTotal) * 100) : 0}%` }} />
@@ -1600,7 +1676,9 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                   </td>
                 </tr>
               ) : (
-                filteredRecords.map((item) => (
+                filteredRecords.map((item) => {
+                  const rowLeaveStyle = getLeaveTypeStyle(item.leaveType, item.leaveTypeName);
+                  return (
                   <tr key={item.id} className="hover:bg-[#F4F9F8] transition-colors">
                     <td className="p-2.5 sm:p-3 font-bold text-[#2D4A49] whitespace-nowrap">
                       {item.userName}
@@ -1611,7 +1689,10 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                       </span>
                     </td>
                     <td className="p-2.5 sm:p-3 whitespace-nowrap font-medium text-slate-700">
-                      {item.leaveTypeName}
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${rowLeaveStyle.badgeClass}`}>
+                        <span>{rowLeaveStyle.emoji}</span>
+                        <span>{item.leaveTypeName}</span>
+                      </span>
                     </td>
                     <td className="p-2.5 sm:p-3 whitespace-nowrap font-medium text-slate-800 tabular-nums">
                       📅 {item.fromDate} ถึง {item.toDate}
@@ -1650,7 +1731,8 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                       </span>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
