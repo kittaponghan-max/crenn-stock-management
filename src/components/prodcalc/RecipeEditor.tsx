@@ -320,7 +320,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
             {!isReadOnly && (
               <button
                 type="submit"
-                className="h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] md:min-h-0 md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <Save size={13} />
                 <span>บันทึกสูตร</span>
@@ -1031,7 +1031,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
             {!isReadOnly && (
               <button
                 type="submit"
-                className="w-full h-[36px] rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white font-[600] text-[12px] shadow-xs active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 cursor-pointer mt-1"
+                className="w-full min-h-[44px] md:min-h-0 md:h-[36px] rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white font-[600] text-[12px] shadow-xs active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 cursor-pointer mt-1"
               >
                 <Save size={14} />
                 <span>บันทึกสูตรและราคาขาย</span>
