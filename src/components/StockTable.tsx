@@ -373,7 +373,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
       <div 
         ref={tableContainerRef} 
         className={cn(
-          "overflow-y-auto max-h-[550px] md:max-h-[68vh] border border-[#D4E4E3] rounded-xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] bg-white scrollbar-thin",
+          "isolate overflow-y-auto max-h-[550px] md:max-h-[68vh] border border-[#D4E4E3] rounded-xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] bg-white scrollbar-thin",
           isSingleDay ? "overflow-x-hidden" : "overflow-x-auto"
         )}
       >
