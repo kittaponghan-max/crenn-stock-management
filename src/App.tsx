@@ -2803,7 +2803,7 @@ export default function App() {
       )}
 
       {/* Main Content */}
-      <main className={activeTab === 'home' ? "w-full pb-28" : "max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-8 pb-28"}>
+      <main className={activeTab === 'home' ? "w-full pb-28" : "max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-6 md:py-8 pb-28"}>
 
         {activeTab === 'home' ? (
           !canAccessTab(user, 'home', roleTemplates) ? (
