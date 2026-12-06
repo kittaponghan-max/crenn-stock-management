@@ -2267,10 +2267,10 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
           {/* Success Toast (Always Centered) */}
           {saveSuccessMsg && (
             <div 
-              className="fixed bottom-[72px] sm:bottom-[76px] left-1/2 -translate-x-1/2 z-50 bg-[#ECFDF5] border border-[#A7F3D0] rounded-[12px] px-5 py-3 shadow-[0_8px_30px_rgba(0,0,0,0.15)] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200 print:hidden w-[calc(100%-32px)] sm:w-auto max-w-md"
+              className="fixed bottom-[88px] left-1/2 -translate-x-1/2 z-50 bg-[#ECFDF5] border border-[#A7F3D0] rounded-[12px] px-5 py-3 shadow-[0_8px_30px_rgba(0,0,0,0.15)] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200 print:hidden w-[calc(100%-32px)] sm:w-auto max-w-md"
               style={{
                 position: 'fixed',
-                bottom: '76px',
+                bottom: '88px',
                 left: '50%',
                 transform: 'translateX(-50%)',
                 zIndex: 90,
