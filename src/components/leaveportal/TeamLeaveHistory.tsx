@@ -535,7 +535,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                 type="button"
                 data-export-ignore="true"
                 onClick={onOpenLeaveModal}
-                className="px-3.5 py-1.5 rounded-full bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold shadow-xs hover:shadow-sm transition-all flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
+                className="min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-full bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold shadow-xs hover:shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
               >
                 <Plus size={14} className="shrink-0" />
                 <span>ทำรายการลาหยุด (Leave Request)</span>
@@ -996,7 +996,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                 <button
                   type="submit"
                   disabled={isCancelling}
-                  className="h-[34px] px-4 rounded-[8px] text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-60"
+                  className="min-h-[44px] md:min-h-0 md:h-[34px] px-4 rounded-[8px] text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-60"
                 >
                   <Ban size={13} />
                   <span>{isCancelling ? 'กำลังยกเลิก...' : 'ยืนยัน Cancel และคืนสิทธิ์'}</span>
