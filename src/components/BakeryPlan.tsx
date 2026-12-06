@@ -18,8 +18,11 @@ import {
   CalendarDays,
   ChevronDown,
   Search,
-  Pencil
+  Pencil,
+  FileSpreadsheet,
+  Download
 } from 'lucide-react';
+import * as XLSX from 'xlsx';
 import { format, startOfWeek, addWeeks, subWeeks, addDays } from 'date-fns';
 import { th } from 'date-fns/locale';
 import { BAKERY_PLAN_INITIAL_DATA } from '../bakeryPlanData';
@@ -678,10 +681,48 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
   const [saveSettingsSuccess, setSaveSettingsSuccess] = useState<string | null>(null);
   const closeSettingsTimerRef = useRef<number | null>(null);
 
+  // ── Menu Manager Pop-up & Excel Import State (Section 3: Menu Column) ──
+  type MenuImportPreviewRow = {
+    rowIndex: number;
+    name: string;
+    status: 'new' | 'duplicate_existing' | 'duplicate_file';
+    matchedWith?: string;
+    selected: boolean;
+  };
+
+  const [isMenuManagerOpen, setIsMenuManagerOpen] = useState(false);
+  const [menuDraftList, setMenuDraftList] = useState<string[]>([]);
+  const [menuDraftRenames, setMenuDraftRenames] = useState<Record<string, string>>({});
+  const [menuNewlyImportedSet, setMenuNewlyImportedSet] = useState<string[]>([]);
+  const [menuSearchQuery, setMenuSearchQuery] = useState('');
+  const [menuNewInput, setMenuNewInput] = useState('');
+  const [editingMenuIdx, setEditingMenuIdx] = useState<number | null>(null);
+  const [editingMenuVal, setEditingMenuVal] = useState('');
+  const [menuManagerError, setMenuManagerError] = useState<string | null>(null);
+  const [menuManagerSuccess, setMenuManagerSuccess] = useState<string | null>(null);
+  const [menuImportPreview, setMenuImportPreview] = useState<{
+    fileName: string;
+    rows: MenuImportPreviewRow[];
+  } | null>(null);
+  const [menuImportError, setMenuImportError] = useState<string | null>(null);
+
+  const menuExcelInputRef = useRef<HTMLInputElement>(null);
+  const menuManagerCloseTimerRef = useRef<number | null>(null);
+  const menuImportCloseTimerRef = useRef<number | null>(null);
+
+  const menuManagerSave = useSaveState({ enableUnloadGuard: false });
+  const menuImportSave = useSaveState({ enableUnloadGuard: false });
+
   useEffect(() => {
     return () => {
       if (closeSettingsTimerRef.current !== null) {
         window.clearTimeout(closeSettingsTimerRef.current);
+      }
+      if (menuManagerCloseTimerRef.current !== null) {
+        window.clearTimeout(menuManagerCloseTimerRef.current);
+      }
+      if (menuImportCloseTimerRef.current !== null) {
+        window.clearTimeout(menuImportCloseTimerRef.current);
       }
     };
   }, []);
@@ -1370,6 +1411,393 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
     } catch (err: any) {
       console.warn(err);
       setSaveSettingsError(err?.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล');
+    }
+  };
+
+  // ── Menu Manager & Excel Import Handlers ──
+  const normalizeMenuKey = (raw: string) => raw.trim().replace(/\s+/g, ' ').toLowerCase();
+
+  const salesMenuSet = useMemo(
+    () => new Set<string>(Array.isArray(data?.sales) ? data.sales.map((s: any) => String(s?.name || '').trim()).filter(Boolean) : []),
+    [data?.sales]
+  );
+
+  const activeMappingMenuSet = useMemo(
+    () => new Set<string>(tempItemSettings.map((s) => s.menu.trim()).filter(Boolean)),
+    [tempItemSettings]
+  );
+
+  const openMenuManager = () => {
+    if (menuManagerCloseTimerRef.current !== null) {
+      window.clearTimeout(menuManagerCloseTimerRef.current);
+      menuManagerCloseTimerRef.current = null;
+    }
+    setMenuDraftList(dedupeOptions(itemMenuOptions));
+    setMenuDraftRenames({});
+    setMenuNewlyImportedSet([]);
+    setMenuSearchQuery('');
+    setMenuNewInput('');
+    setEditingMenuIdx(null);
+    setEditingMenuVal('');
+    setMenuManagerError(null);
+    setMenuManagerSuccess(null);
+    setMenuImportError(null);
+    setMenuImportPreview(null);
+    menuManagerSave.setIsDirty(false);
+    setIsMenuManagerOpen(true);
+  };
+
+  const closeMenuManager = () => {
+    if (menuManagerSave.isSaving || menuImportSave.isSaving) return;
+    if (menuManagerCloseTimerRef.current !== null) {
+      window.clearTimeout(menuManagerCloseTimerRef.current);
+      menuManagerCloseTimerRef.current = null;
+    }
+    menuManagerSave.setIsDirty(false);
+    setEditingMenuIdx(null);
+    setEditingMenuVal('');
+    setMenuManagerError(null);
+    setMenuManagerSuccess(null);
+    setIsMenuManagerOpen(false);
+  };
+
+  const persistItemMenuList = async (nextMenus: string[], renamesMap: Record<string, string>) => {
+    const cleanMenus = dedupeOptions(nextMenus);
+    const nextMenuKeySet = new Set(cleanMenus.map(normalizeMenuKey));
+
+    // Any menu coming from data.sales or itemSettings that was removed in the draft must be placed in excluded.itemMenus
+    const implicitMenus = dedupeOptions([
+      ...itemSettings.map((s) => s.menu),
+      ...tempItemSettings.map((s) => s.menu),
+      ...(Array.isArray(data?.sales) ? data.sales.map((s: any) => s?.name) : []),
+    ]);
+    const nextExcludedItemMenus = implicitMenus.filter(
+      (opt) => !nextMenuKeySet.has(normalizeMenuKey(opt))
+    );
+
+    const renameEntries = Object.entries(renamesMap);
+    if (renameEntries.length > 0) {
+      const resolveRenamed = (val: string) => {
+        let cur = val;
+        renameEntries.forEach(([oldName, newName]) => {
+          if (cur === oldName) cur = newName;
+        });
+        return cur;
+      };
+      setTempItemSettings((prev) => prev.map((s) => ({ ...s, menu: resolveRenamed(s.menu) })));
+      setItemSettings((prev) => {
+        const updated = prev.map((s) => ({ ...s, menu: resolveRenamed(s.menu) }));
+        try { localStorage.setItem('bakeryItemSettings', JSON.stringify(updated)); } catch {}
+        return updated;
+      });
+    }
+
+    const updatedTempDropdown: BakeryDropdownOptions = {
+      ...tempDropdownOptions,
+      itemMenus: cleanMenus,
+      excluded: {
+        ...(tempDropdownOptions.excluded || {}),
+        itemMenus: nextExcludedItemMenus,
+      },
+    };
+    const updatedPersistedDropdown: BakeryDropdownOptions = {
+      ...dropdownOptions,
+      itemMenus: cleanMenus,
+      excluded: {
+        ...(dropdownOptions.excluded || {}),
+        itemMenus: nextExcludedItemMenus,
+      },
+    };
+
+    setTempDropdownOptions(updatedTempDropdown);
+    setDropdownOptions(updatedPersistedDropdown);
+    try {
+      localStorage.setItem('bakeryDropdownOptions', JSON.stringify(updatedPersistedDropdown));
+    } catch {}
+
+    if (supabase) {
+      const nowIso = new Date().toISOString();
+      const upserts: any[] = [
+        {
+          branch: effectiveBranch,
+          setting_key: 'bakery_dropdown_options',
+          setting_value: updatedPersistedDropdown,
+          updated_at: nowIso,
+        },
+      ];
+      if (renameEntries.length > 0) {
+        const resolveRenamed = (val: string) => {
+          let cur = val;
+          renameEntries.forEach(([oldName, newName]) => {
+            if (cur === oldName) cur = newName;
+          });
+          return cur;
+        };
+        upserts.push({
+          branch: effectiveBranch,
+          setting_key: 'bakery_item_settings',
+          setting_value: itemSettings.map((s) => ({ ...s, menu: resolveRenamed(s.menu) })),
+          updated_at: nowIso,
+        });
+      }
+      const { error } = await supabase
+        .from('app_settings')
+        .upsert(upserts, { onConflict: 'branch,setting_key' });
+      if (error) {
+        throw new Error(`บันทึกลงเครื่องแล้ว แต่ไม่สามารถซิงก์ขึ้น Supabase ได้: ${error.message}`);
+      }
+    }
+  };
+
+  const handleAddMenuInManager = () => {
+    const clean = menuNewInput.trim().replace(/\s+/g, ' ');
+    if (!clean) return;
+    setMenuManagerError(null);
+    setMenuManagerSuccess(null);
+    const key = normalizeMenuKey(clean);
+    const existingMatch = menuDraftList.find((m) => normalizeMenuKey(m) === key);
+    if (existingMatch) {
+      setMenuManagerError(`เมนู "${existingMatch}" มีอยู่ในรายการแล้ว`);
+      return;
+    }
+    setMenuDraftList((prev) => [...prev, clean]);
+    setMenuNewInput('');
+    menuManagerSave.markDirty();
+  };
+
+  const handleConfirmEditMenuInManager = (idx: number) => {
+    const clean = editingMenuVal.trim().replace(/\s+/g, ' ');
+    if (!clean) return;
+    const oldName = menuDraftList[idx];
+    if (clean === oldName) {
+      setEditingMenuIdx(null);
+      setEditingMenuVal('');
+      return;
+    }
+    const key = normalizeMenuKey(clean);
+    const dup = menuDraftList.find((m, i) => i !== idx && normalizeMenuKey(m) === key);
+    if (dup) {
+      setMenuManagerError(`เมนู "${dup}" มีอยู่ในรายการแล้ว`);
+      return;
+    }
+    setMenuManagerError(null);
+    setMenuDraftList((prev) => prev.map((m, i) => (i === idx ? clean : m)));
+    setMenuDraftRenames((prev) => ({ ...prev, [oldName]: clean }));
+    setEditingMenuIdx(null);
+    setEditingMenuVal('');
+    menuManagerSave.markDirty();
+  };
+
+  const handleDeleteMenuInManager = (idx: number) => {
+    const target = menuDraftList[idx];
+    setMenuManagerError(null);
+    setMenuManagerSuccess(null);
+    setMenuDraftList((prev) => prev.filter((_, i) => i !== idx));
+    setMenuNewlyImportedSet((prev) => prev.filter((m) => m !== target));
+    if (editingMenuIdx === idx) {
+      setEditingMenuIdx(null);
+      setEditingMenuVal('');
+    }
+    menuManagerSave.markDirty();
+  };
+
+  const handleSaveMenuManager = async () => {
+    if (menuManagerSave.isSaving) return;
+    setMenuManagerError(null);
+    setMenuManagerSuccess(null);
+    try {
+      await menuManagerSave.runSave(async () => {
+        await persistItemMenuList(menuDraftList, menuDraftRenames);
+      });
+      setMenuDraftRenames({});
+      setMenuManagerSuccess('บันทึกรายการเมนูเรียบร้อยแล้ว');
+      menuManagerCloseTimerRef.current = window.setTimeout(() => {
+        setIsMenuManagerOpen(false);
+        setMenuManagerSuccess(null);
+        menuManagerCloseTimerRef.current = null;
+      }, 450);
+    } catch (err: any) {
+      setMenuManagerError(err?.message || 'เกิดข้อผิดพลาดในการบันทึกรายการเมนู');
+    }
+  };
+
+  const handleDownloadMenuSampleExcel = () => {
+    const sampleData = [
+      ['ชื่อเมนู (Menu)'],
+      ['ครัวซองค์เนยสด'],
+      ['ครัวซองค์ช็อคโกแลต'],
+      ['เดนิส บลูเบอรี่'],
+      ['เดนิส สตรอว์'],
+      ['เดนิส ผักโขม'],
+      ['ครัวซองค์ อัลมอนด์'],
+      ['ครัวซองค์ แฮมชีส'],
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(sampleData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Menu_List');
+    XLSX.writeFile(wb, 'Bakery_Menu_Template.xlsx');
+  };
+
+  const handleMenuExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setMenuManagerError(null);
+    setMenuImportError(null);
+
+    try {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: 'array' });
+      const firstSheetName = workbook.SheetNames[0];
+      if (!firstSheetName) {
+        setMenuManagerError('ไม่พบแผ่นงาน (Sheet) ในไฟล์ Excel ที่เลือก');
+        return;
+      }
+
+      const worksheet = workbook.Sheets[firstSheetName];
+      const sheetRows = XLSX.utils.sheet_to_json<any[]>(worksheet, { header: 1 });
+      if (!sheetRows || sheetRows.length === 0) {
+        setMenuManagerError('ไม่พบข้อมูลในไฟล์ Excel ที่เลือก');
+        return;
+      }
+
+      let menuCol = -1;
+      let startRow = 0;
+
+      // Scan first 5 rows for a menu header
+      for (let r = 0; r < Math.min(sheetRows.length, 5); r++) {
+        const row = sheetRows[r];
+        if (!Array.isArray(row)) continue;
+        row.forEach((cell, colIdx) => {
+          if (menuCol !== -1) return;
+          const str = String(cell || '').toLowerCase().trim();
+          if (
+            str.includes('เมนู') ||
+            str.includes('menu') ||
+            str.includes('รายการขนม') ||
+            str === 'รายการ' ||
+            str === 'name' ||
+            str.includes('ชื่อเมนู') ||
+            str.includes('item')
+          ) {
+            menuCol = colIdx;
+            startRow = r + 1;
+          }
+        });
+        if (menuCol !== -1) break;
+      }
+
+      if (menuCol === -1) {
+        menuCol = 0;
+        startRow = 0;
+      }
+
+      const headerIgnoreKeys = new Set([
+        'เมนู',
+        'menu',
+        'ชื่อเมนู',
+        'ชื่อเมนู (menu)',
+        'เมนู (menu)',
+        'รายการเมนู',
+        'รายการขนม',
+        'รายการ',
+        'name',
+        'item',
+      ]);
+
+      const existingMap = new Map<string, string>();
+      menuDraftList.forEach((m) => {
+        const key = normalizeMenuKey(m);
+        if (key && !existingMap.has(key)) existingMap.set(key, m);
+      });
+
+      const seenInFile = new Map<string, string>();
+      const parsedPreviewRows: MenuImportPreviewRow[] = [];
+
+      for (let r = startRow; r < sheetRows.length; r++) {
+        const row = sheetRows[r];
+        if (!Array.isArray(row) || row.length === 0) continue;
+        const rawCell = row[menuCol];
+        const cleanName = String(rawCell ?? '').trim().replace(/\s+/g, ' ');
+        if (!cleanName) continue;
+        const key = normalizeMenuKey(cleanName);
+        if (headerIgnoreKeys.has(key)) continue;
+
+        if (existingMap.has(key)) {
+          parsedPreviewRows.push({
+            rowIndex: r + 1,
+            name: cleanName,
+            status: 'duplicate_existing',
+            matchedWith: existingMap.get(key),
+            selected: false,
+          });
+        } else if (seenInFile.has(key)) {
+          parsedPreviewRows.push({
+            rowIndex: r + 1,
+            name: cleanName,
+            status: 'duplicate_file',
+            matchedWith: seenInFile.get(key),
+            selected: false,
+          });
+        } else {
+          seenInFile.set(key, cleanName);
+          parsedPreviewRows.push({
+            rowIndex: r + 1,
+            name: cleanName,
+            status: 'new',
+            selected: true,
+          });
+        }
+      }
+
+      if (parsedPreviewRows.length === 0) {
+        setMenuManagerError('ไม่พบรายชื่อเมนูที่สามารถนำเข้าได้ในไฟล์ Excel กรุณาตรวจสอบข้อมูลในคอลัมน์แรก หรือใช้ไฟล์ตัวอย่าง');
+        return;
+      }
+
+      const hasSelectableNew = parsedPreviewRows.some((r) => r.status === 'new' && r.selected);
+      menuImportSave.setIsDirty(hasSelectableNew);
+      setMenuImportPreview({
+        fileName: file.name,
+        rows: parsedPreviewRows,
+      });
+    } catch (err: any) {
+      console.error('Menu Excel import parse error:', err);
+      setMenuManagerError(`ไม่สามารถอ่านไฟล์ Excel ได้: ${err?.message || 'รูปแบบไฟล์ไม่ถูกต้อง'}`);
+    } finally {
+      if (menuExcelInputRef.current) {
+        menuExcelInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleConfirmMenuImport = async () => {
+    if (!menuImportPreview || menuImportSave.isSaving) return;
+    const toImport = menuImportPreview.rows
+      .filter((r) => r.status === 'new' && r.selected)
+      .map((r) => r.name);
+
+    if (toImport.length === 0) {
+      setMenuImportError('กรุณาเลือกเมนูใหม่อย่างน้อย 1 รายการก่อนนำเข้า');
+      return;
+    }
+
+    setMenuImportError(null);
+    try {
+      const mergedList = dedupeOptions([...menuDraftList, ...toImport]);
+      await menuImportSave.runSave(async () => {
+        await persistItemMenuList(mergedList, menuDraftRenames);
+      });
+      setMenuDraftList(mergedList);
+      setMenuDraftRenames({});
+      setMenuNewlyImportedSet((prev) => dedupeOptions([...prev, ...toImport]));
+      menuManagerSave.setIsDirty(false);
+      setMenuManagerSuccess(`นำเข้าเมนูใหม่ ${toImport.length} รายการเรียบร้อยแล้ว`);
+      menuImportCloseTimerRef.current = window.setTimeout(() => {
+        setMenuImportPreview(null);
+        menuImportCloseTimerRef.current = null;
+      }, 350);
+    } catch (err: any) {
+      setMenuImportError(err?.message || 'เกิดข้อผิดพลาดในการนำเข้าข้อมูล');
     }
   };
 
@@ -2788,7 +3216,20 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       <tr>
                         <th className="px-2 py-2 border-b border-[#1E3A39] w-[5%] min-w-[48px] text-center"></th>
                         <th className="px-2.5 py-2 border-b border-l border-[#3D6B69] w-[48%] min-w-[180px]">จากรายการ (Target Item)</th>
-                        <th className="px-2.5 py-2 border-b border-l border-[#3D6B69] w-[47%] min-w-[180px]">เมนู (Menu)</th>
+                        <th className="px-2.5 py-2 border-b border-l border-[#3D6B69] w-[47%] min-w-[180px]">
+                          <div className="flex items-center justify-between gap-2">
+                            <span>เมนู (Menu)</span>
+                            <button
+                              type="button"
+                              onClick={openMenuManager}
+                              className="h-[24px] px-2 rounded-md bg-white/15 hover:bg-white/25 text-white border border-white/25 text-[10px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                              title="ดูรายการเมนูที่มีให้เลือกและนำเข้าเมนูจาก Excel"
+                            >
+                              <Settings size={11} />
+                              <span>Setting</span>
+                            </button>
+                          </div>
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F0F5F4]">
@@ -2899,6 +3340,519 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
           </div>
         </div>
       )}
+
+      {/* ── MENU LIST MANAGER POP-UP (Section 3: Menu Column Setting) ── */}
+      {isMenuManagerOpen && (() => {
+        const q = menuSearchQuery.trim().toLowerCase();
+        const visibleMenus = menuDraftList
+          .map((name, idx) => ({ name, idx }))
+          .filter(({ name }) => !q || name.toLowerCase().includes(q));
+        const newlyImportedKeySet = new Set(menuNewlyImportedSet.map(normalizeMenuKey));
+
+        return (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-150">
+              {/* Header */}
+              <div className="flex items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9] shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-8 h-8 rounded-[9px] bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center shrink-0 border border-[#D4E4E3]">
+                    <Settings size={15} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-[14px] font-bold text-[#2D4A49] leading-tight">
+                        รายการเมนู (Menu List)
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] tabular-nums">
+                        {menuDraftList.length} เมนู
+                      </span>
+                    </div>
+                    <p className="text-[10.5px] text-[#6B8F8E] mt-0.5">
+                      ดู แก้ไข เพิ่มรายการเมนูที่มีให้เลือกใน Column เมนู หรือนำเข้าเพิ่มเติมจากไฟล์ Excel
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeMenuManager}
+                  disabled={menuManagerSave.isSaving || menuImportSave.isSaving}
+                  className="p-1 text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-lg transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+                  title="ปิด"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {/* Toolbar: Search + Add + Import Excel */}
+              <div className="p-3.5 border-b border-[#E4EFEF] bg-white space-y-2.5 shrink-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {/* Search */}
+                  <div className="relative flex-1 min-w-[180px]">
+                    <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B8F8E] pointer-events-none" />
+                    <input
+                      type="text"
+                      value={menuSearchQuery}
+                      onChange={(e) => setMenuSearchQuery(e.target.value)}
+                      placeholder="ค้นหารายการเมนูที่บันทึกไว้..."
+                      className="w-full h-[32px] pl-8 pr-3 text-[11px] text-[#2D4A49] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] outline-none focus:border-[#5A8A88] focus:bg-white"
+                    />
+                  </div>
+
+                  {/* Excel Template & Import Button */}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleDownloadMenuSampleExcel}
+                      className="h-[32px] px-2.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
+                      title="ดาวน์โหลดไฟล์ตัวอย่าง (.xlsx) สำหรับนำเข้าเมนู"
+                    >
+                      <Download size={12} className="text-[#5A8A88]" />
+                      <span>ไฟล์ตัวอย่าง</span>
+                    </button>
+
+                    <input
+                      ref={menuExcelInputRef}
+                      type="file"
+                      accept=".xlsx, .xls, .csv"
+                      onChange={handleMenuExcelUpload}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => menuExcelInputRef.current?.click()}
+                      className="h-[32px] px-3 rounded-[8px] text-[11px] font-semibold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#5A8A88]/40 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                      title="นำเข้ารายการเมนูเพิ่มเติมจากไฟล์ Excel (.xlsx, .xls, .csv)"
+                    >
+                      <FileSpreadsheet size={13} className="text-[#5A8A88]" />
+                      <span>Import Excel</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Add Single Menu Row */}
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    value={menuNewInput}
+                    onChange={(e) => {
+                      setMenuNewInput(e.target.value);
+                      if (menuManagerError) setMenuManagerError(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddMenuInManager();
+                      }
+                    }}
+                    placeholder="พิมพ์ชื่อเมนูใหม่เพื่อเพิ่มเข้ารายการตัวเลือก..."
+                    className="flex-1 min-w-0 h-[32px] px-3 text-[11px] text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] outline-none focus:border-[#5A8A88]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddMenuInManager}
+                    disabled={!menuNewInput.trim()}
+                    className="h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <PlusCircle size={13} />
+                    <span>เพิ่มเมนู</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Menu List Table */}
+              <div className="p-3.5 overflow-y-auto flex-1 bg-[#F0F5F4]/30 custom-scrollbar">
+                <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-2xs">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-[11px] text-left">
+                      <thead className="bg-[#2D4A49] text-white text-[10.5px] font-semibold whitespace-nowrap">
+                        <tr>
+                          <th className="py-2 px-3 w-[48px] text-center border-r border-[#3D6B69]/70">#</th>
+                          <th className="py-2 px-3 border-r border-[#3D6B69]/70">ชื่อเมนู (Menu)</th>
+                          <th className="py-2 px-3 w-[135px] text-center border-r border-[#3D6B69]/70">สถานะ</th>
+                          <th className="py-2 px-3 w-[88px] text-right">จัดการ</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E4EFEF]">
+                        {visibleMenus.length > 0 ? (
+                          visibleMenus.map(({ name, idx }, displayIdx) => {
+                            const isEditingThis = editingMenuIdx === idx;
+                            const isNewlyImported = newlyImportedKeySet.has(normalizeMenuKey(name));
+                            const isInMapping = activeMappingMenuSet.has(name);
+                            const isInSales = salesMenuSet.has(name);
+
+                            return (
+                              <tr key={`${name}-${idx}`} className="hover:bg-[#F4F9F8] transition-colors">
+                                <td className="py-2 px-3 text-center text-[#6B8F8E] font-medium tabular-nums">
+                                  {displayIdx + 1}
+                                </td>
+                                <td className="py-2 px-3 text-[#2D4A49] font-medium">
+                                  {isEditingThis ? (
+                                    <div className="flex items-center gap-1">
+                                      <input
+                                        type="text"
+                                        value={editingMenuVal}
+                                        onChange={(e) => setEditingMenuVal(e.target.value)}
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            handleConfirmEditMenuInManager(idx);
+                                          } else if (e.key === 'Escape') {
+                                            e.preventDefault();
+                                            setEditingMenuIdx(null);
+                                            setEditingMenuVal('');
+                                          }
+                                        }}
+                                        className="flex-1 min-w-0 h-[28px] px-2 text-[11px] text-[#2D4A49] bg-white border border-[#5A8A88] rounded-[7px] outline-none"
+                                        autoFocus
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => handleConfirmEditMenuInManager(idx)}
+                                        disabled={!editingMenuVal.trim()}
+                                        className="h-[28px] w-[28px] rounded-[7px] bg-[#2D4A49] hover:bg-[#203635] text-white inline-flex items-center justify-center cursor-pointer disabled:opacity-40 shrink-0"
+                                        title="ยืนยันชื่อเมนู"
+                                      >
+                                        <Check size={12} />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setEditingMenuIdx(null);
+                                          setEditingMenuVal('');
+                                        }}
+                                        className="h-[28px] w-[28px] rounded-[7px] bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] inline-flex items-center justify-center cursor-pointer shrink-0"
+                                        title="ยกเลิก"
+                                      >
+                                        <X size={12} />
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <span className="text-[11.5px] font-semibold text-[#2D4A49]">{name}</span>
+                                  )}
+                                </td>
+                                <td className="py-2 px-3 text-center">
+                                  {isNewlyImported ? (
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                      นำเข้าใหม่
+                                    </span>
+                                  ) : isInMapping ? (
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F3F2] text-[#2D4A49] border border-[#D4E4E3] whitespace-nowrap">
+                                      ผูกสูตรแล้ว
+                                    </span>
+                                  ) : isInSales ? (
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
+                                      จากยอดขาย
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-50 text-[#6B8F8E] border border-slate-200 whitespace-nowrap">
+                                      บันทึกไว้
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="py-2 px-3 text-right">
+                                  <div className="inline-flex items-center justify-end gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingMenuIdx(idx);
+                                        setEditingMenuVal(name);
+                                        setMenuManagerError(null);
+                                      }}
+                                      className="h-[28px] w-[28px] rounded-[7px] text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] inline-flex items-center justify-center cursor-pointer transition-colors"
+                                      title={`แก้ไข "${name}"`}
+                                    >
+                                      <Pencil size={12} />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDeleteMenuInManager(idx)}
+                                      className="h-[28px] w-[28px] rounded-[7px] text-[#6B8F8E] hover:text-rose-600 hover:bg-rose-50 inline-flex items-center justify-center cursor-pointer transition-colors"
+                                      title={`ลบ "${name}" ออกจากตัวเลือก`}
+                                    >
+                                      <Trash2 size={12} />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        ) : (
+                          <tr>
+                            <td colSpan={4} className="px-4 py-8 text-center text-[#6B8F8E] text-[11px]">
+                              {menuDraftList.length === 0
+                                ? 'ยังไม่มีรายการเมนูที่บันทึกไว้ สามารถพิมพ์เพิ่มด้านบน หรือกด Import Excel'
+                                : 'ไม่พบเมนูที่ตรงกับคำค้นหา'}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              {/* Status Banner */}
+              {menuManagerError && (
+                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
+                  <AlertCircle size={14} className="shrink-0" />
+                  <span>{menuManagerError}</span>
+                </div>
+              )}
+              {menuManagerSuccess && !menuManagerError && (
+                <div className="px-4 py-2 bg-[#E8F3F2] text-[#2D4A49] text-[11px] font-semibold border-t border-[#D4E4E3] flex items-center gap-1.5 shrink-0">
+                  <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                  <span>{menuManagerSuccess}</span>
+                </div>
+              )}
+
+              {/* Footer */}
+              <div className="p-3 border-t border-[#D4E4E3] bg-[#F8FAF9] flex justify-end gap-2 items-center shrink-0">
+                <button
+                  type="button"
+                  onClick={closeMenuManager}
+                  disabled={menuManagerSave.isSaving || menuImportSave.isSaving}
+                  className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  ปิด
+                </button>
+                <SaveButton
+                  onClick={() => {
+                    void handleSaveMenuManager();
+                  }}
+                  isSaving={menuManagerSave.isSaving}
+                  isDirty={menuManagerSave.isDirty}
+                  justSaved={menuManagerSave.justSaved}
+                  label="บันทึก"
+                  savingLabel="กำลังบันทึก..."
+                  savedLabel="บันทึกสำเร็จ"
+                  dirtyTooltip="มีการแก้ไขรายการเมนูที่ยังไม่ได้บันทึก"
+                />
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── MENU EXCEL IMPORT PREVIEW & CONFIRM POP-UP ── */}
+      {menuImportPreview && (() => {
+        const totalRows = menuImportPreview.rows.length;
+        const newRows = menuImportPreview.rows.filter((r) => r.status === 'new');
+        const selectedNewCount = newRows.filter((r) => r.selected).length;
+        const dupExistingCount = menuImportPreview.rows.filter((r) => r.status === 'duplicate_existing').length;
+        const dupFileCount = menuImportPreview.rows.filter((r) => r.status === 'duplicate_file').length;
+        const allNewSelected = newRows.length > 0 && selectedNewCount === newRows.length;
+
+        const toggleSelectAllNew = (checked: boolean) => {
+          setMenuImportPreview((prev) => {
+            if (!prev) return null;
+            const nextRows = prev.rows.map((r) =>
+              r.status === 'new' ? { ...r, selected: checked } : r
+            );
+            menuImportSave.setIsDirty(nextRows.some((r) => r.status === 'new' && r.selected));
+            return { ...prev, rows: nextRows };
+          });
+        };
+
+        const toggleRowSelection = (rowIdx: number) => {
+          setMenuImportPreview((prev) => {
+            if (!prev) return null;
+            const nextRows = prev.rows.map((r, i) =>
+              i === rowIdx && r.status === 'new' ? { ...r, selected: !r.selected } : r
+            );
+            menuImportSave.setIsDirty(nextRows.some((r) => r.status === 'new' && r.selected));
+            return { ...prev, rows: nextRows };
+          });
+        };
+
+        return (
+          <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-in fade-in duration-150">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-150">
+              {/* Header */}
+              <div className="bg-[#2D4A49] text-white p-3.5 px-4 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <FileSpreadsheet size={17} className="text-[#A8BCBB] shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-[13.5px] font-bold leading-tight truncate">
+                      ตรวจสอบและยืนยันการนำเข้าเมนูจาก Excel
+                    </h3>
+                    <p className="text-[10.5px] text-white/75 truncate mt-0.5">
+                      📄 {menuImportPreview.fileName}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (menuImportSave.isSaving) return;
+                    setMenuImportPreview(null);
+                    setMenuImportError(null);
+                  }}
+                  disabled={menuImportSave.isSaving}
+                  className="p-1 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+                  title="ปิด"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {/* Summary Comparison Cards */}
+              <div className="p-4 space-y-3 overflow-y-auto flex-1 bg-[#F8FCFC] custom-scrollbar">
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
+                    <div className="text-[10px] font-medium text-[#6B8F8E]">พบในไฟล์ทั้งหมด</div>
+                    <div className="text-[16px] font-bold text-[#2D4A49] tabular-nums mt-0.5">
+                      {totalRows}
+                    </div>
+                  </div>
+                  <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 text-center">
+                    <div className="text-[10px] font-semibold text-emerald-700">เมนูใหม่ (พร้อมนำเข้า)</div>
+                    <div className="text-[16px] font-bold text-emerald-700 tabular-nums mt-0.5">
+                      {selectedNewCount} <span className="text-[11px] font-medium">/ {newRows.length}</span>
+                    </div>
+                  </div>
+                  <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 text-center">
+                    <div className="text-[10px] font-semibold text-amber-700">ซ้ำกับเมนูเดิม / ในไฟล์</div>
+                    <div className="text-[16px] font-bold text-amber-700 tabular-nums mt-0.5">
+                      {dupExistingCount + dupFileCount}
+                    </div>
+                  </div>
+                </div>
+
+                {newRows.length === 0 ? (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center gap-2">
+                    <Info size={15} className="shrink-0 text-amber-600" />
+                    <span>รายการเมนูทั้งหมดในไฟล์ซ้ำกับเมนูเดิมที่มีอยู่แล้ว ไม่มีรายการใหม่ให้นำเข้าเพิ่มเติม</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-2 px-1">
+                    <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#2D4A49] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={allNewSelected}
+                        onChange={(e) => toggleSelectAllNew(e.target.checked)}
+                        className="rounded border-[#D4E4E3] text-[#2D4A49] focus:ring-[#5A8A88] cursor-pointer"
+                      />
+                      <span>เลือกนำเข้าเมนูใหม่ทั้งหมด ({newRows.length} รายการ)</span>
+                    </label>
+                    <span className="text-[10.5px] text-[#6B8F8E]">
+                      รายการที่ซ้ำจะถูกข้ามโดยอัตโนมัติ
+                    </span>
+                  </div>
+                )}
+
+                {/* Comparison Table */}
+                <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
+                  <div className="max-h-[300px] overflow-y-auto overflow-x-auto">
+                    <table className="w-full text-[11px] text-left">
+                      <thead className="bg-[#2D4A49] text-white text-[10.5px] font-semibold sticky top-0 z-10 whitespace-nowrap">
+                        <tr>
+                          <th className="py-2 px-2.5 w-[38px] text-center border-r border-[#3D6B69]/70">เลือก</th>
+                          <th className="py-2 px-2.5 w-[52px] text-center border-r border-[#3D6B69]/70">แถว</th>
+                          <th className="py-2 px-3 border-r border-[#3D6B69]/70">ชื่อเมนูจาก Excel</th>
+                          <th className="py-2 px-3 w-[195px]">ผลการเทียบกับเมนูเดิม</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E4EFEF]">
+                        {menuImportPreview.rows.map((row, i) => {
+                          const isNew = row.status === 'new';
+                          return (
+                            <tr
+                              key={`${row.rowIndex}-${row.name}-${i}`}
+                              onClick={() => {
+                                if (isNew) toggleRowSelection(i);
+                              }}
+                              className={`transition-colors ${
+                                isNew
+                                  ? 'hover:bg-[#F4F9F8] cursor-pointer'
+                                  : 'bg-slate-50/70 text-[#6B8F8E]'
+                              }`}
+                            >
+                              <td className="py-2 px-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+                                <input
+                                  type="checkbox"
+                                  checked={isNew ? row.selected : false}
+                                  disabled={!isNew}
+                                  onChange={() => toggleRowSelection(i)}
+                                  className="rounded border-[#D4E4E3] text-[#2D4A49] focus:ring-[#5A8A88] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                />
+                              </td>
+                              <td className="py-2 px-2.5 text-center text-[#6B8F8E] tabular-nums">
+                                {row.rowIndex}
+                              </td>
+                              <td className="py-2 px-3 font-semibold text-[#2D4A49]">
+                                {row.name}
+                              </td>
+                              <td className="py-2 px-3">
+                                {row.status === 'new' ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                    <CheckCircle2 size={11} />
+                                    เมนูใหม่ (นำเข้า)
+                                  </span>
+                                ) : row.status === 'duplicate_existing' ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap" title={`ซ้ำกับเมนูเดิม: ${row.matchedWith}`}>
+                                    ซ้ำกับเมนูเดิม (ข้าม)
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                    ซ้ำในไฟล์ Excel (ข้าม)
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              {menuImportError && (
+                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
+                  <AlertCircle size={14} className="shrink-0" />
+                  <span>{menuImportError}</span>
+                </div>
+              )}
+
+              {/* Footer */}
+              <div className="p-3.5 border-t border-[#D4E4E3] bg-[#F8FAF9] flex items-center justify-between gap-2 shrink-0">
+                <span className="text-[11px] text-[#6B8F8E]">
+                  {selectedNewCount > 0
+                    ? `ยืนยันนำเข้าเมนูใหม่จำนวน ${selectedNewCount} รายการ`
+                    : 'ไม่มีรายการใหม่ที่เลือกนำเข้า'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (menuImportSave.isSaving) return;
+                      setMenuImportPreview(null);
+                      setMenuImportError(null);
+                    }}
+                    disabled={menuImportSave.isSaving}
+                    className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    ปิด
+                  </button>
+                  <SaveButton
+                    onClick={() => {
+                      void handleConfirmMenuImport();
+                    }}
+                    isSaving={menuImportSave.isSaving}
+                    isDirty={selectedNewCount > 0}
+                    justSaved={menuImportSave.justSaved}
+                    disabled={selectedNewCount === 0}
+                    label="บันทึก"
+                    savingLabel="กำลังนำเข้า..."
+                    savedLabel="นำเข้าสำเร็จ"
+                    dirtyTooltip="กดเพื่อยืนยันการนำเข้าเมนูใหม่เข้าสู่ระบบ"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
