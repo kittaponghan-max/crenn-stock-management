@@ -15,7 +15,7 @@ export const StandardTableCard: React.FC<StandardTableCardProps> = ({
   className,
 }) => (
   <div className={cn(STANDARD_CLASSES.tableCard, className)}>
-    <div className={cn('overflow-x-auto scrollbar-thin', maxHeightClassName && `overflow-y-auto ${maxHeightClassName}`)}>
+    <div className={cn('isolate overflow-x-auto scrollbar-thin', maxHeightClassName && `overflow-y-auto ${maxHeightClassName}`)}>
       {children}
     </div>
   </div>
