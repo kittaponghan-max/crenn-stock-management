@@ -137,7 +137,7 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
         </div>
       </div>
 
-      <div className="overflow-auto max-h-[560px] border border-[#D4E4E3] rounded-xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] bg-white scrollbar-thin">
+      <div className="isolate overflow-auto max-h-[560px] border border-[#D4E4E3] rounded-xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] bg-white scrollbar-thin">
         <table className="w-full min-w-max border-collapse relative">
           <thead className="sticky top-0 z-40 shadow-sm">
             <tr className="bg-[#2D4A49] text-white border-b border-[#1E3A39] text-[10px] sm:text-[11px] font-semibold tracking-wide">
