@@ -361,7 +361,7 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
       >
         <div
           ref={bottomNavRef}
-          className="pointer-events-auto w-full max-w-2xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-0.5 md:gap-1 relative overflow-visible"
+          className="pointer-events-auto w-full max-w-md md:max-w-2xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-0.5 md:gap-1 relative overflow-visible"
         >
           {visibleNavTabs.map(tab => {
             const Icon = tab.icon;
