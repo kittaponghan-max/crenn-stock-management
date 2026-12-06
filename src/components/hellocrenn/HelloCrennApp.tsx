@@ -567,7 +567,7 @@ export function HelloCrennApp({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 1: TOP NAVIGATION BAR (Matches Main App TopNav & DESIGN_STANDARD §8) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs px-4 py-3 w-full">
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-3 w-full">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex items-center justify-between">
           {/* Left: Brand Wordmark CRENN + Sub-App Label */}
           <div className="flex items-center gap-2 shrink-0">
@@ -1015,7 +1015,7 @@ export function HelloCrennApp({
       >
         <div
           ref={mobileScanMenuRef}
-          className="pointer-events-auto relative max-w-xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-1"
+          className="pointer-events-auto relative max-w-md md:max-w-xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-1"
         >
           {scanSubItems.length > 0 && (
             <div className="relative flex-1">
