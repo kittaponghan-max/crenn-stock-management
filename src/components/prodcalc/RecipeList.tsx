@@ -86,7 +86,7 @@ export function RecipeList({ recipes, onNewRecipe, onEditRecipe, onDeleteRecipe,
             <button
               type="button"
               onClick={onNewRecipe}
-              className="flex items-center gap-1.5 h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] shadow-xs active:scale-95 transition-all cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 min-h-[44px] md:min-h-0 md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] shadow-xs active:scale-95 transition-all cursor-pointer shrink-0"
             >
               <Plus size={14} />
               <span>สร้างสูตรใหม่</span>
