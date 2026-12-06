@@ -17,6 +17,7 @@ import {
   getEmployeeQuotaForYear,
 } from '../utils/leaveQuotas';
 import { SaveButton, useSaveState, useUnsavedChangesGuard } from './ui/SaveButton';
+import { getLeaveTypeStyle } from '../utils/leaveTypeStyles';
 
 export interface LeaveRequestModalProps {
   isOpen: boolean;
@@ -386,6 +387,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
     used: usedDays,
     remaining: Math.max(0, configuredTotal - usedDays),
   };
+  const activeLeaveStyle = getLeaveTypeStyle(leaveType, currentQuota.nameTh);
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -612,39 +614,39 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
               </div>
 
               {/* 2. หัวข้อวันลาคงเหลือ (Remaining Leave Days) - Positon: Below Leave Type */}
-              <div className="bg-[#E8F3F2] border border-[#D4E4E3] rounded-2xl p-4 shadow-xs relative overflow-hidden transition-all">
+              <div className={`border rounded-2xl p-4 shadow-xs relative overflow-hidden transition-all ${activeLeaveStyle.quotaBoxClass}`}>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <span className="text-lg leading-none">{currentQuota.emoji}</span>
                     <span className="text-xs font-bold text-[#2D4A49]">
-                      หัวข้อวันลาคงเหลือ <span className="text-[#5A8A88] font-normal">({currentQuota.nameEn})</span>
+                      หัวข้อวันลาคงเหลือ <span className={`font-medium ${activeLeaveStyle.quotaTextClass}`}>({currentQuota.nameEn})</span>
                     </span>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-[#5A8A88] text-white shadow-2xs">
+                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black shadow-2xs tabular-nums ${activeLeaveStyle.quotaPillClass}`}>
                     คงเหลือ {currentQuota.remaining} {currentQuota.unit}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-center bg-white/80 backdrop-blur-xs rounded-xl p-2.5 border border-[#D4E4E3]/60">
+                <div className="grid grid-cols-3 gap-2 text-center bg-white/85 backdrop-blur-xs rounded-xl p-2.5 border border-white/80">
                   <div>
                     <p className="text-[10px] text-slate-500 font-medium">สิทธิ์ทั้งหมด</p>
-                    <p className="text-sm font-bold text-slate-800">{currentQuota.total} <span className="text-[10px] font-normal text-slate-500">วัน</span></p>
+                    <p className="text-sm font-bold text-slate-800 tabular-nums">{currentQuota.total} <span className="text-[10px] font-normal text-slate-500">วัน</span></p>
                   </div>
                   <div className="border-x border-[#D4E4E3]/60">
                     <p className="text-[10px] text-slate-500 font-medium">ใช้ไปแล้ว</p>
-                    <p className="text-sm font-bold text-rose-600">{currentQuota.used} <span className="text-[10px] font-normal text-slate-500">วัน</span></p>
+                    <p className="text-sm font-bold text-rose-600 tabular-nums">{currentQuota.used} <span className="text-[10px] font-normal text-slate-500">วัน</span></p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-[#5A8A88] font-semibold">คงเหลือใช้งาน</p>
-                    <p className="text-sm font-black text-[#5A8A88]">{currentQuota.remaining} <span className="text-[10px] font-semibold text-[#5A8A88]">วัน</span></p>
+                    <p className={`text-[10px] font-semibold ${activeLeaveStyle.quotaTextClass}`}>คงเหลือใช้งาน</p>
+                    <p className={`text-sm font-black tabular-nums ${activeLeaveStyle.quotaTextClass}`}>{currentQuota.remaining} <span className={`text-[10px] font-semibold ${activeLeaveStyle.quotaTextClass}`}>วัน</span></p>
                   </div>
                 </div>
 
                 {/* Progress bar */}
                 <div className="mt-2.5">
-                  <div className="w-full bg-[#D4E4E3] h-1.5 rounded-full overflow-hidden">
+                  <div className={`w-full h-1.5 rounded-full overflow-hidden ${activeLeaveStyle.quotaTrackClass}`}>
                     <div 
-                      className="bg-[#5A8A88] h-full rounded-full transition-all duration-300"
+                      className={`h-full rounded-full transition-all duration-300 ${activeLeaveStyle.quotaBarClass}`}
                       style={{ width: `${currentQuota.total > 0 ? Math.min(100, Math.max(0, (currentQuota.remaining / currentQuota.total) * 100)) : 0}%` }}
                     />
                   </div>
@@ -769,7 +771,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                   isSaving={isSaving}
                   isDirty={isDirty}
                   justSaved={justSaved}
-                  label="ยื่นคำขอลา (Submit)"
+                  label="บันทึก"
                   savingLabel="กำลังบันทึก..."
                   savedLabel="บันทึกสำเร็จ"
                   dirtyTooltip="มีข้อมูลคำขอลาที่ยังไม่ได้ยื่นบันทึก"
@@ -789,12 +791,15 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                   <p className="text-[11px] text-slate-400 mt-1">คุณสามารถยื่นคำขอลาใหม่ได้ที่แท็บ "ยื่นคำขอลา"</p>
                 </div>
               ) : (
-                personalHistoryList.map((record) => (
-                  <div key={record.id} className="bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-2xs hover:shadow-xs transition-shadow space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E8F3F2] text-[#5A8A88]">
-                          {record.leaveTypeName}
+                personalHistoryList.map((record) => {
+                  const recStyle = getLeaveTypeStyle(record.leaveType, record.leaveTypeName);
+                  return (
+                  <div key={record.id} className={`bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-2xs hover:shadow-xs transition-shadow space-y-2 ${recStyle.cardAccentBorderClass}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${recStyle.badgeClass}`}>
+                          <span>{recStyle.emoji}</span>
+                          <span>{record.leaveTypeName}</span>
                         </span>
                         <span className="text-[10px] text-slate-400">
                           {record.submittedAt}
@@ -854,7 +859,8 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                       <span>{record.userBranch}</span>
                     </div>
                   </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
