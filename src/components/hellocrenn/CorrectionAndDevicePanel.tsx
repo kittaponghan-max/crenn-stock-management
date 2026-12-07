@@ -50,10 +50,13 @@ import {
   StandardTr,
   StandardTd,
   StandardTableEmpty,
+  SaveButton,
   STANDARD_NATIVE_SELECT_CLASS,
   toLocalDateStr,
   formatThaiNumericDate,
 } from '../ui';
+
+import { PagePermission, resolveChildPermission } from '../../utils/permissions';
 
 type SubTab = 'corrections' | 'devices' | 'audit';
 
@@ -68,6 +71,11 @@ interface CorrectionAndDevicePanelProps {
   canApproveRequests: boolean;
   isReadOnly?: boolean;
   initialSubTab?: SubTab;
+  subTabPermissions?: {
+    corrections: PagePermission;
+    devices: PagePermission;
+    audit: PagePermission;
+  };
   onRecordsUpdated: (nextRecords: AttendanceRecord[]) => void;
   onPendingCountChange?: (count: number) => void;
 }
@@ -104,11 +112,46 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
   canApproveRequests,
   isReadOnly = false,
   initialSubTab = 'corrections',
+  subTabPermissions,
   onRecordsUpdated,
   onPendingCountChange,
 }) => {
-  const effectiveCanApprove = canApproveRequests && !isReadOnly;
-  const [subTab, setSubTab] = useState<SubTab>(initialSubTab);
+  const basePanelPerm: PagePermission = isReadOnly ? 'read' : 'edit';
+  const permCorrections = resolveChildPermission(
+    basePanelPerm,
+    subTabPermissions?.corrections ?? basePanelPerm
+  );
+  const permDevices = resolveChildPermission(
+    basePanelPerm,
+    subTabPermissions?.devices ?? basePanelPerm
+  );
+  const permAudit = resolveChildPermission(
+    basePanelPerm,
+    subTabPermissions?.audit ?? basePanelPerm
+  );
+
+  const visibleSubTabs = useMemo<SubTab[]>(() => {
+    const list: SubTab[] = [];
+    if (permCorrections !== 'hidden') list.push('corrections');
+    if (permDevices !== 'hidden') list.push('devices');
+    if (permAudit !== 'hidden') list.push('audit');
+    return list;
+  }, [permCorrections, permDevices, permAudit]);
+
+  const canEditCorrections = permCorrections === 'edit';
+  const canEditDevices = permDevices === 'edit';
+  const effectiveCanApproveCorrections = canApproveRequests && canEditCorrections;
+  const effectiveCanApproveDevices = canApproveRequests && canEditDevices;
+
+  const resolveAllowedSubTab = useCallback(
+    (target: SubTab): SubTab => {
+      if (visibleSubTabs.includes(target)) return target;
+      return visibleSubTabs[0] || target;
+    },
+    [visibleSubTabs]
+  );
+
+  const [subTab, setSubTab] = useState<SubTab>(() => resolveAllowedSubTab(initialSubTab));
   const [loading, setLoading] = useState<boolean>(true);
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
@@ -148,8 +191,14 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
   const currentDevice = useMemo(() => getOrCreateDeviceIdentity(), []);
 
   useEffect(() => {
-    setSubTab(initialSubTab);
-  }, [initialSubTab]);
+    setSubTab(resolveAllowedSubTab(initialSubTab));
+  }, [initialSubTab, resolveAllowedSubTab]);
+
+  useEffect(() => {
+    if (visibleSubTabs.length > 0 && !visibleSubTabs.includes(subTab)) {
+      setSubTab(visibleSubTabs[0]);
+    }
+  }, [subTab, visibleSubTabs]);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -183,8 +232,11 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
   );
 
   useEffect(() => {
-    onPendingCountChange?.(pendingCorrectionCount + pendingDeviceCount);
-  }, [pendingCorrectionCount, pendingDeviceCount, onPendingCountChange]);
+    const visiblePending =
+      (permCorrections !== 'hidden' ? pendingCorrectionCount : 0) +
+      (permDevices !== 'hidden' ? pendingDeviceCount : 0);
+    onPendingCountChange?.(visiblePending);
+  }, [permCorrections, permDevices, pendingCorrectionCount, pendingDeviceCount, onPendingCountChange]);
 
   // Existing record on selected date/type for current user
   const matchedExistingRecord = useMemo(() => {
@@ -217,7 +269,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
 
   const handleSubmitCorrection = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isReadOnly || submittingCorr) return;
+    if (!canEditCorrections || submittingCorr) return;
     if (!targetDate || !requestedHHMM) {
       setBanner({ type: 'error', message: 'กรุณาระบุวันที่และเวลาที่ต้องการแก้ไขให้ครบถ้วน' });
       return;
@@ -256,7 +308,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
 
   const handleSubmitDeviceChange = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isReadOnly || submittingDevice) return;
+    if (!canEditDevices || submittingDevice) return;
     if (!deviceReason.trim()) {
       setBanner({ type: 'error', message: 'กรุณาระบุเหตุผลในการขอเปลี่ยนอุปกรณ์' });
       return;
@@ -284,7 +336,12 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
   };
 
   const handleConfirmReview = async () => {
-    if (!reviewingTarget || !effectiveCanApprove || processingReview) return;
+    if (!reviewingTarget || processingReview) return;
+    const canApproveThis =
+      reviewingTarget.kind === 'correction'
+        ? effectiveCanApproveCorrections
+        : effectiveCanApproveDevices;
+    if (!canApproveThis) return;
     setProcessingReview(true);
     setBanner(null);
     try {
@@ -337,7 +394,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
   };
 
   const handleRevokeBinding = async (binding: EmployeeDeviceBinding) => {
-    if (!effectiveCanApprove) return;
+    if (!effectiveCanApproveDevices) return;
     const next = await revokeEmployeeDeviceBinding({
       branch: currentUser.branch,
       bindingId: binding.id,
@@ -354,9 +411,9 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
   };
 
   const handleBindCurrentDeviceAsSelf = async () => {
-    if (isReadOnly) return;
+    if (!effectiveCanApproveDevices) return;
     // Submit as instant approved if Admin, otherwise submit change request
-    if (canApproveRequests) {
+    if (effectiveCanApproveDevices) {
       const { created } = await submitDeviceChangeRequest({
         branch: currentUser.branch,
         userName: currentUser.name,
@@ -468,6 +525,14 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
 
   const myShift = resolveEmployeeShift(geofenceConfig, currentUser.name);
 
+  const activeSubTabIsReadOnly =
+    isReadOnly ||
+    (subTab === 'corrections'
+      ? !canEditCorrections
+      : subTab === 'devices'
+        ? !canEditDevices
+        : permAudit !== 'edit');
+
   return (
     <div className="space-y-4">
       <PageHeaderBanner
@@ -477,9 +542,9 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
         branchLabel={geofenceConfig.branchLabel}
         subtitle="ยื่นคำขอแก้ไขเวลาที่ลืมสแกน ตรวจสอบและเปลี่ยนเครื่องประจำตัวพนักงาน พร้อมบันทึก Audit Log ทุกขั้นตอน"
         actions={
-          isReadOnly ? (
-            <div className="h-[32px] px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[11px] font-semibold flex items-center gap-1.5">
-              <ShieldCheck size={13} />
+          activeSubTabIsReadOnly ? (
+            <div className="min-h-[38px] md:min-h-0 md:h-[32px] py-1 md:py-0 px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5">
+              <ShieldCheck size={13} className="shrink-0" />
               <span>โหมดดูอย่างเดียว (Read-Only)</span>
             </div>
           ) : undefined
@@ -487,66 +552,72 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
         toolbar={
           <div className="flex flex-wrap items-center justify-between gap-2 w-full">
             <div className="flex flex-wrap items-center gap-1 bg-[#F0F5F4] p-0.5 rounded-[9px] border border-[#D4E4E3]">
-              <button
-                type="button"
-                onClick={() => setSubTab('corrections')}
-                className={`h-[30px] px-3 rounded-[7px] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                  subTab === 'corrections'
-                    ? 'bg-[#5A8A88] text-white shadow-xs'
-                    : 'text-[#2D4A49] hover:bg-white'
-                }`}
-              >
-                <FileClock size={13} />
-                <span>1. ขอแก้เวลาย้อนหลัง</span>
-                {pendingCorrectionCount > 0 && (
-                  <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
-                      subTab === 'corrections'
-                        ? 'bg-white text-[#2D4A49]'
-                        : 'bg-amber-500 text-white'
-                    }`}
-                  >
-                    {pendingCorrectionCount}
-                  </span>
-                )}
-              </button>
+              {permCorrections !== 'hidden' && (
+                <button
+                  type="button"
+                  onClick={() => setSubTab('corrections')}
+                  className={`h-[38px] md:h-[30px] px-3 rounded-[7px] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    subTab === 'corrections'
+                      ? 'bg-[#5A8A88] text-white shadow-xs'
+                      : 'text-[#2D4A49] hover:bg-white'
+                  }`}
+                >
+                  <FileClock size={13} />
+                  <span>1. ขอแก้เวลาย้อนหลัง</span>
+                  {pendingCorrectionCount > 0 && (
+                    <span
+                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
+                        subTab === 'corrections'
+                          ? 'bg-white text-[#2D4A49]'
+                          : 'bg-amber-500 text-white'
+                      }`}
+                    >
+                      {pendingCorrectionCount}
+                    </span>
+                  )}
+                </button>
+              )}
 
-              <button
-                type="button"
-                onClick={() => setSubTab('devices')}
-                className={`h-[30px] px-3 rounded-[7px] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                  subTab === 'devices'
-                    ? 'bg-[#5A8A88] text-white shadow-xs'
-                    : 'text-[#2D4A49] hover:bg-white'
-                }`}
-              >
-                <Smartphone size={13} />
-                <span>2. ผูกอุปกรณ์ (Device)</span>
-                {pendingDeviceCount > 0 && (
-                  <span
-                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
-                      subTab === 'devices'
-                        ? 'bg-white text-[#2D4A49]'
-                        : 'bg-amber-500 text-white'
-                    }`}
-                  >
-                    {pendingDeviceCount}
-                  </span>
-                )}
-              </button>
+              {permDevices !== 'hidden' && (
+                <button
+                  type="button"
+                  onClick={() => setSubTab('devices')}
+                  className={`h-[38px] md:h-[30px] px-3 rounded-[7px] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    subTab === 'devices'
+                      ? 'bg-[#5A8A88] text-white shadow-xs'
+                      : 'text-[#2D4A49] hover:bg-white'
+                  }`}
+                >
+                  <Smartphone size={13} />
+                  <span>2. ผูกอุปกรณ์ (Device)</span>
+                  {pendingDeviceCount > 0 && (
+                    <span
+                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
+                        subTab === 'devices'
+                          ? 'bg-white text-[#2D4A49]'
+                          : 'bg-amber-500 text-white'
+                      }`}
+                    >
+                      {pendingDeviceCount}
+                    </span>
+                  )}
+                </button>
+              )}
 
-              <button
-                type="button"
-                onClick={() => setSubTab('audit')}
-                className={`h-[30px] px-3 rounded-[7px] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-                  subTab === 'audit'
-                    ? 'bg-[#5A8A88] text-white shadow-xs'
-                    : 'text-[#2D4A49] hover:bg-white'
-                }`}
-              >
-                <ScrollText size={13} />
-                <span>3. Audit Log ({auditLogs.length})</span>
-              </button>
+              {permAudit !== 'hidden' && (
+                <button
+                  type="button"
+                  onClick={() => setSubTab('audit')}
+                  className={`h-[38px] md:h-[30px] px-3 rounded-[7px] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    subTab === 'audit'
+                      ? 'bg-[#5A8A88] text-white shadow-xs'
+                      : 'text-[#2D4A49] hover:bg-white'
+                  }`}
+                >
+                  <ScrollText size={13} />
+                  <span>3. Audit Log ({auditLogs.length})</span>
+                </button>
+              )}
             </div>
 
             <div className="text-[11px] text-[#6B8F8E] flex items-center gap-1.5 tabular-nums">
@@ -580,7 +651,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
           <button
             type="button"
             onClick={() => setBanner(null)}
-            className="text-[11px] underline cursor-pointer shrink-0"
+            className="min-h-[34px] md:min-h-0 px-2 text-[12px] md:text-[11px] underline cursor-pointer shrink-0"
           >
             ปิด
           </button>
@@ -590,9 +661,9 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* SUB-TAB 1: ATTENDANCE CORRECTION REQUESTS */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      {subTab === 'corrections' && (
+      {subTab === 'corrections' && permCorrections !== 'hidden' && (
         <div className="space-y-4">
-          {!isReadOnly && (
+          {canEditCorrections && (
             <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8F3F2] pb-3">
                 <div>
@@ -619,7 +690,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                       max={todayStr}
                       value={targetDate}
                       onChange={(e) => setTargetDate(e.target.value)}
-                      className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-xs text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88]"
+                      className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88]"
                     />
                   </div>
 
@@ -630,7 +701,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                     <select
                       value={corrType}
                       onChange={(e) => setCorrType(e.target.value as AttendanceType)}
-                      className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[36px] text-xs`}
+                      className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[36px] text-[13px] md:text-xs`}
                     >
                       <option value="check_in">เข้างาน (Check-in)</option>
                       <option value="check_out">ออกงาน (Check-out)</option>
@@ -645,7 +716,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                       type="time"
                       value={requestedHHMM}
                       onChange={(e) => setRequestedHHMM(e.target.value)}
-                      className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-xs text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88]"
+                      className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88]"
                     />
                   </div>
 
@@ -653,7 +724,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                     <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
                       ข้อมูลเดิมในระบบ
                     </label>
-                    <div className="h-[36px] px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] flex items-center text-xs text-[#2D4A49] tabular-nums">
+                    <div className="min-h-[38px] md:min-h-0 md:h-[36px] py-1 md:py-0 px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] flex items-center text-[13px] md:text-xs text-[#2D4A49] tabular-nums">
                       {matchedExistingRecord ? (
                         <span>
                           เดิม <strong>{matchedExistingRecord.timeDisplay}</strong> (ขอแก้เวลา)
@@ -677,13 +748,13 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                       value={corrReason}
                       onChange={(e) => setCorrReason(e.target.value)}
                       placeholder="เช่น ลืมกด Check-out หลังปิดร้านจริงเวลา 18:30 / แบตหมดตอนถึงร้าน..."
-                      className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-xs text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                      className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs text-[#2D4A49] outline-none focus:border-[#5A8A88]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={submittingCorr || !corrReason.trim()}
-                    className="h-[36px] px-4 rounded-[9px] bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 whitespace-nowrap shrink-0"
+                    className="min-h-[44px] md:min-h-0 md:h-[36px] px-4 rounded-[9px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 whitespace-nowrap shrink-0"
                   >
                     <Send size={13} />
                     <span>{submittingCorr ? 'กำลังส่งคำขอ...' : 'ส่งคำขอแก้ไขเวลา'}</span>
@@ -780,7 +851,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                           )}
                         </StandardTd>
                         <StandardTd align="right" nowrap>
-                          {req.status === 'pending' && effectiveCanApprove ? (
+                          {req.status === 'pending' && effectiveCanApproveCorrections ? (
                             <div className="inline-flex items-center justify-end gap-1.5">
                               <button
                                 type="button"
@@ -793,7 +864,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                                     title: `อนุมัติแก้เวลาของ ${req.userName} (${formatThaiNumericDate(req.targetDate)} → ${req.requestedTimeHHMM} น.)`,
                                   });
                                 }}
-                                className="h-[28px] px-2.5 rounded-[6px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                className="h-[34px] md:h-[28px] px-2.5 rounded-[6px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[11.5px] md:text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <CheckCircle2 size={11} />
                                 <span>อนุมัติ</span>
@@ -809,7 +880,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                                     title: `ปฏิเสธคำขอแก้เวลาของ ${req.userName} (${formatThaiNumericDate(req.targetDate)})`,
                                   });
                                 }}
-                                className="h-[28px] px-2.5 rounded-[6px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                className="h-[34px] md:h-[28px] px-2.5 rounded-[6px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11.5px] md:text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <XCircle size={11} />
                                 <span>ปฏิเสธ</span>
@@ -834,7 +905,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* SUB-TAB 2: DEVICE BINDING & CHANGE REQUESTS */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      {subTab === 'devices' && (
+      {subTab === 'devices' && permDevices !== 'hidden' && (
         <div className="space-y-4">
           {/* Personal Device Status & Change Request Card */}
           <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
@@ -892,11 +963,11 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                       : 'ยังไม่มีข้อมูลการผูกเครื่อง'}
                   </p>
                 </div>
-                {!myActiveBinding && canApproveRequests && !isReadOnly && (
+                {!myActiveBinding && effectiveCanApproveDevices && (
                   <button
                     type="button"
                     onClick={handleBindCurrentDeviceAsSelf}
-                    className="h-[30px] px-3 rounded-[8px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                    className="h-[38px] md:h-[30px] px-3 rounded-[8px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[12px] md:text-[11px] font-semibold cursor-pointer whitespace-nowrap"
                   >
                     ผูกเครื่องนี้ทันที
                   </button>
@@ -904,7 +975,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
               </div>
             </div>
 
-            {!isReadOnly &&
+            {canEditDevices &&
               (!myActiveBinding || myActiveBinding.deviceId !== currentDevice.deviceId) && (
                 <form
                   onSubmit={handleSubmitDeviceChange}
@@ -920,13 +991,13 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                         value={deviceReason}
                         onChange={(e) => setDeviceReason(e.target.value)}
                         placeholder="เช่น เปลี่ยนโทรศัพท์เครื่องใหม่ / ล้างแคชเบราว์เซอร์..."
-                        className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-xs text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs text-[#2D4A49] outline-none focus:border-[#5A8A88]"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={submittingDevice || !deviceReason.trim()}
-                      className="h-[36px] px-4 rounded-[9px] bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 whitespace-nowrap"
+                      className="min-h-[44px] md:min-h-0 md:h-[36px] px-4 rounded-[9px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 whitespace-nowrap"
                     >
                       <Send size={13} />
                       <span>
@@ -1026,7 +1097,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                             )}
                           </StandardTd>
                           <StandardTd align="right" nowrap>
-                            {req.status === 'pending' && effectiveCanApprove ? (
+                            {req.status === 'pending' && effectiveCanApproveDevices ? (
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
@@ -1039,7 +1110,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                                       title: `อนุมัติเปลี่ยนอุปกรณ์ของ ${req.userName} เป็น ${req.newDeviceShortId}`,
                                     });
                                   }}
-                                  className="h-[28px] px-2.5 rounded-[6px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                  className="h-[34px] md:h-[28px] px-2.5 rounded-[6px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[11.5px] md:text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                                 >
                                   <CheckCircle2 size={11} />
                                   <span>อนุมัติ</span>
@@ -1055,7 +1126,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                                       title: `ปฏิเสธคำขอเปลี่ยนอุปกรณ์ของ ${req.userName}`,
                                     });
                                   }}
-                                  className="h-[28px] px-2.5 rounded-[6px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                  className="h-[34px] md:h-[28px] px-2.5 rounded-[6px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11.5px] md:text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                                 >
                                   <XCircle size={11} />
                                   <span>ปฏิเสธ</span>
@@ -1134,15 +1205,19 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                               {b.boundBy === 'self_first_scan' ? 'ผูกอัตโนมัติครั้งแรก' : b.boundBy}
                             </StandardTd>
                             <StandardTd align="right" nowrap>
-                              <button
-                                type="button"
-                                onClick={() => handleRevokeBinding(b)}
-                                className="h-[28px] px-2.5 rounded-[6px] border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
-                                title="ปลดเครื่องเดิมเพื่อให้พนักงานผูกเครื่องใหม่ในการสแกนถัดไป"
-                              >
-                                <RotateCcw size={11} />
-                                <span>ปลดเครื่อง (Reset)</span>
-                              </button>
+                              {effectiveCanApproveDevices ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRevokeBinding(b)}
+                                  className="h-[34px] md:h-[28px] px-2.5 rounded-[6px] border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11.5px] md:text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                  title="ปลดเครื่องเดิมเพื่อให้พนักงานผูกเครื่องใหม่ในการสแกนถัดไป"
+                                >
+                                  <RotateCcw size={11} />
+                                  <span>ปลดเครื่อง (Reset)</span>
+                                </button>
+                              ) : (
+                                <span className="text-[10.5px] text-[#6B8F8E]">ดูอย่างเดียว</span>
+                              )}
                             </StandardTd>
                           </StandardTr>
                         );
@@ -1159,7 +1234,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* SUB-TAB 3: IMMUTABLE AUDIT LOG */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      {subTab === 'audit' && (
+      {subTab === 'audit' && permAudit !== 'hidden' && (
         <div className="space-y-3">
           <div className="bg-white rounded-2xl border border-[#D4E4E3] p-4 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2 flex-1">
@@ -1173,13 +1248,13 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                   value={auditSearch}
                   onChange={(e) => setAuditSearch(e.target.value)}
                   placeholder="ค้นหาชื่อผู้ทำรายการ, พนักงาน, รายละเอียด..."
-                  className="w-full h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-xs text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs text-[#2D4A49] outline-none focus:border-[#5A8A88]"
                 />
               </div>
               <select
                 value={auditActionFilter}
                 onChange={(e) => setAuditActionFilter(e.target.value)}
-                className={`${STANDARD_NATIVE_SELECT_CLASS} h-[32px] text-[11px]`}
+                className={`${STANDARD_NATIVE_SELECT_CLASS} h-[38px] md:h-[32px] text-[13px] md:text-[11px]`}
               >
                 <option value="ALL">ทุกกิจกรรม ({auditLogs.length})</option>
                 <option value="correction_requested">ยื่นขอแก้เวลา</option>
@@ -1309,7 +1384,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                   value={reviewNote}
                   onChange={(e) => setReviewNote(e.target.value)}
                   placeholder="เช่น ตรวจสอบกล้องวงจรปิดหน้าร้านแล้วตรงเวลาจริง..."
-                  className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-xs text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs text-[#2D4A49] outline-none focus:border-[#5A8A88]"
                 />
               </div>
               <div className="flex items-center justify-end gap-2 pt-2">
@@ -1317,22 +1392,27 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                   type="button"
                   disabled={processingReview}
                   onClick={() => setReviewingTarget(null)}
-                  className="h-[34px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-xs font-semibold cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] font-semibold cursor-pointer"
                 >
                   ยกเลิก
                 </button>
-                <button
-                  type="button"
-                  disabled={processingReview}
-                  onClick={handleConfirmReview}
-                  className={`h-[34px] px-4 rounded-[8px] text-white text-xs font-bold cursor-pointer disabled:opacity-45 ${
-                    reviewingTarget.decision === 'approved'
-                      ? 'bg-[#5A8A88] hover:bg-[#497573]'
-                      : 'bg-rose-600 hover:bg-rose-700'
-                  }`}
-                >
-                  {processingReview ? 'กำลังบันทึก...' : 'ยืนยัน'}
-                </button>
+                {reviewingTarget.decision === 'approved' ? (
+                  <SaveButton
+                    label="บันทึก"
+                    isSaving={processingReview}
+                    isDirty
+                    onClick={handleConfirmReview}
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    disabled={processingReview}
+                    onClick={handleConfirmReview}
+                    className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] bg-rose-600 hover:bg-rose-700 text-white text-[13px] md:text-[12px] font-[600] cursor-pointer disabled:opacity-45"
+                  >
+                    {processingReview ? 'กำลังบันทึก...' : 'ปฏิเสธคำขอ'}
+                  </button>
+                )}
               </div>
             </div>
           </div>
