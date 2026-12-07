@@ -154,14 +154,14 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
             <LayoutGrid size={18} />
           </div>
           <div>
-            <h1 className="text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+            <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
               ภาพรวมสต็อกสินค้า (Dashboard)
             </h1>
-            <p className="text-[11px] text-[#6B8F8E] mt-0.5">สรุปสถานะวัตถุดิบและรายการที่ต้องสั่งซื้อ</p>
+            <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">สรุปสถานะวัตถุดิบและรายการที่ต้องสั่งซื้อ</p>
           </div>
         </div>
         
-        <div className="inline-flex items-center gap-0.5 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3] self-start md:self-auto">
+        <div className="inline-flex items-center gap-0.5 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3] self-start md:self-auto flex-wrap max-w-full">
           {(['All', 'Bar', 'Bakery'] as DepartmentFilter[])
           .filter(dept => dept === 'All' ? allowedDepartments.length === 2 : allowedDepartments.includes(dept as any))
           .map((dept) => {
@@ -177,7 +177,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                   setActiveFilter('needsAttention');
                 }}
                 className={cn(
-                  "flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap",
+                  "flex items-center gap-1.5 px-2.5 min-h-[34px] md:min-h-0 md:py-1 rounded-[6px] text-[12px] md:text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap",
                   isActive 
                     ? "bg-[#5A8A88] text-white shadow-xs" 
                     : "text-[#2D4A49] hover:bg-white"
@@ -193,83 +193,83 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
         </div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Stats Grid (2x2 on Mobile, 4 cols on Tablet/Desktop per DESIGN_STANDARD v1.8) */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <div 
           onClick={() => setActiveFilter(activeFilter === 'all' ? 'needsAttention' : 'all')}
           className={cn(
-            "bg-white p-5 rounded-2xl border shadow-sm flex items-center gap-4 cursor-pointer transition-all hover:shadow-md",
+            "bg-white p-3.5 md:p-5 rounded-2xl border shadow-sm flex items-center gap-2.5 sm:gap-4 cursor-pointer transition-all hover:shadow-md min-w-0",
             activeFilter === 'all' ? "border-blue-500 ring-2 ring-blue-200" : "border-slate-200"
           )}
         >
-          <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
-            <Package className="text-blue-600" size={24} />
+          <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
+            <Package className="text-blue-600" size={20} />
           </div>
-          <div>
-            <p className="text-[13px] font-medium text-slate-500">รายการทั้งหมด</p>
-            <h3 className="text-2xl font-bold text-slate-800">{stats.total}</h3>
+          <div className="min-w-0">
+            <p className="text-[11.5px] sm:text-[13px] font-medium text-slate-500 leading-snug">รายการทั้งหมด</p>
+            <h3 className="text-xl md:text-2xl font-bold text-slate-800 tabular-nums">{stats.total}</h3>
           </div>
         </div>
 
         <div 
           onClick={() => setActiveFilter(activeFilter === 'outOfStock' ? 'needsAttention' : 'outOfStock')}
           className={cn(
-            "bg-white p-5 rounded-2xl border shadow-sm flex items-center gap-4 cursor-pointer transition-all hover:shadow-md",
+            "bg-white p-3.5 md:p-5 rounded-2xl border shadow-sm flex items-center gap-2.5 sm:gap-4 cursor-pointer transition-all hover:shadow-md min-w-0",
             activeFilter === 'outOfStock' ? "border-red-500 ring-2 ring-red-200" : "border-red-100"
           )}
         >
-          <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center shrink-0">
-            <AlertCircle className="text-red-600" size={24} />
+          <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-red-50 flex items-center justify-center shrink-0">
+            <AlertCircle className="text-red-600" size={20} />
           </div>
-          <div>
-            <p className="text-[13px] font-medium text-red-600">สินค้าหมด (Out of Stock)</p>
-            <h3 className="text-2xl font-bold text-red-700">{stats.outOfStock}</h3>
+          <div className="min-w-0">
+            <p className="text-[11.5px] sm:text-[13px] font-medium text-red-600 leading-snug">สินค้าหมด (Out of Stock)</p>
+            <h3 className="text-xl md:text-2xl font-bold text-red-700 tabular-nums">{stats.outOfStock}</h3>
           </div>
         </div>
 
         <div 
           onClick={() => setActiveFilter(activeFilter === 'lowStock' ? 'needsAttention' : 'lowStock')}
           className={cn(
-            "bg-white p-5 rounded-2xl border shadow-sm flex items-center gap-4 cursor-pointer transition-all hover:shadow-md",
+            "bg-white p-3.5 md:p-5 rounded-2xl border shadow-sm flex items-center gap-2.5 sm:gap-4 cursor-pointer transition-all hover:shadow-md min-w-0",
             activeFilter === 'lowStock' ? "border-orange-500 ring-2 ring-orange-200" : "border-orange-100"
           )}
         >
-          <div className="w-12 h-12 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
-            <TrendingDown className="text-orange-600" size={24} />
+          <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
+            <TrendingDown className="text-orange-600" size={20} />
           </div>
-          <div>
-            <p className="text-[13px] font-medium text-orange-600">ใกล้หมด (Low Stock)</p>
-            <h3 className="text-2xl font-bold text-orange-700">{stats.lowStock}</h3>
+          <div className="min-w-0">
+            <p className="text-[11.5px] sm:text-[13px] font-medium text-orange-600 leading-snug">ใกล้หมด (Low Stock)</p>
+            <h3 className="text-xl md:text-2xl font-bold text-orange-700 tabular-nums">{stats.lowStock}</h3>
           </div>
         </div>
 
         <div 
           onClick={() => setActiveFilter(activeFilter === 'goodStock' ? 'needsAttention' : 'goodStock')}
           className={cn(
-            "bg-white p-5 rounded-2xl border shadow-sm flex items-center gap-4 cursor-pointer transition-all hover:shadow-md",
+            "bg-white p-3.5 md:p-5 rounded-2xl border shadow-sm flex items-center gap-2.5 sm:gap-4 cursor-pointer transition-all hover:shadow-md min-w-0",
             activeFilter === 'goodStock' ? "border-green-500 ring-2 ring-green-200" : "border-green-100"
           )}
         >
-          <div className="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="text-green-600" size={24} />
+          <div className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-green-50 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="text-green-600" size={20} />
           </div>
-          <div>
-            <p className="text-[13px] font-medium text-green-600">สถานะปกติ</p>
-            <h3 className="text-2xl font-bold text-green-700">{stats.goodStock}</h3>
+          <div className="min-w-0">
+            <p className="text-[11.5px] sm:text-[13px] font-medium text-green-600 leading-snug">สถานะปกติ</p>
+            <h3 className="text-xl md:text-2xl font-bold text-green-700 tabular-nums">{stats.goodStock}</h3>
           </div>
         </div>
       </div>
 
       {/* Alerts Section */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {tableHeaderInfo.icon}
-            <h3 className="font-bold text-slate-800 text-[15px]">
-              {tableHeaderInfo.title} 
-              <span className="text-slate-400 font-normal mx-2">|</span>
+            <h3 className="font-bold text-slate-800 text-[15px] flex items-center flex-wrap gap-1.5">
+              <span>{tableHeaderInfo.title}</span>
+              <span className="text-slate-400 font-normal">|</span>
               <span className={cn(
-                "px-2 py-0.5 rounded-md text-[12px] font-bold uppercase",
+                "px-2 py-0.5 rounded-md text-[11px] sm:text-[12px] font-bold uppercase whitespace-nowrap",
                 activeDepartment === 'All' ? "bg-blue-100 text-blue-700" :
                 activeDepartment === 'Bar' ? "bg-orange-100 text-orange-700" :
                 "bg-pink-100 text-pink-700"
@@ -277,14 +277,15 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                 {activeDepartment === 'All' ? 'ทุกแผนก' : activeDepartment === 'Bar' ? 'แผนกบาร์' : 'แผนกครัว'}
               </span>
             </h3>
-            <span className={cn("ml-2 py-0.5 px-2 rounded-full text-[11px] font-bold", tableHeaderInfo.bg, tableHeaderInfo.color)}>
+            <span className={cn("py-0.5 px-2 rounded-full text-[11px] font-bold whitespace-nowrap tabular-nums", tableHeaderInfo.bg, tableHeaderInfo.color)}>
               {filteredIngredients.length} รายการ
             </span>
           </div>
           {activeFilter !== 'needsAttention' && (
             <button 
+              type="button"
               onClick={() => setActiveFilter('needsAttention')}
-              className="text-[13px] text-slate-500 hover:text-slate-800 flex items-center gap-1 bg-white border border-slate-200 px-2 py-1 rounded-md shadow-sm transition-colors hover:bg-slate-100"
+              className="text-[12px] text-slate-600 hover:text-slate-800 flex items-center gap-1 bg-white border border-slate-200 px-2.5 h-[36px] md:h-[30px] rounded-lg shadow-sm transition-colors hover:bg-slate-100 cursor-pointer whitespace-nowrap"
             >
               <Filter size={14} />
               ล้างตัวกรอง
@@ -370,7 +371,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                       {activeDepartment === 'All' && (
                         <td className="px-2 py-2 text-center">
                           <span className={cn(
-                            "px-1.5 py-0.5 rounded text-[9px] font-bold uppercase whitespace-nowrap",
+                            "px-1.5 py-0.5 rounded text-[10px] font-bold uppercase whitespace-nowrap",
                             item.department === 'Bar' ? "bg-orange-50 text-orange-600 border border-orange-100" : "bg-pink-50 text-pink-600 border border-pink-100"
                           )}>
                             {item.department}
