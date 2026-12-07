@@ -86,7 +86,7 @@ export function RecipeList({ recipes, onNewRecipe, onEditRecipe, onDeleteRecipe,
             <button
               type="button"
               onClick={onNewRecipe}
-              className="flex items-center gap-1.5 min-h-[44px] md:min-h-0 md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] shadow-xs active:scale-95 transition-all cursor-pointer shrink-0"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] font-[600] shadow-xs active:scale-95 transition-all cursor-pointer shrink-0"
             >
               <Plus size={14} />
               <span>สร้างสูตรใหม่</span>
@@ -102,7 +102,7 @@ export function RecipeList({ recipes, onNewRecipe, onEditRecipe, onDeleteRecipe,
                 placeholder="ค้นหาชื่อสูตร หรือรหัสสูตร..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[11px] outline-none focus:border-[#5A8A88] transition-colors"
+                className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] outline-none focus:border-[#5A8A88] transition-colors"
               />
             </div>
 
@@ -137,7 +137,7 @@ export function RecipeList({ recipes, onNewRecipe, onEditRecipe, onDeleteRecipe,
               <button
                 type="button"
                 onClick={onNewRecipe}
-                className="inline-flex items-center gap-1.5 h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] shadow-xs transition-all cursor-pointer mt-1"
+                className="inline-flex items-center gap-1.5 min-h-[44px] md:min-h-0 md:h-[32px] px-4 md:px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] font-[600] shadow-xs transition-all cursor-pointer mt-1"
               >
                 <Plus size={13} />
                 <span>สร้างสูตรแรกของคุณ</span>
@@ -179,15 +179,15 @@ export function RecipeList({ recipes, onNewRecipe, onEditRecipe, onDeleteRecipe,
                       </span>
                     </div>
 
-                    <h3 className="font-bold text-[#2D4A49] text-[12px] sm:text-[13px] truncate">
+                    <h3 className="font-bold text-[#2D4A49] text-[13px] truncate">
                       {recipe.name}
                     </h3>
 
                     <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                      <span className="text-[9.5px] text-[#6B8F8E] bg-[#F0F5F4] px-1.5 py-0.5 rounded border border-[#D4E4E3]/70">
+                      <span className="text-[10.5px] md:text-[10px] text-[#6B8F8E] bg-[#F0F5F4] px-1.5 py-0.5 rounded border border-[#D4E4E3]/70">
                         {recipe.category}
                       </span>
-                      <span className="text-[9.5px] text-[#6B8F8E] tabular-nums">
+                      <span className="text-[10.5px] md:text-[10px] text-[#6B8F8E] tabular-nums">
                         · ผลิต {recipe.yield_qty} ชิ้น/สูตร
                       </span>
                     </div>
@@ -197,19 +197,19 @@ export function RecipeList({ recipes, onNewRecipe, onEditRecipe, onDeleteRecipe,
                 {/* Middle section: Cost & Pricing Metrics */}
                 <div className="bg-[#F8FCFC] border border-[#D4E4E3]/80 grid grid-cols-3 gap-1.5 p-2 rounded-xl my-2.5 text-center">
                   <div>
-                    <span className="block text-[9.5px] text-[#6B8F8E]">ต้นทุน/ชิ้น</span>
+                    <span className="block text-[10.5px] md:text-[10px] text-[#6B8F8E]">ต้นทุน/ชิ้น</span>
                     <span className="font-bold text-[#2D4A49] text-[12px] tabular-nums">
                       ฿{recipe.cost_per_piece.toFixed(2)}
                     </span>
                   </div>
                   <div className="border-x border-[#D4E4E3]/80">
-                    <span className="block text-[9.5px] text-[#6B8F8E]">ราคาขาย</span>
+                    <span className="block text-[10.5px] md:text-[10px] text-[#6B8F8E]">ราคาขาย</span>
                     <span className="font-black text-[#2D4A49] text-[12px] tabular-nums">
                       ฿{recipe.selling_price.toFixed(2)}
                     </span>
                   </div>
                   <div>
-                    <span className="block text-[9.5px] text-[#6B8F8E]">กำไร/ชิ้น</span>
+                    <span className="block text-[10.5px] md:text-[10px] text-[#6B8F8E]">กำไร/ชิ้น</span>
                     <span className={`font-bold text-[12px] tabular-nums ${getProfitTextColor(recipe.profit_pct)}`}>
                       +฿{recipe.profit_per_piece.toFixed(2)}
                     </span>
@@ -226,9 +226,9 @@ export function RecipeList({ recipes, onNewRecipe, onEditRecipe, onDeleteRecipe,
                     <button
                       type="button"
                       onClick={() => setViewingRecipe(recipe)}
-                      className="h-[30px] px-2.5 rounded-[8px] border border-[#D4E4E3] bg-white text-[#2D4A49] text-[11px] font-medium hover:bg-[#E8F3F2] hover:border-[#5A8A88] transition-colors flex items-center gap-1 cursor-pointer"
+                      className="h-[36px] md:h-[30px] px-3 md:px-2.5 rounded-[8px] border border-[#D4E4E3] bg-white text-[#2D4A49] text-[12px] md:text-[11px] font-medium hover:bg-[#E8F3F2] hover:border-[#5A8A88] transition-colors flex items-center gap-1 cursor-pointer"
                     >
-                      <Eye size={12} className="text-[#5A8A88]" />
+                      <Eye size={13} className="text-[#5A8A88]" />
                       <span>ดูสรุป</span>
                     </button>
                     {!isReadOnly && (
@@ -236,18 +236,18 @@ export function RecipeList({ recipes, onNewRecipe, onEditRecipe, onDeleteRecipe,
                         <button
                           type="button"
                           onClick={() => onEditRecipe(recipe)}
-                          className="h-[30px] px-2.5 rounded-[8px] bg-[#E8F3F2] text-[#2D4A49] border border-[#5A8A88]/50 text-[11px] font-semibold hover:bg-[#5A8A88] hover:text-white transition-all flex items-center gap-1 cursor-pointer"
+                          className="h-[36px] md:h-[30px] px-3 md:px-2.5 rounded-[8px] bg-[#E8F3F2] text-[#2D4A49] border border-[#5A8A88]/50 text-[12px] md:text-[11px] font-semibold hover:bg-[#5A8A88] hover:text-white transition-all flex items-center gap-1 cursor-pointer"
                         >
-                          <Edit3 size={12} />
+                          <Edit3 size={13} />
                           <span>แก้ไข</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => onDeleteRecipe(recipe.id)}
-                          className="w-[30px] h-[30px] flex items-center justify-center rounded-[8px] text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
+                          className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] flex items-center justify-center rounded-[8px] text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
                           title="ลบสูตร"
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={14} />
                         </button>
                       </>
                     )}
@@ -277,7 +277,7 @@ export function RecipeList({ recipes, onNewRecipe, onEditRecipe, onDeleteRecipe,
               <button
                 type="button"
                 onClick={() => setViewingRecipe(null)}
-                className="w-[30px] h-[30px] flex items-center justify-center text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] flex items-center justify-center text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -363,7 +363,7 @@ export function RecipeList({ recipes, onNewRecipe, onEditRecipe, onDeleteRecipe,
               <button
                 type="button"
                 onClick={() => setViewingRecipe(null)}
-                className="h-[32px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-[600] cursor-pointer transition-colors"
+                className="h-[38px] md:h-[32px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-[600] cursor-pointer transition-colors"
               >
                 ปิดหน้าต่าง
               </button>
