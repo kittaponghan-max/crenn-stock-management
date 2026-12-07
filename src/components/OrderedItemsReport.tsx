@@ -734,12 +734,12 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
         <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 w-full">
           
           {/* LEFT: Back Button + Title + Subtitle */}
-          <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className="flex items-center gap-2.5 flex-1 min-w-0">
             <button 
               onClick={handleBackClick}
               data-export-ignore="true"
               title="ย้อนกลับ"
-              className="w-[32px] h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] flex items-center justify-center text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors cursor-pointer shrink-0 shadow-2xs"
+              className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] flex items-center justify-center text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors cursor-pointer shrink-0 shadow-2xs"
             >
               <ChevronLeft size={16} strokeWidth={2} />
             </button>
@@ -747,31 +747,31 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
               <PackageCheck size={18} />
             </div>
             <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                   รายการวัตถุดิบที่สั่งซื้อแล้ว
                 </h1>
                 {branch && (
-                  <span className="text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                  <span className="text-[11px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                     สาขา {branch}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[#6B8F8E] mt-0.5 truncate">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-snug">
                 รายการวัตถุดิบที่มีการบันทึกการสั่งซื้อแล้ว · {rangeDescription}
               </p>
             </div>
           </div>
 
           {/* RIGHT: Date Range Selector Group */}
-          <div className="flex flex-col items-start md:items-end gap-1 shrink-0">
+          <div className="flex flex-col items-start md:items-end gap-1.5 shrink-0">
             {/* Quick Select Buttons */}
             <div className="inline-flex items-center gap-0.5 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3]">
               <button
                 type="button"
                 onClick={() => setDateRangeMode('7days')}
                 className={cn(
-                  "text-[11px] font-[600] rounded-[6px] px-2.5 py-1 cursor-pointer transition-colors whitespace-nowrap",
+                  "min-h-[34px] md:min-h-0 text-[12px] md:text-[11px] font-[600] rounded-[6px] px-3 md:px-2.5 py-1 cursor-pointer transition-colors whitespace-nowrap",
                   dateRangeMode === '7days'
                     ? "bg-[#5A8A88] text-white shadow-xs"
                     : "text-[#2D4A49] hover:bg-white"
@@ -783,7 +783,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                 type="button"
                 onClick={() => setDateRangeMode('30days')}
                 className={cn(
-                  "text-[11px] font-[600] rounded-[6px] px-2.5 py-1 cursor-pointer transition-colors whitespace-nowrap",
+                  "min-h-[34px] md:min-h-0 text-[12px] md:text-[11px] font-[600] rounded-[6px] px-3 md:px-2.5 py-1 cursor-pointer transition-colors whitespace-nowrap",
                   dateRangeMode === '30days'
                     ? "bg-[#5A8A88] text-white shadow-xs"
                     : "text-[#2D4A49] hover:bg-white"
@@ -795,7 +795,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                 type="button"
                 onClick={() => setDateRangeMode('custom')}
                 className={cn(
-                  "text-[11px] font-[600] rounded-[6px] px-2.5 py-1 cursor-pointer transition-colors whitespace-nowrap",
+                  "min-h-[34px] md:min-h-0 text-[12px] md:text-[11px] font-[600] rounded-[6px] px-3 md:px-2.5 py-1 cursor-pointer transition-colors whitespace-nowrap",
                   dateRangeMode === 'custom'
                     ? "bg-[#5A8A88] text-white shadow-xs"
                     : "text-[#2D4A49] hover:bg-white"
@@ -806,7 +806,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
             </div>
 
             {/* Active Range Display */}
-            <div className="text-[11px] text-[#6B8F8E] mt-0.5 md:text-right tabular-nums">
+            <div className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 md:text-right tabular-nums">
               แสดงผล: {startDateTH} – {endDateTH} (พบ {filteredOrderedItems.length} รายการ)
             </div>
           </div>
@@ -815,8 +815,8 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
 
         {/* Custom Date Inputs (show only when dateRangeMode === 'custom') */}
         {dateRangeMode === 'custom' && (
-          <div className="flex items-center justify-end gap-2 flex-wrap pt-2.5 mt-2 border-t border-[#F0F5F4]">
-            <span className="text-[11px] font-medium text-[#6B8F8E]">ตั้งแต่:</span>
+          <div className="flex items-center justify-start md:justify-end gap-2 flex-wrap pt-2.5 mt-2 border-t border-[#F0F5F4]">
+            <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E]">ตั้งแต่:</span>
             <input
               type="date"
               value={customStartDate}
@@ -826,9 +826,9 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                 setCustomStartDate(next.startDate);
                 setCustomEndDate(next.endDate);
               }}
-              className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 h-[32px] text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
+              className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 h-[38px] md:h-[32px] text-[13px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
             />
-            <span className="text-[11px] font-medium text-[#6B8F8E]">ถึง:</span>
+            <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E]">ถึง:</span>
             <input
               type="date"
               value={customEndDate}
@@ -838,14 +838,14 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                 setCustomStartDate(next.startDate);
                 setCustomEndDate(next.endDate);
               }}
-              className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 h-[32px] text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
+              className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 h-[38px] md:h-[32px] text-[13px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
             />
             <button
               type="button"
               onClick={() => fetchOrderedItems()}
               disabled={!customStartDate || !customEndDate}
               className={cn(
-                "flex items-center gap-1.5 h-[32px] text-[11px] font-[600] rounded-[8px] px-3 transition-colors cursor-pointer",
+                "flex items-center gap-1.5 h-[38px] md:h-[32px] text-[12px] md:text-[11px] font-[600] rounded-[8px] px-3 transition-colors cursor-pointer",
                 customStartDate && customEndDate
                   ? "bg-[#5A8A88] text-white hover:bg-[#476E6C] shadow-xs"
                   : "bg-[#D4E4E3] text-slate-400 cursor-not-allowed"
@@ -861,14 +861,14 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
         <div className="h-[1px] bg-[#F0F5F4] my-3 w-full" />
 
         {/* ROW 2: Department Tabs + Supplier Filter + Export Dropdown */}
-        <div className="flex items-center justify-between gap-2 w-full pt-0.5 flex-wrap">
+        <div className="flex items-center justify-between gap-2.5 w-full pt-0.5 flex-wrap">
           
           {/* LEFT: Department Tabs + Supplier Selector */}
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             
             {/* Department tabs */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">แผนก:</span>
+              <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">แผนก:</span>
               <div className="flex items-center gap-0.5 sm:gap-1 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3]">
                 {(['All', 'Bar', 'Bakery'] as DepartmentFilter[])
                   .filter(dept => dept === 'All' ? allowedDepartments.length === 2 : allowedDepartments.includes(dept as any))
@@ -882,7 +882,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                         type="button"
                         onClick={() => setActiveDepartment(dept)}
                         className={cn(
-                          "flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[10px] sm:text-[11px] font-[600] transition-colors cursor-pointer",
+                          "min-h-[34px] md:min-h-0 flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[12px] md:text-[11px] font-[600] transition-colors cursor-pointer",
                           isActive 
                             ? "bg-[#5A8A88] text-white shadow-xs" 
                             : "text-[#2D4A49] hover:bg-white"
@@ -899,13 +899,13 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
             {/* Supplier dropdown */}
             {suppliers.length > 0 && (
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">ผู้จัดจำหน่าย:</span>
+                <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">ผู้จัดจำหน่าย:</span>
                 <div className="relative" ref={supplierDropdownRef}>
                   <button
                     type="button"
                     onClick={() => setIsSupplierDropdownOpen(prev => !prev)}
                     className={cn(
-                      "flex items-center justify-between gap-1.5 bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-[6px] h-[32px] text-[11px] text-[#2D4A49] min-w-[140px] max-w-[220px] cursor-pointer transition-colors shadow-2xs",
+                      "flex items-center justify-between gap-1.5 bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] text-[12px] md:text-[11px] text-[#2D4A49] min-w-[140px] max-w-[220px] cursor-pointer transition-colors shadow-2xs",
                       isSupplierDropdownOpen ? "border-[#5A8A88] bg-[#E8F3F2]" : "hover:bg-[#F0F5F4]"
                     )}
                     aria-haspopup="listbox"
@@ -931,7 +931,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                           setIsSupplierDropdownOpen(false);
                         }}
                         className={cn(
-                          "w-full flex items-center justify-between px-2.5 py-1.5 rounded-[6px] text-[11px] transition-colors cursor-pointer text-left",
+                          "w-full flex items-center justify-between px-2.5 py-2 md:py-1.5 rounded-[6px] text-[12px] md:text-[11px] transition-colors cursor-pointer text-left",
                           selectedSupplier === null
                             ? "bg-[#E8F3F2] text-[#5A8A88] font-semibold"
                             : "text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88]"
@@ -942,7 +942,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                           <span className="truncate">ทั้งหมด</span>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="bg-[#E8F3F2] text-[#5A8A88] text-[9px] font-semibold rounded px-1.5 py-0.5">
+                          <span className="bg-[#E8F3F2] text-[#5A8A88] text-[10px] md:text-[9px] font-semibold rounded px-1.5 py-0.5">
                             ({orderedItemList.length})
                           </span>
                           {selectedSupplier === null && (
@@ -967,7 +967,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                               setIsSupplierDropdownOpen(false);
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between px-2.5 py-1.5 rounded-[6px] text-[11px] transition-colors cursor-pointer text-left",
+                              "w-full flex items-center justify-between px-2.5 py-2 md:py-1.5 rounded-[6px] text-[12px] md:text-[11px] transition-colors cursor-pointer text-left",
                               isSelected
                                 ? "bg-[#E8F3F2] text-[#5A8A88] font-semibold"
                                 : "text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88]"
@@ -975,7 +975,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                           >
                             <span className="truncate pr-2">{sup}</span>
                             <div className="flex items-center gap-1 shrink-0">
-                              <span className="bg-[#F0F5F4] text-[#6B8F8E] text-[9px] rounded px-1.5 py-0.5">
+                              <span className="bg-[#F0F5F4] text-[#6B8F8E] text-[10px] md:text-[9px] rounded px-1.5 py-0.5">
                                 {count}
                               </span>
                               {isSelected && (
@@ -994,12 +994,12 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
           </div>
 
           {/* RIGHT: Export Dropdown */}
-          <div className="relative ml-auto shrink-0" ref={exportMenuRef} data-export-ignore="true">
+          <div className="relative ml-auto" ref={exportMenuRef} data-export-ignore="true">
             <button
               type="button"
               onClick={() => setIsExportOpen(!isExportOpen)}
               disabled={filteredOrderedItems.length === 0}
-              className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
               title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
             >
               <Download size={13} className="text-[#5A8A88]" />
@@ -1008,14 +1008,14 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
             </button>
 
             {isExportOpen && (
-              <div className="absolute right-0 mt-1.5 w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute right-0 mt-1.5 w-44 md:w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
                 <button
                   type="button"
                   onClick={() => {
                     setIsExportOpen(false);
                     exportExcel();
                   }}
-                  className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <Download size={13} className="text-[#5A8A88]" />
                   <span>Excel (.xlsx)</span>
@@ -1033,7 +1033,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                       backgroundColor: '#F0F5F4',
                     });
                   }}
-                  className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <ImageIcon size={13} className="text-[#5A8A88]" />
                   <span>รูปภาพ (.png)</span>
@@ -1044,7 +1044,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                     setIsExportOpen(false);
                     printReport();
                   }}
-                  className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <Printer size={13} className="text-[#5A8A88]" />
                   <span>PDF / พิมพ์</span>
@@ -1080,14 +1080,14 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                 <PackageCheck size={48} />
               </div>
               <p className="text-[14px] font-bold text-[#6B8F8E]">ยังไม่มีรายการที่สั่งซื้อ</p>
-              <p className="text-[11px] text-[#A8BCBB] mt-1 max-w-sm mx-auto">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-1 max-w-sm mx-auto">
                 รายการที่บันทึกการสั่งซื้อแล้วจะแสดงที่นี่
               </p>
               <div className="mt-4">
                 <button
                   type="button"
                   onClick={() => onNavigate ? onNavigate('barPurchasing') : onBack ? onBack() : undefined}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#E8F3F2] hover:bg-[#D8ECEB] text-[#5A8A88] text-[11px] font-semibold rounded-[8px] border border-[#D4E4E3] transition-colors cursor-pointer shadow-2xs"
+                  className="inline-flex items-center gap-1.5 h-[40px] md:h-[34px] px-4 bg-[#E8F3F2] hover:bg-[#D8ECEB] text-[#5A8A88] text-[12px] md:text-[11px] font-semibold rounded-[8px] border border-[#D4E4E3] transition-colors cursor-pointer shadow-2xs"
                 >
                   <ShoppingCart size={13} />
                   <span>ไปยังรายการที่ต้องสั่งซื้อ</span>
