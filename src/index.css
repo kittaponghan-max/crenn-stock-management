@@ -46,6 +46,14 @@ button, select, input, textarea {
   font-variant-numeric: tabular-nums;
 }
 
+@utility scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @media print {
   @page {
     size: landscape;
