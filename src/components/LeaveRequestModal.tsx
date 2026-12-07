@@ -524,7 +524,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('form')}
-            className={`px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[40px] md:min-h-0 px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'form'
                 ? 'bg-white text-[#2D4A49] border-t-2 border-[#5A8A88] shadow-xs'
                 : 'text-[#6B8F8E] hover:text-[#2D4A49]'
@@ -536,7 +536,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('history')}
-            className={`px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[40px] md:min-h-0 px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'history'
                 ? 'bg-white text-[#2D4A49] border-t-2 border-[#5A8A88] shadow-xs'
                 : 'text-[#6B8F8E] hover:text-[#2D4A49]'
@@ -601,7 +601,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                       setLeaveType(e.target.value);
                       markDirty();
                     }}
-                    className="w-full bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 appearance-none cursor-pointer pr-10"
+                    className="w-full h-[38px] md:h-auto bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3.5 md:py-2.5 text-[13px] md:text-xs text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 appearance-none cursor-pointer pr-10"
                   >
                     {Object.values(DEFAULT_QUOTAS).map((quota) => (
                       <option key={quota.id} value={quota.id}>
@@ -659,11 +659,11 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                   <label className="text-xs font-bold text-[#2D4A49]">
                     From - To <span className="text-slate-500 font-normal">(ช่วงวันที่ลา)</span> <span className="text-rose-500">*</span>
                   </label>
-                  <span className="text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2 py-0.5 rounded-md tabular-nums">
                     รวม {totalRequestedDays} วัน
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <p className="text-[10px] font-semibold text-slate-500 mb-1">ตั้งแต่วันที่ (From)</p>
                     <div className="relative">
@@ -676,7 +676,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                           if (toDate && nextFrom > toDate) setToDate(nextFrom);
                           markDirty();
                         }}
-                        className="w-full bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3 py-2 text-xs text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                        className="w-full h-[38px] md:h-auto bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3 md:py-2 text-[13px] md:text-xs tabular-nums text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
                         required
                       />
                     </div>
@@ -692,7 +692,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                           setToDate(e.target.value);
                           markDirty();
                         }}
-                        className="w-full bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3 py-2 text-xs text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                        className="w-full h-[38px] md:h-auto bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3 md:py-2 text-[13px] md:text-xs tabular-nums text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
                         required
                       />
                     </div>
@@ -712,7 +712,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                       setManager(e.target.value);
                       markDirty();
                     }}
-                    className="w-full bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3.5 py-2.5 text-xs text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] appearance-none cursor-pointer pr-10"
+                    className="w-full h-[38px] md:h-auto bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3.5 md:py-2.5 text-[13px] md:text-xs text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] appearance-none cursor-pointer pr-10"
                   >
                     {MANAGERS.map((m, idx) => (
                       <option key={idx} value={m}>{m}</option>
@@ -747,7 +747,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                     markDirty();
                   }}
                   placeholder="Enter description (ระบุเหตุผลการลา เช่น มีไข้สูงหมอนัดตรวจ, ติดภารกิจทางครอบครัว)..."
-                  className="w-full bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl p-3 text-xs text-slate-800 font-normal focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 placeholder:text-slate-400 resize-none"
+                  className="w-full bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl p-3 text-[13px] md:text-xs text-slate-800 font-normal focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 placeholder:text-slate-400 resize-none"
                   required
                 />
               </div>
@@ -760,7 +760,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                     setIsDirty(false);
                     onClose();
                   }}
-                  className="h-[32px] px-3.5 rounded-[8px] text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] transition-colors cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[12px] font-medium text-[#6B8F8E] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] transition-colors cursor-pointer"
                 >
                   ยกเลิก (Cancel)
                 </button>
