@@ -190,7 +190,7 @@ export const StandardTableEmpty: React.FC<StandardTableEmptyProps> = ({
         </div>
         <p className="text-[13px] font-bold text-[#2D4A49]">{title}</p>
         {description && (
-          <p className="text-[11px] text-[#6B8F8E] mt-1 max-w-md mx-auto">
+          <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-1 max-w-md mx-auto leading-relaxed">
             {description}
           </p>
         )}
