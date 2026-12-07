@@ -56,10 +56,12 @@ interface NavTabConfig {
 
 export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavProps) {
   const [openTab, setOpenTab] = useState<string | null>(null);
+  const [dropdownLeftPx, setDropdownLeftPx] = useState<number | null>(null);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showBranchModal, setShowBranchModal] = useState(false);
   const [showLeaveModal, setShowLeaveModal] = useState(false);
   const bottomNavRef = useRef<HTMLDivElement>(null);
+  const tabBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const closeTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const clearCloseTimer = () => {
@@ -312,9 +314,26 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
     };
   }).filter(Boolean) as NavTabConfig[];
 
+  const updateDropdownPosition = (tabId: string) => {
+    const cardEl = bottomNavRef.current;
+    const btnEl = tabBtnRefs.current[tabId];
+    if (!cardEl || !btnEl) {
+      setDropdownLeftPx(null);
+      return;
+    }
+    const cardRect = cardEl.getBoundingClientRect();
+    const btnRect = btnEl.getBoundingClientRect();
+    const centerRel = btnRect.left + btnRect.width / 2 - cardRect.left;
+    setDropdownLeftPx(centerRel);
+  };
+
   const handleTabClick = (tab: NavTabConfig) => {
     if (tab.hasDropdown) {
-      setOpenTab((prev) => (prev === tab.id ? null : tab.id));
+      setOpenTab((prev) => {
+        const next = prev === tab.id ? null : tab.id;
+        if (next) updateDropdownPosition(next);
+        return next;
+      });
     } else {
       setOpenTab(null);
       if (tab.id === 'home') onNavigate('home');
@@ -326,6 +345,7 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
   const handleTabMouseEnter = (tab: NavTabConfig) => {
     clearCloseTimer();
     if (tab.hasDropdown) {
+      updateDropdownPosition(tab.id);
       setOpenTab(tab.id);
     } else {
       setOpenTab(null);
@@ -352,6 +372,10 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
     onNavigate(tab);
   };
 
+  const activeDropdownTab = openTab
+    ? visibleNavTabs.find((t) => t.id === openTab && t.groups)
+    : undefined;
+
   return (
     <>
       {/* Floating Bottom Navigation Bar (Desktop, Tablet & Mobile) */}
@@ -361,24 +385,26 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
       >
         <div
           ref={bottomNavRef}
-          className="pointer-events-auto w-full max-w-md md:max-w-2xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-0.5 md:gap-1 relative overflow-visible"
+          className="pointer-events-auto relative w-full max-w-md md:max-w-2xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1"
         >
-          {visibleNavTabs.map(tab => {
-            const Icon = tab.icon;
-            const active = isTabActive(tab.id);
-            const isOpen = openTab === tab.id;
+          {/* Scrollable tab strip on mobile (< md) so 9 items stay text-[10px] without crowding */}
+          <div className="flex items-center gap-0.5 md:gap-1 max-md:overflow-x-auto max-md:justify-start md:justify-around scrollbar-none">
+            {visibleNavTabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = isTabActive(tab.id);
+              const isOpen = openTab === tab.id;
 
-            return (
-              <div 
-                key={tab.id}
-                className="flex-1 min-w-0 flex justify-center relative shrink-0"
-              >
+              return (
                 <button
+                  key={tab.id}
+                  ref={(el) => {
+                    tabBtnRefs.current[tab.id] = el;
+                  }}
                   type="button"
                   onClick={() => handleTabClick(tab)}
                   onMouseEnter={() => handleTabMouseEnter(tab)}
                   onMouseLeave={() => handleTabMouseLeave(tab)}
-                  className={`flex flex-col items-center justify-center w-full min-w-0 py-1.5 px-1 md:px-1.5 rounded-xl transition-all select-none cursor-pointer relative ${
+                  className={`shrink-0 min-w-[60px] md:min-w-0 md:flex-1 flex flex-col items-center justify-center py-1.5 px-1.5 md:px-1 rounded-xl transition-all select-none cursor-pointer relative ${
                     active || isOpen
                       ? 'bg-[#E8F3F2] shadow-xs text-[#5A8A88]'
                       : 'hover:bg-[#F0F5F4] text-[#A8BCBB]'
@@ -388,22 +414,22 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
                 >
                   <div className="relative flex items-center justify-center">
                     <span className="md:hidden flex items-center justify-center">
-                      <Icon 
-                        size={16} 
-                        strokeWidth={active || isOpen ? 2.5 : 2} 
+                      <Icon
+                        size={16}
+                        strokeWidth={active || isOpen ? 2.5 : 2}
                         style={{ color: active || isOpen ? '#5A8A88' : '#A8BCBB' }}
                       />
                     </span>
                     <span className="hidden md:flex items-center justify-center">
-                      <Icon 
-                        size={18} 
-                        strokeWidth={active || isOpen ? 2.5 : 2} 
+                      <Icon
+                        size={18}
+                        strokeWidth={active || isOpen ? 2.5 : 2}
                         style={{ color: active || isOpen ? '#5A8A88' : '#A8BCBB' }}
                       />
                     </span>
                     {tab.hasDropdown && (
-                      <ChevronUp 
-                        size={7} 
+                      <ChevronUp
+                        size={7}
                         style={{
                           position: 'absolute',
                           top: '-3px',
@@ -415,8 +441,8 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
                       />
                     )}
                   </div>
-                  <span 
-                    className={`text-[8px] md:text-[9px] mt-0.5 leading-tight tracking-tight whitespace-nowrap truncate max-w-full text-center ${
+                  <span
+                    className={`text-[10px] mt-0.5 leading-tight tracking-tight whitespace-nowrap text-center ${
                       active || isOpen ? 'text-[#5A8A88] font-bold' : 'text-[#A8BCBB] font-normal'
                     }`}
                   >
@@ -430,122 +456,84 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
                     )}
                   </span>
                 </button>
+              );
+            })}
+          </div>
 
-                {/* Dropdown menu opening UPWARD */}
-                {isOpen && tab.groups && (
-                  <div
-                    onMouseEnter={handleDropdownMouseEnter}
-                    onMouseLeave={handleDropdownMouseLeave}
-                    style={{
-                      position: 'absolute',
-                      bottom: 'calc(100% + 10px)',
-                      maxHeight: 'min(65vh, calc(100vh - 140px))',
-                      overflowY: 'auto',
-                      background: '#FFFFFF',
-                      border: '1px solid #D4E4E3',
-                      borderRadius: '14px',
-                      padding: '6px',
-                      boxShadow: '0 -8px 24px rgba(45,74,73,0.14)',
-                      zIndex: 200,
-                    }}
-                    className={`absolute bottom-[calc(100%+10px)] ${tab.alignmentClass || 'left-1/2 -translate-x-1/2'} ${tab.dropdownWidth || 'w-[220px]'} bg-white border border-[#D4E4E3] rounded-[14px] p-1.5 shadow-[0_-8px_24px_rgba(45,74,73,0.14)] z-[200] overflow-y-auto animate-in fade-in slide-in-from-bottom-2 duration-150`}
-                  >
-                    {/* Invisible hover bridge to prevent mouseleave between button and upward menu */}
-                    <div 
-                      className="absolute -bottom-3.5 left-0 right-0 h-3.5 bg-transparent" 
-                      aria-hidden="true" 
-                    />
+          {/* Upward Dropdown menu rendered OUTSIDE the overflow-x-auto strip so it is never clipped */}
+          {activeDropdownTab && activeDropdownTab.groups && (
+            <div
+              onMouseEnter={handleDropdownMouseEnter}
+              onMouseLeave={handleDropdownMouseLeave}
+              style={{
+                left:
+                  dropdownLeftPx !== null
+                    ? `clamp(4px, calc(${dropdownLeftPx}px - 130px), calc(100% - 264px))`
+                    : '50%',
+                transform: dropdownLeftPx !== null ? undefined : 'translateX(-50%)',
+                maxHeight: 'min(65vh, calc(100vh - 140px))',
+              }}
+              className={`absolute bottom-[calc(100%+10px)] ${
+                activeDropdownTab.dropdownWidth || 'w-[260px]'
+              } max-w-[calc(100vw-2rem)] bg-white border border-[#D4E4E3] rounded-[14px] p-1.5 shadow-[0_-8px_24px_rgba(45,74,73,0.14)] z-[200] overflow-y-auto animate-in fade-in slide-in-from-bottom-2 duration-150`}
+            >
+              {/* Invisible hover bridge to prevent mouseleave between button and upward menu */}
+              <div
+                className="absolute -bottom-3.5 left-0 right-0 h-3.5 bg-transparent"
+                aria-hidden="true"
+              />
 
-                    {tab.groups.map((group, groupIdx) => (
-                      <React.Fragment key={groupIdx}>
-                        {groupIdx > 0 && (
-                          <div 
-                            style={{
-                              height: '1px',
-                              background: '#D4E4E3',
-                              margin: '4px 8px',
-                            }}
-                            className="h-[1px] bg-[#D4E4E3] mx-2 my-1" 
-                          />
-                        )}
-                        {group.title && (
-                          <div
-                            style={{
-                              fontSize: '10px',
-                              fontWeight: 600,
-                              color: '#A8BCBB',
-                              textTransform: 'uppercase',
-                              letterSpacing: '0.08em',
-                              padding: '6px 12px 2px',
-                            }}
-                            className="text-[10px] font-semibold text-[#A8BCBB] uppercase tracking-[0.08em] px-3 pt-1.5 pb-0.5 select-none"
-                          >
-                            {group.title}
+              {activeDropdownTab.groups.map((group, groupIdx) => (
+                <React.Fragment key={groupIdx}>
+                  {groupIdx > 0 && <div className="h-[1px] bg-[#D4E4E3] mx-2 my-1" />}
+                  {group.title && (
+                    <div className="text-[10.5px] font-semibold text-[#A8BCBB] uppercase tracking-[0.06em] px-3 pt-1.5 pb-0.5 select-none">
+                      {group.title}
+                    </div>
+                  )}
+                  <div className="space-y-0.5">
+                    {group.items.map((subItem) => {
+                      const isSubActive = subItem.route ? activeTab === subItem.route : false;
+                      return (
+                        <button
+                          key={subItem.route || subItem.label}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (subItem.action) {
+                              subItem.action();
+                            } else if (subItem.route) {
+                              handleNavigateSubItem(subItem.route);
+                            }
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-2.5 md:py-[9px] rounded-lg text-[12px] transition-all duration-100 cursor-pointer text-left group select-none ${
+                            isSubActive
+                              ? 'bg-[#E8F3F2] text-[#5A8A88] font-medium'
+                              : subItem.isDanger
+                                ? 'text-rose-600 hover:bg-rose-50 font-medium'
+                                : 'text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal'
+                          }`}
+                        >
+                          <div className="flex items-center gap-[10px] min-w-0">
+                            <span className="text-[14px] shrink-0 leading-none">{subItem.emoji}</span>
+                            <span className="truncate text-[12px]">{subItem.label}</span>
                           </div>
-                        )}
-                        <div className="space-y-0.5">
-                          {group.items.map((subItem) => {
-                            const isSubActive = subItem.route ? activeTab === subItem.route : false;
-                            return (
-                              <button
-                                key={subItem.route || subItem.label}
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  if (subItem.action) {
-                                    subItem.action();
-                                  } else if (subItem.route) {
-                                    handleNavigateSubItem(subItem.route);
-                                  }
-                                }}
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'space-between',
-                                  width: '100%',
-                                  padding: '9px 12px',
-                                  borderRadius: '8px',
-                                  cursor: 'pointer',
-                                  transition: 'all 100ms ease',
-                                  textAlign: 'left',
-                                  background: isSubActive ? '#E8F3F2' : 'transparent',
-                                  color: isSubActive ? '#5A8A88' : subItem.isDanger ? '#E11D48' : '#2D4A49',
-                                  fontSize: '12px',
-                                  fontWeight: isSubActive ? 500 : 400,
-                                  border: 'none',
-                                  outline: 'none',
-                                }}
-                                className={`w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs transition-all duration-100 cursor-pointer text-left group select-none ${
-                                  isSubActive
-                                    ? 'bg-[#E8F3F2] text-[#5A8A88] font-medium'
-                                    : subItem.isDanger
-                                    ? 'text-rose-600 hover:bg-rose-50 font-medium'
-                                    : 'text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal'
-                                }`}
-                              >
-                                <div className="flex items-center gap-[10px] min-w-0">
-                                  <span className="text-[14px] shrink-0 leading-none">{subItem.emoji}</span>
-                                  <span className="truncate text-[12px]">{subItem.label}</span>
-                                </div>
-                                {isSubActive ? (
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88] shrink-0 ml-2" />
-                                ) : (
-                                  <ChevronRight 
-                                    size={13} 
-                                    className="text-[#7A9E9C] group-hover:text-[#5A8A88] transition-colors shrink-0 ml-2 opacity-60 group-hover:opacity-100" 
-                                  />
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </React.Fragment>
-                    ))}
+                          {isSubActive ? (
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88] shrink-0 ml-2" />
+                          ) : (
+                            <ChevronRight
+                              size={13}
+                              className="text-[#7A9E9C] group-hover:text-[#5A8A88] transition-colors shrink-0 ml-2 opacity-60 group-hover:opacity-100"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </React.Fragment>
+              ))}
+            </div>
+          )}
         </div>
       </nav>
 
@@ -564,21 +552,24 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
             <div className="pt-2 space-y-2">
               {canSeeSettings(user) && (
                 <button
+                  type="button"
                   onClick={() => { setShowProfileModal(false); onNavigate('userSettings'); }}
-                  className="w-full py-2.5 rounded-full bg-[#E8F3F2] text-[#476E6C] font-semibold text-xs hover:bg-[#D8EAE8] transition-colors"
+                  className="w-full min-h-[42px] md:min-h-[38px] py-2 rounded-full bg-[#E8F3F2] text-[#476E6C] font-semibold text-[13px] md:text-xs hover:bg-[#D8EAE8] transition-colors cursor-pointer"
                 >
                   จัดการบัญชีและความปลอดภัย
                 </button>
               )}
               <button
+                type="button"
                 onClick={() => { setShowProfileModal(false); onLogout(); }}
-                className="w-full py-2.5 rounded-full bg-rose-50 text-rose-600 font-semibold text-xs hover:bg-rose-100 transition-colors"
+                className="w-full min-h-[42px] md:min-h-[38px] py-2 rounded-full bg-rose-50 text-rose-600 font-semibold text-[13px] md:text-xs hover:bg-rose-100 transition-colors cursor-pointer"
               >
                 ออกจากระบบ
               </button>
               <button
+                type="button"
                 onClick={() => setShowProfileModal(false)}
-                className="w-full py-2 rounded-full text-slate-400 font-medium text-xs hover:text-slate-600 transition-colors"
+                className="w-full min-h-[40px] md:min-h-[36px] py-2 rounded-full text-slate-500 font-medium text-[13px] md:text-xs hover:text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 ปิดหน้าต่าง
               </button>
@@ -599,13 +590,14 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
               <p className="text-xs text-slate-600 mt-2 font-medium">
                 📍 สาขาปัจจุบัน: <span className="font-bold text-[#5A8A88]">{user.branch === 'Rayong' ? 'สาขาระยอง (Rayong)' : 'สาขากรุงเทพฯ (Bangkok)'}</span>
               </p>
-              <p className="text-[11px] text-slate-400 mt-2 leading-relaxed">
+              <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
                 ระบบจัดเก็บข้อมูลและประวัติสต็อกแยกตามสาขาเพื่อความถูกต้องของการดำเนินงาน
               </p>
             </div>
             <button
+              type="button"
               onClick={() => setShowBranchModal(false)}
-              className="w-full py-2.5 rounded-full bg-[#5A8A88] text-white font-semibold text-xs hover:bg-[#476E6C] transition-colors"
+              className="w-full min-h-[44px] md:min-h-[38px] py-2 rounded-full bg-[#5A8A88] text-white font-semibold text-[13px] md:text-xs hover:bg-[#476E6C] transition-colors cursor-pointer"
             >
               ตกลง (OK)
             </button>
