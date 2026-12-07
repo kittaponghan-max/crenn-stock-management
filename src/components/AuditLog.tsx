@@ -438,13 +438,13 @@ export function AuditLog({
             <button 
               onClick={() => setSelectedRecord(null)}
               data-export-ignore="true"
-              className="p-1.5 hover:bg-[#E8F3F2] rounded-lg transition-colors text-[#5A8A88] border border-[#D4E4E3] bg-white cursor-pointer"
+              className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] flex items-center justify-center hover:bg-[#E8F3F2] rounded-[8px] transition-colors text-[#5A8A88] border border-[#D4E4E3] bg-white cursor-pointer shrink-0"
               title="ย้อนกลับ"
             >
               <ChevronLeft size={18} />
             </button>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${
                   selectedRecord.type === 'Check-in' 
                     ? 'bg-[#DCFCE7] text-[#16A34A] border-[#BBF7D0]' 
@@ -452,15 +452,15 @@ export function AuditLog({
                 }`}>
                   {selectedRecord.type}
                 </span>
-                <h2 className="text-[15px] font-bold text-[#2D4A49]">รายละเอียดรายงานตรวจสอบ</h2>
+                <h2 className="text-[16px] md:text-[15px] font-bold text-[#2D4A49]">รายละเอียดรายงานตรวจสอบ</h2>
               </div>
               <div className="flex items-center gap-3 mt-1 flex-wrap">
-                <p className="text-[#6B8F8E] text-[11px] flex items-center gap-1">
+                <p className="text-[#6B8F8E] text-[12px] md:text-[11px] flex items-center gap-1 tabular-nums">
                   <Clock size={12} className="text-[#5A8A88]" />
                   บันทึกเมื่อ {format(new Date(selectedRecord.timestamp), 'dd/MM/yyyy HH:mm:ss')}
                 </p>
                 {selectedRecord.reportDate && (
-                  <p className="text-[#5A8A88] text-[11px] font-semibold flex items-center gap-1">
+                  <p className="text-[#5A8A88] text-[12px] md:text-[11px] font-semibold flex items-center gap-1 tabular-nums">
                     <Calendar size={12} />
                     วันที่รายงาน: {format(new Date(selectedRecord.reportDate), 'dd/MM/yyyy')}
                   </p>
@@ -476,7 +476,7 @@ export function AuditLog({
                   e.stopPropagation();
                   setIsExportDropdownOpen(!isExportDropdownOpen);
                 }}
-                className="flex items-center gap-1.5 bg-[#5A8A88] hover:bg-[#4A7A78] text-white px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all shadow-xs cursor-pointer"
+                className="flex items-center gap-1.5 bg-[#5A8A88] hover:bg-[#4A7A78] text-white h-[38px] md:h-[32px] px-3 rounded-[8px] text-[12px] md:text-[11px] font-medium transition-all shadow-xs cursor-pointer"
               >
                 <Printer size={13} />
                 <span>Export / Print</span>
@@ -578,16 +578,16 @@ export function AuditLog({
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         <div className="text-center">
-                          <div className="text-[9px] font-semibold text-[#6B8F8E] uppercase">Dose</div>
-                          <div className="text-[13px] font-bold text-[#2D4A49]">{dial.dose || '-'} <span className="text-[9px] font-normal">g</span></div>
+                          <div className="text-[10.5px] md:text-[9.5px] font-semibold text-[#6B8F8E] uppercase">Dose</div>
+                          <div className="text-[13px] font-bold text-[#2D4A49] tabular-nums">{dial.dose || '-'} <span className="text-[10px] font-normal">g</span></div>
                         </div>
                         <div className="text-center border-x border-[#D4E4E3]">
-                          <div className="text-[9px] font-semibold text-[#6B8F8E] uppercase">Yield</div>
-                          <div className="text-[13px] font-bold text-[#2D4A49]">{dial.yield || '-'} <span className="text-[9px] font-normal">g</span></div>
+                          <div className="text-[10.5px] md:text-[9.5px] font-semibold text-[#6B8F8E] uppercase">Yield</div>
+                          <div className="text-[13px] font-bold text-[#2D4A49] tabular-nums">{dial.yield || '-'} <span className="text-[10px] font-normal">g</span></div>
                         </div>
                         <div className="text-center">
-                          <div className="text-[9px] font-semibold text-[#6B8F8E] uppercase">Time</div>
-                          <div className="text-[13px] font-bold text-[#2D4A49]">{dial.time || '-'} <span className="text-[9px] font-normal">s</span></div>
+                          <div className="text-[10.5px] md:text-[9.5px] font-semibold text-[#6B8F8E] uppercase">Time</div>
+                          <div className="text-[13px] font-bold text-[#2D4A49] tabular-nums">{dial.time || '-'} <span className="text-[10px] font-normal">s</span></div>
                         </div>
                       </div>
                     </div>
@@ -637,10 +637,10 @@ export function AuditLog({
             <Clock size={18} className="text-[#5A8A88]" />
           </div>
           <div className="flex flex-col">
-            <h1 className="text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+            <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
               ประวัติย้อนหลัง
             </h1>
-            <span className="text-[11px] text-[#6B8F8E] mt-0.5">
+            <span className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
               แสดงรายการล่าสุด 120 รายการ
             </span>
           </div>
@@ -663,7 +663,7 @@ export function AuditLog({
               }
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] pl-9 pr-3 py-1 text-[11px] text-[#2D4A49] placeholder:text-[#6B8F8E] focus:outline-none focus:border-[#5A8A88] transition-colors"
+              className="w-full h-[38px] md:h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] pl-9 pr-3 py-1 text-[13px] md:text-[11px] text-[#2D4A49] placeholder:text-[#6B8F8E] focus:outline-none focus:border-[#5A8A88] transition-colors"
             />
           </div>
           <button
@@ -671,7 +671,7 @@ export function AuditLog({
             onClick={() => fetchData()}
             disabled={loading}
             title="รีเฟรชข้อมูลล่าสุด (Sync with Supabase)"
-            className="w-[32px] h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#5A8A88] hover:bg-[#E8F3F2] flex items-center justify-center transition-colors disabled:opacity-50 cursor-pointer shadow-2xs shrink-0"
+            className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#5A8A88] hover:bg-[#E8F3F2] flex items-center justify-center transition-colors disabled:opacity-50 cursor-pointer shadow-2xs shrink-0"
           >
             <RefreshCw size={14} className={cn(loading && "animate-spin")} />
           </button>
@@ -681,13 +681,13 @@ export function AuditLog({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           TAB FILTERS (Teal-themed)
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <div className="flex gap-2 my-4 flex-wrap border-b border-[#D4E4E3] pb-0">
+      <div className="flex gap-2 my-4 overflow-x-auto scrollbar-none flex-nowrap sm:flex-wrap border-b border-[#D4E4E3] pb-0">
         {visibleTabs.includes('logs') && (
           <button
             type="button"
             onClick={() => setActiveTab('logs')}
             className={cn(
-              "text-[11px] px-3.5 py-2 transition-all cursor-pointer",
+              "text-[12px] md:text-[11px] px-3.5 py-2 min-h-[40px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
               activeTab === 'logs'
                 ? "bg-transparent border-b-2 border-[#5A8A88] text-[#5A8A88] font-semibold -mb-[1px]"
                 : "bg-transparent border-b-2 border-transparent text-[#6B8F8E] font-normal hover:text-[#2D4A49] hover:border-[#D4E4E3]"
@@ -702,7 +702,7 @@ export function AuditLog({
             type="button"
             onClick={() => setActiveTab('stockSubmit')}
             className={cn(
-              "text-[11px] px-3.5 py-2 transition-all cursor-pointer",
+              "text-[12px] md:text-[11px] px-3.5 py-2 min-h-[40px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
               activeTab === 'stockSubmit'
                 ? "bg-transparent border-b-2 border-[#5A8A88] text-[#5A8A88] font-semibold -mb-[1px]"
                 : "bg-transparent border-b-2 border-transparent text-[#6B8F8E] font-normal hover:text-[#2D4A49] hover:border-[#D4E4E3]"
@@ -717,7 +717,7 @@ export function AuditLog({
             type="button"
             onClick={() => setActiveTab('checklist')}
             className={cn(
-              "text-[11px] px-3.5 py-2 transition-all cursor-pointer",
+              "text-[12px] md:text-[11px] px-3.5 py-2 min-h-[40px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
               activeTab === 'checklist'
                 ? "bg-transparent border-b-2 border-[#5A8A88] text-[#5A8A88] font-semibold -mb-[1px]"
                 : "bg-transparent border-b-2 border-transparent text-[#6B8F8E] font-normal hover:text-[#2D4A49] hover:border-[#D4E4E3]"
@@ -732,7 +732,7 @@ export function AuditLog({
             type="button"
             onClick={() => setActiveTab('receiving')}
             className={cn(
-              "text-[11px] px-3.5 py-2 transition-all cursor-pointer",
+              "text-[12px] md:text-[11px] px-3.5 py-2 min-h-[40px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
               activeTab === 'receiving'
                 ? "bg-transparent border-b-2 border-[#5A8A88] text-[#5A8A88] font-semibold -mb-[1px]"
                 : "bg-transparent border-b-2 border-transparent text-[#6B8F8E] font-normal hover:text-[#2D4A49] hover:border-[#D4E4E3]"
@@ -802,7 +802,7 @@ export function AuditLog({
                         {log.action}
                       </span>
                       {hasChanges && (
-                        <span className="text-[9px] font-medium text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded-full px-2 py-0.2">
+                        <span className="text-[10px] font-medium text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded-full px-2 py-0.2 tabular-nums">
                           มีการแก้ไข ({changesList.length} รายการ)
                         </span>
                       )}
@@ -857,7 +857,7 @@ export function AuditLog({
                         <span className="text-[11px] font-medium text-[#5A8A88]">
                           {log.userEmail}
                         </span>
-                        <span className="text-[9px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
+                        <span className="text-[10px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
                           {log.userRole || 'USER'}
                         </span>
                       </div>
@@ -872,7 +872,7 @@ export function AuditLog({
                   </div>
 
                   {/* RIGHT — Timestamp */}
-                  <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5">
+                  <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5 tabular-nums">
                     {format(new Date(log.timestamp), 'dd/MM/yyyy HH:mm:ss')}
                   </span>
                 </div>
@@ -933,7 +933,7 @@ export function AuditLog({
                         {log.action}
                       </span>
                       {hasChanges && (
-                        <span className="text-[9px] font-medium text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded-full px-2 py-0.2">
+                        <span className="text-[10px] font-medium text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded-full px-2 py-0.2 tabular-nums">
                           มีการเปลี่ยนแปลง ({changesList.length})
                         </span>
                       )}
@@ -980,7 +980,7 @@ export function AuditLog({
                         <span className="text-[11px] font-medium text-[#5A8A88]">
                           {log.userEmail}
                         </span>
-                        <span className="text-[9px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
+                        <span className="text-[10px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
                           {log.userRole || 'USER'}
                         </span>
                       </div>
@@ -993,7 +993,7 @@ export function AuditLog({
                   </div>
 
                   {/* RIGHT — Timestamp */}
-                  <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5">
+                  <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5 tabular-nums">
                     {format(new Date(log.timestamp), 'dd/MM/yyyy HH:mm:ss')}
                   </span>
                 </div>
@@ -1029,7 +1029,7 @@ export function AuditLog({
                       รายการตรวจสอบบาร์ ({record.type})
                     </span>
                     <span className={cn(
-                      "text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase",
+                      "text-[10px] font-bold px-1.5 py-0.5 rounded border uppercase",
                       record.type === 'Check-in'
                         ? "bg-[#DCFCE7] text-[#16A34A] border-[#BBF7D0]"
                         : "bg-[#FEF3C7] text-[#D97706] border-[#FDE68A]"
@@ -1049,7 +1049,7 @@ export function AuditLog({
                       <span className="text-[11px] font-medium text-[#5A8A88]">
                         {record.reporterName || record.userEmail || 'Staff'}
                       </span>
-                      <span className="text-[9px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
+                      <span className="text-[10px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
                         BAR
                       </span>
                     </div>
@@ -1062,7 +1062,7 @@ export function AuditLog({
                 </div>
 
                 {/* RIGHT — Timestamp */}
-                <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5">
+                <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5 tabular-nums">
                   {format(new Date(record.timestamp), 'dd/MM/yyyy HH:mm:ss')}
                 </span>
               </button>
@@ -1111,7 +1111,7 @@ export function AuditLog({
                     <span className="text-[11px] font-medium text-[#5A8A88]">
                       {record.userName || '-'}
                     </span>
-                    <span className="text-[9px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
+                    <span className="text-[10px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
                       RECEIVING
                     </span>
                   </div>
@@ -1119,7 +1119,7 @@ export function AuditLog({
 
                 {/* RIGHT — Timestamp & Delete Action */}
                 <div className="flex items-center gap-2 shrink-0 ml-3 self-start mt-0.5">
-                  <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap">
+                  <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap tabular-nums">
                     {format(new Date(record.date), 'dd/MM/yyyy')}
                   </span>
                   {!effectiveReadOnly && onDeleteReceivingRecord && (
@@ -1131,7 +1131,7 @@ export function AuditLog({
                           onDeleteReceivingRecord(record.id);
                         }
                       }}
-                      className="p-1 text-[#A8BCBB] hover:text-[#EF4444] hover:bg-[#FEE2E2] rounded transition-colors cursor-pointer"
+                      className="p-2 md:p-1 text-[#A8BCBB] hover:text-[#EF4444] hover:bg-[#FEE2E2] rounded transition-colors cursor-pointer"
                       title="ลบรายการ"
                     >
                       <Trash2 size={13} />
