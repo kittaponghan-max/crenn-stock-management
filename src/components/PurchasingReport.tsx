@@ -1420,30 +1420,30 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
           
           {/* LEFT: Back Button + Title + Subtitle */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button 
               onClick={handleBackClick}
               data-export-ignore="true"
               title="ย้อนกลับ"
-              className="w-[32px] h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] flex items-center justify-center text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors cursor-pointer shrink-0 shadow-2xs"
+              className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] flex items-center justify-center text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors cursor-pointer shrink-0 shadow-2xs"
             >
               <ChevronLeft size={16} strokeWidth={2} />
             </button>
             <div className="w-9 h-9 rounded-[10px] bg-[#E8F3F2] flex items-center justify-center text-[#5A8A88] border border-[#D4E4E3]/50 shadow-xs shrink-0">
               <ShoppingCart size={18} />
             </div>
-            <div className="flex flex-col">
-              <div className="flex items-center">
-                <h1 className="text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center flex-wrap gap-1.5">
+                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                   สรุปยอดสั่งซื้อวัตถุดิบ (Purchasing)
                 </h1>
                 {branch && (
-                  <span className="text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] ml-1.5 whitespace-nowrap">
+                  <span className="text-[11px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                     สาขา {branch}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                 อ้างอิงจากรายการตรวจนับสต็อกประจำวัน
               </p>
             </div>
@@ -1451,11 +1451,11 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
 
           {/* RIGHT: Date Selector */}
           <div className="flex items-center gap-1.5 self-start sm:self-auto shrink-0">
-            <div className="flex items-center gap-1.5 bg-white px-2.5 h-[32px] rounded-[8px] border border-[#D4E4E3] shadow-2xs hover:bg-[#F0F5F4] transition-colors">
+            <div className="flex items-center gap-1.5 bg-white px-2.5 h-[38px] md:h-[32px] rounded-[8px] border border-[#D4E4E3] shadow-2xs hover:bg-[#F0F5F4] transition-colors">
               <Calendar size={13} className="text-[#5A8A88] shrink-0" />
               <input 
                 type="date" 
-                className="bg-transparent border-none focus:outline-none text-[11px] font-medium text-[#2D4A49] cursor-pointer tabular-nums"
+                className="bg-transparent border-none focus:outline-none text-[13px] md:text-[11px] font-medium text-[#2D4A49] cursor-pointer tabular-nums"
                 value={selectedDate}
                 onChange={(e) => handleDateChange(e.target.value)}
               />
@@ -1467,15 +1467,15 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
         {/* DIVIDER BETWEEN ROW 1 AND ROW 2 */}
         <div className="h-[1px] bg-[#F0F5F4] my-3 w-full" />
 
-        {/* ROW 2: Department Tabs + Supplier Filter + Export Dropdown (ALL IN ONE ROW) */}
-        <div className="flex items-center justify-between gap-2 w-full pt-0.5 flex-wrap">
+        {/* ROW 2: Department Tabs + Supplier Filter + Export Dropdown */}
+        <div className="flex items-center justify-between gap-2.5 w-full pt-0.5 flex-wrap">
           
           {/* LEFT: Department Tabs + Supplier Selector */}
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             
             {/* Department tabs */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">แผนก:</span>
+              <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">แผนก:</span>
               <div className="flex items-center gap-0.5 sm:gap-1 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3]">
                 {(['All', 'Bar', 'Bakery'] as DepartmentFilter[])
                   .filter(dept => dept === 'All' ? allowedDepartments.length === 2 : allowedDepartments.includes(dept as any))
@@ -1489,7 +1489,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                         type="button"
                         onClick={() => setActiveDepartment(dept)}
                         className={cn(
-                          "flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[10px] sm:text-[11px] font-[600] transition-colors cursor-pointer",
+                          "min-h-[34px] md:min-h-0 flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[12px] md:text-[11px] font-[600] transition-colors cursor-pointer",
                           isActive 
                             ? "bg-[#5A8A88] text-white shadow-xs" 
                             : "text-[#2D4A49] hover:bg-white"
@@ -1506,13 +1506,13 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
             {/* Supplier dropdown */}
             {suppliers.length > 0 && (
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">ผู้จัดจำหน่าย:</span>
+                <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">ผู้จัดจำหน่าย:</span>
                 <div className="relative" ref={supplierDropdownRef}>
                   <button
                     type="button"
                     onClick={() => setIsSupplierDropdownOpen(prev => !prev)}
                     className={cn(
-                      "flex items-center justify-between gap-1.5 bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-[6px] h-[32px] text-[11px] text-[#2D4A49] min-w-[140px] max-w-[220px] cursor-pointer transition-colors shadow-2xs",
+                      "flex items-center justify-between gap-1.5 bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] text-[12px] md:text-[11px] text-[#2D4A49] min-w-[140px] max-w-[220px] cursor-pointer transition-colors shadow-2xs",
                       isSupplierDropdownOpen ? "border-[#5A8A88] bg-[#E8F3F2]" : "hover:bg-[#F0F5F4]"
                     )}
                     aria-haspopup="listbox"
@@ -1538,7 +1538,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                           setIsSupplierDropdownOpen(false);
                         }}
                         className={cn(
-                          "w-full flex items-center justify-between px-2.5 py-1.5 rounded-[6px] text-[11px] transition-colors cursor-pointer text-left",
+                          "w-full flex items-center justify-between px-2.5 py-2 md:py-1.5 rounded-[6px] text-[12px] md:text-[11px] transition-colors cursor-pointer text-left",
                           selectedSupplier === null
                             ? "bg-[#E8F3F2] text-[#5A8A88] font-semibold"
                             : "text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88]"
@@ -1549,7 +1549,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                           <span className="truncate">ทั้งหมด</span>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="bg-[#E8F3F2] text-[#5A8A88] text-[9px] font-semibold rounded px-1.5 py-0.5">
+                          <span className="bg-[#E8F3F2] text-[#5A8A88] text-[10px] md:text-[9px] font-semibold rounded px-1.5 py-0.5">
                             ({allPurchasesToMake.length})
                           </span>
                           {selectedSupplier === null && (
@@ -1574,7 +1574,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                               setIsSupplierDropdownOpen(false);
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between px-2.5 py-1.5 rounded-[6px] text-[11px] transition-colors cursor-pointer text-left",
+                              "w-full flex items-center justify-between px-2.5 py-2 md:py-1.5 rounded-[6px] text-[12px] md:text-[11px] transition-colors cursor-pointer text-left",
                               isSelected
                                 ? "bg-[#E8F3F2] text-[#5A8A88] font-semibold"
                                 : "text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88]"
@@ -1582,7 +1582,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                           >
                             <span className="truncate pr-2">{sup}</span>
                             <div className="flex items-center gap-1 shrink-0">
-                              <span className="bg-[#F0F5F4] text-[#6B8F8E] text-[9px] rounded px-1.5 py-0.5">
+                              <span className="bg-[#F0F5F4] text-[#6B8F8E] text-[10px] md:text-[9px] rounded px-1.5 py-0.5">
                                 {count}
                               </span>
                               {isSelected && (
@@ -1600,13 +1600,13 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
 
           </div>
 
-          {/* RIGHT: Export Dropdown (Matches DailyBakeryRecord design and function) */}
-          <div className="relative ml-auto shrink-0" ref={exportMenuRef} data-export-ignore="true">
+          {/* RIGHT: Export Dropdown */}
+          <div className="relative ml-auto" ref={exportMenuRef} data-export-ignore="true">
             <button
               type="button"
               onClick={() => setIsExportOpen(!isExportOpen)}
               disabled={purchasesToMake.length === 0}
-              className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
               title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
             >
               <Download size={13} className="text-[#5A8A88]" />
@@ -1615,14 +1615,14 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
             </button>
 
             {isExportOpen && (
-              <div className="absolute right-0 mt-1.5 w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute right-0 mt-1.5 w-44 md:w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
                 <button
                   type="button"
                   onClick={() => {
                     setIsExportOpen(false);
                     exportExcel();
                   }}
-                  className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <Download size={13} className="text-[#5A8A88]" />
                   <span>Excel (.xlsx)</span>
@@ -1637,7 +1637,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                       backgroundColor: '#F0F5F4',
                     });
                   }}
-                  className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <ImageIcon size={13} className="text-[#5A8A88]" />
                   <span>รูปภาพ (.png)</span>
@@ -1648,7 +1648,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                     setIsExportOpen(false);
                     printReport();
                   }}
-                  className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <Printer size={13} className="text-[#5A8A88]" />
                   <span>PDF / พิมพ์</span>
