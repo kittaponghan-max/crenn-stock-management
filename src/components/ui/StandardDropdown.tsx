@@ -67,7 +67,7 @@ export function StandardDropdown<T extends string = string>({
   return (
     <div className="inline-flex items-center gap-1.5">
       {label && (
-        <span className="text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">
+        <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">
           {label}
         </span>
       )}
@@ -97,7 +97,7 @@ export function StandardDropdown<T extends string = string>({
               {selectedOption ? selectedOption.label : placeholder}
             </span>
             {typeof selectedOption?.count === 'number' && (
-              <span className="text-[10px] text-[#6B8F8E] tabular-nums shrink-0">
+              <span className="text-[10.5px] md:text-[10px] text-[#6B8F8E] tabular-nums shrink-0">
                 ({selectedOption.count})
               </span>
             )}
@@ -153,7 +153,7 @@ export function StandardDropdown<T extends string = string>({
                     {typeof opt.count === 'number' && (
                       <span
                         className={cn(
-                          'text-[9px] rounded px-1.5 py-0.5 tabular-nums',
+                          'text-[10px] md:text-[9px] rounded px-1.5 py-0.5 tabular-nums',
                           isSelected
                             ? 'bg-white text-[#5A8A88] font-semibold'
                             : 'bg-[#F0F5F4] text-[#6B8F8E]'
@@ -178,6 +178,6 @@ export function StandardDropdown<T extends string = string>({
  * Standard Tailwind class helper for native <select> elements when a native picker is preferred.
  */
 export const STANDARD_NATIVE_SELECT_CLASS =
-  'h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] font-medium text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] cursor-pointer';
+  'h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[13px] md:text-[11px] font-medium text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] cursor-pointer';
 
 export default StandardDropdown;
