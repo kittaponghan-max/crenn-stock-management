@@ -545,14 +545,14 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-[15px] font-[700] text-[#2D4A49] leading-tight">
+                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] leading-tight">
                   รายงานบันทึกของเสีย (Waste Report)
                 </h1>
-                <span className="text-[10px] font-[600] px-[7px] py-[2px] rounded-[5px] bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3]">
+                <span className="text-[10.5px] md:text-[10px] font-[600] px-[7px] py-[2px] rounded-[5px] bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] whitespace-nowrap">
                   {department === 'Bar' ? 'บาร์ (Bar)' : department === 'Bakery' ? 'เบเกอรี่ (Bakery)' : 'ครัว (Kitchen)'}
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 บันทึกและตรวจสอบประวัติวัตถุดิบ/สินค้าที่เสียหาย
               </p>
             </div>
@@ -563,7 +563,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
             <button
               type="button"
               onClick={handleOpenForm}
-              className="flex items-center gap-1.5 h-[32px] px-3.5 rounded-[8px] text-white text-[11px] sm:text-[12px] font-[600] bg-[#2D4A49] hover:bg-[#203635] shadow-xs transition-all cursor-pointer shrink-0"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 h-[40px] md:h-[32px] px-3.5 rounded-[8px] text-white text-[12px] font-[600] bg-[#2D4A49] hover:bg-[#203635] shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
             >
               <Plus size={14} className="text-white" />
               <span>เพิ่มรายการของเสีย</span>
@@ -580,10 +580,10 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
           <div className="bg-[#F0F5F4] px-5 py-3.5 border-b border-[#D4E4E3] flex justify-between items-center">
             <div className="flex items-center gap-2">
               <AlertTriangle className="text-[#EF4444]" size={16} />
-              <h3 className="font-bold text-[13px] sm:text-[14px] text-[#2D4A49]">
+              <h3 className="font-bold text-[14px] text-[#2D4A49]">
                 บันทึกของเสียใหม่ (New Waste Entry)
               </h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] ml-1">
+              <span className="text-[10.5px] md:text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] ml-1 whitespace-nowrap">
                 {wasteItems.length} รายการ
               </span>
             </div>
@@ -598,9 +598,9 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
           
           <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">
             {/* Common Date Header & Quick Add */}
-            <div className="bg-[#F8FAFA] p-3 rounded-xl border border-[#E2EAE9] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <label className="text-[11px] font-semibold text-[#6B8F8E] uppercase tracking-wider min-w-max">
+            <div className="bg-[#F8FAFA] p-3 rounded-xl border border-[#E2EAE9] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <label className="text-[12px] md:text-[11px] font-semibold text-[#6B8F8E] uppercase tracking-wider min-w-max">
                   📅 วันที่ (Date):
                 </label>
                 <input
@@ -608,14 +608,14 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                   required
                   value={entryDate}
                   onChange={e => setEntryDate(e.target.value)}
-                  className="h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] font-medium text-[#2D4A49] tabular-nums focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none transition-all shadow-xs"
+                  className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[13px] md:text-[11px] font-medium text-[#2D4A49] tabular-nums focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none transition-all shadow-xs"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={handleAddItem}
-                className="flex items-center gap-1.5 h-[32px] px-3 rounded-[8px] text-[11px] font-[600] text-white bg-[#5A8A88] hover:bg-[#4A7A78] shadow-xs transition-all cursor-pointer"
+                className="flex items-center justify-center gap-1.5 h-[38px] md:h-[32px] px-3 rounded-[8px] text-[12px] md:text-[11px] font-[600] text-white bg-[#5A8A88] hover:bg-[#4A7A78] shadow-xs transition-all cursor-pointer whitespace-nowrap"
               >
                 <Plus size={14} />
                 <span>เพิ่มรายการของเสีย</span>
@@ -661,14 +661,14 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                         <div>
                           {department === 'Bakery' ? (
                             <>
-                              <label className="block text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
+                              <label className="block text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
                                 รายการสัญจรจากแผนงานเบเกอรี่ (Bakery Product) <span className="text-[#EF4444]">*</span>
                               </label>
                               <select
                                 required
                                 value={item.ingredientId}
                                 onChange={e => handleItemChange(item.tempId, 'ingredientId', e.target.value)}
-                                className="w-full h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none text-[11px] font-medium text-[#2D4A49] transition-all cursor-pointer"
+                                className="w-full h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none text-[13px] md:text-[11px] font-medium text-[#2D4A49] transition-all cursor-pointer"
                               >
                                 <option value="" className="text-slate-500 font-bold">--เลือก ชนิดแป้ง, รายการ, หรือ เมนู--</option>
                                 
@@ -715,14 +715,14 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                             </>
                           ) : (
                             <>
-                              <label className="block text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
+                              <label className="block text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
                                 รายการ (Item) <span className="text-[#EF4444]">*</span>
                               </label>
                               <select
                                 required
                                 value={item.ingredientId}
                                 onChange={e => handleItemChange(item.tempId, 'ingredientId', e.target.value)}
-                                className="w-full h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none text-[11px] font-medium text-[#2D4A49] transition-all cursor-pointer"
+                                className="w-full h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none text-[13px] md:text-[11px] font-medium text-[#2D4A49] transition-all cursor-pointer"
                               >
                                 <option value="" className="text-slate-500">-- เลือกรายการ --</option>
                                 {deptIngredients.map(ing => (
@@ -735,7 +735,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
 
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
+                            <label className="block text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
                               จำนวนที่เสีย <span className="text-[#EF4444]">*</span>
                             </label>
                             <input
@@ -745,26 +745,26 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                               step="any"
                               value={item.quantity}
                               onChange={e => handleItemChange(item.tempId, 'quantity', e.target.value === '' ? '' : Number(e.target.value))}
-                              className="w-full px-2.5 py-1.5 bg-white border border-[#D4E4E3] rounded-lg text-[12px] focus:ring-2 focus:ring-[#5A8A88]/20 outline-none font-bold text-[#2D4A49] transition-all"
+                              className="w-full h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-lg text-[13px] md:text-[12px] focus:ring-2 focus:ring-[#5A8A88]/20 outline-none font-bold text-[#2D4A49] transition-all tabular-nums"
                             />
                           </div>
                           <div>
-                            <label className="block text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
+                            <label className="block text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
                               หน่วยนับ
                             </label>
                             <input
                               type="text"
                               readOnly
                               value={itemUnit}
-                              className="w-full px-2.5 py-1.5 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[12px] text-[#6B8F8E] font-semibold text-center cursor-not-allowed uppercase"
+                              className="w-full h-[38px] md:h-[32px] px-2.5 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[13px] md:text-[12px] text-[#6B8F8E] font-semibold text-center cursor-not-allowed uppercase"
                             />
                           </div>
                         </div>
 
                         {/* Photo attachment for this item */}
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
-                            📷 แนบรูปภาพของเสีย (ไม่บังคับ)
+                          <label className="block text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
+                            📷 แนบรูปภาพของเสีย <span className="text-[#A8BCBB] font-normal whitespace-nowrap">(ไม่บังคับ)</span>
                           </label>
                           
                           {item.imageUrl ? (
@@ -774,7 +774,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveItemImage(item.tempId)}
-                                  className="bg-white text-[#EF4444] rounded-md px-2 py-0.5 text-[10px] font-semibold transition-all flex items-center gap-1 cursor-pointer"
+                                  className="bg-white text-[#EF4444] rounded-md px-2 py-0.5 text-[11px] md:text-[10px] font-semibold transition-all flex items-center gap-1 cursor-pointer"
                                 >
                                   <X size={12} /> ลบรูป
                                 </button>
@@ -785,18 +785,18 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                               <button
                                 type="button"
                                 onClick={() => document.getElementById(`camera-input-${item.tempId}`)?.click()}
-                                className="flex-1 py-1.5 px-2 border border-dashed border-[#D4E4E3] rounded-lg bg-[#F8FAFA] hover:bg-[#E8F3F2] cursor-pointer transition-all text-[#5A8A88] flex items-center justify-center gap-1.5 text-[11px] font-medium"
+                                className="flex-1 h-[38px] md:h-[34px] px-2 border border-dashed border-[#D4E4E3] rounded-lg bg-[#F8FAFA] hover:bg-[#E8F3F2] cursor-pointer transition-all text-[#5A8A88] flex items-center justify-center gap-1.5 text-[12px] md:text-[11px] font-medium"
                               >
-                                <Camera size={13} className="text-[#5A8A88]" />
+                                <Camera size={14} className="text-[#5A8A88]" />
                                 <span>ถ่ายภาพ</span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => document.getElementById(`file-input-${item.tempId}`)?.click()}
-                                className="flex-1 py-1.5 px-2 border border-dashed border-[#D4E4E3] rounded-lg bg-[#F8FAFA] hover:bg-[#E8F3F2] cursor-pointer transition-all text-[#5A8A88] flex items-center justify-center gap-1.5 text-[11px] font-medium"
+                                className="flex-1 h-[38px] md:h-[34px] px-2 border border-dashed border-[#D4E4E3] rounded-lg bg-[#F8FAFA] hover:bg-[#E8F3F2] cursor-pointer transition-all text-[#5A8A88] flex items-center justify-center gap-1.5 text-[12px] md:text-[11px] font-medium"
                               >
-                                <Upload size={13} className="text-[#5A8A88]" />
+                                <Upload size={14} className="text-[#5A8A88]" />
                                 <span>อัปโหลดรูป</span>
                               </button>
                             </div>
@@ -823,7 +823,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                       {/* Right: Cause and Solution specific to this item */}
                       <div className="space-y-2.5">
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
+                          <label className="block text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
                             สาเหตุ (Cause)
                           </label>
                           <textarea
@@ -831,20 +831,20 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                             placeholder="ระบุสาเหตุ เช่น หมดอายุ, ตกหล่น, ชำรุด, อบไหม้ (หรือใส่ -)"
                             value={item.cause}
                             onChange={e => handleItemChange(item.tempId, 'cause', e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg text-[11px] text-[#2D4A49] focus:ring-2 focus:ring-[#5A8A88]/20 outline-none resize-none transition-all"
+                            className="w-full px-2.5 py-2 bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg text-[13px] md:text-[11px] text-[#2D4A49] focus:ring-2 focus:ring-[#5A8A88]/20 outline-none resize-none transition-all"
                           />
                         </div>
                         
                         <div>
-                          <label className="block text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
-                            วิธีแก้ไขปัญหา (Solution / Action Taken) <span className="text-[#A8BCBB] font-normal">(ไม่บังคับ)</span>
+                          <label className="block text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] tracking-wider uppercase mb-1">
+                            วิธีแก้ไขปัญหา (Solution / Action Taken) <span className="text-[#A8BCBB] font-normal whitespace-nowrap">(ไม่บังคับ)</span>
                           </label>
                           <textarea
                             rows={3}
                             placeholder="วิธีการที่ใช้แก้ไขปัญหาในครั้งนี้ (หากไม่มีสามารถเว้นว่างได้)"
                             value={item.solution}
                             onChange={e => handleItemChange(item.tempId, 'solution', e.target.value)}
-                            className="w-full px-2.5 py-1.5 bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg text-[11px] text-[#2D4A49] focus:ring-2 focus:ring-[#5A8A88]/20 outline-none resize-none transition-all"
+                            className="w-full px-2.5 py-2 bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg text-[13px] md:text-[11px] text-[#2D4A49] focus:ring-2 focus:ring-[#5A8A88]/20 outline-none resize-none transition-all"
                           />
                         </div>
                       </div>
@@ -858,14 +858,14 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
             <button
               type="button"
               onClick={handleAddItem}
-              className="w-full py-2.5 border border-dashed border-[#5A8A88] bg-[#E8F3F2]/50 text-[#5A8A88] hover:bg-[#E8F3F2] rounded-xl font-semibold text-[12px] transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[44px] md:min-h-[38px] py-2.5 px-3 border border-dashed border-[#5A8A88] bg-[#E8F3F2]/50 text-[#5A8A88] hover:bg-[#E8F3F2] rounded-xl font-semibold text-[12px] transition-all flex items-center justify-center gap-2 text-center cursor-pointer"
             >
-              <Plus size={16} />
+              <Plus size={16} className="shrink-0" />
               <span>เพิ่มรายการของเสียอีกรายการ (+ Add Another Item)</span>
             </button>
 
             {formError && (
-              <div className="p-2.5 bg-[#FEE2E2] border border-[#FECACA] rounded-xl flex items-center gap-2 text-[11px] text-[#EF4444] font-semibold">
+              <div className="p-2.5 bg-[#FEE2E2] border border-[#FECACA] rounded-xl flex items-center gap-2 text-[12px] md:text-[11px] text-[#EF4444] font-semibold">
                 <AlertCircle size={15} className="shrink-0" />
                 <span>{formError}</span>
               </div>
@@ -873,8 +873,8 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
 
             {/* Bottom Actions */}
             <div className="flex flex-col sm:flex-row justify-between items-center gap-3 border-t border-[#F0F5F4] pt-3">
-              <div className="text-[11px] font-medium text-[#6B8F8E]">
-                รวมทั้งหมด <span className="text-[#2D4A49] font-bold">{wasteItems.length}</span> รายการ
+              <div className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E]">
+                รวมทั้งหมด <span className="text-[#2D4A49] font-bold tabular-nums">{wasteItems.length}</span> รายการ
               </div>
 
               <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
@@ -882,14 +882,14 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                   type="button"
                   onClick={handleCloseForm}
                   disabled={isSaving}
-                  className="h-[32px] px-3.5 text-[#6B8F8E] font-medium hover:bg-[#F0F5F4] border border-[#D4E4E3] bg-white rounded-[8px] text-[11px] transition-colors cursor-pointer disabled:opacity-50"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[#6B8F8E] font-medium hover:bg-[#F0F5F4] border border-[#D4E4E3] bg-white rounded-[8px] text-[12px] md:text-[11px] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="h-[32px] px-3.5 text-white font-[600] rounded-[8px] text-[11px] sm:text-[12px] bg-[#2D4A49] hover:bg-[#203635] transition-all flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50"
+                  className="flex-1 sm:flex-none min-h-[44px] md:min-h-0 md:h-[32px] px-4 text-white font-[600] rounded-[8px] text-[13px] md:text-[12px] bg-[#2D4A49] hover:bg-[#203635] transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   {isSaving ? (
                     <>
@@ -925,14 +925,14 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           SECTION CARD: "ประวัติบันทึกของเสียล่าสุด"
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <div className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.08)]">
+      <div className="bg-white rounded-2xl border border-[#D4E4E3] p-4 sm:p-5 shadow-[0_2px_8px_rgba(90,138,136,0.08)]">
         {/* Card header row */}
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#F0F5F4]">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-full bg-[#FEE2E2] flex items-center justify-center shrink-0">
               <Trash2 size={16} className="text-[#EF4444]" />
             </div>
-            <h3 className="text-[13px] font-semibold text-[#2D4A49]">
+            <h3 className="text-[14px] md:text-[13px] font-semibold text-[#2D4A49]">
               ประวัติบันทึกของเสียล่าสุด
             </h3>
           </div>
@@ -942,7 +942,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
             onClick={() => fetchData()}
             disabled={loading}
             title="รีเฟรชข้อมูล (Sync with Supabase)"
-            className="w-[32px] h-[32px] flex items-center justify-center bg-white border border-[#D4E4E3] rounded-[8px] text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors disabled:opacity-50 cursor-pointer shadow-xs shrink-0"
+            className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] flex items-center justify-center bg-white border border-[#D4E4E3] rounded-[8px] text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors disabled:opacity-50 cursor-pointer shadow-xs shrink-0"
           >
             <RefreshCw size={14} className={cn("text-[#5A8A88]", loading && "animate-spin")} />
           </button>
@@ -1000,7 +1000,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                           {log.quantity} {log.unit}
                         </span>
                       </div>
-                      <span className="text-[10px] text-[#A8BCBB]">
+                      <span className="text-[11px] md:text-[10.5px] text-[#6B8F8E]">
                         ผู้บันทึก: {log.recorderName}
                       </span>
                     </div>
@@ -1008,18 +1008,18 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                     {/* Row 3 — Detail grid (2 columns) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
                       <div className="bg-[#F8FAFA] border border-[#E2EAE9] rounded-lg p-2.5">
-                        <span className="text-[10px] font-semibold text-[#6B8F8E] uppercase tracking-[0.05em] block mb-1">
+                        <span className="text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] uppercase tracking-[0.05em] block mb-1">
                           สาเหตุ
                         </span>
-                        <p className="text-[11px] text-[#2D4A49] leading-[1.4] line-clamp-2">
+                        <p className="text-[12px] md:text-[11px] text-[#2D4A49] leading-[1.4] line-clamp-2">
                           {log.cause || '-'}
                         </p>
                       </div>
                       <div className="bg-[#F8FAFA] border border-[#E2EAE9] rounded-lg p-2.5">
-                        <span className="text-[10px] font-semibold text-[#6B8F8E] uppercase tracking-[0.05em] block mb-1">
+                        <span className="text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] uppercase tracking-[0.05em] block mb-1">
                           วิธีการแก้ไขปัญหา
                         </span>
-                        <p className="text-[11px] text-[#2D4A49] leading-[1.4] line-clamp-2">
+                        <p className="text-[12px] md:text-[11px] text-[#2D4A49] leading-[1.4] line-clamp-2">
                           {log.solution || '-'}
                         </p>
                       </div>
@@ -1160,7 +1160,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                     type="button"
                     onClick={handleCancelEdit}
                     disabled={isEditSaving}
-                    className="h-[32px] px-3.5 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#6B8F8E] font-medium rounded-[8px] text-[11px] transition-colors cursor-pointer disabled:opacity-50"
+                    className="h-[38px] md:h-[32px] px-3.5 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#6B8F8E] font-medium rounded-[8px] text-[12px] md:text-[11px] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     ยกเลิก
                   </button>
@@ -1178,7 +1178,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                     <button 
                       type="button"
                       onClick={handleStartEdit}
-                      className="px-4 py-2 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] font-medium rounded-lg text-[11px] transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="h-[38px] md:h-[32px] px-4 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] font-medium rounded-[8px] text-[12px] md:text-[11px] transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <Edit2 size={13} />
                       <span>แก้ไข</span>
@@ -1187,7 +1187,7 @@ export function WasteReport({ department, ingredients, wasteLogs, currentUser, o
                   <button 
                     type="button"
                     onClick={handleCloseLogDetail}
-                    className="px-4 py-2 bg-[#D4E4E3] hover:bg-[#C2D8D6] text-[#2D4A49] font-medium rounded-lg text-[11px] transition-colors cursor-pointer"
+                    className="h-[38px] md:h-[32px] px-4 bg-[#D4E4E3] hover:bg-[#C2D8D6] text-[#2D4A49] font-medium rounded-[8px] text-[12px] md:text-[11px] transition-colors cursor-pointer"
                   >
                     ปิด
                   </button>
