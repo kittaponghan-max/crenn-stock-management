@@ -143,7 +143,7 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {/* Metric 1 */}
         <div className="bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-          <div className="flex items-center justify-between text-[10.5px] text-[#6B8F8E]">
+          <div className="flex items-center justify-between text-[11px] md:text-[10.5px] text-[#6B8F8E]">
             <span>จำนวนสูตรทั้งหมด</span>
             <span className="p-1.5 rounded-lg bg-[#E8F3F2] text-[#5A8A88]">
               <Package size={13} />
@@ -156,7 +156,7 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
 
         {/* Metric 2 */}
         <div className="bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-          <div className="flex items-center justify-between text-[10.5px] text-[#6B8F8E]">
+          <div className="flex items-center justify-between text-[11px] md:text-[10.5px] text-[#6B8F8E]">
             <span>กำไรเฉลี่ยภาพรวม</span>
             <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
               <TrendingUp size={13} />
@@ -169,7 +169,7 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
 
         {/* Metric 3 */}
         <div className="bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-          <div className="flex items-center justify-between text-[10.5px] text-[#6B8F8E]">
+          <div className="flex items-center justify-between text-[11px] md:text-[10.5px] text-[#6B8F8E]">
             <span>ต้นทุนเฉลี่ย/ชิ้น</span>
             <span className="p-1.5 rounded-lg bg-[#E8F3F2] text-[#2D4A49]">
               <DollarSign size={13} />
@@ -182,7 +182,7 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
 
         {/* Metric 4 */}
         <div className="bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-          <div className="flex items-center justify-between text-[10.5px] text-[#6B8F8E]">
+          <div className="flex items-center justify-between text-[11px] md:text-[10.5px] text-[#6B8F8E]">
             <span>กำไรสูงสุดในร้าน</span>
             <span className="p-1.5 rounded-lg bg-amber-50 text-amber-500">
               <Award size={13} />
@@ -275,7 +275,7 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
               placeholder="ค้นหารายการสูตร..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-[32px] pl-8 pr-2.5 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[11px] outline-none focus:border-[#5A8A88]"
+              className="w-full h-[38px] md:h-[32px] pl-8 pr-2.5 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] outline-none focus:border-[#5A8A88]"
             />
           </div>
 
@@ -291,7 +291,7 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
             <button
               type="button"
               onClick={() => setSortAsc(!sortAsc)}
-              className="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] border border-[#D4E4E3] bg-white text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors cursor-pointer shrink-0"
+              className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] flex items-center justify-center rounded-[8px] border border-[#D4E4E3] bg-white text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors cursor-pointer shrink-0"
               title="สลับลำดับ มาก/น้อย"
             >
               <ArrowUpDown size={13} />
