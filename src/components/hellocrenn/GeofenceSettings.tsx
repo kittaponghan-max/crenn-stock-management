@@ -105,7 +105,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               <button
                 type="button"
                 onClick={onOpenShiftSettings}
-                className="h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <CalendarClock size={13} className="text-[#5A8A88]" />
                 <span>ตั้งค่ากะงาน & โอที</span>
@@ -122,8 +122,8 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
                 label="บันทึกพิกัดสาขา"
               />
             ) : (
-              <div className="h-[32px] px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[11px] font-semibold flex items-center gap-1.5">
-                <Shield size={13} />
+              <div className="min-h-[38px] md:min-h-0 md:h-[32px] py-1 md:py-0 px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5">
+                <Shield size={13} className="shrink-0" />
                 <span>โหมดดูอย่างเดียว (เฉพาะ Admin / ผู้จัดการสาขา)</span>
               </div>
             )}
@@ -161,7 +161,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               type="button"
               onClick={handleUseCurrentGps}
               disabled={isLocating}
-              className="h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+              className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
             >
               <Crosshair size={13} className={isLocating ? 'animate-spin text-[#5A8A88]' : 'text-[#5A8A88]'} />
               <span>{isLocating ? 'กำลังดึงพิกัด...' : 'ใช้พิกัดปัจจุบันของฉัน'}</span>
@@ -180,7 +180,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               disabled={!canEdit}
               value={draft.latitude}
               onChange={(e) => updateField('latitude', parseFloat(e.target.value) || 0)}
-              className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+              className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
             />
           </div>
 
@@ -194,7 +194,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               disabled={!canEdit}
               value={draft.longitude}
               onChange={(e) => updateField('longitude', parseFloat(e.target.value) || 0)}
-              className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+              className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
             />
           </div>
 
@@ -210,7 +210,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               disabled={!canEdit}
               value={draft.radiusMeters}
               onChange={(e) => updateField('radiusMeters', Math.max(10, parseInt(e.target.value, 10) || 100))}
-              className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+              className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
             />
             <p className="text-[10px] text-[#6B8F8E] mt-1">แนะนำ 50 – 150 เมตรสำหรับคาเฟ่ในเมือง</p>
           </div>
@@ -227,7 +227,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               disabled={!canEdit}
               value={draft.maxAccuracyMeters}
               onChange={(e) => updateField('maxAccuracyMeters', Math.max(20, parseInt(e.target.value, 10) || 200))}
-              className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+              className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
             />
             <p className="text-[10px] text-[#6B8F8E] mt-1">ป้องกันการสแกนเมื่อสัญญาณ GPS ยังไม่นิ่ง</p>
           </div>
