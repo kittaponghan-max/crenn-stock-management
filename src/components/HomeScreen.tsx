@@ -1529,13 +1529,13 @@ export function HomeScreen({
           </div>
         </section>
 
-        {/* 4. KPI ROW: 4 CARDS IN A SINGLE ROW */}
-        <section className="w-full overflow-x-auto custom-scrollbar pb-0.5">
-          <div className="grid grid-cols-4 gap-2 sm:gap-2.5 md:gap-3 min-w-[480px] sm:min-w-0">
+        {/* 4. KPI ROW: 2x2 ON MOBILE, 4 CARDS IN A SINGLE ROW ON md+ */}
+        <section className="w-full">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
             {/* Card 1: หมดสต็อก */}
             <div 
               onClick={() => setActiveKPI(prev => prev === 'out_of_stock' ? null : 'out_of_stock')}
-              className={`rounded-xl sm:rounded-2xl p-2.5 sm:p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none ${
+              className={`rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none ${
                 activeKPI === 'out_of_stock'
                   ? 'border-2 border-[#EF4444] bg-rose-50/70 shadow-md scale-[1.01]'
                   : 'bg-white border border-rose-200/80 hover:bg-[#F0F5F4] hover:shadow-xs'
@@ -1544,22 +1544,22 @@ export function HomeScreen({
               <div className="absolute top-0 right-0 w-9 h-9 sm:w-10 sm:h-10 bg-rose-50 rounded-bl-full -z-0 pointer-events-none"></div>
               <div className="z-10 flex items-start justify-between gap-1">
                 <div className="min-w-0">
-                  <span className="text-[11px] sm:text-[11.5px] lg:text-[12px] font-bold text-rose-700 block truncate">หมดสต็อก</span>
-                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">ต้องสั่งซื้อด่วน</span>
+                  <span className="text-[12px] md:text-[11.5px] lg:text-[12px] font-bold text-rose-700 block truncate">หมดสต็อก</span>
+                  <span className="text-[11px] md:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">ต้องสั่งซื้อด่วน</span>
                 </div>
-                <span className={`w-6 h-6 sm:w-6.5 sm:h-6.5 lg:w-7 lg:h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
+                <span className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
                   activeKPI === 'out_of_stock' ? 'bg-rose-500 text-white' : 'bg-rose-50 text-rose-500'
                 }`}>
-                  <AlertCircle size={13} className="sm:w-3.5 sm:h-3.5" />
+                  <AlertCircle size={14} />
                 </span>
               </div>
-              <div className="mt-1.5 sm:mt-2 z-10 flex items-baseline">
-                <span className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-rose-600 leading-none">
+              <div className="mt-2 z-10 flex items-baseline">
+                <span className="text-2xl lg:text-[26px] font-extrabold text-rose-600 leading-none tabular-nums">
                   {stockData.outCount}
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-slate-400 font-medium ml-1">รายการ</span>
+                <span className="text-[11px] md:text-[10px] text-slate-500 font-medium ml-1">รายการ</span>
               </div>
-              <div className="mt-1 sm:mt-1.5 text-[8.5px] sm:text-[9.5px] text-rose-500 font-medium truncate z-10 flex items-center justify-between">
+              <div className="mt-1.5 text-[10.5px] md:text-[10px] text-rose-500 font-medium truncate z-10 flex items-center justify-between">
                 <span className="truncate">{locationLabel}</span>
                 {activeKPI === 'out_of_stock' && <span className="font-bold text-rose-600 underline shrink-0 ml-1">เลือก</span>}
               </div>
@@ -1568,7 +1568,7 @@ export function HomeScreen({
             {/* Card 2: ใกล้หมด */}
             <div 
               onClick={() => setActiveKPI(prev => prev === 'low_stock' ? null : 'low_stock')}
-              className={`rounded-xl sm:rounded-2xl p-2.5 sm:p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none ${
+              className={`rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none ${
                 activeKPI === 'low_stock'
                   ? 'border-2 border-[#F59E0B] bg-amber-50/70 shadow-md scale-[1.01]'
                   : 'bg-white border border-amber-200/80 hover:bg-[#F0F5F4] hover:shadow-xs'
@@ -1577,22 +1577,22 @@ export function HomeScreen({
               <div className="absolute top-0 right-0 w-9 h-9 sm:w-10 sm:h-10 bg-amber-50 rounded-bl-full -z-0 pointer-events-none"></div>
               <div className="z-10 flex items-start justify-between gap-1">
                 <div className="min-w-0">
-                  <span className="text-[11px] sm:text-[11.5px] lg:text-[12px] font-bold text-amber-700 block truncate">ใกล้หมด</span>
-                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">ต่ำกว่าขั้นต่ำ</span>
+                  <span className="text-[12px] md:text-[11.5px] lg:text-[12px] font-bold text-amber-700 block truncate">ใกล้หมด</span>
+                  <span className="text-[11px] md:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">ต่ำกว่าขั้นต่ำ</span>
                 </div>
-                <span className={`w-6 h-6 sm:w-6.5 sm:h-6.5 lg:w-7 lg:h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
+                <span className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
                   activeKPI === 'low_stock' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-500'
                 }`}>
-                  <AlertTriangle size={13} className="sm:w-3.5 sm:h-3.5" />
+                  <AlertTriangle size={14} />
                 </span>
               </div>
-              <div className="mt-1.5 sm:mt-2 z-10 flex items-baseline">
-                <span className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-amber-600 leading-none">
+              <div className="mt-2 z-10 flex items-baseline">
+                <span className="text-2xl lg:text-[26px] font-extrabold text-amber-600 leading-none tabular-nums">
                   {stockData.lowCount}
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-slate-400 font-medium ml-1">รายการ</span>
+                <span className="text-[11px] md:text-[10px] text-slate-500 font-medium ml-1">รายการ</span>
               </div>
-              <div className="mt-1 sm:mt-1.5 text-[8.5px] sm:text-[9.5px] text-amber-600 font-medium truncate z-10 flex items-center justify-between">
+              <div className="mt-1.5 text-[10.5px] md:text-[10px] text-amber-600 font-medium truncate z-10 flex items-center justify-between">
                 <span className="truncate">{locationLabel}</span>
                 {activeKPI === 'low_stock' && <span className="font-bold text-amber-600 underline shrink-0 ml-1">เลือก</span>}
               </div>
@@ -1601,7 +1601,7 @@ export function HomeScreen({
             {/* Card 3: สต็อกปกติ */}
             <div 
               onClick={() => setActiveKPI(prev => prev === 'normal' ? null : 'normal')}
-              className={`rounded-xl sm:rounded-2xl p-2.5 sm:p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none ${
+              className={`rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none ${
                 activeKPI === 'normal'
                   ? 'border-2 border-[#5A8A88] bg-[#E8F3F2]/80 shadow-md scale-[1.01]'
                   : 'bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] hover:shadow-xs'
@@ -1610,22 +1610,22 @@ export function HomeScreen({
               <div className="absolute top-0 right-0 w-9 h-9 sm:w-10 sm:h-10 bg-[#E8F3F2] rounded-bl-full -z-0 pointer-events-none"></div>
               <div className="z-10 flex items-start justify-between gap-1">
                 <div className="min-w-0">
-                  <span className="text-[11px] sm:text-[11.5px] lg:text-[12px] font-bold text-[#2D4A49] block truncate">สต็อกปกติ</span>
-                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">วัตถุดิบพร้อมใช้งาน</span>
+                  <span className="text-[12px] md:text-[11.5px] lg:text-[12px] font-bold text-[#2D4A49] block truncate">สต็อกปกติ</span>
+                  <span className="text-[11px] md:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">วัตถุดิบพร้อมใช้งาน</span>
                 </div>
-                <span className={`w-6 h-6 sm:w-6.5 sm:h-6.5 lg:w-7 lg:h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
+                <span className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
                   activeKPI === 'normal' ? 'bg-[#5A8A88] text-white' : 'bg-[#E8F3F2] text-[#5A8A88]'
                 }`}>
-                  <CheckCircle2 size={13} className="sm:w-3.5 sm:h-3.5" />
+                  <CheckCircle2 size={14} />
                 </span>
               </div>
-              <div className="mt-1.5 sm:mt-2 z-10 flex items-baseline">
-                <span className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#5A8A88] leading-none">
+              <div className="mt-2 z-10 flex items-baseline">
+                <span className="text-2xl lg:text-[26px] font-extrabold text-[#5A8A88] leading-none tabular-nums">
                   {stockData.goodCount}
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-slate-400 font-medium ml-1">รายการ</span>
+                <span className="text-[11px] md:text-[10px] text-slate-500 font-medium ml-1">รายการ</span>
               </div>
-              <div className="mt-1 sm:mt-1.5 text-[8.5px] sm:text-[9.5px] text-[#5A8A88] font-medium truncate z-10 flex items-center justify-between">
+              <div className="mt-1.5 text-[10.5px] md:text-[10px] text-[#5A8A88] font-medium truncate z-10 flex items-center justify-between">
                 <span className="truncate">{locationLabel}</span>
                 {activeKPI === 'normal' && <span className="font-bold text-[#5A8A88] underline shrink-0 ml-1">เลือก</span>}
               </div>
@@ -1634,7 +1634,7 @@ export function HomeScreen({
             {/* Card 4: รอส่งมอบ */}
             <div 
               onClick={() => setActiveKPI(prev => prev === 'pending_delivery' ? null : 'pending_delivery')}
-              className={`rounded-xl sm:rounded-2xl p-2.5 sm:p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none border-t-[3px] border-t-[#3B82F6] ${
+              className={`rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none border-t-[3px] border-t-[#3B82F6] ${
                 activeKPI === 'pending_delivery'
                   ? 'border-2 border-[#3B82F6] bg-blue-50/70 shadow-md scale-[1.01]'
                   : 'bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] hover:shadow-xs'
@@ -1643,22 +1643,22 @@ export function HomeScreen({
               <div className="absolute top-0 right-0 w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 rounded-bl-full -z-0 pointer-events-none"></div>
               <div className="z-10 flex items-start justify-between gap-1">
                 <div className="min-w-0">
-                  <span className="text-[11px] sm:text-[11.5px] lg:text-[12px] font-bold text-blue-700 block truncate">รอส่งมอบ</span>
-                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">สั่งซื้อแล้ว รอรับสินค้า</span>
+                  <span className="text-[12px] md:text-[11.5px] lg:text-[12px] font-bold text-blue-700 block truncate">รอส่งมอบ</span>
+                  <span className="text-[11px] md:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">สั่งซื้อแล้ว รอรับสินค้า</span>
                 </div>
-                <span className={`w-6 h-6 sm:w-6.5 sm:h-6.5 lg:w-7 lg:h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
+                <span className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
                   activeKPI === 'pending_delivery' ? 'bg-[#3B82F6] text-white' : 'bg-blue-50 text-[#3B82F6]'
                 }`}>
-                  <Truck size={13} className="sm:w-3.5 sm:h-3.5" />
+                  <Truck size={14} />
                 </span>
               </div>
-              <div className="mt-1.5 sm:mt-2 z-10 flex items-baseline">
-                <span className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#3B82F6] leading-none">
+              <div className="mt-2 z-10 flex items-baseline">
+                <span className="text-2xl lg:text-[26px] font-extrabold text-[#3B82F6] leading-none tabular-nums">
                   {pendingDelivery}
                 </span>
-                <span className="text-[9px] sm:text-[10px] text-[#6B8F8E] font-medium ml-1">รายการ</span>
+                <span className="text-[11px] md:text-[10px] text-[#6B8F8E] font-medium ml-1">รายการ</span>
               </div>
-              <div className="mt-1 sm:mt-1.5 text-[8.5px] sm:text-[9.5px] text-[#3B82F6] font-medium truncate z-10 flex items-center justify-between">
+              <div className="mt-1.5 text-[10.5px] md:text-[10px] text-[#3B82F6] font-medium truncate z-10 flex items-center justify-between">
                 <span className="truncate">{locationLabel}</span>
                 {activeKPI === 'pending_delivery' && <span className="font-bold text-[#3B82F6] underline shrink-0 ml-1">เลือก</span>}
               </div>
@@ -1878,8 +1878,8 @@ export function HomeScreen({
             <div>
               <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-100 flex-wrap gap-2">
                 <div className="flex items-center gap-1.5">
-                  <AlertTriangle size={13} className="text-amber-500 shrink-0" />
-                  <h3 className="text-[11px] font-bold text-slate-800 tracking-tight">
+                  <AlertTriangle size={14} className="text-amber-500 shrink-0" />
+                  <h3 className="text-[13px] md:text-[12px] font-bold text-slate-800 tracking-tight">
                     {panelTitle}
                   </h3>
                 </div>
@@ -1889,17 +1889,17 @@ export function HomeScreen({
                     <button
                       type="button"
                       onClick={() => setShowClearConfirmModal(true)}
-                      className="text-[10px] font-bold text-[#5A8A88] hover:text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#D4E4E3] px-2 py-0.5 rounded-md transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+                      className="text-[11px] md:text-[10px] font-bold text-[#5A8A88] hover:text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#D4E4E3] px-2.5 py-1 md:px-2 md:py-0.5 rounded-md transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
                       title="ล้างรายการที่สต็อกเพียงพอแล้ว"
                     >
-                      <CheckCircle2 size={10} className="text-[#5A8A88]" />
+                      <CheckCircle2 size={11} className="text-[#5A8A88]" />
                       <span>ล้างตัวเอง</span>
                     </button>
                   )}
                   {activeKPI && (
                     <button
                       onClick={() => setActiveKPI(null)}
-                      className="text-[10px] font-bold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+                      className="text-[11px] md:text-[10px] font-bold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 md:px-2 md:py-0.5 rounded-md transition-colors cursor-pointer"
                     >
                       ล้างตัวกรอง
                     </button>
@@ -1907,10 +1907,10 @@ export function HomeScreen({
                   {canAccessTab(user, locationFilter === 'kitchen' ? 'bakeryPlan' : 'barPurchasing') && (
                     <button
                       onClick={() => onNavigate(locationFilter === 'kitchen' ? 'bakeryPlan' : 'barPurchasing')}
-                      className="text-[11px] font-bold text-[#5A8A88] hover:text-[#476E6C] flex items-center gap-0.5 cursor-pointer"
+                      className="text-[12px] md:text-[11px] font-bold text-[#5A8A88] hover:text-[#476E6C] flex items-center gap-0.5 cursor-pointer py-1 md:py-0"
                     >
                       <span>สั่งซื้อ</span>
-                      <ChevronRight size={12} />
+                      <ChevronRight size={13} />
                     </button>
                   )}
                 </div>
@@ -1918,7 +1918,7 @@ export function HomeScreen({
 
               {/* Schema Notice if columns needed in Supabase */}
               {schemaNotice && (
-                <div className="bg-amber-50 border border-amber-200 text-amber-800 text-[10px] p-2 rounded-lg mb-2.5 flex items-center justify-between gap-1.5">
+                <div className="bg-amber-50 border border-amber-200 text-amber-800 text-[11px] md:text-[10px] p-2 rounded-lg mb-2.5 flex items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <AlertTriangle size={12} className="text-amber-600 shrink-0" />
                     <span className="truncate">{schemaNotice}</span>
@@ -1935,8 +1935,8 @@ export function HomeScreen({
               {displayItems.length === 0 ? (
                 <div className="py-6 text-center text-[#6B8F8E]">
                   <CheckCircle2 size={28} className="mx-auto text-emerald-500 mb-1.5" />
-                  <p className="text-[11px] font-bold text-slate-700">ไม่มีรายการในหมวดนี้</p>
-                  <p className="text-[10px] text-[#6B8F8E] mt-0.5">{locationLabel} ในหมวดนี้ไม่มีรายการที่ต้องแสดง</p>
+                  <p className="text-[12px] md:text-[11px] font-bold text-slate-700">ไม่มีรายการในหมวดนี้</p>
+                  <p className="text-[11px] md:text-[10px] text-[#6B8F8E] mt-0.5">{locationLabel} ในหมวดนี้ไม่มีรายการที่ต้องแสดง</p>
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100 max-h-[320px] overflow-y-auto pr-1 scrollbar-thin">
@@ -1950,7 +1950,7 @@ export function HomeScreen({
                     return (
                       <div 
                         key={`${ing?.id || order?.id || order?.ingredient_id || index}-${index}`} 
-                        className={`py-2 flex items-start justify-between gap-2 transition-colors ${
+                        className={`py-2.5 md:py-2 flex items-start justify-between gap-2 transition-colors ${
                           pendingInfo 
                             ? 'bg-[#FFF7ED] border-l-2 border-[#F59E0B] px-1.5 rounded-r-lg' 
                             : 'hover:bg-[#F0F5F4]/50 px-1 rounded-lg'
@@ -1967,20 +1967,20 @@ export function HomeScreen({
                             {info.department === 'Bar' ? <Coffee size={14} /> : info.department === 'Bakery' ? <Cake size={14} /> : <Package size={14} />}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-[11px] font-bold text-[#2D4A49] truncate leading-snug" title={info.displayName}>
+                            <p className="text-[12px] md:text-[11px] font-bold text-[#2D4A49] truncate leading-snug" title={info.displayName}>
                               {info.displayName}
                             </p>
-                            <p className="text-[9px] text-[#6B8F8E] truncate">
+                            <p className="text-[10.5px] md:text-[10px] text-[#6B8F8E] truncate">
                               {info.displayBrand ? `${info.displayBrand} • ` : ''}ขั้นต่ำ: {info.minStock} {info.unit}
                             </p>
                             {isPendingKpi && orderDateStr && (
-                              <p className="text-[9px] text-[#A8BCBB] truncate mt-0.5">
+                              <p className="text-[10.5px] md:text-[9.5px] text-[#6B8F8E] truncate mt-0.5">
                                 สั่งเมื่อ: {formatOrderDateTime(orderDateStr)}
                               </p>
                             )}
                             {pendingInfo && (
                               <div
-                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#FED7AA] bg-[#FFF7ED] text-[#C2410C] text-[9px] font-bold mt-1 w-fit whitespace-nowrap shadow-2xs"
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#FED7AA] bg-[#FFF7ED] text-[#C2410C] text-[10.5px] md:text-[9.5px] font-bold mt-1 w-fit whitespace-nowrap shadow-2xs"
                                 title={`สั่งซื้อเมื่อ: ${formatOrderDateTime(pendingInfo.ordered_at || pendingInfo.order_date)} จำนวน: ${pendingInfo.order_qty} ${pendingInfo.order_unit || info.unit || 'หน่วย'} วันที่สั่ง: ${pendingInfo.order_date}`}
                               >
                                 <span>🚚 สั่งซื้อแล้ว {pendingInfo.order_qty} {pendingInfo.order_unit || info.unit || 'หน่วย'} · รอส่งมอบ</span>
@@ -1990,10 +1990,10 @@ export function HomeScreen({
                         </div>
 
                         <div className="text-right shrink-0 flex flex-col items-end max-w-[48%] pl-1.5 self-start">
-                          <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold truncate max-w-full ${badgeClass}`}>
+                          <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] md:text-[10px] font-bold truncate max-w-full ${badgeClass}`}>
                             {badgeLabel}
                           </span>
-                          <span className={`text-[9px] font-medium mt-0.5 truncate max-w-full ${
+                          <span className={`text-[10.5px] md:text-[9.5px] font-medium mt-0.5 truncate max-w-full ${
                             isPendingKpi
                               ? remaining < (info.minStock ?? 0)
                                 ? 'text-red-500 font-semibold'
@@ -2005,7 +2005,7 @@ export function HomeScreen({
                             คงเหลือ {remaining} / {info.minStock} {info.unit}
                           </span>
                           {isPendingKpi && isPendingConfirm && (
-                            <span className="text-[9px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-1 py-0.5 rounded mt-0.5 whitespace-nowrap">
+                            <span className="text-[10.5px] md:text-[9.5px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-1 py-0.5 rounded mt-0.5 whitespace-nowrap">
                               (รอยืนยันการส่งมอบ)
                             </span>
                           )}
@@ -2030,19 +2030,19 @@ export function HomeScreen({
               </div>
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <h3 className="text-[11px] font-bold text-[#2D4A49]">
+                  <h3 className="text-[13px] md:text-[12px] font-bold text-[#2D4A49]">
                     ติดตามรอบซ่อมบำรุงและตรวจเช็คอุปกรณ์ (Maintenance Schedule)
                   </h3>
-                  <span className="text-[9px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3]">
+                  <span className="text-[10.5px] md:text-[9.5px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3]">
                     สาขา {user.branch === 'Bangkok' ? 'กรุงเทพฯ' : 'ระยอง'}
                   </span>
                   {maintenanceStats.urgentTotal > 0 && (
-                    <span className="text-[9px] font-bold text-white bg-rose-500 px-1.5 py-0.5 rounded-full shadow-2xs animate-pulse">
+                    <span className="text-[10.5px] md:text-[9.5px] font-bold text-white bg-rose-500 px-1.5 py-0.5 rounded-full shadow-2xs animate-pulse">
                       แจ้งเตือน {maintenanceStats.urgentTotal} รายการ
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] text-[#6B8F8E] mt-0.5">
+                <p className="text-[11px] md:text-[10px] text-[#6B8F8E] mt-0.5">
                   มอนิเตอร์กำหนดรอบตรวจเช็ค / PM เครื่องมือและอุปกรณ์ล่วงหน้า พร้อมนับถอยหลังจำนวนวัน
                 </p>
               </div>
@@ -2054,17 +2054,17 @@ export function HomeScreen({
                 type="button"
                 onClick={fetchMaintenanceSchedules}
                 disabled={isRefreshingMaintenance}
-                className="px-2 py-1 rounded-lg border border-[#D4E4E3] bg-[#F7FAFA] hover:bg-[#E8F3F2] text-[#2D4A49] text-[10px] font-semibold transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="h-[34px] md:h-auto px-2.5 py-1.5 md:px-2 md:py-1 rounded-lg border border-[#D4E4E3] bg-[#F7FAFA] hover:bg-[#E8F3F2] text-[#2D4A49] text-[11px] md:text-[10px] font-semibold transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
                 title="รีเฟรชข้อมูลล่าสุด"
               >
-                <RefreshCw size={11} className={isRefreshingMaintenance ? 'animate-spin text-[#5A8A88]' : ''} />
+                <RefreshCw size={12} className={isRefreshingMaintenance ? 'animate-spin text-[#5A8A88]' : ''} />
                 <span className="hidden sm:inline">รีเฟรช</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('maintenanceReport')}
-                className="px-2.5 py-1 rounded-lg bg-[#5A8A88] hover:bg-[#476E6C] text-white text-[10px] font-bold transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
+                className="h-[34px] md:h-auto px-3 py-1.5 md:px-2.5 md:py-1 rounded-lg bg-[#5A8A88] hover:bg-[#476E6C] text-white text-[11px] md:text-[10px] font-bold transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
               >
                 <span>เปิดรายงานซ่อมบำรุง</span>
                 <ChevronRight size={12} />
@@ -2073,7 +2073,7 @@ export function HomeScreen({
           </div>
 
           {/* Quick Metrics (4 Mini KPI Cards - Clicking selects status) */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 my-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2 my-3">
             {/* 1. ทั้งหมด */}
             <div 
               onClick={() => setMaintenanceFilter('all')}
@@ -2084,14 +2084,14 @@ export function HomeScreen({
               }`}
             >
               <div className="flex items-center justify-between text-[#6B8F8E]">
-                <span className="text-[10px] font-semibold">มีกำหนดรอบทั้งหมด</span>
+                <span className="text-[11px] md:text-[10px] font-semibold">มีกำหนดรอบทั้งหมด</span>
                 <CalendarCheck size={13} className="text-[#5A8A88]" />
               </div>
               <div className="mt-1 flex items-baseline gap-1">
-                <span className="text-[11px] font-black text-[#2D4A49]">
+                <span className="text-[14px] md:text-[12px] font-black text-[#2D4A49] tabular-nums">
                   {maintenanceStats.total}
                 </span>
-                <span className="text-[9px] text-[#6B8F8E]">รายการ</span>
+                <span className="text-[10.5px] md:text-[9.5px] text-[#6B8F8E]">รายการ</span>
               </div>
             </div>
 
@@ -2105,14 +2105,14 @@ export function HomeScreen({
               }`}
             >
               <div className="flex items-center justify-between text-rose-700">
-                <span className="text-[10px] font-bold">เกินกำหนดแล้ว</span>
+                <span className="text-[11px] md:text-[10px] font-bold">เกินกำหนดแล้ว</span>
                 <AlertTriangle size={13} className="text-rose-500" />
               </div>
               <div className="mt-1 flex items-baseline gap-1">
-                <span className={`text-[11px] font-black ${maintenanceStats.overdue > 0 ? 'text-rose-600' : 'text-slate-400'}`}>
+                <span className={`text-[14px] md:text-[12px] font-black tabular-nums ${maintenanceStats.overdue > 0 ? 'text-rose-600' : 'text-slate-400'}`}>
                   {maintenanceStats.overdue}
                 </span>
-                <span className="text-[9px] text-rose-600">รายการ</span>
+                <span className="text-[10.5px] md:text-[9.5px] text-rose-600">รายการ</span>
               </div>
             </div>
 
@@ -2126,14 +2126,14 @@ export function HomeScreen({
               }`}
             >
               <div className="flex items-center justify-between text-amber-800">
-                <span className="text-[10px] font-bold">ครบกำหนดวันนี้</span>
+                <span className="text-[11px] md:text-[10px] font-bold">ครบกำหนดวันนี้</span>
                 <Clock size={13} className="text-amber-500" />
               </div>
               <div className="mt-1 flex items-baseline gap-1">
-                <span className={`text-[11px] font-black ${maintenanceStats.dueToday > 0 ? 'text-amber-600' : 'text-slate-400'}`}>
+                <span className={`text-[14px] md:text-[12px] font-black tabular-nums ${maintenanceStats.dueToday > 0 ? 'text-amber-600' : 'text-slate-400'}`}>
                   {maintenanceStats.dueToday}
                 </span>
-                <span className="text-[9px] text-amber-700">รายการ</span>
+                <span className="text-[10.5px] md:text-[9.5px] text-amber-700">รายการ</span>
               </div>
             </div>
 
@@ -2147,14 +2147,14 @@ export function HomeScreen({
               }`}
             >
               <div className="flex items-center justify-between text-[#6B8F8E]">
-                <span className="text-[10px] font-semibold">ภายใน 7 วัน</span>
+                <span className="text-[11px] md:text-[10px] font-semibold">ภายใน 7 วัน</span>
                 <Clock size={13} className="text-amber-500" />
               </div>
               <div className="mt-1 flex items-baseline gap-1">
-                <span className={`text-[11px] font-black ${maintenanceStats.due7Days > 0 ? 'text-amber-700' : 'text-slate-400'}`}>
+                <span className={`text-[14px] md:text-[12px] font-black tabular-nums ${maintenanceStats.due7Days > 0 ? 'text-amber-700' : 'text-slate-400'}`}>
                   {maintenanceStats.due7Days}
                 </span>
-                <span className="text-[9px] text-[#6B8F8E]">รายการ</span>
+                <span className="text-[10.5px] md:text-[9.5px] text-[#6B8F8E]">รายการ</span>
               </div>
             </div>
           </div>
@@ -2234,12 +2234,12 @@ export function HomeScreen({
             </div>
 
             {/* Department Filter Pills */}
-            <div className="flex items-center gap-1 text-[10px] self-end sm:self-auto shrink-0">
-              <span className="text-[#6B8F8E] text-[9px] mr-0.5 hidden md:inline">แผนก:</span>
+            <div className="flex items-center gap-1 text-[10.5px] md:text-[10px] self-end sm:self-auto shrink-0 flex-wrap">
+              <span className="text-[#6B8F8E] text-[10px] mr-0.5 hidden md:inline">แผนก:</span>
               <button
                 type="button"
                 onClick={() => setMaintenanceDeptFilter('all')}
-                className={`px-2 py-0.5 rounded text-[9px] transition-colors cursor-pointer font-medium ${
+                className={`px-2.5 py-1 md:px-2 md:py-0.5 rounded text-[10.5px] md:text-[9.5px] transition-colors cursor-pointer font-medium ${
                   maintenanceDeptFilter === 'all'
                     ? 'bg-[#2D4A49] text-white font-bold'
                     : 'bg-[#F0F5F4] text-[#6B8F8E] hover:bg-[#E8F3F2]'
@@ -2250,7 +2250,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => setMaintenanceDeptFilter('Bar')}
-                className={`px-2 py-0.5 rounded text-[9px] transition-colors cursor-pointer font-medium ${
+                className={`px-2.5 py-1 md:px-2 md:py-0.5 rounded text-[10.5px] md:text-[9.5px] transition-colors cursor-pointer font-medium ${
                   maintenanceDeptFilter === 'Bar'
                     ? 'bg-[#2D4A49] text-white font-bold'
                     : 'bg-[#F0F5F4] text-[#6B8F8E] hover:bg-[#E8F3F2]'
@@ -2261,7 +2261,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => setMaintenanceDeptFilter('Bakery')}
-                className={`px-2 py-0.5 rounded text-[9px] transition-colors cursor-pointer font-medium ${
+                className={`px-2.5 py-1 md:px-2 md:py-0.5 rounded text-[10.5px] md:text-[9.5px] transition-colors cursor-pointer font-medium ${
                   maintenanceDeptFilter === 'Bakery'
                     ? 'bg-[#2D4A49] text-white font-bold'
                     : 'bg-[#F0F5F4] text-[#6B8F8E] hover:bg-[#E8F3F2]'
@@ -2272,7 +2272,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={() => setMaintenanceDeptFilter('General')}
-                className={`px-2 py-0.5 rounded text-[9px] transition-colors cursor-pointer font-medium ${
+                className={`px-2.5 py-1 md:px-2 md:py-0.5 rounded text-[10.5px] md:text-[9.5px] transition-colors cursor-pointer font-medium ${
                   maintenanceDeptFilter === 'General'
                     ? 'bg-[#2D4A49] text-white font-bold'
                     : 'bg-[#F0F5F4] text-[#6B8F8E] hover:bg-[#E8F3F2]'
@@ -2287,14 +2287,14 @@ export function HomeScreen({
           {loadingMaintenance ? (
             <div className="py-8 text-center text-[#6B8F8E]">
               <Loader2 size={20} className="animate-spin mx-auto text-[#5A8A88] mb-1.5" />
-              <p className="text-[10px]">กำลังโหลดกำหนดการซ่อมบำรุง...</p>
+              <p className="text-[11px] md:text-[10px]">กำลังโหลดกำหนดการซ่อมบำรุง...</p>
             </div>
           ) : displayedMaintenanceList.length === 0 ? (
             <div className="py-7 px-3 text-center bg-[#F9FBFA] rounded-xl border border-dashed border-[#D4E4E3]">
               <div className="w-10 h-10 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center mx-auto mb-2">
                 <ShieldCheck size={20} />
               </div>
-              <h4 className="text-[11px] font-bold text-[#2D4A49]">
+              <h4 className="text-[12px] md:text-[11px] font-bold text-[#2D4A49]">
                 {maintenanceFilter === 'overdue' 
                   ? `ไม่มีรายการที่เกินกำหนด (${maintenanceDeptFilter === 'all' ? 'ทุกแผนก' : maintenanceDeptFilter})` 
                   : maintenanceFilter === 'today'
@@ -2303,7 +2303,7 @@ export function HomeScreen({
                       ? `ไม่มีรายการที่ต้องตรวจเช็คภายใน 7 วันนี้ (${maintenanceDeptFilter === 'all' ? 'ทุกแผนก' : maintenanceDeptFilter})` 
                       : `ไม่มีอุปกรณ์ที่มีกำหนดรอบซ่อมบำรุงในเงื่อนไขนี้ (${maintenanceDeptFilter === 'all' ? 'ทุกแผนก' : maintenanceDeptFilter})`}
               </h4>
-              <p className="text-[10px] text-[#6B8F8E] mt-1 max-w-sm mx-auto leading-relaxed">
+              <p className="text-[11px] md:text-[10px] text-[#6B8F8E] mt-1 max-w-sm mx-auto leading-relaxed">
                 {maintenanceList.length > 0 
                   ? `มีข้อมูลซ่อมบำรุงในระบบ ${maintenanceList.length} รายการ แต่ไม่ตรงกับตัวกรองที่เลือก` 
                   : 'อุปกรณ์ทั้งหมดทำงานได้ตามปกติ หรือยังไม่ได้ระบุวันกำหนดรอบถัดไป'}
@@ -2316,7 +2316,7 @@ export function HomeScreen({
                       setMaintenanceFilter('all');
                       setMaintenanceDeptFilter('all');
                     }}
-                    className="px-3 py-1 rounded-lg border border-[#D4E4E3] bg-white hover:bg-slate-50 text-[#2D4A49] text-[10px] font-semibold transition-colors cursor-pointer shadow-2xs"
+                    className="h-[34px] md:h-auto px-3 py-1 rounded-lg border border-[#D4E4E3] bg-white hover:bg-slate-50 text-[#2D4A49] text-[11px] md:text-[10px] font-semibold transition-colors cursor-pointer shadow-2xs"
                   >
                     แสดงทั้งหมด ({maintenanceList.length} รายการ)
                   </button>
@@ -2324,7 +2324,7 @@ export function HomeScreen({
                 <button
                   type="button"
                   onClick={() => onNavigate('maintenanceReport')}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#5A8A88] hover:bg-[#476E6C] text-white text-[10px] font-semibold shadow-2xs transition-colors cursor-pointer"
+                  className="h-[34px] md:h-auto inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#5A8A88] hover:bg-[#476E6C] text-white text-[11px] md:text-[10px] font-semibold shadow-2xs transition-colors cursor-pointer"
                 >
                   <Wrench size={12} />
                   <span>บันทึกการซ่อมบำรุง / กำหนดรอบ</span>
@@ -2356,7 +2356,7 @@ export function HomeScreen({
                       {/* Top Row: Department & Countdown Pill */}
                       <div className="flex items-start justify-between gap-2 mb-1.5">
                         <div className="flex items-center gap-1 flex-wrap">
-                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold border ${
+                          <span className={`px-1.5 py-0.5 rounded text-[10.5px] md:text-[9.5px] font-bold border ${
                             item.department === 'Bar' 
                               ? 'bg-blue-50 text-blue-700 border-blue-200' 
                               : item.department === 'Bakery' 
@@ -2367,14 +2367,14 @@ export function HomeScreen({
                           </span>
 
                           {item.equipmentCode && (
-                            <span className="text-[9px] tabular-nums font-medium text-slate-500 bg-slate-50 px-1 py-0.5 rounded border border-slate-200">
+                            <span className="text-[10.5px] md:text-[9.5px] tabular-nums font-medium text-slate-500 bg-slate-50 px-1 py-0.5 rounded border border-slate-200">
                               {item.equipmentCode}
                             </span>
                           )}
                         </div>
 
                         {/* COUNTDOWN BADGE */}
-                        <div className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shadow-2xs flex items-center gap-1 shrink-0 ${
+                        <div className={`px-2 py-0.5 rounded-full text-[10.5px] md:text-[10px] font-bold whitespace-nowrap shadow-2xs flex items-center gap-1 shrink-0 ${
                           isOverdue 
                             ? 'bg-rose-600 text-white animate-pulse' 
                             : isToday 
@@ -2410,12 +2410,12 @@ export function HomeScreen({
                       </div>
 
                       {/* Equipment Name */}
-                      <h4 className="text-[11px] font-bold text-[#2D4A49] leading-snug line-clamp-1" title={item.equipmentName}>
+                      <h4 className="text-[12px] md:text-[11px] font-bold text-[#2D4A49] leading-snug line-clamp-1" title={item.equipmentName}>
                         {item.equipmentName}
                       </h4>
 
                       {/* Maintenance Type & Category */}
-                      <div className="flex items-center gap-1 mt-0.5 text-[10px] text-[#6B8F8E] truncate">
+                      <div className="flex items-center gap-1 mt-0.5 text-[11px] md:text-[10px] text-[#6B8F8E] truncate">
                         <span className="truncate">{item.category}</span>
                         <span>•</span>
                         <span className="font-medium text-slate-700 truncate">
@@ -2428,9 +2428,9 @@ export function HomeScreen({
                       </div>
 
                       {/* Details & Technician */}
-                      <div className="mt-2 pt-1.5 border-t border-slate-100/80 space-y-1 text-[10px]">
+                      <div className="mt-2 pt-1.5 border-t border-slate-100/80 space-y-1 text-[11px] md:text-[10px]">
                         <div className="flex items-center justify-between text-slate-600">
-                          <span className="text-[9px] text-[#6B8F8E]">กำหนดรอบถัดไป:</span>
+                          <span className="text-[10.5px] md:text-[9.5px] text-[#6B8F8E]">กำหนดรอบถัดไป:</span>
                           <span className="font-bold text-[#2D4A49]">
                             {formatThaiDisplayDate(item.nextServiceDate)}
                           </span>
@@ -2438,7 +2438,7 @@ export function HomeScreen({
 
                         {item.technicianName && (
                           <div className="flex items-center justify-between text-slate-600">
-                            <span className="text-[9px] text-[#6B8F8E]">ผู้ดูแล / ช่าง:</span>
+                            <span className="text-[10.5px] md:text-[9.5px] text-[#6B8F8E]">ผู้ดูแล / ช่าง:</span>
                             <span className="font-medium text-slate-700 truncate max-w-[140px]">
                               {item.technicianName}
                             </span>
@@ -2447,10 +2447,10 @@ export function HomeScreen({
 
                         {item.contactNumber && (
                           <div className="flex items-center justify-between text-slate-600">
-                            <span className="text-[9px] text-[#6B8F8E]">เบอร์ติดต่อ:</span>
+                            <span className="text-[10.5px] md:text-[9.5px] text-[#6B8F8E]">เบอร์ติดต่อ:</span>
                             <a 
                               href={`tel:${item.contactNumber}`}
-                              className="tabular-nums text-[9px] text-blue-600 hover:underline flex items-center gap-0.5"
+                              className="tabular-nums text-[10.5px] md:text-[9.5px] text-blue-600 hover:underline flex items-center gap-0.5"
                             >
                               <Phone size={9} />
                               <span>{item.contactNumber}</span>
@@ -2459,7 +2459,7 @@ export function HomeScreen({
                         )}
 
                         {item.details && (
-                          <p className="text-[9px] text-[#6B8F8E] line-clamp-1 mt-1 bg-slate-50 p-1.5 rounded-lg border border-slate-100" title={item.details}>
+                          <p className="text-[10.5px] md:text-[9.5px] text-[#6B8F8E] line-clamp-1 mt-1 bg-slate-50 p-1.5 rounded-lg border border-slate-100" title={item.details}>
                             {item.details}
                           </p>
                         )}
@@ -2468,13 +2468,13 @@ export function HomeScreen({
 
                     {/* Bottom Action */}
                     <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-[9px] text-slate-400">
+                      <span className="text-[10.5px] md:text-[9.5px] text-slate-400">
                         {item.date ? `ทำล่าสุด: ${formatThaiDisplayDate(item.date)}` : 'รอบกำหนดใหม่'}
                       </span>
                       <button
                         type="button"
                         onClick={() => onNavigate('maintenanceReport')}
-                        className="text-[10px] font-bold text-[#5A8A88] hover:text-[#476E6C] flex items-center gap-0.5 cursor-pointer"
+                        className="text-[11px] md:text-[10px] font-bold text-[#5A8A88] hover:text-[#476E6C] flex items-center gap-0.5 cursor-pointer py-1 md:py-0"
                       >
                         <span>เปิดประวัติ</span>
                         <ChevronRight size={11} />
@@ -2511,7 +2511,7 @@ export function HomeScreen({
                 type="button"
                 onClick={() => setShowClearConfirmModal(false)}
                 disabled={isProcessingClear}
-                className="flex-1 py-2 rounded-xl border border-[#D4E4E3] text-[#2D4A49] font-semibold text-[11px] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                className="flex-1 h-[38px] md:h-[32px] rounded-xl border border-[#D4E4E3] text-[#2D4A49] font-semibold text-[12px] md:text-[11px] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
               >
                 ยกเลิก
               </button>
@@ -2519,7 +2519,7 @@ export function HomeScreen({
                 type="button"
                 onClick={handleManualClear}
                 disabled={isProcessingClear}
-                className="flex-1 py-2 rounded-xl bg-[#5A8A88] text-white font-semibold text-[11px] hover:bg-[#4A7A78] transition-colors cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
+                className="flex-1 h-[40px] md:h-[32px] rounded-xl bg-[#5A8A88] text-white font-semibold text-[12px] md:text-[11px] hover:bg-[#4A7A78] transition-colors cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
               >
                 {isProcessingClear ? (
                   <>
@@ -2555,7 +2555,7 @@ export function HomeScreen({
             </div>
             <button
               onClick={() => setShowBranchModal(false)}
-              className="w-full py-2.5 rounded-full bg-[#5A8A88] text-white font-semibold text-xs hover:bg-[#476E6C] transition-colors"
+              className="w-full h-[42px] md:h-[36px] rounded-full bg-[#5A8A88] text-white font-semibold text-[13px] md:text-xs hover:bg-[#476E6C] transition-colors cursor-pointer"
             >
               ตกลง (OK)
             </button>
