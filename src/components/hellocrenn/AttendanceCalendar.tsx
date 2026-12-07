@@ -505,7 +505,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
               <button
                 type="button"
                 onClick={handleJumpToday}
-                className="px-2 py-1 rounded-lg bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[10.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                className="h-[34px] md:h-auto px-2.5 md:px-2 md:py-1 rounded-lg bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[11px] md:text-[10.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
               >
                 วันนี้
               </button>
@@ -513,7 +513,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
             <button
               type="button"
               onClick={() => handleShiftMonth(-1)}
-              className="p-1.5 rounded-lg hover:bg-[#E8F3F2] text-[#5A8A88] transition-colors cursor-pointer"
+              className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] flex items-center justify-center rounded-lg hover:bg-[#E8F3F2] text-[#5A8A88] transition-colors cursor-pointer"
               title="เดือนก่อนหน้า"
               aria-label="เดือนก่อนหน้า"
             >
@@ -527,7 +527,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
             <button
               type="button"
               onClick={() => handleShiftMonth(1)}
-              className="p-1.5 rounded-lg hover:bg-[#E8F3F2] text-[#5A8A88] transition-colors cursor-pointer"
+              className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] flex items-center justify-center rounded-lg hover:bg-[#E8F3F2] text-[#5A8A88] transition-colors cursor-pointer"
               title="เดือนถัดไป"
               aria-label="เดือนถัดไป"
             >
@@ -536,15 +536,18 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
           </div>
         </div>
 
-        {/* 7-Column Days of Week Header */}
-        <div className="grid grid-cols-7 gap-1 text-center font-bold text-[10px] sm:text-[11px] text-slate-400 py-0.5">
-          {WEEKDAY_HEADERS.map((label) => (
-            <span key={label}>{label}</span>
-          ))}
-        </div>
+        {/* 7-Column Calendar (horizontally scrollable on narrow mobile) */}
+        <div className="overflow-x-auto pb-1">
+          <div className="min-w-[440px] sm:min-w-0 space-y-1.5">
+            {/* 7-Column Days of Week Header */}
+            <div className="grid grid-cols-7 gap-1 text-center font-bold text-[10px] sm:text-[11px] text-slate-400 py-0.5">
+              {WEEKDAY_HEADERS.map((label) => (
+                <span key={label}>{label}</span>
+              ))}
+            </div>
 
-        {/* 7-Column Monthly Grid */}
-        <div className="grid grid-cols-7 gap-1.5">
+            {/* 7-Column Monthly Grid */}
+            <div className="grid grid-cols-7 gap-1.5">
           {calendarDays.map((cell, idx) => {
             if (!cell.isCurrentMonth) {
               return (
@@ -713,7 +716,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                       />
                     )}
                     {isToday && (
-                      <span className="text-[9px] px-1 bg-[#5A8A88] text-white rounded font-semibold leading-tight">
+                      <span className="text-[10px] px-1 bg-[#5A8A88] text-white rounded font-semibold leading-tight">
                         วันนี้
                       </span>
                     )}
@@ -726,7 +729,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                     {badges.slice(0, 2).map((badge) => (
                       <div
                         key={badge.key}
-                        className={`text-[9px] px-1 py-0.5 rounded truncate font-semibold leading-tight tabular-nums ${
+                        className={`text-[10px] px-1 py-0.5 rounded truncate font-semibold leading-tight tabular-nums ${
                           isSelected
                             ? badge.kind === 'ot'
                               ? 'bg-sky-400/30 text-sky-100'
@@ -746,7 +749,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                     ))}
                     {badges.length > 2 && (
                       <p
-                        className={`text-[8px] font-bold leading-tight tabular-nums ${
+                        className={`text-[10px] font-bold leading-tight tabular-nums ${
                           isSelected
                             ? 'text-emerald-200'
                             : hasLate
@@ -762,6 +765,8 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
               </button>
             );
           })}
+            </div>
+          </div>
         </div>
 
         {/* Calendar Status Legend */}
@@ -845,10 +850,10 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                           <span className="font-bold text-[#2D4A49] truncate">
                             {item.userName}
                           </span>
-                          <span className="text-[9.5px] font-semibold text-[#5A8A88] bg-white px-1.5 py-0.5 rounded border border-[#D4E4E3] shrink-0">
+                          <span className="text-[10px] font-semibold text-[#5A8A88] bg-white px-1.5 py-0.5 rounded border border-[#D4E4E3] shrink-0">
                             {item.userRole}
                           </span>
-                          <span className="text-[9.5px] text-slate-500 truncate">
+                          <span className="text-[10px] text-slate-500 truncate">
                             · {item.shiftName}
                           </span>
                         </div>
@@ -856,7 +861,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                         <div className="flex items-center gap-1.5 shrink-0">
                           {item.checkIn && (
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap shrink-0 ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0 ${
                                 item.isLate
                                   ? 'bg-amber-100 text-amber-800 border border-amber-300'
                                   : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
@@ -866,7 +871,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                             </span>
                           )}
                           {item.otMinutes > 0 && (
-                            <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-sky-100 text-sky-800 border border-sky-300 whitespace-nowrap shrink-0 tabular-nums">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-300 whitespace-nowrap shrink-0 tabular-nums">
                               ⏱ {getOtTypeLabel(item.otMultiplier)} +{formatOtHours(item.otMinutes)}
                             </span>
                           )}
@@ -897,7 +902,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
 
                         <div className="flex items-center gap-1.5">
                           {(item.checkIn?.correctedBy || item.checkOut?.correctedBy) && (
-                            <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[9.5px] font-semibold whitespace-nowrap">
+                            <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold whitespace-nowrap">
                               แก้เวลาโดย {item.checkIn?.correctedBy || item.checkOut?.correctedBy}
                             </span>
                           )}
@@ -905,7 +910,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                             <button
                               type="button"
                               onClick={() => onPreviewSelfie(selfieRec)}
-                              className="px-1.5 py-0.5 rounded bg-white hover:bg-[#E8F3F2] text-[#2D4A49] border border-[#D4E4E3] text-[9.5px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              className="h-[30px] md:h-auto px-2 py-1 md:py-0.5 rounded bg-white hover:bg-[#E8F3F2] text-[#2D4A49] border border-[#D4E4E3] text-[10.5px] md:text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                             >
                               <Camera size={10} />
                               <span>ดูรูป</span>
@@ -958,7 +963,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
               <p className="text-base sm:text-lg font-extrabold text-emerald-700 tabular-nums mt-0.5">
                 {monthlyStats.onTimeCount}
               </p>
-              <span className="text-[9.5px] text-slate-400">
+              <span className="text-[10px] text-slate-400">
                 {mode === 'team' ? 'ครั้ง' : 'วัน'}
               </span>
             </div>
@@ -980,7 +985,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
               >
                 {monthlyStats.lateCount}
               </p>
-              <span className="text-[9.5px] text-slate-400">
+              <span className="text-[10px] text-slate-400">
                 {mode === 'team' ? 'ครั้ง' : 'วัน'}
               </span>
             </div>
@@ -993,7 +998,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
               <p className="text-base sm:text-lg font-extrabold text-sky-700 tabular-nums mt-0.5">
                 +{monthlyStats.otSummary.totalHours.toFixed(2)}
               </p>
-              <span className="text-[9.5px] text-slate-400">ชม.</span>
+              <span className="text-[10px] text-slate-400">ชม.</span>
             </div>
           </div>
 
@@ -1029,7 +1034,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                   key={tab.value}
                   type="button"
                   onClick={() => setMonitorFilter(tab.value)}
-                  className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`flex-1 min-h-[38px] md:min-h-0 py-2 md:py-1.5 px-2.5 rounded-lg text-[12px] md:text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     active
                       ? 'bg-[#2D4A49] text-white shadow-2xs'
                       : 'text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-white/60'
@@ -1103,13 +1108,13 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                   {/* Clickable Recent Late / OT Dates */}
                   {emp.notableDates.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-[#E8F3F2]">
-                      <span className="text-[9.5px] text-[#6B8F8E] mr-0.5">วันที่พบ:</span>
+                      <span className="text-[10px] text-[#6B8F8E] mr-0.5">วันที่พบ:</span>
                       {emp.notableDates.slice(0, 4).map((nd) => (
                         <button
                           key={`${emp.userName}-${nd.dateStr}`}
                           type="button"
                           onClick={() => setSelectedDateFilter(nd.dateStr)}
-                          className={`px-1.5 py-0.5 rounded text-[9.5px] font-semibold border cursor-pointer transition-colors tabular-nums whitespace-nowrap ${
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border cursor-pointer transition-colors tabular-nums whitespace-nowrap ${
                             selectedDateFilter === nd.dateStr
                               ? 'bg-[#2D4A49] text-white border-[#2D4A49]'
                               : nd.isLate
@@ -1124,7 +1129,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                         </button>
                       ))}
                       {emp.notableDates.length > 4 && (
-                        <span className="text-[9.5px] text-[#6B8F8E] font-semibold tabular-nums">
+                        <span className="text-[10px] text-[#6B8F8E] font-semibold tabular-nums">
                           +{emp.notableDates.length - 4} วัน
                         </span>
                       )}
@@ -1172,7 +1177,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                     <div className="flex items-center gap-1.5 shrink-0">
                       {day.checkIn && (
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[9.5px] font-bold whitespace-nowrap ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${
                             day.isLate
                               ? 'bg-amber-100 text-amber-800 border border-amber-200'
                               : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
@@ -1182,7 +1187,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                         </span>
                       )}
                       {day.otMinutes > 0 && (
-                        <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-sky-100 text-sky-800 border border-sky-200 tabular-nums whitespace-nowrap">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200 tabular-nums whitespace-nowrap">
                           OT +{formatOtHours(day.otMinutes)}
                         </span>
                       )}
