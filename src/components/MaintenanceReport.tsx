@@ -1836,20 +1836,20 @@ WITH CHECK (true);`;
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F8F7] text-slate-800 pb-16 font-sans">
-      <div ref={exportAreaRef} className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-4">
+    <div className="min-h-screen bg-[#F4F8F7] text-slate-800 pb-28 font-sans">
+      <div ref={exportAreaRef} className="w-full max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 pt-5 space-y-4">
         
         {/* ── 1. HEADER CARD (Matches DailyBakeryRecord Layout, Design & Typography) ── */}
         <div className="bg-white rounded-2xl border border-[#D4E4E3] p-4 sm:p-5 shadow-[0_2px_8px_rgba(90,138,136,0.08)]">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 w-full">
             
             {/* LEFT: Back Button + Title Block */}
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-start sm:items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={onBack}
                 title="ย้อนกลับ"
-                className="w-[32px] h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] flex items-center justify-center text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors cursor-pointer shrink-0 shadow-2xs"
+                className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] flex items-center justify-center text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors cursor-pointer shrink-0 shadow-2xs"
               >
                 <ChevronLeft size={16} strokeWidth={2} />
               </button>
@@ -1858,29 +1858,29 @@ WITH CHECK (true);`;
                 <Wrench size={18} />
               </div>
 
-              <div className="flex flex-col">
-                <div className="flex items-center">
-                  <h1 className="text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center flex-wrap gap-1.5">
+                  <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                     รายงานการบำรุงรักษาเครื่องมือและอุปกรณ์
                   </h1>
-                  <span className="text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] ml-1.5 whitespace-nowrap">
+                  <span className="text-[10.5px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                     สาขา {selectedBranch === 'All' ? 'ทุกสาขา' : selectedBranch}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+                <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-snug">
                   บันทึกประวัติการตรวจเช็ค, ซ่อมแซม, PM และเปลี่ยนอะไหล่เครื่องมือในร้าน
                 </p>
               </div>
             </div>
 
             {/* RIGHT: Action Buttons (Matches DailyBakeryRecord Layout & Function) */}
-            <div className="flex items-center gap-1.5 self-start md:self-auto shrink-0 flex-wrap" data-export-ignore="true">
+            <div className="flex items-center gap-1.5 self-start md:self-auto shrink-0 flex-wrap w-full md:w-auto" data-export-ignore="true">
               {/* Refresh Button */}
               <button
                 type="button"
                 onClick={fetchRecords}
                 disabled={loading}
-                className="w-[32px] h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0 disabled:opacity-50"
+                className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0 disabled:opacity-50"
                 title="รีเฟรชข้อมูลล่าสุด"
               >
                 <RefreshCw size={13} className={loading ? 'animate-spin text-[#5A8A88]' : ''} />
@@ -1892,7 +1892,7 @@ WITH CHECK (true);`;
                   type="button"
                   onClick={() => setIsExportOpen(!isExportOpen)}
                   disabled={filteredRecords.length === 0}
-                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                   title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF / พิมพ์)"
                 >
                   <Download size={13} className="text-[#5A8A88]" />
@@ -1901,14 +1901,14 @@ WITH CHECK (true);`;
                 </button>
 
                 {isExportOpen && (
-                  <div className="absolute right-0 mt-1.5 w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+                  <div className="absolute right-0 mt-1.5 w-44 md:w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
                     <button
                       type="button"
                       onClick={() => {
                         setIsExportOpen(false);
                         handleExportExcel();
                       }}
-                      className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <Download size={13} className="text-[#5A8A88]" />
                       <span>Excel (.xlsx)</span>
@@ -1923,7 +1923,7 @@ WITH CHECK (true);`;
                           backgroundColor: '#F4F8F7',
                         });
                       }}
-                      className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <ImageIcon size={13} className="text-[#5A8A88]" />
                       <span>รูปภาพ (.png)</span>
@@ -1934,7 +1934,7 @@ WITH CHECK (true);`;
                         setIsExportOpen(false);
                         window.print();
                       }}
-                      className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <Printer size={13} className="text-[#5A8A88]" />
                       <span>PDF / พิมพ์</span>
@@ -1948,7 +1948,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={openNewForm}
-                  className="flex items-center gap-1.5 text-white text-[11px] sm:text-[12px] font-[600] rounded-[8px] px-3.5 py-[6px] h-[32px] bg-[#2D4A49] hover:bg-[#203635] transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+                  className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 text-white text-[13px] md:text-[12px] font-[600] rounded-[8px] px-3.5 py-[6px] h-[40px] md:h-[32px] bg-[#2D4A49] hover:bg-[#203635] transition-colors shadow-xs cursor-pointer whitespace-nowrap"
                 >
                   <Plus size={14} />
                   <span>บันทึกซ่อมบำรุง</span>
@@ -2073,7 +2073,7 @@ WITH CHECK (true);`;
                 placeholder="ค้นหาชื่ออุปกรณ์, รหัส, ช่าง, รายละเอียด..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full h-[32px] pl-9 pr-8 py-1 text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] transition-colors"
+                className="w-full h-[38px] md:h-[32px] pl-9 pr-8 py-1 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] transition-colors"
               />
               {searchQuery && (
                 <button
@@ -2091,7 +2091,7 @@ WITH CHECK (true);`;
               <select
                 value={selectedBranch}
                 onChange={e => setSelectedBranch(e.target.value as any)}
-                className="w-full h-[32px] py-1 px-2.5 text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
               >
                 <option value="All">ทุกสาขา (All Branches)</option>
                 <option value="Rayong">สาขา Rayong</option>
@@ -2104,7 +2104,7 @@ WITH CHECK (true);`;
               <select
                 value={departmentFilter}
                 onChange={e => setDepartmentFilter(e.target.value as any)}
-                className="w-full h-[32px] py-1 px-2.5 text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
               >
                 <option value="All">ทุกแผนก (All Depts)</option>
                 <option value="Bar">☕ บาร์ (Bar)</option>
@@ -2118,7 +2118,7 @@ WITH CHECK (true);`;
               <select
                 value={typeFilter}
                 onChange={e => setTypeFilter(e.target.value as any)}
-                className="w-full h-[32px] py-1 px-2.5 text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
               >
                 <option value="All">ทุกประเภทงาน (All Types)</option>
                 <option value="Preventive">PM บำรุงรักษาเชิงป้องกัน</option>
@@ -2134,7 +2134,7 @@ WITH CHECK (true);`;
               <select
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value as any)}
-                className="w-full h-[32px] py-1 px-2.5 text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
               >
                 <option value="All">ทุกสถานะ (All Status)</option>
                 <option value="Completed">เสร็จสิ้นเรียบร้อย</option>
@@ -2146,9 +2146,9 @@ WITH CHECK (true);`;
           </div>
 
           {/* Quick Date Range Buttons */}
-          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#F0F5F4] text-[11px]">
-            <span className="text-[11px] font-medium text-[#6B8F8E]">ช่วงเวลา:</span>
-            <div className="inline-flex items-center gap-0.5 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3]">
+          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#F0F5F4] text-[12px] md:text-[11px]">
+            <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E]">ช่วงเวลา:</span>
+            <div className="inline-flex flex-wrap items-center gap-0.5 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3] max-w-full">
               {[
                 { id: 'All', label: 'ทั้งหมด' },
                 { id: 'Today', label: 'วันนี้' },
@@ -2160,7 +2160,7 @@ WITH CHECK (true);`;
                   key={tab.id}
                   type="button"
                   onClick={() => setDateFilter(tab.id as any)}
-                  className={`px-2.5 py-1 rounded-[6px] text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 min-h-[34px] md:min-h-0 md:py-1 rounded-[6px] text-[12px] md:text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap ${
                     dateFilter === tab.id
                       ? 'bg-[#5A8A88] text-white shadow-xs'
                       : 'text-[#2D4A49] hover:bg-white'
@@ -2172,7 +2172,7 @@ WITH CHECK (true);`;
             </div>
 
             {dateFilter === 'Custom' && (
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
                 <input
                   type="date"
                   value={customStartDate}
@@ -2182,7 +2182,7 @@ WITH CHECK (true);`;
                     setCustomStartDate(next.startDate);
                     setCustomEndDate(next.endDate);
                   }}
-                  className="h-[32px] py-1 px-2.5 text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                  className="flex-1 sm:flex-initial h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
                 />
                 <span className="text-[11px] text-[#6B8F8E]">-</span>
                 <input
@@ -2194,7 +2194,7 @@ WITH CHECK (true);`;
                     setCustomStartDate(next.startDate);
                     setCustomEndDate(next.endDate);
                   }}
-                  className="h-[32px] py-1 px-2.5 text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                  className="flex-1 sm:flex-initial h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
                 />
               </div>
             )}
@@ -2497,41 +2497,41 @@ WITH CHECK (true);`;
               {/* Row 1: Date, Time, Branch, Dept */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">วันที่ทำรายการ *</label>
+                  <label className="block text-[12px] md:text-[11px] font-bold text-[#2D4A49] mb-1">วันที่ทำรายการ *</label>
                   <input
                     type="date"
                     required
                     value={formData.date}
                     onChange={e => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full h-[32px] py-1 px-2.5 text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">เวลา</label>
+                  <label className="block text-[12px] md:text-[11px] font-bold text-[#2D4A49] mb-1">เวลา</label>
                   <input
                     type="time"
                     value={formData.time}
                     onChange={e => setFormData({ ...formData, time: e.target.value })}
-                    className="w-full h-[32px] py-1 px-2.5 text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">สาขา *</label>
+                  <label className="block text-[12px] md:text-[11px] font-bold text-[#2D4A49] mb-1">สาขา *</label>
                   <select
                     value={formData.branch}
                     onChange={e => setFormData({ ...formData, branch: e.target.value as any })}
-                    className="w-full h-[32px] py-1 px-2.5 text-[11px] font-medium border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] font-medium border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] cursor-pointer"
                   >
                     <option value="Rayong">Rayong</option>
                     <option value="Bangkok">Bangkok</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">แผนก *</label>
+                  <label className="block text-[12px] md:text-[11px] font-bold text-[#2D4A49] mb-1">แผนก *</label>
                   <select
                     value={formData.department}
                     onChange={e => setFormData({ ...formData, department: e.target.value as any })}
-                    className="w-full h-[32px] py-1 px-2.5 text-[11px] font-medium border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] font-medium border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] cursor-pointer"
                   >
                     <option value="Bar">☕ บาร์ (Bar)</option>
                     <option value="Bakery">🍳 ครัว (Bakery)</option>
@@ -3122,7 +3122,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="px-3.5 h-[32px] text-[11px] sm:text-[12px] font-medium text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] rounded-[8px] border border-[#D4E4E3] cursor-pointer"
+                  className="px-3.5 h-[38px] md:h-[32px] text-[12px] md:text-[11px] font-medium text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] rounded-[8px] border border-[#D4E4E3] cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -3273,11 +3273,11 @@ WITH CHECK (true);`;
               </p>
 
               {/* Modal footer buttons */}
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="px-3 py-1.5 text-xs font-semibold text-[#2D4A49] bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1 cursor-pointer"
+                  className="px-3 h-[38px] md:h-[32px] text-[12px] font-semibold text-[#2D4A49] bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1 cursor-pointer"
                 >
                   <Printer size={13} />
                   <span>พิมพ์ใบงานนี้</span>
@@ -3292,7 +3292,7 @@ WITH CHECK (true);`;
                         setViewingRecord(null);
                         openEditForm(rec);
                       }}
-                      className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded-lg flex items-center gap-1 cursor-pointer shadow-2xs"
+                      className="px-3.5 h-[38px] md:h-[32px] text-[12px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded-lg flex items-center gap-1 cursor-pointer shadow-2xs"
                     >
                       <Edit3 size={13} />
                       <span>แก้ไข</span>
@@ -3301,7 +3301,7 @@ WITH CHECK (true);`;
                   <button
                     type="button"
                     onClick={() => setViewingRecord(null)}
-                    className="px-4 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                    className="px-4 h-[38px] md:h-[32px] text-[12px] font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
                   >
                     ปิด
                   </button>
@@ -3353,14 +3353,14 @@ WITH CHECK (true);`;
               <button
                 type="button"
                 onClick={() => setRecordToDelete(null)}
-                className="px-4 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                className="px-4 h-[38px] md:h-[32px] text-[12px] font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
                 type="button"
                 onClick={confirmDelete}
-                className="px-4 py-1.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-2xs cursor-pointer"
+                className="px-4 min-h-[42px] md:min-h-0 md:h-[32px] text-[12px] font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-2xs cursor-pointer"
               >
                 ลบรายการ
               </button>
@@ -3496,7 +3496,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={() => setShowAddEquipmentModal(false)}
-                  className="h-[32px] px-3.5 text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -3548,7 +3548,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={() => setShowAddCategoryModal(false)}
-                  className="h-[32px] px-3.5 text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -3623,7 +3623,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={() => setShowAddVendorModal(false)}
-                  className="h-[32px] px-3.5 text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -3725,7 +3725,7 @@ WITH CHECK (true);`;
                     <button
                       type="button"
                       onClick={() => setEditingEquipmentMaster(null)}
-                      className="h-[32px] px-3.5 text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                      className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                     >
                       ปิด
                     </button>
@@ -3751,7 +3751,7 @@ WITH CHECK (true);`;
                       value={manageEquipmentSearch}
                       onChange={e => setManageEquipmentSearch(e.target.value)}
                       placeholder="ค้นหาชื่อเครื่องมือ, รหัส หรือหมวดหมู่..."
-                      className="w-full h-[32px] pl-8 pr-3 text-[11px] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                      className="w-full h-[38px] md:h-[32px] pl-8 pr-3 text-[13px] md:text-[11px] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] outline-none focus:border-[#5A8A88]"
                     />
                   </div>
 
