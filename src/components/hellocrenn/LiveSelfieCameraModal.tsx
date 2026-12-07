@@ -240,7 +240,7 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
               stopStream();
               onClose();
             }}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer disabled:opacity-40"
+            className="w-9 h-9 md:w-auto md:h-auto md:p-1.5 flex items-center justify-center rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer disabled:opacity-40 shrink-0"
             aria-label="ปิดหน้าต่างกล้อง"
           >
             <X size={16} />
@@ -289,7 +289,7 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="h-[32px] px-3 rounded-lg bg-[#5A8A88] hover:bg-[#497573] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                      className="h-[38px] md:h-[32px] px-3 rounded-lg bg-[#5A8A88] hover:bg-[#497573] text-white text-[13px] md:text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                     >
                       <RefreshCw size={12} />
                       <span>ลองเปิดกล้องอีกครั้ง</span>
@@ -309,7 +309,7 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
                     stopStream();
                     onClose();
                   }}
-                  className="h-[38px] px-4 rounded-xl border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-xs font-semibold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-0 sm:h-[38px] px-4 rounded-xl border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] md:text-xs font-semibold cursor-pointer"
                 >
                   ยกเลิก
                 </button>
@@ -317,7 +317,7 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
                   type="button"
                   disabled={cameraStatus !== 'ready'}
                   onClick={handleCapture}
-                  className="flex-1 h-[38px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="flex-1 min-h-[44px] md:min-h-0 md:h-[38px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Camera size={15} />
                   <span>ถ่ายภาพ Live Selfie</span>
@@ -329,7 +329,7 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
                   type="button"
                   disabled={submitting}
                   onClick={startCamera}
-                  className="h-[38px] px-3.5 rounded-xl border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
+                  className="min-h-[44px] sm:min-h-0 sm:h-[38px] px-3.5 rounded-xl border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] md:text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
                 >
                   <RotateCcw size={13} />
                   <span>ถ่ายใหม่</span>
@@ -338,7 +338,7 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
                   type="button"
                   disabled={submitting}
                   onClick={handleConfirmSubmit}
-                  className="flex-1 h-[38px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45"
+                  className="flex-1 min-h-[44px] md:min-h-0 md:h-[38px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-[13px] md:text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45"
                 >
                   <CheckCircle2 size={15} />
                   <span>
