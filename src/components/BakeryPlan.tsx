@@ -3124,34 +3124,34 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             <div className="w-9 h-9 rounded-[10px] bg-[#E8F3F2] flex items-center justify-center text-[#5A8A88] border border-[#D4E4E3]/50 shadow-xs shrink-0 p-2">
               <CalendarDays size={18} />
             </div>
-            <div className="flex flex-col">
-              <div className="flex items-center">
-                <h1 className="text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center flex-wrap gap-1.5">
+                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                   แผนงาน Bakery
                 </h1>
-                <span className="text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] ml-1.5 whitespace-nowrap">
+                <span className="text-[11px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                   สาขา {branch || 'Rayong'}
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                 จัดการแผนการผลิตและการเตรียมงานของเบเกอรี่ ตารางแสดงข้อมูลรายสัปดาห์
               </p>
             </div>
           </div>
 
           {/* RIGHT: Period Navigation [<] สัปดาห์: ... [>] */}
-          <div className="flex items-center gap-1.5 self-start md:self-auto">
+          <div className="flex items-center gap-1.5 self-start md:self-auto shrink-0">
             <button
               type="button"
               disabled={effectiveReadOnly}
               onClick={() => setCurrentWeek(prev => subWeeks(prev, 1))}
-              className="w-[30px] h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-40"
+              className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-40 shrink-0"
               title="สัปดาห์ก่อนหน้า"
             >
               <ChevronLeft size={14} />
             </button>
 
-            <span className="h-[30px] inline-flex items-center text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
+            <span className="h-[38px] md:h-[30px] inline-flex items-center text-[12px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
               สัปดาห์: {format(currentWeek, 'd MMM', { locale: th })} - {format(addDays(currentWeek, 6), 'd MMM yyyy', { locale: th })}
             </span>
 
@@ -3159,7 +3159,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               type="button"
               disabled={effectiveReadOnly}
               onClick={() => setCurrentWeek(prev => addWeeks(prev, 1))}
-              className="w-[30px] h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-40"
+              className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-40 shrink-0"
               title="สัปดาห์ถัดไป"
             >
               <ChevronRight size={14} />
@@ -3171,18 +3171,18 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
         {/* DIVIDER BETWEEN ROW 1 AND ROW 2 */}
         <div className="h-[1px] bg-[#F0F5F4] my-3 w-full" />
 
-        {/* ROW 2: View Mode Dropdown (Left) + Action Buttons (Right) - ALL IN ONE ROW */}
-        <div className="flex items-center justify-between gap-2 w-full pt-0.5 flex-wrap sm:flex-nowrap">
+        {/* ROW 2: View Mode Dropdown (Left) + Action Buttons (Right) */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 w-full pt-0.5">
           
           {/* LEFT: View Mode Dropdown */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">มุมมอง:</span>
+            <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">มุมมอง:</span>
             
             <div className="relative">
               <select
                 value={activeTab}
                 onChange={(e) => setActiveTab(e.target.value as 'production' | 'sales')}
-                className="appearance-none bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] hover:border-[#5A8A88] text-[#2D4A49] text-[11px] font-medium rounded-[8px] pl-3 pr-8 py-[6px] h-[32px] outline-none focus:ring-1 focus:ring-[#5A8A88] focus:border-[#5A8A88] transition-colors cursor-pointer shadow-2xs"
+                className="appearance-none bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] hover:border-[#5A8A88] text-[#2D4A49] text-[13px] md:text-[11px] font-medium rounded-[8px] pl-3 pr-8 py-[6px] h-[38px] md:h-[32px] outline-none focus:ring-1 focus:ring-[#5A8A88] focus:border-[#5A8A88] transition-colors cursor-pointer shadow-2xs"
               >
                 {permProduction !== 'hidden' && <option value="production">แผนการผลิต</option>}
                 {permSales !== 'hidden' && <option value="sales">แผนการขาย</option>}
@@ -3192,13 +3192,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
           </div>
 
           {/* RIGHT: Action Buttons (เลือกแผนงาน, บันทึกเป็นแผนงาน, ตั้งค่าระบบ, บันทึกข้อมูล) */}
-          <div className="flex items-center gap-1.5 ml-auto relative shrink-0 flex-wrap sm:flex-nowrap">
+          <div className="flex items-center gap-1.5 w-full md:w-auto md:ml-auto relative flex-wrap justify-start md:justify-end">
             {!effectiveReadOnly && activeTab === 'production' && (
               <>
                 <button
                   type="button"
                   onClick={() => setShowLoadTemplateModal(true)}
-                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] sm:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                   title="เลือกใช้แผนงานที่บันทึกไว้"
                 >
                   <CalendarIcon size={13} className="text-[#5A8A88]" />
@@ -3209,7 +3209,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   type="button"
                   onClick={() => setShowSaveTemplateModal(true)}
                   disabled={doughTemplates.length >= 20}
-                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] sm:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50"
+                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50"
                   title="บันทึกโครงสร้างเป็นแผนงานแม่แบบ"
                 >
                   <FolderPlus size={13} className="text-[#5A8A88]" />
@@ -3222,7 +3222,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               <button
                 type="button"
                 onClick={() => openSettings()}
-                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] sm:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                 title="ตั้งค่าระบบสัดส่วนและเมนู"
               >
                 <Settings size={13} className="text-[#5A8A88]" />
@@ -3753,7 +3753,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   type="button"
                   onClick={openUnifiedSettingsManager}
                   disabled={isSavingSettings}
-                  className="h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border border-[#5A8A88]/40 text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors disabled:opacity-50"
+                  className="h-[36px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border border-[#5A8A88]/40 text-[12px] md:text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors disabled:opacity-50"
                   title="Setting รวม: Export และ Import Template Excel / PDF สำหรับทั้ง 3 ส่วนในไฟล์เดียว"
                 >
                   <FileSpreadsheet size={13} className="text-[#5A8A88]" />
@@ -4195,12 +4195,12 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               </div>
             )}
 
-            <div className="p-3 border-t border-[#D4E4E3] bg-[#F8FAF9] flex justify-end gap-2 items-center">
+              <div className="p-3 border-t border-[#D4E4E3] bg-[#F8FAF9] flex justify-end gap-2 items-center">
               <button 
                 type="button"
                 onClick={closeSettings}
                 disabled={isSavingSettings}
-                className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 ปิด
               </button>
@@ -4243,11 +4243,11 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       <h3 className="text-[14px] font-bold text-[#2D4A49] leading-tight">
                         รายการเมนู (Menu List)
                       </h3>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] tabular-nums">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] md:text-[10px] font-bold bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] tabular-nums">
                         {menuDraftList.length} เมนู
                       </span>
                     </div>
-                    <p className="text-[10.5px] text-[#6B8F8E] mt-0.5">
+                    <p className="text-[11px] md:text-[10.5px] text-[#6B8F8E] mt-0.5">
                       ดู แก้ไข เพิ่มรายการเมนูที่มีให้เลือกใน Column เมนู หรือนำเข้าเพิ่มเติมจากไฟล์ Excel
                     </p>
                   </div>
@@ -4256,7 +4256,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   type="button"
                   onClick={closeMenuManager}
                   disabled={menuManagerSave.isSaving || menuImportSave.isSaving}
-                  className="p-1 text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-lg transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+                  className="p-1.5 text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-lg transition-colors cursor-pointer disabled:opacity-40 shrink-0"
                   title="ปิด"
                 >
                   <X size={16} />
@@ -4274,7 +4274,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       value={menuSearchQuery}
                       onChange={(e) => setMenuSearchQuery(e.target.value)}
                       placeholder="ค้นหารายการเมนูที่บันทึกไว้..."
-                      className="w-full h-[32px] pl-8 pr-3 text-[11px] text-[#2D4A49] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] outline-none focus:border-[#5A8A88] focus:bg-white"
+                      className="w-full h-[38px] md:h-[32px] pl-8 pr-3 text-[13px] md:text-[11px] text-[#2D4A49] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] outline-none focus:border-[#5A8A88] focus:bg-white"
                     />
                   </div>
 
@@ -4283,7 +4283,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                     <button
                       type="button"
                       onClick={handleDownloadMenuSampleExcel}
-                      className="h-[32px] px-2.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
+                      className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
                       title="ดาวน์โหลดไฟล์ตัวอย่าง (.xlsx) สำหรับนำเข้าเมนู"
                     >
                       <Download size={12} className="text-[#5A8A88]" />
@@ -4300,7 +4300,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                     <button
                       type="button"
                       onClick={() => menuExcelInputRef.current?.click()}
-                      className="h-[32px] px-3 rounded-[8px] text-[11px] font-semibold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#5A8A88]/40 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                      className="h-[38px] md:h-[32px] px-3 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#5A8A88]/40 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
                       title="นำเข้ารายการเมนูเพิ่มเติมจากไฟล์ Excel (.xlsx, .xls, .csv)"
                     >
                       <FileSpreadsheet size={13} className="text-[#5A8A88]" />
@@ -4325,13 +4325,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       }
                     }}
                     placeholder="พิมพ์ชื่อเมนูใหม่เพื่อเพิ่มเข้ารายการตัวเลือก..."
-                    className="flex-1 min-w-0 h-[32px] px-3 text-[11px] text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] outline-none focus:border-[#5A8A88]"
+                    className="flex-1 min-w-0 h-[38px] md:h-[32px] px-3 text-[13px] md:text-[11px] text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] outline-none focus:border-[#5A8A88]"
                   />
                   <button
                     type="button"
                     onClick={handleAddMenuInManager}
                     disabled={!menuNewInput.trim()}
-                    className="h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     <PlusCircle size={13} />
                     <span>เพิ่มเมนู</span>
@@ -4491,7 +4491,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   type="button"
                   onClick={closeMenuManager}
                   disabled={menuManagerSave.isSaving || menuImportSave.isSaving}
-                  className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -4695,13 +4695,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               )}
 
               {/* Footer */}
-              <div className="p-3.5 border-t border-[#D4E4E3] bg-[#F8FAF9] flex items-center justify-between gap-2 shrink-0">
+              <div className="p-3.5 border-t border-[#D4E4E3] bg-[#F8FAF9] flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
                 <span className="text-[11px] text-[#6B8F8E]">
                   {selectedNewCount > 0
                     ? `ยืนยันนำเข้าเมนูใหม่จำนวน ${selectedNewCount} รายการ`
                     : 'ไม่มีรายการใหม่ที่เลือกนำเข้า'}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -4710,7 +4710,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       setMenuImportError(null);
                     }}
                     disabled={menuImportSave.isSaving}
-                    className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                    className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     ปิด
                   </button>
@@ -4772,13 +4772,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               />
             </div>
 
-            <div className="p-3 border-t border-[#D4E4E3] bg-[#F8FAF9] flex items-center justify-between gap-2">
+            <div className="p-3 border-t border-[#D4E4E3] bg-[#F8FAF9] flex flex-wrap items-center justify-between gap-2">
               {cuttingLightbox.canEdit ? (
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => triggerCuttingImageUpload(cuttingLightbox.id)}
-                    className="h-[32px] px-3 rounded-[8px] text-[11px] font-semibold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#5A8A88]/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#5A8A88]/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Camera size={12} className="text-[#5A8A88]" />
                     <span>เปลี่ยนรูป</span>
@@ -4786,19 +4786,19 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <button
                     type="button"
                     onClick={() => handleRemoveCuttingImage(cuttingLightbox.id)}
-                    className="h-[32px] px-3 rounded-[8px] text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Trash2 size={12} />
                     <span>ลบรูป</span>
                   </button>
                 </div>
               ) : (
-                <span className="text-[10.5px] text-[#6B8F8E]">รูปตัวอย่างหน้าตาการตัด Dough</span>
+                <span className="text-[11px] md:text-[10.5px] text-[#6B8F8E]">รูปตัวอย่างหน้าตาการตัด Dough</span>
               )}
               <button
                 type="button"
                 onClick={() => setCuttingLightbox(null)}
-                className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer ml-auto"
               >
                 ปิด
               </button>
@@ -4875,7 +4875,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <button
                     type="button"
                     onClick={() => handleExportUnifiedExcel('template')}
-                    className="h-[36px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] border border-[#D4E4E3] text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-[40px] md:h-[36px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] border border-[#D4E4E3] text-[12px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Download size={13} className="text-[#5A8A88] shrink-0" />
                     <span>Template เปล่า (.xlsx)</span>
@@ -4883,7 +4883,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <button
                     type="button"
                     onClick={() => handleExportUnifiedExcel('data')}
-                    className="h-[36px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border border-[#5A8A88]/40 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-[40px] md:h-[36px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border border-[#5A8A88]/40 text-[12px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <FileSpreadsheet size={13} className="text-[#5A8A88] shrink-0" />
                     <span>Export Excel (.xlsx)</span>
@@ -4894,7 +4894,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       void handleExportUnifiedPdf();
                     }}
                     disabled={isExportingUnifiedPdf}
-                    className="h-[36px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+                    className="h-[40px] md:h-[36px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
                   >
                     {isExportingUnifiedPdf ? (
                       <>
@@ -4917,15 +4917,15 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <h4 className="text-[12.5px] font-bold text-[#2D4A49]">
                     2. Import Template Excel เข้าทั้ง 3 ส่วน (ด้วยไฟล์เดียว)
                   </h4>
-                  <p className="text-[10.5px] text-[#6B8F8E] mt-0.5">
+                  <p className="text-[11px] md:text-[10.5px] text-[#6B8F8E] mt-0.5">
                     อัปโหลดไฟล์ Excel (.xlsx / .xls) ที่มีข้อมูลส่วนที่ 1, 2 และ 3 ระบบจะตรวจสอบเทียบกับข้อมูลและเมนูเดิมที่มีอยู่ว่าซ้ำกันหรือไม่ และให้กดยืนยันก่อนนำเข้าข้อมูล
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#F8FCFC] border border-dashed border-[#5A8A88]/50 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <div className="text-[11px] text-[#2D4A49] space-y-0.5 text-center sm:text-left">
+                  <div className="text-[11.5px] md:text-[11px] text-[#2D4A49] space-y-0.5 text-center sm:text-left">
                     <div className="font-semibold">รองรับทั้งไฟล์แบบ 3 ชีต (จาก Template) หรือแบบชีตเดียว</div>
-                    <div className="text-[10px] text-[#6B8F8E]">
+                    <div className="text-[10.5px] md:text-[10px] text-[#6B8F8E]">
                       รายการที่ซ้ำกับข้อมูลเดิมหรือเมนูเดิมจะถูกแยกไว้ให้ตรวจสอบก่อนกด Confirm
                     </div>
                   </div>
@@ -4939,7 +4939,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <button
                     type="button"
                     onClick={() => unifiedExcelInputRef.current?.click()}
-                    className="h-[34px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors shadow-xs"
+                    className="w-full sm:w-auto h-[40px] md:h-[34px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors shadow-xs"
                   >
                     <FileSpreadsheet size={13} />
                     <span>Import Template Excel</span>
@@ -4966,7 +4966,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 type="button"
                 onClick={closeUnifiedSettingsManager}
                 disabled={isExportingUnifiedPdf || unifiedImportSave.isSaving}
-                className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 ปิด
               </button>
@@ -5330,13 +5330,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               )}
 
               {/* Footer */}
-              <div className="p-3.5 border-t border-[#D4E4E3] bg-[#F8FAF9] flex items-center justify-between gap-2 shrink-0">
+              <div className="p-3.5 border-t border-[#D4E4E3] bg-[#F8FAF9] flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
                 <span className="text-[11px] text-[#6B8F8E] tabular-nums">
                   {totalSelected > 0
                     ? `ยืนยันนำเข้าข้อมูลใหม่ทั้งหมด ${totalSelected} รายการ`
                     : 'ไม่มีรายการใหม่ที่เลือกนำเข้า'}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => {
@@ -5345,7 +5345,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       setUnifiedImportError(null);
                     }}
                     disabled={unifiedImportSave.isSaving}
-                    className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                    className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     ปิด
                   </button>
