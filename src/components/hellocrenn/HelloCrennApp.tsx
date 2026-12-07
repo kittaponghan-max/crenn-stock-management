@@ -851,12 +851,12 @@ export function HelloCrennApp({
       {/* ROW 2: SECONDARY STATUS & APP SWITCHER BAR */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       <section className="w-full relative bg-white/80 backdrop-blur-xs border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-2 z-10 shrink-0">
-        <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex items-center justify-between text-xs min-h-[32px]">
-          <div className="flex items-center gap-2 flex-wrap">
+        <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs min-h-[32px]">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <button
               type="button"
               onClick={onSwitchToCafe}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] transition-colors focus:outline-none shadow-xs text-xs font-bold cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
               title="สลับไปยังระบบ Cafe Management System"
             >
               <Coffee size={13} className="text-[#5A8A88]" />
@@ -866,7 +866,7 @@ export function HelloCrennApp({
               <button
                 type="button"
                 onClick={onSwitchToProdCalc}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF6FB] hover:bg-[#DDF0F8] border border-[#5BA4C8] text-[#1E5A7A] transition-colors focus:outline-none shadow-xs text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF6FB] hover:bg-[#DDF0F8] border border-[#5BA4C8] text-[#1E5A7A] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
                 title="เปิดแอปพลิเคชัน ProdCalc (คำนวณต้นทุนการผลิต)"
               >
                 <span className="text-sm">🧮</span>
@@ -877,7 +877,7 @@ export function HelloCrennApp({
               <button
                 type="button"
                 onClick={onSwitchToLeavePortal}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4FBF9] hover:bg-[#E1F3EE] border border-[#3D7A6E] text-[#1F4E45] transition-colors focus:outline-none shadow-xs text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4FBF9] hover:bg-[#E1F3EE] border border-[#3D7A6E] text-[#1F4E45] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
                 title="เปิดแอปพลิเคชัน Leave Portal (ระบบบริหารจัดการการลา)"
               >
                 <span className="text-sm">🗓️</span>
@@ -886,28 +886,28 @@ export function HelloCrennApp({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 font-semibold text-[11px]">
+          <div className="flex items-center gap-1.5 font-semibold text-[11px] whitespace-nowrap shrink-0 ml-auto">
             {dbStatus === 'connected' && (
               <>
-                <span className="relative flex h-2 w-2">
+                <span className="relative flex h-2 w-2 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E] shadow-[0_0_6px_#22C55E]"></span>
                 </span>
-                <span className="text-emerald-700">Supabase ● Connected</span>
+                <span className="text-emerald-700 whitespace-nowrap">Supabase ● Connected</span>
               </>
             )}
 
             {dbStatus === 'checking' && (
               <>
-                <Loader2 size={12} className="animate-spin text-amber-500" />
-                <span className="text-amber-700">Supabase ● Connecting...</span>
+                <Loader2 size={12} className="animate-spin text-amber-500 shrink-0" />
+                <span className="text-amber-700 whitespace-nowrap">Supabase ● Connecting...</span>
               </>
             )}
 
             {dbStatus === 'offline' && (
               <>
-                <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                <span className="text-rose-700">Supabase ● Disconnected (Offline)</span>
+                <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                <span className="text-rose-700 whitespace-nowrap">Supabase ● Disconnected (Offline)</span>
               </>
             )}
           </div>
@@ -917,7 +917,7 @@ export function HelloCrennApp({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* MAIN CONTAINER (Aligned to max-w-6xl grid) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <main className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-6 md:py-8">
+      <main className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-5 md:py-8">
         {currentTab === 'dashboard' && effectivePerms.dashboard !== 'hidden' && (
           <AttendanceDashboard
             currentBranch={currentUser.branch}
@@ -1015,14 +1015,14 @@ export function HelloCrennApp({
       >
         <div
           ref={mobileScanMenuRef}
-          className="pointer-events-auto relative max-w-md md:max-w-xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1 flex items-center justify-around gap-1"
+          className="pointer-events-auto relative max-w-md md:max-w-xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1"
         >
-          {scanSubItems.length > 0 && (
-            <div className="relative flex-1">
+          <div className="flex items-center gap-0.5 md:gap-1 max-md:overflow-x-auto max-md:justify-start md:justify-around scrollbar-none">
+            {scanSubItems.length > 0 && (
               <button
                 type="button"
                 onClick={() => setMobileScanMenuOpen((prev) => !prev)}
-                className={`w-full py-1.5 rounded-xl text-[9.5px] md:text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
+                className={`shrink-0 min-w-[66px] md:min-w-0 md:flex-1 py-1.5 px-1.5 rounded-xl text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                   isScanGroupActive || mobileScanMenuOpen
                     ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
                     : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
@@ -1041,83 +1041,83 @@ export function HelloCrennApp({
                   />
                 </span>
               </button>
+            )}
 
-              {mobileScanMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute bottom-[calc(100%+10px)] left-0 w-[265px] bg-white rounded-2xl shadow-xl border border-[#D4E4E3] p-2 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150"
+            {singleNavItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = currentTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setCurrentTab(item.id);
+                    setMobileScanMenuOpen(false);
+                  }}
+                  className={`relative shrink-0 min-w-[66px] md:min-w-0 md:flex-1 py-1.5 px-1.5 rounded-xl text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
+                      : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
+                  }`}
                 >
-                  <div className="px-3 pt-1 pb-1.5 text-[10px] font-bold text-[#5A8A88] uppercase tracking-wider select-none">
-                    ระบบลงเวลา (Attendance)
-                  </div>
-                  <div className="space-y-1">
-                    {scanSubItems.map((sub) => {
-                      const isSubActive = currentTab === sub.id;
-                      return (
-                        <button
-                          key={sub.id}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => {
-                            setCurrentTab(sub.id);
-                            setMobileScanMenuOpen(false);
-                          }}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all cursor-pointer text-left ${
-                            isSubActive
-                              ? 'bg-[#E8F3F2] text-[#2D4A49] font-bold'
-                              : 'text-slate-700 hover:bg-[#F0F5F4] font-medium'
-                          }`}
-                        >
-                          <div className="flex items-start gap-2 min-w-0 pr-1">
-                            <span className="text-sm shrink-0 leading-none mt-0.5">{sub.emoji}</span>
-                            <div className="min-w-0">
-                              <span className="block text-[12px] leading-tight">{sub.label}</span>
-                              <span className="block text-[10px] font-normal text-[#6B8F8E] mt-0.5 leading-tight">
-                                {sub.description}
-                              </span>
-                            </div>
-                          </div>
-                          {isSubActive ? (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88] shrink-0 ml-2" />
-                          ) : (
-                            <ChevronRight size={13} className="text-slate-300 shrink-0 ml-2" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                  <Icon size={16} strokeWidth={1.5} />
+                  {item.badgeCount ? (
+                    <span className="absolute top-0.5 right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-600 text-white text-[9.5px] font-bold flex items-center justify-center tabular-nums">
+                      {item.badgeCount}
+                    </span>
+                  ) : null}
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {mobileScanMenuOpen && scanSubItems.length > 0 && (
+            <div
+              role="menu"
+              className="absolute bottom-[calc(100%+10px)] left-0 w-[265px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-[#D4E4E3] p-2 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150"
+            >
+              <div className="px-3 pt-1 pb-1.5 text-[10.5px] font-bold text-[#5A8A88] uppercase tracking-wider select-none">
+                ระบบลงเวลา (Attendance)
+              </div>
+              <div className="space-y-1">
+                {scanSubItems.map((sub) => {
+                  const isSubActive = currentTab === sub.id;
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setCurrentTab(sub.id);
+                        setMobileScanMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 md:py-2 rounded-xl text-xs transition-all cursor-pointer text-left ${
+                        isSubActive
+                          ? 'bg-[#E8F3F2] text-[#2D4A49] font-bold'
+                          : 'text-slate-700 hover:bg-[#F0F5F4] font-medium'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2 min-w-0 pr-1">
+                        <span className="text-sm shrink-0 leading-none mt-0.5">{sub.emoji}</span>
+                        <div className="min-w-0">
+                          <span className="block text-[12px] leading-tight">{sub.label}</span>
+                          <span className="block text-[10.5px] font-normal text-[#6B8F8E] mt-0.5 leading-tight">
+                            {sub.description}
+                          </span>
+                        </div>
+                      </div>
+                      {isSubActive ? (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88] shrink-0 ml-2" />
+                      ) : (
+                        <ChevronRight size={13} className="text-slate-300 shrink-0 ml-2" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
-
-          {singleNavItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = currentTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setCurrentTab(item.id);
-                  setMobileScanMenuOpen(false);
-                }}
-                className={`relative flex-1 py-1.5 rounded-xl text-[9.5px] md:text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
-                    : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
-                }`}
-              >
-                <Icon size={16} strokeWidth={1.5} />
-                {item.badgeCount ? (
-                  <span className="absolute top-0.5 right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-amber-600 text-white text-[8.5px] font-bold flex items-center justify-center tabular-nums">
-                    {item.badgeCount}
-                  </span>
-                ) : null}
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
         </div>
       </nav>
     </div>
