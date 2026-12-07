@@ -713,7 +713,6 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                     if (users.length > 0) setShowUserDropdown(true);
                   }}
                   placeholder="Username"
-                  list="users-suggestions"
                   autoComplete="off"
                   className="w-full pl-11 pr-11 h-[48px] xl:h-[52px] rounded-full bg-white/85 md:bg-slate-50 text-slate-800 md:text-[#2D4A49] placeholder-slate-400 md:placeholder-slate-400/80 border border-white/60 md:border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A9E9C]/30 focus:border-[#7A9E9C] text-[15px] xl:text-[16px] font-medium transition-all shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
                 />
@@ -727,14 +726,6 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                     <ChevronDown size={18} className={`transition-transform duration-200 ${showUserDropdown ? 'rotate-180' : ''}`} />
                   </button>
                 )}
-
-                <datalist id="users-suggestions">
-                  {users.map((u) => (
-                    <option key={u.id} value={u.name}>
-                      {u.role}
-                    </option>
-                  ))}
-                </datalist>
 
                 {/* Quick dropdown for user selection */}
                 {showUserDropdown && users.length > 0 && (
