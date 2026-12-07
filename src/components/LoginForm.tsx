@@ -795,7 +795,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                 <label 
                   className="text-white md:text-[#4A7592]"
                   style={{
-                    fontSize     : '11px',
+                    fontSize     : '12px',
                     fontWeight   : 500,
                     marginBottom : '6px',
                     display      : 'block',
@@ -923,7 +923,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                             </span>
                           </div>
                           <span style={{
-                            fontSize : '10px',
+                            fontSize : '11px',
                             color    : '#4A7592',
                             display  : 'block',
                             marginTop: '1px',
@@ -993,7 +993,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               <button
                 type="button"
                 onClick={handleAccountSettingClick}
-                className="border border-white md:border-[#5A8A88] text-white md:text-[#5A8A88] bg-transparent rounded-full px-6 py-2.5 text-[13px] font-semibold hover:bg-white/10 md:hover:bg-[#E8F3F2] active:scale-95 transition-all focus:outline-none tracking-wide cursor-pointer flex items-center justify-center gap-2 shadow-xs"
+                className="border border-white md:border-[#5A8A88] text-white md:text-[#5A8A88] bg-transparent rounded-full px-6 min-h-[42px] md:min-h-0 py-2.5 text-[13px] font-semibold hover:bg-white/10 md:hover:bg-[#E8F3F2] active:scale-95 transition-all focus:outline-none tracking-wide cursor-pointer flex items-center justify-center gap-2 shadow-xs"
               >
                 <Shield size={16} />
                 <span>Account Setting</span>
@@ -1053,7 +1053,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                 <button
                   type="button"
                   onClick={() => setInfoModal(null)}
-                  className="w-full py-2.5 px-4 rounded-full bg-[#5A8A88] text-white font-semibold text-xs hover:bg-[#4a7573] transition-colors focus:outline-none cursor-pointer"
+                  className="w-full min-h-[44px] md:min-h-[38px] py-2.5 px-4 rounded-full bg-[#5A8A88] text-white font-semibold text-[13px] md:text-xs hover:bg-[#4a7573] transition-colors focus:outline-none cursor-pointer"
                 >
                   รับทราบ (OK)
                 </button>
