@@ -391,47 +391,49 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
       <div className="bg-white rounded-2xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] border border-[#D4E4E3] p-4 sm:p-5 overflow-hidden">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
           {/* Left Title */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
             <button 
+              type="button"
               onClick={onBack}
               title="ย้อนกลับหน้าหลัก"
-              className="w-[32px] h-[32px] flex items-center justify-center hover:bg-[#E8F3F2] text-[#2D4A49] rounded-[8px] transition-all shadow-xs bg-white border border-[#D4E4E3] cursor-pointer shrink-0"
+              className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] flex items-center justify-center hover:bg-[#E8F3F2] text-[#2D4A49] rounded-[8px] transition-all shadow-xs bg-white border border-[#D4E4E3] cursor-pointer shrink-0"
             >
               <ChevronLeft size={16} className="text-[#5A8A88]" />
             </button>
             <div className="w-9 h-9 bg-[#E8F3F2] rounded-[10px] shrink-0 flex items-center justify-center text-[#5A8A88]">
               <ChefHat size={18} className="text-[#5A8A88]" />
             </div>
-            <div>
-              <h1 className="text-[15px] font-[700] text-[#2D4A49] flex items-center gap-2 leading-tight">
+            <div className="min-w-0">
+              <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] flex items-center gap-2 leading-tight">
                 รายงาน R&D และพัฒนาเมนู (Menu Development)
               </h1>
-              <p className="text-[11px] text-[#6B8F8E] font-medium mt-0.5">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] font-medium mt-0.5 leading-snug">
                 บันทึกการทดลองรสชาติและพัฒนาสูตรเครื่องดื่ม / เบเกอรี่
               </p>
             </div>
           </div>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-2 w-full lg:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             {/* Search */}
-            <div className="relative flex-1 sm:w-52">
+            <div className="relative flex-1 min-w-[160px] sm:w-52">
               <input
                 type="text"
                 placeholder="ค้นหาชื่อเมนู..."
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-3 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] font-medium text-[#2D4A49] placeholder-[#A8BCBB] focus:border-[#5A8A88] outline-none transition-all shadow-xs h-[32px]"
+                className="w-full pl-8 pr-3 bg-white border border-[#D4E4E3] rounded-[8px] text-[13px] md:text-[11px] font-medium text-[#2D4A49] placeholder-[#A8BCBB] focus:border-[#5A8A88] outline-none transition-all shadow-xs h-[38px] md:h-[32px]"
               />
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#5A8A88]" size={14} />
             </div>
 
             {/* Refresh */}
             <button
+              type="button"
               onClick={() => fetchData()}
               disabled={loading}
               title="รีเฟรชข้อมูล"
-              className="w-[32px] h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors flex items-center justify-center shrink-0 cursor-pointer shadow-xs disabled:opacity-50"
+              className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors flex items-center justify-center shrink-0 cursor-pointer shadow-xs disabled:opacity-50"
             >
               <RefreshCw size={14} className={cn(loading && "animate-spin text-[#5A8A88]")} />
             </button>
@@ -439,8 +441,9 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
             {/* Add New Button */}
             {!isReadOnly && (
               <button
+                type="button"
                 onClick={handleAddNew}
-                className="flex items-center gap-1.5 px-3.5 h-[32px] bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] text-[11px] sm:text-[12px] font-[600] transition-all shadow-xs shrink-0 cursor-pointer active:scale-95"
+                className="flex items-center justify-center gap-1.5 px-3.5 h-[40px] md:h-[32px] w-full sm:w-auto bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] text-[13px] md:text-[12px] font-[600] transition-all shadow-xs shrink-0 cursor-pointer active:scale-95 whitespace-nowrap"
               >
                 <Plus size={14} />
                 <span>สร้างรายงาน R&D</span>
@@ -478,13 +481,13 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
                 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#6B8F8E] mb-1">วันที่สร้าง R&D *</label>
+                    <label className="block text-[12px] md:text-[11px] font-bold text-[#6B8F8E] mb-1">วันที่สร้าง R&D *</label>
                     <input
                       type="date"
                       required
                       value={formData.date}
                       onChange={e => setFormData({ ...formData, date: e.target.value })}
-                      className="w-full h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] font-medium text-[#2D4A49] tabular-nums focus:border-[#5A8A88] outline-none"
+                      className="w-full h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[13px] md:text-[11px] font-medium text-[#2D4A49] tabular-nums focus:border-[#5A8A88] outline-none"
                     />
                   </div>
 
@@ -726,7 +729,7 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
                   type="button"
                   onClick={() => { setIsFormOpen(false); setEditingId(null); }}
                   disabled={isFormSaving}
-                  className="h-[32px] px-3.5 bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] rounded-[8px] text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
+                  className="h-[38px] md:h-[32px] px-3.5 bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] rounded-[8px] text-[12px] md:text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   ปิด
                 </button>
@@ -783,8 +786,9 @@ export function RnDReport({ reports, currentUser, onSave, onUpdate, onBack, bran
                     )}
                     {!isReadOnly && (
                       <button
+                        type="button"
                         onClick={() => openEditForm(report)}
-                        className="w-8 h-8 rounded-lg bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                        className="w-[38px] h-[38px] md:w-8 md:h-8 rounded-lg bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                         title="แก้ไขรายงาน"
                       >
                         <Edit size={14} />
