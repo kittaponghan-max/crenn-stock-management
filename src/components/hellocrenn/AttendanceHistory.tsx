@@ -306,7 +306,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="ค้นหาชื่อพนักงาน, ตำแหน่ง หรือกะ..."
-                  className="w-full h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[11px] outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] outline-none focus:border-[#5A8A88]"
                 />
               </div>
               <StandardDropdown
@@ -323,7 +323,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
       />
 
       {/* Compact Summary Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
         <div className="bg-white rounded-xl border border-[#D4E4E3] p-3.5">
           <span className="text-[11px] text-[#6B8F8E] block">รายการในช่วงที่เลือก</span>
           <span className="text-xl font-bold text-[#2D4A49] tabular-nums mt-1 block">
@@ -371,7 +371,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
             <button
               type="button"
               onClick={() => setShowStaffOtBreakdown((prev) => !prev)}
-              className="h-[28px] px-2.5 rounded-lg bg-[#F0F5F4] hover:bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+              className="h-[36px] md:h-[28px] px-2.5 rounded-lg bg-[#F0F5F4] hover:bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
             >
               <Users size={12} className="text-[#5A8A88]" />
               <span>สรุปรายพนักงาน ({employeeOtBreakdown.length} คน)</span>
@@ -644,7 +644,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewSelfieRec(null)}
-                className="p-1 rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer"
+                className="w-[36px] h-[36px] md:w-auto md:h-auto md:p-1 flex items-center justify-center rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer shrink-0"
                 aria-label="ปิดรูปภาพ"
               >
                 <X size={16} />
