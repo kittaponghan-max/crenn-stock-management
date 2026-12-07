@@ -427,7 +427,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
               <button
                 type="button"
                 onClick={handleOpenQuickScan}
-                className="h-[30px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                className="h-[36px] md:h-[30px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
               >
                 <MapPin size={12} />
                 <span>
@@ -438,7 +438,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                 <button
                   type="button"
                   onClick={onOpenHelloCrenn}
-                  className="h-[30px] px-2.5 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-[36px] md:h-[30px] px-2.5 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                   title="เปิด Sub-app Hello, Crenn"
                 >
                   <ExternalLink size={11} className="text-[#5A8A88]" />
@@ -448,7 +448,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
               <button
                 type="button"
                 onClick={() => setDismissedUntilMs(Date.now() + 30 * 60 * 1000)}
-                className="w-[28px] h-[28px] rounded-[7px] hover:bg-black/5 flex items-center justify-center text-[#6B8F8E] transition-colors cursor-pointer"
+                className="w-[34px] h-[34px] md:w-[28px] md:h-[28px] rounded-[7px] hover:bg-black/5 flex items-center justify-center text-[#6B8F8E] transition-colors cursor-pointer"
                 title="ซ่อนแจ้งเตือนนี้ 30 นาที"
                 aria-label="ซ่อนแจ้งเตือนชั่วคราว"
               >
@@ -485,7 +485,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer"
+                className="w-9 h-9 md:w-auto md:h-auto md:p-1 flex items-center justify-center rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer shrink-0"
                 aria-label="ปิดหน้าต่าง"
               >
                 <X size={16} />
@@ -592,7 +592,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                   value={noteInput}
                   onChange={(e) => setNoteInput(e.target.value)}
                   placeholder="เช่น เข้ากะเช้า / ปิดร้านเรียบร้อย..."
-                  className="w-full h-[34px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-xs outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[34px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs outline-none focus:border-[#5A8A88]"
                 />
               </div>
 
@@ -646,7 +646,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="h-[36px] px-3.5 rounded-[9px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-xs font-semibold cursor-pointer"
+                  className="h-[38px] md:h-[36px] px-3.5 rounded-[9px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] font-semibold cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -660,7 +660,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                     !gpsState.accuracyAcceptable
                   }
                   onClick={handleConfirmQuickScan}
-                  className="h-[36px] px-4 rounded-[9px] bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="min-h-[44px] md:min-h-0 md:h-[36px] px-4 rounded-[9px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   {employeeShift.requireSelfie ? (
                     <Camera size={14} />
