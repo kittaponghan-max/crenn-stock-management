@@ -1114,7 +1114,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
 
                 return (
                   <React.Fragment key={item.id}>
-                    <StandardTr className={rowBg}>
+                    <StandardTr className={isExpanded ? 'bg-[#E8F3F2]/80' : rowBg}>
                       {/* Image */}
                       <StandardTd compact align="center">
                         {item.image ? (
@@ -1210,9 +1210,13 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                             title={isExpanded ? 'ซ่อนแหล่งราคา' : (isReadOnly ? 'ดูแหล่งราคา' : 'จัดการแหล่งราคา')}
                             aria-label={isExpanded ? 'ซ่อนแหล่งราคา' : (isReadOnly ? 'ดูแหล่งราคา' : 'จัดการแหล่งราคา')}
                             aria-expanded={isExpanded}
-                            className="w-[34px] h-[34px] md:w-[28px] md:h-[28px] rounded-[6px] border border-[#D4E4E3] bg-white text-[#2D4A49] hover:bg-[#E8F3F2] hover:border-[#5A8A88] transition-colors inline-flex items-center justify-center cursor-pointer shrink-0"
+                            className={`w-[34px] h-[34px] md:w-[28px] md:h-[28px] rounded-[6px] border transition-colors inline-flex items-center justify-center cursor-pointer shrink-0 ${
+                              isExpanded
+                                ? 'bg-[#5A8A88] border-[#5A8A88] text-white hover:bg-[#476E6C]'
+                                : 'border-[#D4E4E3] bg-white text-[#5A8A88] hover:bg-[#E8F3F2] hover:border-[#5A8A88]'
+                            }`}
                           >
-                            {isExpanded ? <ChevronUp size={13} className="text-[#5A8A88]" /> : <ChevronDown size={13} className="text-[#5A8A88]" />}
+                            {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                           </button>
                         </div>
                       </StandardTd>
@@ -1284,23 +1288,29 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                       {/* EXPANDED SOURCING PANEL */}
                       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
                       {isExpanded && (
-                        <tr className="bg-[#F8FCFC]">
-                          <td colSpan={isReadOnly ? 9 : 10} className="p-3 border-t border-b border-[#D4E4E3]">
-                            <div className="bg-white p-3.5 rounded-xl border border-[#D4E4E3] space-y-2.5">
-                              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-bold text-[#2D4A49] text-[11.5px]">
-                                    แหล่งจัดซื้อ (Sourcing Options) สำหรับ: {item.ingredient_name}
-                                  </span>
-                                  {!isReadOnly && (
-                                    <span className="text-[10px] text-[#6B8F8E] bg-[#E8F3F2] px-2 py-0.5 rounded-[5px] border border-[#D4E4E3]">
-                                      คลิก ⭐ เพื่อเลือกเป็นราคาหลัก (ระบบจะเลือกรายการราคาสูงสุดให้อัตโนมัติ)
+                        <tr className="bg-[#EAF2F1]/75">
+                          <td colSpan={isReadOnly ? 9 : 10} className="px-3 py-3 sm:px-4 sm:py-3.5 border-b-2 border-[#5A8A88]/30">
+                            <div className="bg-white rounded-xl border border-[#5A8A88]/40 border-l-4 border-l-[#5A8A88] shadow-[0_4px_14px_rgba(45,74,73,0.08)] overflow-hidden">
+                              <div className="bg-[#F4F9F8] px-3.5 py-2.5 border-b border-[#D4E4E3] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                                <div className="min-w-0 flex-1 space-y-1">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="inline-flex items-center gap-1.5 font-bold text-[#2D4A49] text-[13px] md:text-[12.5px] leading-snug">
+                                      <Package size={14} className="text-[#5A8A88] shrink-0" />
+                                      <span>แหล่งจัดซื้อ (Sourcing Options)</span>
                                     </span>
+                                    <span className="text-[11px] font-semibold text-[#5A8A88] bg-white px-2 py-0.5 rounded-[5px] border border-[#D4E4E3]">
+                                      {item.ingredient_name}
+                                    </span>
+                                  </div>
+                                  {!isReadOnly && (
+                                    <p className="text-[11px] md:text-[10.5px] text-[#6B8F8E] leading-relaxed">
+                                      คลิก ⭐ เพื่อเลือกเป็นราคาหลัก (ระบบจะเลือกรายการราคาสูงสุดให้อัตโนมัติ)
+                                    </p>
                                   )}
                                 </div>
 
                                 {!isReadOnly && (
-                                  <div className="flex items-center gap-2 self-end sm:self-center">
+                                  <div className="flex items-center justify-end gap-2 w-full sm:w-auto shrink-0">
                                     {/* ปุ่ม เพิ่มแหล่งซื้อ */}
                                     <button
                                       type="button"
@@ -1318,9 +1328,9 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                           sourcing: [...item.sourcing, newSource]
                                         });
                                       }}
-                                      className="h-[36px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] text-[#2D4A49] border border-[#5A8A88]/50 text-[12px] md:text-[11px] font-[600] flex items-center gap-1.5 hover:bg-[#5A8A88] hover:text-white transition-all cursor-pointer"
+                                      className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white text-[#2D4A49] border border-[#5A8A88] hover:bg-[#5A8A88] hover:text-white text-[12px] md:text-[11px] font-[600] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors shadow-2xs cursor-pointer"
                                     >
-                                      <Plus size={12} />
+                                      <Plus size={13} className="shrink-0" />
                                       <span>เพิ่มแหล่งซื้อ</span>
                                     </button>
 
@@ -1340,159 +1350,171 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                         );
                                         setExpandedId(null);
                                       }}
-                                      className="h-[36px] md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] font-[600] flex items-center gap-1.5 active:scale-95 transition-all shadow-xs cursor-pointer"
+                                      className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] font-[600] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95 transition-all shadow-xs cursor-pointer"
                                       title="บันทึกข้อมูลแหล่งจัดซื้อ"
                                     >
-                                      <Save size={13} />
+                                      <Save size={13} className="shrink-0" />
                                       <span>บันทึก</span>
                                     </button>
                                   </div>
                                 )}
                               </div>
 
-                              <StandardTableCard>
-                                <StandardTable minWidthClassName="min-w-[620px]">
-                                  <StandardThead sticky={false}>
-                                    <StandardHeaderRow level="secondary">
-                                      <StandardTh compact align="center" className="w-16">ราคาหลัก</StandardTh>
-                                      <StandardTh compact>ชื่อแหล่งซื้อ (Vendor/Store)</StandardTh>
-                                      <StandardTh compact className="w-28">ราคา (บาท)</StandardTh>
-                                      <StandardTh compact className="w-24">ปริมาณ</StandardTh>
-                                      <StandardTh compact className="w-24">หน่วย</StandardTh>
-                                      <StandardTh compact align="right">ต้นทุน/หน่วยดิบ</StandardTh>
-                                      <StandardTh compact align="center" className="w-9"></StandardTh>
-                                    </StandardHeaderRow>
-                                  </StandardThead>
-                                  <StandardTbody>
-                                    {item.sourcing.map((source, sIdx) => {
-                                      const rawCost = source.qty > 0 ? source.price / source.qty : 0;
-                                      return (
-                                        <StandardTr key={source.id} className={source.is_default ? 'bg-[#E8F3F2]/50' : ''}>
-                                          {/* Default Radio */}
-                                          <StandardTd compact align="center">
-                                            <button
-                                              type="button"
-                                              disabled={isReadOnly}
-                                              onClick={() => {
-                                                if (isReadOnly) return;
-                                                const updatedSourcing = item.sourcing.map((s, i) => ({
-                                                  ...s,
-                                                  is_default: i === sIdx
-                                                }));
-                                                handleUpdateItem({ ...item, sourcing: updatedSourcing });
-                                              }}
-                                              title={isReadOnly ? undefined : (source.is_default ? 'ราคานี้ถูกตั้งเป็นค่าเริ่มต้น' : 'คลิกเพื่อตั้งเป็นราคาเริ่มต้น')}
-                                              className="p-0.5 text-amber-500 hover:scale-110 transition-transform cursor-pointer disabled:cursor-default disabled:hover:scale-100"
-                                            >
-                                              <Star
-                                                size={13}
-                                                className={source.is_default ? 'fill-amber-400 text-amber-500' : 'text-slate-300'}
+                              <div className="p-3 bg-white">
+                                <StandardTableCard className="border-[#D4E4E3] shadow-none">
+                                  <StandardTable minWidthClassName="min-w-[640px]">
+                                    <StandardThead sticky={false}>
+                                      <tr className="bg-[#E8F3F2] text-[#2D4A49] text-[11px] md:text-[10.5px] font-semibold tracking-wide border-b border-[#D4E4E3]">
+                                        <StandardTh compact align="center" className="w-[72px] !border-r !border-[#D4E4E3]/80">ราคาหลัก</StandardTh>
+                                        <StandardTh compact className="!border-r !border-[#D4E4E3]/80">ชื่อแหล่งซื้อ (Vendor/Store)</StandardTh>
+                                        <StandardTh compact className="w-32 !border-r !border-[#D4E4E3]/80">ราคา (บาท)</StandardTh>
+                                        <StandardTh compact className="w-24 !border-r !border-[#D4E4E3]/80">ปริมาณ</StandardTh>
+                                        <StandardTh compact className="w-28 !border-r !border-[#D4E4E3]/80">หน่วย</StandardTh>
+                                        <StandardTh compact align="right" className="w-28 !border-r !border-[#D4E4E3]/80">ต้นทุน/หน่วยดิบ</StandardTh>
+                                        <StandardTh compact align="center" className="w-11"></StandardTh>
+                                      </tr>
+                                    </StandardThead>
+                                    <StandardTbody>
+                                      {item.sourcing.map((source, sIdx) => {
+                                        const rawCost = source.qty > 0 ? source.price / source.qty : 0;
+                                        return (
+                                          <StandardTr
+                                            key={source.id}
+                                            className={source.is_default ? 'bg-amber-50/70 hover:bg-amber-50/95' : 'bg-white hover:bg-[#F4F9F8]'}
+                                          >
+                                            {/* Default Radio */}
+                                            <StandardTd compact align="center">
+                                              <button
+                                                type="button"
+                                                disabled={isReadOnly}
+                                                onClick={() => {
+                                                  if (isReadOnly) return;
+                                                  const updatedSourcing = item.sourcing.map((s, i) => ({
+                                                    ...s,
+                                                    is_default: i === sIdx
+                                                  }));
+                                                  handleUpdateItem({ ...item, sourcing: updatedSourcing });
+                                                }}
+                                                title={isReadOnly ? undefined : (source.is_default ? 'ราคานี้ถูกตั้งเป็นค่าเริ่มต้น' : 'คลิกเพื่อตั้งเป็นราคาเริ่มต้น')}
+                                                className={`w-[32px] h-[32px] md:w-[28px] md:h-[28px] inline-flex items-center justify-center rounded-[6px] border transition-all cursor-pointer disabled:cursor-default ${
+                                                  source.is_default
+                                                    ? 'bg-amber-100/80 border-amber-300 text-amber-500 shadow-2xs'
+                                                    : 'bg-white border-[#D4E4E3] text-slate-300 hover:border-amber-300 hover:text-amber-400'
+                                                }`}
+                                              >
+                                                <Star
+                                                  size={14}
+                                                  className={source.is_default ? 'fill-amber-400 text-amber-500' : 'text-slate-300'}
+                                                />
+                                              </button>
+                                            </StandardTd>
+
+                                            {/* Source Name */}
+                                            <StandardTd compact>
+                                              <input
+                                                type="text"
+                                                disabled={isReadOnly}
+                                                placeholder="เช่น Makro, Shopee, Tops"
+                                                value={source.source_name}
+                                                onChange={(e) => {
+                                                  if (isReadOnly) return;
+                                                  const updatedSourcing = [...item.sourcing];
+                                                  updatedSourcing[sIdx].source_name = e.target.value;
+                                                  handleUpdateItem({ ...item, sourcing: updatedSourcing });
+                                                }}
+                                                className="w-full h-[34px] md:h-[30px] px-2.5 rounded-[7px] border border-[#D4E4E3] text-[12px] md:text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                                               />
-                                            </button>
-                                          </StandardTd>
+                                            </StandardTd>
 
-                                          {/* Source Name */}
-                                          <StandardTd compact>
-                                            <input
-                                              type="text"
-                                              disabled={isReadOnly}
-                                              placeholder="เช่น Makro, Shopee, Tops"
-                                              value={source.source_name}
-                                              onChange={(e) => {
-                                                if (isReadOnly) return;
-                                                const updatedSourcing = [...item.sourcing];
-                                                updatedSourcing[sIdx].source_name = e.target.value;
-                                                handleUpdateItem({ ...item, sourcing: updatedSourcing });
-                                              }}
-                                              className="w-full h-[28px] px-2 rounded-[6px] border border-[#D4E4E3] text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
-                                            />
-                                          </StandardTd>
+                                            {/* Price */}
+                                            <StandardTd compact>
+                                              <div className="relative">
+                                                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B8F8E] text-[11px]">฿</span>
+                                                <input
+                                                  type="number"
+                                                  disabled={isReadOnly}
+                                                  step="any"
+                                                  min="0"
+                                                  placeholder="0.00"
+                                                  value={source.price || ''}
+                                                  onChange={(e) => {
+                                                    if (isReadOnly) return;
+                                                    const updatedSourcing = [...item.sourcing];
+                                                    updatedSourcing[sIdx].price = Number(e.target.value) || 0;
+                                                    handleUpdateItem({ ...item, sourcing: updatedSourcing });
+                                                  }}
+                                                  className="w-full h-[34px] md:h-[30px] pl-6 pr-2 rounded-[7px] border border-[#D4E4E3] text-[12px] md:text-[11px] text-[#2D4A49] tabular-nums font-bold outline-none focus:border-[#5A8A88] bg-white text-right disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                                />
+                                              </div>
+                                            </StandardTd>
 
-                                          {/* Price */}
-                                          <StandardTd compact>
-                                            <div className="relative">
-                                              <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[#6B8F8E] text-[10px]">฿</span>
+                                            {/* Qty */}
+                                            <StandardTd compact>
                                               <input
                                                 type="number"
                                                 disabled={isReadOnly}
                                                 step="any"
-                                                min="0"
-                                                placeholder="0.00"
-                                                value={source.price || ''}
+                                                min="0.001"
+                                                value={source.qty || 1}
                                                 onChange={(e) => {
                                                   if (isReadOnly) return;
                                                   const updatedSourcing = [...item.sourcing];
-                                                  updatedSourcing[sIdx].price = Number(e.target.value) || 0;
+                                                  updatedSourcing[sIdx].qty = Number(e.target.value) || 1;
                                                   handleUpdateItem({ ...item, sourcing: updatedSourcing });
                                                 }}
-                                                className="w-full h-[28px] pl-5 pr-2 rounded-[6px] border border-[#D4E4E3] text-[11px] text-[#2D4A49] tabular-nums font-bold outline-none focus:border-[#5A8A88] bg-white text-right disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                                className="w-full h-[34px] md:h-[30px] px-2 rounded-[7px] border border-[#D4E4E3] text-[12px] md:text-[11px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white text-center disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                                               />
-                                            </div>
-                                          </StandardTd>
+                                            </StandardTd>
 
-                                          {/* Qty */}
-                                          <StandardTd compact>
-                                            <input
-                                              type="number"
-                                              disabled={isReadOnly}
-                                              step="any"
-                                              min="0.001"
-                                              value={source.qty || 1}
-                                              onChange={(e) => {
-                                                if (isReadOnly) return;
-                                                const updatedSourcing = [...item.sourcing];
-                                                updatedSourcing[sIdx].qty = Number(e.target.value) || 1;
-                                                handleUpdateItem({ ...item, sourcing: updatedSourcing });
-                                              }}
-                                              className="w-full h-[28px] px-1.5 rounded-[6px] border border-[#D4E4E3] text-[11px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white text-center disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
-                                            />
-                                          </StandardTd>
-
-                                          {/* Unit */}
-                                          <StandardTd compact>
-                                            <input
-                                              type="text"
-                                              disabled={isReadOnly}
-                                              value={source.unit}
-                                              onChange={(e) => {
-                                                if (isReadOnly) return;
-                                                const updatedSourcing = [...item.sourcing];
-                                                updatedSourcing[sIdx].unit = e.target.value;
-                                                handleUpdateItem({ ...item, sourcing: updatedSourcing });
-                                              }}
-                                              className="w-full h-[28px] px-1.5 rounded-[6px] border border-[#D4E4E3] text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white text-center disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
-                                            />
-                                          </StandardTd>
-
-                                          {/* Raw Cost */}
-                                          <StandardTd compact align="right" numeric nowrap className="font-semibold text-[#2D4A49]">
-                                            ฿{rawCost.toFixed(2)}
-                                          </StandardTd>
-
-                                          {/* Delete Source */}
-                                          <StandardTd compact align="center">
-                                            {!isReadOnly && item.sourcing.length > 1 && (
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  const updatedSourcing = item.sourcing.filter((_, i) => i !== sIdx);
-                                                  if (source.is_default && updatedSourcing.length > 0) {
-                                                    updatedSourcing[0].is_default = true;
-                                                  }
+                                            {/* Unit */}
+                                            <StandardTd compact>
+                                              <input
+                                                type="text"
+                                                disabled={isReadOnly}
+                                                value={source.unit}
+                                                onChange={(e) => {
+                                                  if (isReadOnly) return;
+                                                  const updatedSourcing = [...item.sourcing];
+                                                  updatedSourcing[sIdx].unit = e.target.value;
                                                   handleUpdateItem({ ...item, sourcing: updatedSourcing });
                                                 }}
-                                                className="text-rose-500 hover:text-rose-700 p-0.5 cursor-pointer"
-                                              >
-                                                <X size={12} />
-                                              </button>
-                                            )}
-                                          </StandardTd>
-                                        </StandardTr>
-                                      );
-                                    })}
-                                  </StandardTbody>
-                                </StandardTable>
-                              </StandardTableCard>
+                                                className="w-full h-[34px] md:h-[30px] px-2 rounded-[7px] border border-[#D4E4E3] text-[12px] md:text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white text-center disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                              />
+                                            </StandardTd>
+
+                                            {/* Raw Cost */}
+                                            <StandardTd compact align="right" numeric nowrap>
+                                              <span className={`text-[12px] tabular-nums ${source.is_default ? 'font-bold text-[#2D4A49]' : 'font-semibold text-[#6B8F8E]'}`}>
+                                                ฿{rawCost.toFixed(2)}
+                                              </span>
+                                            </StandardTd>
+
+                                            {/* Delete Source */}
+                                            <StandardTd compact align="center">
+                                              {!isReadOnly && item.sourcing.length > 1 && (
+                                                <button
+                                                  type="button"
+                                                  title="ลบแหล่งซื้อนี้"
+                                                  onClick={() => {
+                                                    const updatedSourcing = item.sourcing.filter((_, i) => i !== sIdx);
+                                                    if (source.is_default && updatedSourcing.length > 0) {
+                                                      updatedSourcing[0].is_default = true;
+                                                    }
+                                                    handleUpdateItem({ ...item, sourcing: updatedSourcing });
+                                                  }}
+                                                  className="w-[32px] h-[32px] md:w-[28px] md:h-[28px] inline-flex items-center justify-center rounded-[6px] text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
+                                                >
+                                                  <X size={13} />
+                                                </button>
+                                              )}
+                                            </StandardTd>
+                                          </StandardTr>
+                                        );
+                                      })}
+                                    </StandardTbody>
+                                  </StandardTable>
+                                </StandardTableCard>
+                              </div>
                             </div>
                           </td>
                         </tr>
