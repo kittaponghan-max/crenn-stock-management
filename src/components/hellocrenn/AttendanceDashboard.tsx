@@ -388,7 +388,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
         subtitle={`ติดตามสถานะเข้า-ออกงาน เวลาทำงานจริง และสรุป OT แยกตามชนิด (1.5 เท่า / 2 เท่า / 3 เท่า) รายบุคคล`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] border border-[#D4E4E3] flex items-center gap-1.5 text-[11px] font-bold text-[#2D4A49] tabular-nums">
+            <div className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] border border-[#D4E4E3] flex items-center gap-1.5 text-[12px] md:text-[11px] font-bold text-[#2D4A49] tabular-nums">
               <Clock size={13} className="text-[#5A8A88]" />
               <span>{formatThaiNumericDate(todayStr)}</span>
               <span className="text-[#5A8A88]">·</span>
@@ -398,7 +398,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
               <button
                 type="button"
                 onClick={onOpenSelfScan}
-                className="h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <MapPin size={13} />
                 <span>สแกนเวลาตนเอง</span>
@@ -408,7 +408,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
               <button
                 type="button"
                 onClick={shiftBtnHandler}
-                className="h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Settings2 size={13} className="text-[#5A8A88]" />
                 <span>ตั้งค่ากะ & OT</span>
@@ -428,7 +428,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="ค้นหาชื่อพนักงาน, ตำแหน่ง หรือชื่อกะ..."
-                className="w-full h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-xs outline-none focus:border-[#5A8A88]"
+                className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs outline-none focus:border-[#5A8A88]"
               />
             </div>
 
@@ -446,7 +446,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
       />
 
       {/* 4 Summary KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
         <div className="bg-white rounded-2xl border border-[#D4E4E3] p-4 shadow-[0_2px_8px_rgba(90,138,136,0.05)]">
           <div className="flex items-center justify-between text-[11px] text-[#6B8F8E]">
             <span>เช็คอินแล้ววันนี้</span>
@@ -537,7 +537,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
           <button
             type="button"
             onClick={() => onOpenCorrectionsTab('corrections')}
-            className="h-[30px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap self-start sm:self-center"
+            className="h-[38px] md:h-[30px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-bold cursor-pointer whitespace-nowrap self-start sm:self-center"
           >
             ตรวจสอบและอนุมัติ
           </button>
@@ -871,7 +871,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewSelfieRec(null)}
-                className="p-1 rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer"
+                className="w-[36px] h-[36px] md:w-auto md:h-auto md:p-1 flex items-center justify-center rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer shrink-0"
                 aria-label="ปิดรูปภาพ"
               >
                 <X size={16} />
