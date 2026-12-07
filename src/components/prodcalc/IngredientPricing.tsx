@@ -457,7 +457,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
               type="button"
               onClick={() => syncWithCMS(items)}
               disabled={isSyncing}
-              className="flex items-center gap-1.5 h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] shadow-xs active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] font-[600] shadow-xs active:scale-95 transition-all cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={12} className={isSyncing ? 'animate-spin' : ''} />
               <span>{isSyncing ? 'กำลัง Sync...' : 'Sync จาก CMS'}</span>
@@ -474,7 +474,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                   placeholder="ค้นหาชื่อวัตถุดิบ หรือยี่ห้อ..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full h-[32px] pl-8 pr-2.5 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[11px] outline-none focus:border-[#5A8A88] transition-colors"
+                  className="w-full h-[38px] md:h-[32px] pl-8 pr-2.5 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] outline-none focus:border-[#5A8A88] transition-colors"
                 />
               </div>
 
@@ -489,12 +489,12 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
               )}
             </div>
 
-            <label className="flex items-center gap-2 cursor-pointer select-none text-[11px] text-[#2D4A49] font-medium">
+            <label className="flex items-center gap-2 cursor-pointer select-none min-h-[36px] md:min-h-0 text-[12px] md:text-[11px] text-[#2D4A49] font-medium">
               <input
                 type="checkbox"
                 checked={showPricedOnly}
                 onChange={(e) => setShowPricedOnly(e.target.checked)}
-                className="w-3.5 h-3.5 rounded accent-[#5A8A88] border-[#D4E4E3] focus:ring-0 cursor-pointer"
+                className="w-4 h-4 md:w-3.5 md:h-3.5 rounded accent-[#5A8A88] border-[#D4E4E3] focus:ring-0 cursor-pointer"
               />
               <span className="tabular-nums">แสดงเฉพาะที่ตั้งราคาแล้ว ({items.filter(i => i.effective_cost_per_unit > 0).length})</span>
             </label>
@@ -622,7 +622,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                   /{defaultSource.qty} {defaultSource.unit}
                                 </span>
                                 {item.sourcing.length > 1 && (
-                                  <span className="text-[9.5px] bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] px-1 py-0.2 rounded-[5px] font-bold tabular-nums shrink-0">
+                                  <span className="text-[10px] bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] px-1 py-0.2 rounded-[5px] font-bold tabular-nums shrink-0">
                                     +{item.sourcing.length - 1}
                                   </span>
                                 )}
@@ -638,7 +638,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                           <button
                             type="button"
                             onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                            className="h-[28px] px-2 rounded-[6px] border border-[#D4E4E3] bg-white text-[10.5px] font-semibold text-[#2D4A49] hover:bg-[#E8F3F2] hover:border-[#5A8A88] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                            className="h-[34px] md:h-[28px] px-2.5 md:px-2 rounded-[6px] border border-[#D4E4E3] bg-white text-[11px] md:text-[10.5px] font-semibold text-[#2D4A49] hover:bg-[#E8F3F2] hover:border-[#5A8A88] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                           >
                             <span>{isExpanded ? 'ซ่อน' : (isReadOnly ? 'ดูแหล่ง' : 'จัดการแหล่ง')}</span>
                             {isExpanded ? <ChevronUp size={11} className="text-[#5A8A88]" /> : <ChevronDown size={11} className="text-[#5A8A88]" />}
@@ -660,7 +660,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                               const val = Math.min(100, Math.max(1, Number(e.target.value) || 100));
                               handleUpdateItem({ ...item, yield_pct: val });
                             }}
-                            className={`w-11 h-[28px] text-center rounded-[6px] border border-[#D4E4E3] text-[11px] font-bold tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed ${
+                            className={`w-11 h-[34px] md:h-[28px] text-center rounded-[6px] border border-[#D4E4E3] text-[12px] md:text-[11px] font-bold tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed ${
                               item.yield_pct === 100 ? 'text-emerald-600' : item.yield_pct >= 70 ? 'text-[#2D4A49]' : 'text-amber-600'
                             }`}
                           />
@@ -692,17 +692,17 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                               type="button"
                               onClick={() => setEditingItem(item)}
                               title="แก้ไขราคาและแหล่งซื้อ"
-                              className="w-[28px] h-[28px] inline-flex items-center justify-center rounded-[6px] border border-transparent text-[#5A8A88] hover:bg-[#E8F3F2] hover:border-[#D4E4E3] transition-colors cursor-pointer shrink-0"
+                              className="w-[34px] h-[34px] md:w-[28px] md:h-[28px] inline-flex items-center justify-center rounded-[6px] border border-transparent text-[#5A8A88] hover:bg-[#E8F3F2] hover:border-[#D4E4E3] transition-colors cursor-pointer shrink-0"
                             >
-                              <Edit3 size={13} />
+                              <Edit3 size={14} />
                             </button>
                             <button
                               type="button"
                               onClick={() => handleResetPricing(item)}
                               title="ล้างข้อมูลราคาใน ProdCalc"
-                              className="w-[28px] h-[28px] inline-flex items-center justify-center rounded-[6px] border border-transparent text-rose-500 hover:bg-rose-50 hover:border-rose-200 transition-colors cursor-pointer shrink-0"
+                              className="w-[34px] h-[34px] md:w-[28px] md:h-[28px] inline-flex items-center justify-center rounded-[6px] border border-transparent text-rose-500 hover:bg-rose-50 hover:border-rose-200 transition-colors cursor-pointer shrink-0"
                             >
-                              <Trash2 size={13} />
+                              <Trash2 size={14} />
                             </button>
                           </div>
                         </StandardTd>
@@ -747,7 +747,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                           sourcing: [...item.sourcing, newSource]
                                         });
                                       }}
-                                      className="h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] text-[#2D4A49] border border-[#5A8A88]/50 text-[11px] font-[600] flex items-center gap-1.5 hover:bg-[#5A8A88] hover:text-white transition-all cursor-pointer"
+                                      className="h-[36px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] text-[#2D4A49] border border-[#5A8A88]/50 text-[12px] md:text-[11px] font-[600] flex items-center gap-1.5 hover:bg-[#5A8A88] hover:text-white transition-all cursor-pointer"
                                     >
                                       <Plus size={12} />
                                       <span>เพิ่มแหล่งซื้อ</span>
@@ -769,7 +769,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                         );
                                         setExpandedId(null);
                                       }}
-                                      className="h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] sm:text-[12px] font-[600] flex items-center gap-1.5 active:scale-95 transition-all shadow-xs cursor-pointer"
+                                      className="h-[36px] md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] font-[600] flex items-center gap-1.5 active:scale-95 transition-all shadow-xs cursor-pointer"
                                       title="บันทึกข้อมูลแหล่งจัดซื้อ"
                                     >
                                       <Save size={13} />
@@ -952,9 +952,9 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="w-[28px] h-[28px] flex items-center justify-center text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                className="w-[36px] h-[36px] md:w-[28px] md:h-[28px] flex items-center justify-center text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
               >
-                <X size={14} />
+                <X size={15} />
               </button>
             </div>
 
@@ -981,7 +981,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                   max="100"
                   value={editingItem.yield_pct}
                   onChange={(e) => { setEditingItem({ ...editingItem, yield_pct: Math.min(100, Math.max(1, Number(e.target.value) || 100)) }); markEditDirty(); }}
-                  className="w-14 h-[30px] text-center rounded-[8px] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-bold tabular-nums outline-none focus:border-[#5A8A88]"
+                  className="w-16 h-[38px] md:w-14 md:h-[30px] text-center rounded-[8px] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] font-bold tabular-nums outline-none focus:border-[#5A8A88]"
                 />
               </div>
               <p className="text-[10px] text-[#6B8F8E]">
@@ -1009,7 +1009,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                 type="button"
                 onClick={() => setEditingItem(null)}
                 disabled={isEditSaving}
-                className="h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white text-[#2D4A49] text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
+                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white text-[#2D4A49] text-[12px] md:text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
               >
                 ปิด
               </button>
