@@ -560,7 +560,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-300" id="checklist-report">
       {/* Header Card */}
       <div className="bg-white rounded-2xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] border border-[#D4E4E3] overflow-hidden">
-        <div className="bg-white p-5 sm:p-6 border-b border-[#D4E4E3]">
+        <div className="bg-white p-4 sm:p-6 border-b border-[#D4E4E3]">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 bg-[#E8F3F2] rounded-[10px] border border-[#D4E4E3]/50 shadow-xs shrink-0 flex items-center justify-center text-[#5A8A88]">
@@ -568,14 +568,14 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
               </div>
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <h1 className="text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                  <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                     Bar Check-in & Check-out
                   </h1>
-                  <span className="text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                  <span className="text-[10.5px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                     สาขา {branch}
                   </span>
                 </div>
-                <p className="text-[#6B8F8E] text-[11px] max-w-[500px] leading-[1.5] mt-0.5">
+                <p className="text-[#6B8F8E] text-[12px] md:text-[11px] max-w-[500px] leading-[1.5] mt-0.5">
                   {type === 'Check-in' 
                     ? 'การเตรียมตัวก่อนเปิดร้านคาเฟ่ในช่วงเช้าเป็นขั้นตอนที่สำคัญมาก เพื่อให้การทำงานตลอดทั้งวันราบรื่นและลดข้อผิดพลาดหน้างาน'
                     : 'การทำ Checklist ช่วงปิดร้านที่ดีจะช่วยให้คนเปิดร้านตอนเช้าทำงานง่ายขึ้น และช่วยรักษามาตรฐานความสะอาดรวมถึงอายุการใช้งานของอุปกรณ์'}
@@ -590,7 +590,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                   e.stopPropagation();
                   setIsExportDropdownOpen(!isExportDropdownOpen);
                 }}
-                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                 title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
               >
                 <Download size={13} className="text-[#5A8A88]" />
@@ -599,7 +599,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
               </button>
 
               {isExportDropdownOpen && (
-                <div className="absolute right-0 mt-1.5 w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute right-0 mt-1.5 w-44 md:w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -607,7 +607,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                       exportExcel();
                       setIsExportDropdownOpen(false);
                     }}
-                    className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <Download size={13} className="text-[#5A8A88]" />
                     <span>Excel (.xlsx)</span>
@@ -623,7 +623,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                         backgroundColor: '#F0F5F4',
                       });
                     }}
-                    className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <ImageIcon size={13} className="text-[#5A8A88]" />
                     <span>รูปภาพ (.png)</span>
@@ -635,7 +635,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                       exportPDF();
                       setIsExportDropdownOpen(false);
                     }}
-                    className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <Printer size={13} className="text-[#5A8A88]" />
                     <span>PDF / พิมพ์</span>
@@ -651,7 +651,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
               type="button"
               onClick={() => setType('Check-in')}
               className={cn(
-                "flex-1 py-1.5 px-2.5 rounded-lg text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer",
+                "flex-1 min-h-[40px] md:min-h-[34px] py-1.5 px-2.5 rounded-lg text-[12px] md:text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer",
                 type === 'Check-in'
                   ? "bg-[#5A8A88] text-white font-bold shadow-sm"
                   : "bg-transparent text-[#6B8F8E] font-medium hover:text-[#2D4A49] hover:bg-white/50"
@@ -664,7 +664,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
               type="button"
               onClick={() => setType('Check-out')}
               className={cn(
-                "flex-1 py-1.5 px-2.5 rounded-lg text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer",
+                "flex-1 min-h-[40px] md:min-h-[34px] py-1.5 px-2.5 rounded-lg text-[12px] md:text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer",
                 type === 'Check-out'
                   ? "bg-[#5A8A88] text-white font-bold shadow-sm"
                   : "bg-transparent text-[#6B8F8E] font-medium hover:text-[#2D4A49] hover:bg-white/50"
@@ -677,7 +677,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
 
           {/* Meta Info Row */}
           <div className="mt-3.5 flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[11px] font-medium text-[#2D4A49]">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[11px] font-medium text-[#2D4A49] tabular-nums">
               <Calendar size={13} className="text-[#5A8A88]" />
               <span>วันที่: {format(new Date(reportDate), 'dd/MM/yyyy')}</span>
             </div>
@@ -691,7 +691,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
             </div>
             
             <div className="ml-auto flex items-center gap-2.5">
-              <span className="text-[10px] sm:text-[11px] font-medium text-[#6B8F8E]">
+              <span className="text-[11px] font-medium text-[#6B8F8E] tabular-nums">
                 ความคืบหน้า <strong className="text-[#2D4A49]">{checkedItems}/{totalItems}</strong>
               </span>
               <div className="w-20 sm:w-28 h-1.5 bg-[#D4E4E3] rounded-full overflow-hidden">
@@ -722,9 +722,9 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                       <div className="w-7 h-7 rounded-lg bg-[#E8F3F2] flex items-center justify-center shrink-0 text-[#5A8A88]">
                         {category.icon}
                       </div>
-                      <h3 className="text-[12px] sm:text-[13px] font-bold text-[#2D4A49]">{category.title}</h3>
+                      <h3 className="text-[13px] font-bold text-[#2D4A49]">{category.title}</h3>
                     </div>
-                    <span className="px-2 py-0.5 bg-[#E8F3F2] text-[#5A8A88] rounded-full text-[10px] sm:text-[11px] font-semibold shrink-0">
+                    <span className="px-2 py-0.5 bg-[#E8F3F2] text-[#5A8A88] rounded-full text-[11px] font-semibold shrink-0 whitespace-nowrap tabular-nums">
                       {catChecked}/{catTotal} สำเร็จ
                     </span>
                   </div>
@@ -737,7 +737,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                           type="button"
                           onClick={() => toggleItem(category.id, item.id)}
                           className={cn(
-                            "w-full flex items-start gap-2.5 p-2 sm:px-3 sm:py-2 rounded-lg border transition-all text-left group cursor-pointer",
+                            "w-full flex items-start gap-2.5 p-2.5 sm:px-3 sm:py-2 rounded-lg border transition-all text-left group cursor-pointer",
                             item.checked 
                               ? "bg-[#E8F3F2] border-[#B8D4D2]" 
                               : "bg-[#F8FAF9] border-[#E2EAE9] hover:bg-white hover:border-[#D4E4E3]"
@@ -753,7 +753,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                             )}
                           </div>
                           <span className={cn(
-                            "text-[11px] leading-relaxed select-none",
+                            "text-[12px] md:text-[11px] leading-relaxed select-none",
                             item.checked ? "line-through text-[#6B8F8E]" : "text-[#2D4A49] font-medium"
                           )}>
                             {item.label}
@@ -765,7 +765,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                           <motion.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
-                            className="bg-[#F8FAF9] rounded-xl p-4 border border-[#D4E4E3] ml-8 space-y-3"
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
                           >
                             <div className="flex items-center gap-2 text-[12px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
                               <Gauge size={16} className="text-[#5A8A88]" />
@@ -823,7 +823,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                           <motion.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
-                            className="bg-[#F8FAF9] rounded-xl p-4 border border-[#D4E4E3] ml-8 space-y-3"
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
                           >
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                               <div className="flex items-center gap-2">
@@ -863,7 +863,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                           <motion.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
-                            className="bg-[#F8FAF9] rounded-xl p-4 border border-[#D4E4E3] ml-8 space-y-4"
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-4"
                           >
                             <div className="flex items-center gap-2 text-[12px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
                               <Thermometer size={16} className="text-[#5A8A88]" />
@@ -925,7 +925,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                           <motion.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
-                            className="bg-[#F8FAF9] rounded-xl p-4 border border-[#D4E4E3] ml-8 space-y-3"
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
                           >
                             <div className="flex items-center justify-between text-[12px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
                               <span>ชั่งน้ำหนักเมล็ดกาแฟ ({type === 'Check-in' ? 'ก่อนเปิดร้าน' : 'หลังปิดร้าน'})</span>
@@ -975,7 +975,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                           <motion.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
-                            className="bg-[#F8FAF9] rounded-xl p-4 border border-[#D4E4E3] ml-8 space-y-3"
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
                           >
                             <div className="text-[12px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
                               บันทึกการตั้งค่ารสชาติ (Dial-in Coffee)
@@ -1041,7 +1041,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                           <motion.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
-                            className="bg-[#F8FAF9] rounded-xl p-4 border border-[#D4E4E3] ml-8 space-y-3"
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
                           >
                             <div className="text-[12px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
                               ระบุจำนวนเงินทอนในเก๊ะ (Cash in Drawer)
@@ -1068,7 +1068,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                           <motion.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
-                            className="bg-[#F8FAF9] rounded-xl p-4 border border-[#D4E4E3] ml-8 space-y-3"
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
                           >
                             <div className="text-[12px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
                               ตรวจนับจำนวนแก้วก่อนเปิดร้าน (1 แถว = 50 ใบ)
@@ -1116,7 +1116,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                           <motion.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
-                            className="bg-[#F8FAF9] rounded-xl p-4 border border-[#D4E4E3] ml-8 space-y-3"
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
                           >
                             <div className="text-[12px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
                               สรุปการใช้งานแก้วประจำวัน (1 แถว = 50 ใบ)
@@ -1192,7 +1192,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                           <motion.div 
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
-                            className="bg-[#F8FAF9] rounded-xl p-4 sm:p-5 border border-[#D4E4E3] ml-8 space-y-4"
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-5 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-4"
                           >
                             <div className="flex justify-between items-center border-b border-[#E2EAE9] pb-2">
                               <span className="text-[13px] font-bold text-[#2D4A49]">สรุปยอดขายประจำวัน</span>
@@ -1261,7 +1261,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="w-full sm:w-auto h-[32px] px-5 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] text-[11px] sm:text-[12px] font-[600] transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="w-full sm:w-auto min-h-[44px] md:min-h-0 md:h-[36px] px-5 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] text-[13px] md:text-[12px] font-[600] transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <CheckCircle2 size={14} />
                 <span>บันทึกรายการตรวจสอบ ({type})</span>
@@ -1284,7 +1284,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                 <AlertCircle size={28} />
               </div>
               <h3 className="text-[15px] font-bold text-[#2D4A49] mb-1.5">ยืนยันการบันทึกรายการ?</h3>
-              <p className="text-[11px] text-[#6B8F8E] mb-5">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mb-5">
                 {isAllChecked 
                   ? 'คุณได้ตรวจสอบครบทุกรายการแล้ว ต้องการบันทึกข้อมูลใช่หรือไม่?' 
                   : `คุณยังตรวจสอบไม่ครบ (ตรวจสอบแล้ว ${checkedItems}/${totalItems} รายการ) ต้องการบันทึกข้อมูลใช่หรือไม่?`}
@@ -1295,7 +1295,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                   type="button"
                   onClick={() => setShowConfirm(false)}
                   disabled={isSavingConfirm}
-                  className="px-3.5 h-[32px] bg-[#F0F5F4] text-[#2D4A49] rounded-[8px] border border-[#D4E4E3] text-[11px] sm:text-[12px] font-[600] hover:bg-[#E8F3F2] transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-3.5 h-[38px] md:h-[32px] bg-[#F0F5F4] text-[#2D4A49] rounded-[8px] border border-[#D4E4E3] text-[12px] md:text-[11px] font-[600] hover:bg-[#E8F3F2] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   ปิด
                 </button>
