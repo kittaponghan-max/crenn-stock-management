@@ -929,40 +929,40 @@ export function DailySalesRecord({
             <div className="w-9 h-9 rounded-[10px] bg-[#E8F3F2] flex items-center justify-center text-[#5A8A88] border border-[#D4E4E3]/50 shadow-xs shrink-0 p-2">
               <BookOpen size={18} />
             </div>
-            <div className="flex flex-col">
-              <div className="flex items-center">
-                <h1 className="text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center flex-wrap gap-1.5">
+                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                   บันทึกยอดขายประจำวัน
                 </h1>
-                <span className="text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] ml-1.5 whitespace-nowrap">
+                <span className="text-[11px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                   สาขา {currentBranch}
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                 บันทึกยอดรายรับและเงินสดประจำวัน
               </p>
             </div>
           </div>
 
-          {/* RIGHT: [<] Period label [>] (Change 6) */}
-          <div className="flex items-center gap-1.5 self-start md:self-auto">
+          {/* RIGHT: [<] Period label [>] */}
+          <div className="flex items-center gap-1.5 self-start md:self-auto shrink-0">
             <button
               type="button"
               onClick={() => handleNavigatePeriod('prev')}
-              className="w-[30px] h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+              className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
               title="ช่วงเวลาก่อนหน้า"
             >
               <ChevronLeft size={14} />
             </button>
 
-            <span className="h-[30px] inline-flex items-center text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
+            <span className="h-[38px] md:h-[30px] inline-flex items-center text-[12px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
               ช่วง: {summaryDateRangeLabel}
             </span>
 
             <button
               type="button"
               onClick={() => handleNavigatePeriod('next')}
-              className="w-[30px] h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+              className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
               title="ช่วงเวลาถัดไป"
             >
               <ChevronRight size={14} />
@@ -976,10 +976,10 @@ export function DailySalesRecord({
 
         {/* ROW 2: Date inputs (left, admin only) + Action buttons (right) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 w-full">
-          {/* LEFT: Admin Date Pickers (FIX 3 & Change 7) */}
+          {/* LEFT: Admin Date Pickers */}
           {canEditDate ? (
-            <form onSubmit={handleApplyRange} className="flex items-center gap-1.5 sm:gap-2 flex-wrap sm:flex-nowrap">
-              <span className="text-[11px] text-[#6B8F8E] whitespace-nowrap">เริ่มต้น:</span>
+            <form onSubmit={handleApplyRange} className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <span className="text-[12px] md:text-[11px] text-[#6B8F8E] whitespace-nowrap">เริ่มต้น:</span>
               <input
                 type="date"
                 value={startDateStr}
@@ -989,10 +989,10 @@ export function DailySalesRecord({
                   setStartDateStr(next.startDate);
                   setEndDateStr(next.endDate);
                 }}
-                className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 text-[11px] text-[#2D4A49] w-[125px] sm:w-[130px] h-[32px] focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 text-[13px] md:text-[11px] text-[#2D4A49] w-[140px] sm:w-[130px] h-[38px] md:h-[32px] focus:outline-none focus:border-[#5A8A88] tabular-nums"
               />
 
-              <span className="text-[11px] text-[#6B8F8E] whitespace-nowrap ml-0.5 sm:ml-0">สิ้นสุด:</span>
+              <span className="text-[12px] md:text-[11px] text-[#6B8F8E] whitespace-nowrap ml-0.5 sm:ml-0">สิ้นสุด:</span>
               <input
                 type="date"
                 value={endDateStr}
@@ -1002,14 +1002,14 @@ export function DailySalesRecord({
                   setStartDateStr(next.startDate);
                   setEndDateStr(next.endDate);
                 }}
-                className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 text-[11px] text-[#2D4A49] w-[125px] sm:w-[130px] h-[32px] focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 text-[13px] md:text-[11px] text-[#2D4A49] w-[140px] sm:w-[130px] h-[38px] md:h-[32px] focus:outline-none focus:border-[#5A8A88] tabular-nums"
               />
 
               <button
                 type="submit"
-                className="bg-[#5A8A88] hover:bg-[#4A7A78] text-white text-[11px] font-[600] rounded-[8px] px-2.5 py-[6px] h-[32px] transition-colors cursor-pointer shadow-xs flex items-center gap-1 shrink-0"
+                className="bg-[#5A8A88] hover:bg-[#4A7A78] text-white text-[12px] md:text-[11px] font-[600] rounded-[8px] px-3 py-[6px] h-[38px] md:h-[32px] transition-colors cursor-pointer shadow-xs flex items-center gap-1 shrink-0"
               >
-                <RefreshCw size={11} />
+                <RefreshCw size={12} />
                 <span>ดูช่วงนี้</span>
               </button>
             </form>
@@ -1018,13 +1018,13 @@ export function DailySalesRecord({
           )}
 
           {/* RIGHT: Action Buttons (Save + Export Dropdown) */}
-          <div className="flex items-center gap-1.5 ml-auto relative" data-export-ignore="true">
+          <div className="flex items-center gap-1.5 w-full sm:w-auto sm:ml-auto relative flex-wrap justify-start sm:justify-end" data-export-ignore="true">
             {!isReadOnly && (
               <button
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                className={`flex items-center gap-1.5 text-white text-[11px] sm:text-[12px] font-[600] rounded-[8px] px-3.5 py-[6px] h-[32px] transition-all shadow-xs disabled:opacity-50 cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-1.5 text-white text-[12px] font-[600] rounded-[8px] px-3.5 py-[6px] h-[38px] md:h-[32px] transition-all shadow-xs disabled:opacity-50 cursor-pointer whitespace-nowrap ${
                   justSaved
                     ? 'bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-400/50'
                     : isDirty 
@@ -1062,7 +1062,7 @@ export function DailySalesRecord({
               <button
                 type="button"
                 onClick={() => setIsExportOpen(!isExportOpen)}
-                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                 title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
               >
                 <Download size={13} className="text-[#5A8A88]" />
@@ -1071,14 +1071,14 @@ export function DailySalesRecord({
               </button>
 
               {isExportOpen && (
-                <div className="absolute right-0 mt-1.5 w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute right-0 mt-1.5 w-44 md:w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
                   <button
                     type="button"
                     onClick={() => {
                       setIsExportOpen(false);
                       handleExportExcel();
                     }}
-                    className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <Download size={13} className="text-[#5A8A88]" />
                     <span>Excel (.xlsx)</span>
@@ -1093,7 +1093,7 @@ export function DailySalesRecord({
                         backgroundColor: '#F0F5F4',
                       });
                     }}
-                    className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <ImageIcon size={13} className="text-[#5A8A88]" />
                     <span>รูปภาพ (.png)</span>
@@ -1104,7 +1104,7 @@ export function DailySalesRecord({
                       setIsExportOpen(false);
                       window.print();
                     }}
-                    className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <Printer size={13} className="text-[#5A8A88]" />
                     <span>PDF / พิมพ์</span>
