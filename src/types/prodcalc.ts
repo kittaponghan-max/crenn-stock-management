@@ -14,6 +14,7 @@ export interface ProdcalcIngredientPrice {
   ingredient_brand: string;
   ingredient_unit: string;
   size_per_unit?: string;
+  department?: 'Bar' | 'Kitchen';
   image?: string;
   category?: string;
   yield_pct: number;
