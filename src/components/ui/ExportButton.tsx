@@ -436,14 +436,14 @@ export const ExportButton: React.FC<ExportButtonProps> = ({
       {isOpen && (
         <div
           role="menu"
-          className="absolute right-0 mt-1.5 w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50"
+          className="absolute right-0 mt-1.5 w-44 md:w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50"
         >
           {canExportExcel && (
             <button
               type="button"
               role="menuitem"
               onClick={handleExcelClick}
-              className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+              className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Download size={13} className="text-[#5A8A88] shrink-0" />
               <span>{excelLabel}</span>
@@ -454,7 +454,7 @@ export const ExportButton: React.FC<ExportButtonProps> = ({
               type="button"
               role="menuitem"
               onClick={handlePngClick}
-              className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+              className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
             >
               <ImageIcon size={13} className="text-[#5A8A88] shrink-0" />
               <span>{pngLabel}</span>
@@ -464,7 +464,7 @@ export const ExportButton: React.FC<ExportButtonProps> = ({
             type="button"
             role="menuitem"
             onClick={handlePrintClick}
-            className="w-full px-3 py-2 text-left text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+            className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Printer size={13} className="text-[#5A8A88] shrink-0" />
             <span>{printLabel}</span>
