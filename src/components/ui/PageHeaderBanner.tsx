@@ -44,13 +44,13 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
                 {icon}
               </div>
             )}
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className={cn(STANDARD_CLASSES.headerMainTitle, 'whitespace-nowrap')}>
+                <h1 className={cn(STANDARD_CLASSES.headerMainTitle, 'sm:whitespace-nowrap')}>
                   {title}
                 </h1>
                 {contextLabel && (
-                  <span className="text-[10px] sm:text-[11px] font-bold text-[#5A8A88] bg-[#5A8A88]/15 px-2 py-0.5 rounded-md whitespace-nowrap">
+                  <span className="text-[11px] font-bold text-[#5A8A88] bg-[#5A8A88]/15 px-2 py-0.5 rounded-md whitespace-nowrap">
                     {contextLabel}
                   </span>
                 )}
@@ -61,7 +61,7 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
                 )}
               </div>
               {subtitle && (
-                <p className={cn(STANDARD_CLASSES.headerMainSubtitle, 'truncate sm:whitespace-normal')}>
+                <p className={STANDARD_CLASSES.headerMainSubtitle}>
                   {subtitle}
                 </p>
               )}
@@ -69,7 +69,7 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
           </div>
 
           {actions && (
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-stretch sm:self-auto justify-end">
+            <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:shrink-0 justify-start lg:justify-end">
               {actions}
             </div>
           )}
@@ -90,7 +90,7 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
   return (
     <section className={cn(STANDARD_CLASSES.headerSubCard, className)}>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 w-full">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           {onBack && (
             <button
               type="button"
@@ -107,7 +107,7 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
               {icon}
             </div>
           )}
-          <div className="flex flex-col min-w-0">
+          <div className="flex flex-col min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h1 className={STANDARD_CLASSES.headerSubTitle}>{title}</h1>
               {contextLabel && (
@@ -118,7 +118,7 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
               )}
             </div>
             {subtitle && (
-              <p className={cn(STANDARD_CLASSES.headerSubSubtitle, 'truncate')}>
+              <p className={STANDARD_CLASSES.headerSubSubtitle}>
                 {subtitle}
               </p>
             )}
@@ -126,7 +126,7 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
         </div>
 
         {actions && (
-          <div className="flex items-center gap-1.5 self-start md:self-auto shrink-0 flex-wrap">
+          <div className="flex items-center gap-1.5 w-full md:w-auto md:shrink-0 flex-wrap justify-start md:justify-end">
             {actions}
           </div>
         )}
