@@ -1061,7 +1061,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       <div ref={tableExportRef}>
       <StandardTableCard>
-        <StandardTable fixedLayout minWidthClassName="min-w-[940px]">
+        <StandardTable fixedLayout minWidthClassName="min-w-[930px]">
           <colgroup>
             <col className="w-[44px]" />
             <col className="w-auto" />
@@ -1069,7 +1069,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
             <col className="w-[68px]" />
             <col className="w-[82px]" />
             <col className="w-[104px]" />
-            <col className="w-[206px]" />
+            <col className="w-[148px]" />
             <col className="w-[72px]" />
             <col className="w-[96px]" />
             {!isReadOnly && <col className="w-[66px]" />}
@@ -1207,10 +1207,12 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                           <button
                             type="button"
                             onClick={() => setExpandedId(isExpanded ? null : item.id)}
-                            className="h-[34px] md:h-[28px] px-2.5 md:px-2 rounded-[6px] border border-[#D4E4E3] bg-white text-[11px] md:text-[10.5px] font-semibold text-[#2D4A49] hover:bg-[#E8F3F2] hover:border-[#5A8A88] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                            title={isExpanded ? 'ซ่อนแหล่งราคา' : (isReadOnly ? 'ดูแหล่งราคา' : 'จัดการแหล่งราคา')}
+                            aria-label={isExpanded ? 'ซ่อนแหล่งราคา' : (isReadOnly ? 'ดูแหล่งราคา' : 'จัดการแหล่งราคา')}
+                            aria-expanded={isExpanded}
+                            className="w-[34px] h-[34px] md:w-[28px] md:h-[28px] rounded-[6px] border border-[#D4E4E3] bg-white text-[#2D4A49] hover:bg-[#E8F3F2] hover:border-[#5A8A88] transition-colors inline-flex items-center justify-center cursor-pointer shrink-0"
                           >
-                            <span>{isExpanded ? 'ซ่อน' : (isReadOnly ? 'ดูแหล่ง' : 'จัดการแหล่ง')}</span>
-                            {isExpanded ? <ChevronUp size={11} className="text-[#5A8A88]" /> : <ChevronDown size={11} className="text-[#5A8A88]" />}
+                            {isExpanded ? <ChevronUp size={13} className="text-[#5A8A88]" /> : <ChevronDown size={13} className="text-[#5A8A88]" />}
                           </button>
                         </div>
                       </StandardTd>
