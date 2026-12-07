@@ -595,14 +595,14 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
         } · รัศมี ${geofenceConfig.radiusMeters} ม.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] border border-[#D4E4E3] flex items-center gap-1.5 text-[11px] font-bold text-[#2D4A49] tabular-nums">
+            <div className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] border border-[#D4E4E3] flex items-center gap-1.5 text-[12px] md:text-[11px] font-bold text-[#2D4A49] tabular-nums">
               <Clock size={13} className="text-[#5A8A88]" />
               <span>{formatThaiNumericDate(todayStr)}</span>
               <span className="text-[#5A8A88]">·</span>
               <span className="tabular-nums">{timeString}</span>
               {timeSyncMeta.timeSource === 'server' && (
                 <span
-                  className="ml-0.5 px-1.5 py-0.5 rounded bg-white text-[#5A8A88] border border-[#D4E4E3] text-[9.5px] font-semibold"
+                  className="ml-0.5 px-1.5 py-0.5 rounded bg-white text-[#5A8A88] border border-[#D4E4E3] text-[10px] font-semibold"
                   title="ซิงค์เวลากับเซิร์ฟเวอร์แล้ว"
                 >
                   Server
@@ -613,7 +613,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenCorrectionsTab('corrections')}
-                className="h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 title="ยื่นคำขอแก้ไขเวลาย้อนหลังกรณีลืมสแกน"
               >
                 <FileClock size={13} className="text-[#5A8A88]" />
@@ -623,7 +623,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
             <button
               type="button"
               onClick={requestManualRefresh}
-              className="h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title="รีเฟรชพิกัด GPS ปัจจุบัน"
             >
               <RefreshCw size={13} className={gps.status === 'locating' ? 'animate-spin text-[#5A8A88]' : 'text-[#5A8A88]'} />
@@ -637,7 +637,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
               <Radio size={14} className={autoModeActive && !employeeShift.requireSelfie ? 'text-emerald-600' : 'text-[#6B8F8E]'} />
               <span className="font-semibold">โหมด Auto Check-in:</span>
               {employeeShift.requireSelfie ? (
-                <span className="h-[26px] px-2.5 rounded-[7px] text-[11px] font-semibold border bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3] inline-flex items-center gap-1.5">
+                <span className="min-h-[36px] md:min-h-0 md:h-[26px] py-1 md:py-0 px-2.5 rounded-[7px] text-[12px] md:text-[11px] font-semibold border bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3] inline-flex items-center gap-1.5">
                   <Camera size={12} className="text-[#5A8A88]" />
                   <span>บังคับถ่าย Live Selfie ก่อนลงเวลา</span>
                 </span>
@@ -646,7 +646,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                   type="button"
                   disabled={isReadOnly}
                   onClick={() => setAutoModeActive((prev) => !prev)}
-                  className={`h-[26px] px-2.5 rounded-[7px] text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
+                  className={`min-h-[36px] md:min-h-0 md:h-[26px] py-1 md:py-0 px-2.5 rounded-[7px] text-[12px] md:text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
                     autoModeActive
                       ? 'bg-[#5A8A88] text-white border-[#5A8A88]'
                       : 'bg-[#F0F5F4] text-[#6B8F8E] border-[#D4E4E3]'
@@ -700,12 +700,12 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={() => setShowDeviceRequestForm((prev) => !prev)}
-                  className="h-[32px] px-3 rounded-[8px] bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-rose-700 hover:bg-rose-800 text-white text-[12px] md:text-[11px] font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
                   <Send size={12} />
                   <span>ขอเปลี่ยนอุปกรณ์เป็นเครื่องนี้</span>
@@ -715,7 +715,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenCorrectionsTab('devices')}
-                  className="h-[32px] px-3 rounded-[8px] bg-white hover:bg-rose-100 border border-rose-200 text-rose-800 text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-rose-100 border border-rose-200 text-rose-800 text-[12px] md:text-[11px] font-semibold cursor-pointer whitespace-nowrap"
                 >
                   จัดการอุปกรณ์
                 </button>
@@ -734,12 +734,12 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 value={deviceChangeReason}
                 onChange={(e) => setDeviceChangeReason(e.target.value)}
                 placeholder="ระบุเหตุผล เช่น เปลี่ยนโทรศัพท์เครื่องใหม่ / เครื่องเดิมซ่อม หรือแบตหมด..."
-                className="flex-1 h-[34px] px-3 rounded-[8px] bg-white border border-rose-200 text-[#2D4A49] text-xs outline-none focus:border-rose-400"
+                className="flex-1 h-[38px] md:h-[34px] px-3 rounded-[8px] bg-white border border-rose-200 text-[#2D4A49] text-[13px] md:text-xs outline-none focus:border-rose-400"
               />
               <button
                 type="submit"
                 disabled={submittingDeviceRequest || !deviceChangeReason.trim()}
-                className="h-[34px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                className="min-h-[44px] md:min-h-0 md:h-[34px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 {submittingDeviceRequest ? 'กำลังส่งคำขอ...' : 'ส่งคำขออนุมัติ'}
               </button>
@@ -797,7 +797,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
           <button
             type="button"
             onClick={() => setFeedbackBanner(null)}
-            className="text-[11px] underline opacity-80 hover:opacity-100 cursor-pointer shrink-0"
+            className="min-h-[34px] md:min-h-0 px-2 text-[12px] md:text-[11px] underline opacity-80 hover:opacity-100 cursor-pointer shrink-0"
           >
             ปิด
           </button>
@@ -952,7 +952,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder="เช่น เข้ากะเช้าช่วยเตรียมเบเกอรี่ / ออกตรวจสาขา..."
-                className="w-full h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-xs outline-none focus:border-[#5A8A88] disabled:opacity-60"
+                className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs outline-none focus:border-[#5A8A88] disabled:opacity-60"
               />
             </div>
 
@@ -961,7 +961,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 type="button"
                 disabled={!canCheckIn}
                 onClick={() => handleManualAction('check_in')}
-                className="min-h-[44px] md:min-h-0 md:h-[42px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                className="min-h-[44px] md:min-h-0 md:h-[42px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
               >
                 {employeeShift.requireSelfie && !todayCheckIn ? (
                   <Camera size={15} />
@@ -981,7 +981,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 type="button"
                 disabled={!canCheckOut}
                 onClick={() => handleManualAction('check_out')}
-                className="min-h-[44px] md:min-h-0 md:h-[42px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                className="min-h-[44px] md:min-h-0 md:h-[42px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-[13px] md:text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
               >
                 {employeeShift.requireSelfie && todayCheckIn && !todayCheckOut ? (
                   <Camera size={15} />
@@ -1307,7 +1307,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewSelfieRec(null)}
-                className="p-1 rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer"
+                className="w-[36px] h-[36px] md:w-auto md:h-auto md:p-1 flex items-center justify-center rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer shrink-0"
                 aria-label="ปิดรูปภาพ"
               >
                 <X size={16} />
