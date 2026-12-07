@@ -210,14 +210,14 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
             </div>
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h1 className="text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                   รายงาน Waste เมล็ดกาแฟรายวัน
                 </h1>
-                <span className="text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                <span className="text-[10.5px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                   สาขา {currentBranch}
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 คำนวณจากน้ำหนักเมล็ดกาแฟตอน Check-in และ Check-out
               </p>
             </div>
@@ -227,7 +227,7 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
           <div className="flex items-center gap-2.5 self-start sm:self-auto">
             <div className="flex items-center gap-3 bg-[#E8F3F2] border border-[#D4E4E3] rounded-xl px-4 py-2">
               <div>
-                <div className="text-[10px] font-semibold text-[#6B8F8E] tracking-wider">
+                <div className="text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] tracking-wider">
                   จำนวนบันทึก
                 </div>
                 <div className="text-[18px] font-extrabold text-[#2D4A49] leading-tight tabular-nums">
@@ -239,7 +239,7 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
                 onClick={() => fetchData()}
                 disabled={loading}
                 title="รีเฟรชข้อมูลล่าสุด (Sync with Supabase)"
-                className="w-[32px] h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#5A8A88] hover:bg-[#E8F3F2] flex items-center justify-center transition-colors disabled:opacity-50 cursor-pointer shadow-2xs shrink-0 ml-1"
+                className="w-[38px] h-[38px] md:w-[32px] md:h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#5A8A88] hover:bg-[#E8F3F2] flex items-center justify-center transition-colors disabled:opacity-50 cursor-pointer shadow-2xs shrink-0 ml-1"
               >
                 <RefreshCw size={14} className={cn("text-[#5A8A88]", loading && "animate-spin")} />
               </button>
@@ -286,10 +286,10 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
                               referrerPolicy="no-referrer" 
                             />
                             <div className="min-w-0 flex-1">
-                              <div className="text-[12px] font-bold text-[#2D4A49] truncate">
+                              <div className="text-[13px] md:text-[12px] font-bold text-[#2D4A49] truncate">
                                 {ingredient.name}
                               </div>
-                              <div className="text-[10px] text-[#6B8F8E] font-medium uppercase tracking-wider truncate">
+                              <div className="text-[11px] md:text-[10px] text-[#6B8F8E] font-medium uppercase tracking-wider truncate">
                                 {ingredient.brand || 'House Blend'}
                               </div>
                             </div>
@@ -299,21 +299,21 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
                           <div className="grid grid-cols-2 gap-2 mt-1">
                             {/* CHECK-IN */}
                             <div className="bg-[#E8F3F2] border border-[#D4E4E3] rounded-lg p-2 text-center">
-                              <div className="text-[9px] font-semibold text-[#5A8A88] uppercase tracking-wider mb-0.5">
+                              <div className="text-[10.5px] md:text-[9.5px] font-semibold text-[#5A8A88] uppercase tracking-wider mb-0.5">
                                 CHECK-IN
                               </div>
-                              <div className="text-[15px] font-bold text-[#2D4A49]">
-                                {item.checkIn} <span className="text-[10px] font-normal text-[#6B8F8E]">กรัม</span>
+                              <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums">
+                                {item.checkIn} <span className="text-[11px] md:text-[10px] font-normal text-[#6B8F8E]">กรัม</span>
                               </div>
                             </div>
 
                             {/* CHECK-OUT */}
                             <div className="bg-[#FEF3C7] border border-[#FDE68A] rounded-lg p-2 text-center">
-                              <div className="text-[9px] font-semibold text-[#F59E0B] uppercase tracking-wider mb-0.5">
+                              <div className="text-[10.5px] md:text-[9.5px] font-semibold text-[#F59E0B] uppercase tracking-wider mb-0.5">
                                 CHECK-OUT
                               </div>
-                              <div className="text-[15px] font-bold text-[#2D4A49]">
-                                {item.checkOut} <span className="text-[10px] font-normal text-[#6B8F8E]">กรัม</span>
+                              <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums">
+                                {item.checkOut} <span className="text-[11px] md:text-[10px] font-normal text-[#6B8F8E]">กรัม</span>
                               </div>
                             </div>
                           </div>
@@ -328,12 +328,12 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
                                 <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444] animate-pulse" />
                               )}
                               <TrendingDown size={12} className="text-[#EF4444]" />
-                              <span className="text-[9px] font-semibold text-[#EF4444] uppercase tracking-[0.05em]">
+                              <span className="text-[10.5px] md:text-[9.5px] font-semibold text-[#EF4444] uppercase tracking-[0.05em]">
                                 WASTE (ปริมาณที่ใช้ไป)
                               </span>
                             </div>
-                            <div className="text-[15px] font-extrabold text-[#EF4444]">
-                              {item.waste} <span className="text-[10px] font-semibold">กรัม</span>
+                            <div className="text-[15px] font-extrabold text-[#EF4444] tabular-nums">
+                              {item.waste} <span className="text-[11px] md:text-[10px] font-semibold">กรัม</span>
                             </div>
                           </div>
                         </div>
