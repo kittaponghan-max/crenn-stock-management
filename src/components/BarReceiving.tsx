@@ -79,7 +79,7 @@ function SearchableIngredientSelect({
     <div className="relative w-full" ref={wrapperRef}>
       <div 
         className={cn(
-          "w-full px-2 py-1 border border-[#D4E4E3] rounded-md outline-none text-[11px] bg-white flex justify-between items-center cursor-pointer transition-colors shadow-xs",
+          "w-full h-[34px] md:h-[30px] px-2 border border-[#D4E4E3] rounded-[7px] outline-none text-[12px] md:text-[11px] bg-white flex justify-between items-center cursor-pointer transition-colors shadow-xs",
           disabled ? "opacity-50 bg-[#F0F5F4] cursor-not-allowed" : "focus-within:border-[#5A8A88] focus-within:ring-2 focus-within:ring-[#5A8A88]/15 hover:border-[#5A8A88] hover:bg-[#F8FAF9]"
         )}
         onClick={() => !disabled && setIsOpen(!isOpen)}
@@ -91,13 +91,13 @@ function SearchableIngredientSelect({
       </div>
       
       {isOpen && (
-        <div className="absolute z-[60] left-0 w-full min-w-[220px] sm:min-w-[260px] mt-1 bg-white border border-[#D4E4E3] rounded-xl shadow-xl max-h-[280px] flex flex-col overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute z-[60] left-0 w-full min-w-[240px] sm:min-w-[260px] mt-1 bg-white border border-[#D4E4E3] rounded-xl shadow-xl max-h-[280px] flex flex-col overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
           <div className="p-2 border-b border-[#D4E4E3] bg-[#F8FAF9] sticky top-0">
             <div className="relative">
               <Search size={13} className="absolute left-2.5 top-2.5 text-[#5A8A88]" />
               <input
                 type="text"
-                className="w-full pl-8 pr-2.5 py-1 border border-[#D4E4E3] rounded-lg text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88] bg-white shadow-xs"
+                className="w-full pl-8 pr-2.5 h-[36px] md:h-[30px] border border-[#D4E4E3] rounded-lg text-[13px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88] bg-white shadow-xs"
                 placeholder="พิมพ์เพื่อค้นหารายการ..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -109,7 +109,7 @@ function SearchableIngredientSelect({
           <div className="overflow-y-auto w-full custom-scrollbar">
             <div
               className={cn(
-                "px-2.5 py-1.5 text-[11px] cursor-pointer hover:bg-[#F0F5F4] transition-colors border-b border-[#D4E4E3]",
+                "px-2.5 py-2 md:py-1.5 text-[12px] md:text-[11px] cursor-pointer hover:bg-[#F0F5F4] transition-colors border-b border-[#D4E4E3]",
                 !value ? "bg-[#E8F3F2] text-[#5A8A88] font-semibold" : "text-[#6B8F8E]"
               )}
               onClick={() => {
@@ -124,7 +124,7 @@ function SearchableIngredientSelect({
               <div
                 key={ing.id}
                 className={cn(
-                  "px-2.5 py-1.5 text-[11px] cursor-pointer hover:bg-[#F0F5F4] transition-colors flex flex-col gap-0.5 border-b border-[#F0F5F4] last:border-b-0",
+                  "px-2.5 py-2 md:py-1.5 text-[12px] md:text-[11px] cursor-pointer hover:bg-[#F0F5F4] transition-colors flex flex-col gap-0.5 border-b border-[#F0F5F4] last:border-b-0",
                   value === ing.id ? "bg-[#E8F3F2] text-[#5A8A88] font-semibold" : "text-[#2D4A49]"
                 )}
                 onClick={() => {
@@ -568,14 +568,14 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
             </div>
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h1 className="text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                   บันทึกรับวัตถุดิบประจำวัน ({department === 'Bar' ? 'บาร์' : 'ครัว'})
                 </h1>
-                <span className="text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                <span className="text-[10.5px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                   แผนก{department === 'Bar' ? 'บาร์' : 'ครัว'}
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 บันทึกการตรวจรับวัตถุดิบเข้าสต็อกร้านประจำวันเพื่อความถูกต้องของยอดคงเหลือ
               </p>
             </div>
@@ -583,10 +583,10 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
 
           {/* DATE PICKER ALIGNED TOP RIGHT */}
           <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
-            <span className="text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">
+            <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">
               วันที่รับ:
             </span>
-            <div className="relative w-[150px] sm:w-[160px]">
+            <div className="relative w-[160px]">
               <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
                 <Calendar size={13} className="text-[#5A8A88]" />
               </div>
@@ -595,7 +595,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full h-[32px] pl-7 pr-2 py-1 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] text-[#2D4A49] tabular-nums focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 shadow-xs transition-all"
+                className="w-full h-[38px] md:h-[32px] pl-8 pr-2 py-1 bg-white border border-[#D4E4E3] rounded-[8px] text-[13px] md:text-[11px] text-[#2D4A49] tabular-nums focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 shadow-xs transition-all"
               />
             </div>
           </div>
@@ -624,22 +624,22 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
               <ScanLine size={18} className="text-[#5A8A88]" />
             </div>
             <div>
-              <div className="text-[13px] font-semibold text-[#2D4A49] flex items-center gap-1.5">
+              <div className="text-[13px] font-semibold text-[#2D4A49] flex items-center gap-1.5 flex-wrap">
                 <span>สแกนใบส่งสินค้า (AI)</span>
-                <span className="bg-[#5A8A88] text-white text-[9px] px-1.5 py-0.2 rounded font-medium">AI Powered</span>
+                <span className="bg-[#5A8A88] text-white text-[10px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap">AI Powered</span>
               </div>
-              <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                 อัปโหลดรูปใบส่งสินค้าเพื่อกรอกข้อมูลอัตโนมัติ
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+          <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap justify-end">
             <button
               type="button"
               onClick={openCamera}
               disabled={isReadOnly}
-              className="bg-[#5A8A88] hover:bg-[#4A7A78] text-white text-[12px] font-semibold px-3.5 py-2 rounded-[8px] flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="flex-1 sm:flex-none bg-[#5A8A88] hover:bg-[#4A7A78] text-white text-[12px] font-semibold px-3.5 h-[38px] md:h-[32px] rounded-[8px] flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <Camera size={14} className="text-white" />
               <span>ถ่ายรูป</span>
@@ -649,7 +649,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
               type="button"
               onClick={openFilePicker}
               disabled={isReadOnly}
-              className="bg-white hover:bg-[#F8FAF9] border border-[#D4E4E3] text-[#2D4A49] text-[12px] font-medium px-3.5 py-2 rounded-[8px] flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="flex-1 sm:flex-none bg-white hover:bg-[#F8FAF9] border border-[#D4E4E3] text-[#2D4A49] text-[12px] font-medium px-3.5 h-[38px] md:h-[32px] rounded-[8px] flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               <Upload size={14} className="text-[#5A8A88]" />
               <span>อัปโหลดรูป</span>
@@ -658,35 +658,35 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
         </div>
         
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* ── DATA ENTRY TABLE (FIT WITHOUT HORIZONTAL SCROLL) ──────────────────── */}
+          {/* ── DATA ENTRY TABLE (WITH MOBILE HORIZONTAL SCROLL BUDGET) ──────────────────── */}
           <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-            <div className="w-full overflow-x-hidden">
-              <table className="w-full text-left border-collapse table-fixed">
+            <div className="w-full overflow-x-auto scrollbar-thin">
+              <table className="w-full min-w-[680px] text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#2D4A49] text-white text-[10px] sm:text-[11px] font-semibold tracking-wide border-b border-[#1E3A39]">
-                    <th className="py-2 px-1 text-center w-[28px] sm:w-[34px] border-r border-[#3D6B69]">#</th>
-                    <th className="py-2 px-1.5 w-[36%] sm:w-[38%] border-r border-[#3D6B69]">รายการวัตถุดิบ</th>
-                    <th className="py-2 px-1.5 w-[24%] sm:w-[24%] border-r border-[#3D6B69]">ผู้จัดจำหน่าย</th>
-                    <th className="py-2 px-1.5 text-center w-[18%] sm:w-[16%] border-r border-[#3D6B69]">จำนวนที่รับ</th>
-                    <th className="py-2 px-1.5 text-center w-[18%] sm:w-[18%] border-r border-[#3D6B69]">วันหมดอายุ</th>
-                    <th className="py-2 px-1 text-center w-[28px] sm:w-[34px]">ลบ</th>
+                  <tr className="bg-[#2D4A49] text-white text-[10.5px] sm:text-[11px] font-semibold tracking-wide border-b border-[#1E3A39]">
+                    <th className="py-2.5 px-2 text-center w-[40px] border-r border-[#3D6B69] whitespace-nowrap">#</th>
+                    <th className="py-2.5 px-2.5 min-w-[210px] border-r border-[#3D6B69] whitespace-nowrap">รายการวัตถุดิบ</th>
+                    <th className="py-2.5 px-2.5 min-w-[150px] border-r border-[#3D6B69] whitespace-nowrap">ผู้จัดจำหน่าย</th>
+                    <th className="py-2.5 px-2 text-center w-[125px] border-r border-[#3D6B69] whitespace-nowrap">จำนวนที่รับ</th>
+                    <th className="py-2.5 px-2 text-center w-[135px] border-r border-[#3D6B69] whitespace-nowrap">วันหมดอายุ</th>
+                    <th className="py-2.5 px-2 text-center w-[42px] whitespace-nowrap">ลบ</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D4E4E3] text-[11px] sm:text-[12px] text-[#2D4A49]">
+                <tbody className="divide-y divide-[#D4E4E3] text-[12px] text-[#2D4A49]">
                   {rows.map((row, index) => (
                     <tr 
                       key={row.id} 
                       className="odd:bg-white even:bg-[#F8FAF9] hover:bg-[#F4F9F8] transition-colors"
                     >
                       {/* Row number badge */}
-                      <td className="py-1.5 px-1 text-center">
-                        <span className="w-5 h-5 rounded bg-[#E8F3F2] text-[#5A8A88] text-[10px] font-bold flex items-center justify-center mx-auto tabular-nums">
+                      <td className="py-2 px-1.5 text-center">
+                        <span className="w-5 h-5 rounded bg-[#E8F3F2] text-[#5A8A88] text-[10.5px] font-bold flex items-center justify-center mx-auto tabular-nums">
                           {index + 1}
                         </span>
                       </td>
 
                       {/* Dropdown -- เลือกรายการ -- */}
-                      <td className="py-1.5 px-1 sm:px-1.5 relative">
+                      <td className="py-2 px-1.5 relative">
                         <SearchableIngredientSelect
                           value={row.ingredientId}
                           onChange={(val) => handleRowChange(row.id, 'ingredientId', val)}
@@ -696,11 +696,11 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                       </td>
 
                       {/* Dropdown -- ผู้จัดจำหน่าย -- */}
-                      <td className="py-1.5 px-1 sm:px-1.5">
+                      <td className="py-2 px-1.5">
                         <select
                           value={row.supplier}
                           onChange={(e) => handleRowChange(row.id, 'supplier', e.target.value)}
-                          className="w-full h-[32px] px-2 py-1 border border-[#D4E4E3] rounded-[8px] text-[11px] font-medium text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] disabled:opacity-50 disabled:bg-[#F0F5F4] transition-all shadow-2xs truncate cursor-pointer"
+                          className="w-full h-[34px] md:h-[30px] px-2 py-1 border border-[#D4E4E3] rounded-[7px] text-[12px] md:text-[11px] font-medium text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] disabled:opacity-50 disabled:bg-[#F0F5F4] transition-all shadow-2xs truncate cursor-pointer"
                           disabled={isReadOnly}
                         >
                           <option value="" className="text-[#7A9E9C]">-- ผู้จัดจำหน่าย --</option>
@@ -711,7 +711,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                       </td>
 
                       {/* Number input จำน. */}
-                      <td className="py-1.5 px-1 sm:px-1.5">
+                      <td className="py-2 px-1.5">
                         <div className="flex items-center justify-center gap-1">
                           <input
                             type="number"
@@ -719,12 +719,12 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                             step="1"
                             value={row.quantity}
                             onChange={(e) => handleRowChange(row.id, 'quantity', e.target.value)}
-                            className="w-14 sm:w-16 px-1 py-1 border border-[#D4E4E3] rounded-md text-center text-[11px] font-semibold text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] disabled:opacity-50 disabled:bg-[#F0F5F4] shadow-xs"
+                            className="w-16 h-[34px] md:h-[30px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[12px] md:text-[11px] font-semibold text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] disabled:opacity-50 disabled:bg-[#F0F5F4] shadow-xs tabular-nums"
                             placeholder="จำน."
                             disabled={isReadOnly}
                           />
                           {row.ingredientId && (
-                            <span className="text-[10px] text-[#6B8F8E] font-normal shrink-0 truncate max-w-[36px]">
+                            <span className="text-[11px] md:text-[10px] text-[#6B8F8E] font-normal shrink-0 truncate max-w-[40px]">
                               {getIngredientUnit(row.ingredientId)}
                             </span>
                           )}
@@ -732,13 +732,13 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                       </td>
 
                       {/* Date input dd-mmm-yyyy */}
-                      <td className="py-1.5 px-1 sm:px-1.5">
+                      <td className="py-2 px-1.5">
                         <div className="relative group/date">
                           <div className={cn(
-                            "w-full px-1.5 py-1 border border-[#D4E4E3] rounded-md flex items-center justify-between text-[11px] bg-white transition-colors overflow-hidden shadow-xs",
+                            "w-full h-[34px] md:h-[30px] px-2 border border-[#D4E4E3] rounded-[7px] flex items-center justify-between text-[12px] md:text-[11px] bg-white transition-colors overflow-hidden shadow-xs",
                             isReadOnly ? 'opacity-50 bg-[#F0F5F4] cursor-not-allowed' : 'cursor-pointer group-hover/date:border-[#5A8A88] group-hover/date:bg-[#E8F3F2]/40'
                           )}>
-                            <span className={cn("truncate text-[10px] sm:text-[11px]", row.expiryDate ? "text-[#2D4A49] font-medium" : "text-[#7A9E9C]")}>
+                            <span className={cn("truncate text-[11.5px] md:text-[11px] tabular-nums", row.expiryDate ? "text-[#2D4A49] font-medium" : "text-[#7A9E9C]")}>
                               {row.expiryDate ? format(new Date(row.expiryDate), 'dd-MMM-yyyy') : 'dd-mmm-yyyy'}
                             </span>
                             <Calendar size={12} className={row.expiryDate ? "text-[#5A8A88] shrink-0 ml-0.5" : "text-[#7A9E9C] shrink-0 ml-0.5"} />
@@ -755,15 +755,15 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                       </td>
 
                       {/* Delete button (🗑️) */}
-                      <td className="py-1.5 px-1 text-center">
+                      <td className="py-2 px-1 text-center">
                         <button
                           type="button"
                           onClick={() => removeRow(row.id)}
-                          className="p-1 text-[#EF4444] hover:bg-[#FEE2E2] rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                          className="p-1.5 text-[#EF4444] hover:bg-[#FEE2E2] rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                           disabled={rows.length <= 1 || isReadOnly}
                           title="ลบแถวนี้"
                         >
-                          <Trash2 size={13} />
+                          <Trash2 size={14} />
                         </button>
                       </td>
                     </tr>
@@ -780,7 +780,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
               <button
                 type="button"
                 onClick={addMoreRows}
-                className="flex items-center justify-center gap-1.5 bg-[#E8F3F2] border border-[#D4E4E3] text-[#5A8A88] text-[12px] font-medium rounded-lg px-4 py-2 hover:bg-[#B8D4D2] transition-colors cursor-pointer shadow-xs active:scale-95"
+                className="flex items-center justify-center gap-1.5 bg-[#E8F3F2] border border-[#D4E4E3] text-[#5A8A88] text-[12px] font-medium rounded-lg px-4 h-[38px] md:h-[32px] hover:bg-[#B8D4D2] transition-colors cursor-pointer shadow-xs active:scale-95"
               >
                 <Plus size={14} className="text-[#5A8A88]" />
                 <span>+ เพิ่มรายการอีก 5 แถว</span>
@@ -791,7 +791,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                 <button
                   type="button"
                   onClick={clearForm}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] px-3.5 h-[32px] rounded-[8px] text-[11px] sm:text-[12px] font-[600] transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] px-3.5 h-[38px] md:h-[32px] rounded-[8px] text-[12px] font-[600] transition-colors shadow-xs cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw size={13} className="text-[#5A8A88]" />
                   <span>ล้างทั้งหมด</span>
@@ -800,9 +800,9 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                 {/* บันทึกข้อมูล / Submit button */}
                 <button
                   type="submit"
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-[#2D4A49] hover:bg-[#203635] text-white px-4 h-[32px] rounded-[8px] text-[11px] sm:text-[12px] font-[600] transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-[#2D4A49] hover:bg-[#203635] text-white px-4 min-h-[44px] md:min-h-0 md:h-[32px] rounded-[8px] text-[13px] md:text-[12px] font-[600] transition-colors shadow-xs cursor-pointer whitespace-nowrap"
                 >
-                  <Save size={13} className="text-white" />
+                  <Save size={14} className="text-white" />
                   <span>บันทึกการรับ</span>
                 </button>
               </div>
@@ -822,7 +822,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
               <h3 className="text-[15px] font-bold text-[#2D4A49]">
                 ประวัติการตรวจรับวัตถุดิบล่าสุด ({department === 'Bar' ? 'บาร์' : 'ครัว'})
               </h3>
-              <p className="text-[11px] text-[#6B8F8E]">
+              <p className="text-[12px] md:text-[11px] text-[#6B8F8E]">
                 รายการรับเข้าสต็อกที่บันทึกแล้วในระบบ ({departmentRecords.length} รายการ)
               </p>
             </div>
@@ -834,35 +834,35 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
             ยังไม่มีรายการบันทึกรับวัตถุดิบสำหรับแผนกนี้
           </div>
         ) : (
-          <div className="w-full overflow-x-hidden rounded-xl border border-[#D4E4E3]">
-            <table className="w-full text-left border-collapse table-fixed">
+          <div className="w-full overflow-x-auto scrollbar-thin rounded-xl border border-[#D4E4E3]">
+            <table className="w-full min-w-[660px] text-left border-collapse">
               <thead>
-                <tr className="bg-[#2D4A49] text-white text-[10px] sm:text-[11px] font-semibold tracking-wide border-b border-[#1E3A39]">
-                  <th className="py-2 px-2 w-[16%] border-r border-[#3D6B69]">วันที่รับ</th>
-                  <th className="py-2 px-2.5 w-[36%] border-r border-[#3D6B69]">รายการวัตถุดิบ</th>
-                  <th className="py-2 px-2.5 w-[22%] border-r border-[#3D6B69]">ผู้จัดจำหน่าย</th>
-                  <th className="py-2 px-2 text-center w-[13%] border-r border-[#3D6B69]">จำนวนที่รับ</th>
-                  <th className="py-2 px-2 text-center w-[13%] border-r border-[#3D6B69] last:border-r-0">วันหมดอายุ</th>
-                  {!isReadOnly && <th className="py-2 px-1 text-center w-[30px] sm:w-[34px]">ลบ</th>}
+                <tr className="bg-[#2D4A49] text-white text-[10.5px] sm:text-[11px] font-semibold tracking-wide border-b border-[#1E3A39]">
+                  <th className="py-2.5 px-2.5 w-[95px] border-r border-[#3D6B69] whitespace-nowrap">วันที่รับ</th>
+                  <th className="py-2.5 px-2.5 min-w-[200px] border-r border-[#3D6B69] whitespace-nowrap">รายการวัตถุดิบ</th>
+                  <th className="py-2.5 px-2.5 min-w-[140px] border-r border-[#3D6B69] whitespace-nowrap">ผู้จัดจำหน่าย</th>
+                  <th className="py-2.5 px-2.5 text-center w-[95px] border-r border-[#3D6B69] whitespace-nowrap">จำนวนที่รับ</th>
+                  <th className="py-2.5 px-2.5 text-center w-[105px] border-r border-[#3D6B69] last:border-r-0 whitespace-nowrap">วันหมดอายุ</th>
+                  {!isReadOnly && <th className="py-2.5 px-2 text-center w-[42px] whitespace-nowrap">ลบ</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D4E4E3] text-[11px] sm:text-[12px] text-[#2D4A49]">
+              <tbody className="divide-y divide-[#D4E4E3] text-[12px] text-[#2D4A49]">
                 {departmentRecords.slice(0, 50).map((record) => {
                   const ing = ingredients.find(i => i.id === record.ingredientId);
                   return (
                     <tr key={record.id} className="hover:bg-[#F4F9F8] transition-colors">
-                      <td className="py-2 px-2 text-[11px] text-[#6B8F8E] truncate tabular-nums">
+                      <td className="py-2 px-2.5 text-[11.5px] text-[#6B8F8E] whitespace-nowrap tabular-nums">
                         {format(new Date(record.date), 'dd/MM/yyyy')}
                       </td>
-                      <td className="py-2 px-2.5 font-semibold text-[#2D4A49] truncate">
+                      <td className="py-2 px-2.5 font-semibold text-[#2D4A49]">
                         {ing?.name || record.ingredientId}
-                        {ing?.brand && <span className="text-[10px] text-[#6B8F8E] block font-normal truncate">แบรนด์: {ing.brand}</span>}
+                        {ing?.brand && <span className="text-[10.5px] text-[#6B8F8E] block font-normal">แบรนด์: {ing.brand}</span>}
                       </td>
-                      <td className="py-2 px-2.5 text-[11px] text-[#6B8F8E] truncate">{record.supplier}</td>
-                      <td className="py-2 px-2 text-center font-bold text-[#5A8A88] truncate tabular-nums">
+                      <td className="py-2 px-2.5 text-[11.5px] text-[#6B8F8E]">{record.supplier}</td>
+                      <td className="py-2 px-2.5 text-center font-bold text-[#5A8A88] whitespace-nowrap tabular-nums">
                         {record.quantity} {ing?.unit || ''}
                       </td>
-                      <td className="py-2 px-2 text-center text-[11px] text-[#6B8F8E] truncate tabular-nums">
+                      <td className="py-2 px-2.5 text-center text-[11.5px] text-[#6B8F8E] whitespace-nowrap tabular-nums">
                         {record.expiryDate ? format(new Date(record.expiryDate), 'dd-MMM-yyyy') : '-'}
                       </td>
                       {!isReadOnly && (
@@ -902,7 +902,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
                 disabled={isSavingConfirm}
-                className="flex-1 h-[32px] px-3.5 rounded-[8px] text-[11px] sm:text-[12px] font-[600] text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] transition-colors border border-[#D4E4E3] cursor-pointer disabled:opacity-50"
+                className="flex-1 h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[12px] md:text-[11px] font-[600] text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] transition-colors border border-[#D4E4E3] cursor-pointer disabled:opacity-50"
               >
                 ปิด
               </button>
@@ -934,7 +934,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
               <button
                 type="button"
                 onClick={() => setItemToDelete(null)}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[12px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] transition-colors border border-[#D4E4E3] cursor-pointer"
+                className="flex-1 h-[38px] md:h-[32px] px-4 rounded-xl text-[12px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] transition-colors border border-[#D4E4E3] cursor-pointer"
               >
                 ยกเลิก
               </button>
@@ -944,7 +944,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                   onDeleteRecord(itemToDelete);
                   setItemToDelete(null);
                 }}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[12px] font-semibold text-white bg-[#EF4444] hover:bg-[#DC2626] transition-colors shadow-xs cursor-pointer"
+                className="flex-1 min-h-[44px] md:min-h-0 md:h-[36px] px-4 rounded-xl text-[12px] font-semibold text-white bg-[#EF4444] hover:bg-[#DC2626] transition-colors shadow-xs cursor-pointer"
               >
                 ยืนยันการลบ
               </button>
@@ -1016,7 +1016,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                 type="button"
                 onClick={() => setShowImagePreview(false)}
                 disabled={isAnalyzing}
-                className="px-4 py-2 rounded-xl text-[12px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] transition-colors border border-[#D4E4E3] cursor-pointer disabled:opacity-50"
+                className="h-[38px] md:h-[32px] px-4 rounded-xl text-[12px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] transition-colors border border-[#D4E4E3] cursor-pointer disabled:opacity-50"
               >
                 ยกเลิก
               </button>
@@ -1024,7 +1024,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                 type="button"
                 onClick={analyzeImage}
                 disabled={isAnalyzing}
-                className="px-5 py-2 rounded-xl text-[12px] font-bold text-white bg-[#5A8A88] hover:bg-[#4A7A78] transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] md:min-h-0 md:h-[36px] px-5 rounded-xl text-[12px] font-bold text-white bg-[#5A8A88] hover:bg-[#4A7A78] transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isAnalyzing ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
                 🔍 วิเคราะห์รูปภาพ
@@ -1047,7 +1047,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                 <h3 className="text-[15px] font-bold text-[#2D4A49]">
                   ผลการวิเคราะห์ใบส่งสินค้า
                 </h3>
-                <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+                <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                   ระบบตรวจจับรายการและเทียบกับฐานข้อมูลวัตถุดิบอัตโนมัติ
                 </p>
               </div>
@@ -1061,7 +1061,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
             </div>
 
             {/* Summary Row */}
-            <div className="flex items-center justify-between bg-[#F8FAF9] p-2.5 px-3.5 rounded-xl border border-[#D4E4E3] text-[11px] font-medium text-[#2D4A49]">
+            <div className="flex items-center justify-between bg-[#F8FAF9] p-2.5 px-3.5 rounded-xl border border-[#D4E4E3] text-[12px] md:text-[11px] font-medium text-[#2D4A49]">
               <span>พบ {scanResults.length} รายการ</span>
               <div className="flex items-center gap-3">
                 <span className="text-[#059669] font-semibold flex items-center gap-1">
@@ -1111,24 +1111,24 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                         </div>
 
                         {isMatched && item.matched_ingredient && (
-                          <div className="text-[11px] text-[#5A8A88] mt-1 flex items-center gap-1 font-medium">
+                          <div className="text-[11px] text-[#5A8A88] mt-1 flex items-center gap-1 font-medium flex-wrap">
                             <span>→ ตรงกับ:</span>
                             <span className="font-bold underline decoration-[#5A8A88]/40">
                               [{item.matched_ingredient.name}]
                             </span>
                             {item.matched_ingredient.brand && (
-                              <span className="text-[10px] text-[#6B8F8E]">({item.matched_ingredient.brand})</span>
+                              <span className="text-[10.5px] text-[#6B8F8E]">({item.matched_ingredient.brand})</span>
                             )}
                           </div>
                         )}
 
                         {!isMatched && (
-                          <div className="text-[10px] text-[#F59E0B] font-semibold mt-1">
+                          <div className="text-[11px] md:text-[10px] text-[#F59E0B] font-semibold mt-1">
                             ❗ ไม่พบในฐานข้อมูล
                           </div>
                         )}
 
-                        <div className="text-[10px] text-[#6B8F8E] mt-1 flex items-center gap-2 flex-wrap">
+                        <div className="text-[11px] md:text-[10px] text-[#6B8F8E] mt-1 flex items-center gap-2 flex-wrap">
                           {item.supplier && <span>ผู้จัดจำหน่าย: {item.supplier}</span>}
                           {item.expiry_date && <span>หมดอายุ: {item.expiry_date}</span>}
                         </div>
@@ -1161,7 +1161,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
               <button
                 type="button"
                 onClick={() => setShowScanResults(false)}
-                className="px-4 py-2.5 rounded-xl text-[12px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] transition-colors border border-[#D4E4E3] cursor-pointer"
+                className="h-[38px] md:h-[32px] px-4 rounded-xl text-[12px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] transition-colors border border-[#D4E4E3] cursor-pointer"
               >
                 ยกเลิก
               </button>
@@ -1176,7 +1176,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                   autoFillForm(selected);
                 }}
                 disabled={scanResults.filter(r => r.status === 'matched' && r.checked).length === 0}
-                className="px-5 py-2.5 rounded-xl text-[13px] font-semibold text-white bg-[#5A8A88] hover:bg-[#4A7A78] transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] md:min-h-0 md:h-[36px] px-5 rounded-xl text-[13px] font-semibold text-white bg-[#5A8A88] hover:bg-[#4A7A78] transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <Check size={14} />
                 <span>✓ เพิ่มรายการที่เลือกลงฟอร์ม ({scanResults.filter(r => r.status === 'matched' && r.checked).length})</span>
