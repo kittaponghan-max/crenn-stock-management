@@ -20,7 +20,12 @@ import {
   Search,
   Pencil,
   FileSpreadsheet,
-  Download
+  Download,
+  Camera,
+  Image as ImageIcon,
+  FileText,
+  Loader2,
+  Eye
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { format, startOfWeek, addWeeks, subWeeks, addDays } from 'date-fns';
@@ -590,7 +595,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
     ];
   });
 
-  const [cuttingSettings, setCuttingSettings] = useState<{ id: string; sourceDough: string; target: string; ratio: number; unit: string; }[]>(() => {
+  const [cuttingSettings, setCuttingSettings] = useState<{ id: string; sourceDough: string; target: string; ratio: number; unit: string; image?: string; }[]>(() => {
     const saved = localStorage.getItem('bakeryCuttingSettings');
     if (saved) {
       try { return JSON.parse(saved); } catch (e) {}
@@ -713,6 +718,65 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
   const menuManagerSave = useSaveState({ enableUnloadGuard: false });
   const menuImportSave = useSaveState({ enableUnloadGuard: false });
 
+  // ── Cutting Image Upload & Lightbox State (Section 2) ──
+  const cuttingImageInputRef = useRef<HTMLInputElement>(null);
+  const cuttingImageTargetIdRef = useRef<string | null>(null);
+  const [cuttingLightbox, setCuttingLightbox] = useState<{
+    id: string;
+    title: string;
+    subtitle: string;
+    image: string;
+    canEdit: boolean;
+  } | null>(null);
+
+  // ── Unified Settings (Setting รวม: Export / Import Excel & PDF) ──
+  type UnifiedMixingImportRow = {
+    rowIndex: number;
+    name: string;
+    unit: string;
+    size: string;
+    status: 'new' | 'duplicate_existing' | 'duplicate_file';
+    matchedWith?: string;
+    selected: boolean;
+  };
+  type UnifiedCuttingImportRow = {
+    rowIndex: number;
+    sourceDough: string;
+    target: string;
+    ratio: number;
+    unit: string;
+    status: 'new' | 'duplicate_existing' | 'duplicate_file';
+    matchedWith?: string;
+    selected: boolean;
+  };
+  type UnifiedItemImportRow = {
+    rowIndex: number;
+    targetItem: string;
+    menu: string;
+    status: 'new' | 'duplicate_existing' | 'duplicate_file';
+    menuExists: boolean;
+    matchedWith?: string;
+    selected: boolean;
+  };
+
+  const [isUnifiedManagerOpen, setIsUnifiedManagerOpen] = useState(false);
+  const [isExportingUnifiedPdf, setIsExportingUnifiedPdf] = useState(false);
+  const [unifiedManagerError, setUnifiedManagerError] = useState<string | null>(null);
+  const [unifiedManagerSuccess, setUnifiedManagerSuccess] = useState<string | null>(null);
+  const [unifiedImportPreview, setUnifiedImportPreview] = useState<{
+    fileName: string;
+    mixing: UnifiedMixingImportRow[];
+    cutting: UnifiedCuttingImportRow[];
+    items: UnifiedItemImportRow[];
+  } | null>(null);
+  const [unifiedImportTab, setUnifiedImportTab] = useState<'all' | 'mixing' | 'cutting' | 'items'>('all');
+  const [unifiedImportError, setUnifiedImportError] = useState<string | null>(null);
+
+  const unifiedExcelInputRef = useRef<HTMLInputElement>(null);
+  const unifiedPdfSheetRef = useRef<HTMLDivElement>(null);
+  const unifiedImportCloseTimerRef = useRef<number | null>(null);
+  const unifiedImportSave = useSaveState({ enableUnloadGuard: false });
+
   useEffect(() => {
     return () => {
       if (closeSettingsTimerRef.current !== null) {
@@ -723,6 +787,9 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
       }
       if (menuImportCloseTimerRef.current !== null) {
         window.clearTimeout(menuImportCloseTimerRef.current);
+      }
+      if (unifiedImportCloseTimerRef.current !== null) {
+        window.clearTimeout(unifiedImportCloseTimerRef.current);
       }
     };
   }, []);
@@ -1801,6 +1868,713 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
     }
   };
 
+  // ── Cutting Image Upload & Compression (Section 2) ──
+  const compressCuttingImage = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้'));
+      reader.onloadend = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('ไฟล์รูปภาพไม่ถูกต้อง'));
+        img.onload = () => {
+          const MAX_DIM = 640;
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            if (width > MAX_DIM) {
+              height = Math.round((height * MAX_DIM) / width);
+              width = MAX_DIM;
+            }
+          } else if (height > MAX_DIM) {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('ไม่สามารถประมวลผลรูปภาพได้'));
+            return;
+          }
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.68));
+        };
+        img.src = reader.result as string;
+      };
+      reader.readAsDataURL(file);
+    });
+
+  const triggerCuttingImageUpload = (cuttingId: string) => {
+    cuttingImageTargetIdRef.current = cuttingId;
+    cuttingImageInputRef.current?.click();
+  };
+
+  const handleCuttingImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    const targetId = cuttingImageTargetIdRef.current;
+    if (!file || !targetId) return;
+
+    try {
+      const dataUrl = await compressCuttingImage(file);
+      setTempCuttingSettings((prev) =>
+        prev.map((s) => (s.id === targetId ? { ...s, image: dataUrl } : s))
+      );
+      setCuttingLightbox((prev) =>
+        prev && prev.id === targetId ? { ...prev, image: dataUrl } : prev
+      );
+      markSettingsDirty();
+    } catch (err: any) {
+      setSaveSettingsError(err?.message || 'เกิดข้อผิดพลาดในการอัปโหลดรูปภาพ');
+    } finally {
+      if (cuttingImageInputRef.current) {
+        cuttingImageInputRef.current.value = '';
+      }
+      cuttingImageTargetIdRef.current = null;
+    }
+  };
+
+  const handleRemoveCuttingImage = (cuttingId: string) => {
+    setTempCuttingSettings((prev) =>
+      prev.map((s) => (s.id === cuttingId ? { ...s, image: undefined } : s))
+    );
+    setCuttingLightbox((prev) => (prev && prev.id === cuttingId ? null : prev));
+    markSettingsDirty();
+  };
+
+  // ── Unified Settings Manager (Setting รวม: Export / Import Excel & PDF) ──
+  const openUnifiedSettingsManager = () => {
+    setUnifiedManagerError(null);
+    setUnifiedManagerSuccess(null);
+    setUnifiedImportError(null);
+    setUnifiedImportPreview(null);
+    setUnifiedImportTab('all');
+    setIsUnifiedManagerOpen(true);
+  };
+
+  const closeUnifiedSettingsManager = () => {
+    if (isExportingUnifiedPdf || unifiedImportSave.isSaving) return;
+    setUnifiedManagerError(null);
+    setUnifiedManagerSuccess(null);
+    setIsUnifiedManagerOpen(false);
+  };
+
+  const handleExportUnifiedExcel = (mode: 'data' | 'template') => {
+    setUnifiedManagerError(null);
+    try {
+      const mixingRows =
+        mode === 'template'
+          ? [
+              ['ชนิดแป้ง (Type)', 'หน่วยต่อสูตร (Unit)', 'ขนาดต่อสูตร (Size)'],
+              ['ครัวซองค์', 'Dough', '4 kg'],
+              ['ชีสเค้ก BB', 'ก้อน', '2 ปอนด์'],
+            ]
+          : [
+              ['ชนิดแป้ง (Type)', 'หน่วยต่อสูตร (Unit)', 'ขนาดต่อสูตร (Size)'],
+              ...tempMixingSettings.map((m) => [m.name || '', m.unit || '', m.size || '']),
+            ];
+
+      const cuttingRows =
+        mode === 'template'
+          ? [
+              ['ตัดจาก (Source Dough)', 'แปลงเป็นรายการ (Target Item)', 'จำนวน (Ratio)', 'หน่วย (Unit)'],
+              ['ครัวซองค์', 'ครัวซองค์เนยสด', 34, 'ชิ้น'],
+              ['ครัวซองค์', 'ครัวซองค์ช็อคโกแลต', 40, 'ชิ้น'],
+            ]
+          : [
+              ['ตัดจาก (Source Dough)', 'แปลงเป็นรายการ (Target Item)', 'จำนวน (Ratio)', 'หน่วย (Unit)'],
+              ...tempCuttingSettings.map((c) => [
+                c.sourceDough || '',
+                c.target || '',
+                Number(c.ratio) || 1,
+                c.unit || '',
+              ]),
+            ];
+
+      const itemRows =
+        mode === 'template'
+          ? [
+              ['จากรายการ (Target Item)', 'เมนู (Menu)'],
+              ['ครัวซองค์เนยสด', 'ครัวซองค์เนยสด'],
+              ['ครัวซองค์ช็อคโกแลต', 'ครัวซองค์ช็อคโกแลต'],
+            ]
+          : [
+              ['จากรายการ (Target Item)', 'เมนู (Menu)'],
+              ...tempItemSettings.map((it) => [it.targetItem || '', it.menu || '']),
+            ];
+
+      const wb = XLSX.utils.book_new();
+
+      const wsMixing = XLSX.utils.aoa_to_sheet(mixingRows);
+      wsMixing['!cols'] = [{ wch: 28 }, { wch: 20 }, { wch: 20 }];
+      XLSX.utils.book_append_sheet(wb, wsMixing, '1_Mixing');
+
+      const wsCutting = XLSX.utils.aoa_to_sheet(cuttingRows);
+      wsCutting['!cols'] = [{ wch: 24 }, { wch: 30 }, { wch: 16 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, wsCutting, '2_Cutting');
+
+      const wsItem = XLSX.utils.aoa_to_sheet(itemRows);
+      wsItem['!cols'] = [{ wch: 30 }, { wch: 30 }];
+      XLSX.utils.book_append_sheet(wb, wsItem, '3_ItemOutput');
+
+      const dateTag = format(new Date(), 'yyyy-MM-dd');
+      const fileName =
+        mode === 'template'
+          ? 'Bakery_Settings_Template.xlsx'
+          : `Bakery_Settings_${effectiveBranch}_${dateTag}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+
+      setUnifiedManagerSuccess(
+        mode === 'template'
+          ? 'ดาวน์โหลดไฟล์ Template Excel (ครบทั้ง 3 ส่วน) เรียบร้อยแล้ว'
+          : 'Export ข้อมูลตั้งค่าระบบ (ครบทั้ง 3 ส่วน) เป็น Excel เรียบร้อยแล้ว'
+      );
+    } catch (err: any) {
+      setUnifiedManagerError(`ไม่สามารถสร้างไฟล์ Excel ได้: ${err?.message || 'เกิดข้อผิดพลาด'}`);
+    }
+  };
+
+  const handleExportUnifiedPdf = async () => {
+    if (isExportingUnifiedPdf) return;
+    setUnifiedManagerError(null);
+    setUnifiedManagerSuccess(null);
+    setIsExportingUnifiedPdf(true);
+
+    try {
+      // Wait for off-screen PDF sheet + images to mount and decode
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const element = unifiedPdfSheetRef.current;
+      if (!element) {
+        throw new Error('ไม่พบแบบฟอร์มสำหรับส่งออก PDF');
+      }
+
+      const imgs = Array.from(element.querySelectorAll('img')) as HTMLImageElement[];
+      await Promise.all(
+        imgs.map((img: HTMLImageElement) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise<void>((res) => {
+                img.onload = () => res();
+                img.onerror = () => res();
+              })
+        )
+      );
+
+      const { toCanvas } = await import('html-to-image');
+      const { jsPDF } = await import('jspdf');
+
+      const fullCanvas = await toCanvas(element, {
+        backgroundColor: '#FFFFFF',
+        pixelRatio: 2,
+      });
+
+      const canvasWidth = fullCanvas.width;
+      const canvasHeight = fullCanvas.height;
+      const pdfPageWidthMM = 210;
+      const pdfPageHeightMM = 297;
+      const marginMM = 10;
+      const printWidthMM = pdfPageWidthMM - marginMM * 2;
+      const printHeightMM = pdfPageHeightMM - marginMM * 2;
+
+      const scale = printWidthMM / canvasWidth;
+      const maxSliceHeightPx = Math.floor(printHeightMM / scale);
+      const fullCtx = fullCanvas.getContext('2d');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+
+      let startY = 0;
+      let pageIndex = 0;
+
+      while (startY < canvasHeight) {
+        const remainingHeightPx = canvasHeight - startY;
+        let sliceHeightPx = Math.min(maxSliceHeightPx, remainingHeightPx);
+
+        if (remainingHeightPx > maxSliceHeightPx && fullCtx) {
+          const searchDistance = Math.floor(maxSliceHeightPx * 0.25);
+          const minSearchY = Math.max(startY + 50, startY + maxSliceHeightPx - searchDistance);
+          const searchWindowHeight = startY + maxSliceHeightPx - minSearchY;
+          if (searchWindowHeight > 0) {
+            const imageData = fullCtx.getImageData(0, minSearchY, canvasWidth, searchWindowHeight);
+            const dataArr = imageData.data;
+            for (let y = searchWindowHeight - 1; y >= 0; y--) {
+              let nonWhiteCount = 0;
+              const rowOffset = y * canvasWidth * 4;
+              let sampled = 0;
+              for (let x = 0; x < canvasWidth; x += 4) {
+                sampled++;
+                const idx = rowOffset + x * 4;
+                if (dataArr[idx] < 245 || dataArr[idx + 1] < 245 || dataArr[idx + 2] < 245) {
+                  nonWhiteCount++;
+                }
+              }
+              if (nonWhiteCount <= sampled * 0.02) {
+                sliceHeightPx = minSearchY + y - startY;
+                break;
+              }
+            }
+          }
+        }
+
+        const pageCanvas = document.createElement('canvas');
+        pageCanvas.width = canvasWidth;
+        pageCanvas.height = sliceHeightPx;
+        const pageCtx = pageCanvas.getContext('2d');
+        if (pageCtx) {
+          pageCtx.fillStyle = '#FFFFFF';
+          pageCtx.fillRect(0, 0, canvasWidth, sliceHeightPx);
+          pageCtx.drawImage(
+            fullCanvas,
+            0,
+            startY,
+            canvasWidth,
+            sliceHeightPx,
+            0,
+            0,
+            canvasWidth,
+            sliceHeightPx
+          );
+        }
+
+        if (pageIndex > 0) pdf.addPage();
+        const pageImgData = pageCanvas.toDataURL('image/jpeg', 0.95);
+        const renderHeightMM = sliceHeightPx * scale;
+        pdf.addImage(pageImgData, 'JPEG', marginMM, marginMM, printWidthMM, renderHeightMM);
+
+        startY += sliceHeightPx;
+        pageIndex++;
+      }
+
+      const dateTag = format(new Date(), 'yyyy-MM-dd');
+      pdf.save(`Bakery_Settings_${effectiveBranch}_${dateTag}.pdf`);
+      setUnifiedManagerSuccess('Export สรุปตั้งค่าระบบ (พร้อมรูป Cutting) เป็นไฟล์ PDF เรียบร้อยแล้ว');
+    } catch (err: any) {
+      console.error('Unified PDF export error:', err);
+      setUnifiedManagerError(`ไม่สามารถส่งออก PDF ได้: ${err?.message || 'เกิดข้อผิดพลาด'}`);
+    } finally {
+      setIsExportingUnifiedPdf(false);
+    }
+  };
+
+  const handleUnifiedExcelUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUnifiedManagerError(null);
+    setUnifiedManagerSuccess(null);
+    setUnifiedImportError(null);
+
+    try {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: 'array' });
+      if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+        setUnifiedManagerError('ไม่พบแผ่นงาน (Sheet) ในไฟล์ Excel ที่เลือก');
+        return;
+      }
+
+      const rawMixing: { rowIndex: number; name: string; unit: string; size: string }[] = [];
+      const rawCutting: { rowIndex: number; sourceDough: string; target: string; ratio: number; unit: string }[] = [];
+      const rawItems: { rowIndex: number; targetItem: string; menu: string }[] = [];
+
+      const findHeaderRowAndCols = (rows: any[][], matchers: Record<string, string[]>) => {
+        for (let r = 0; r < Math.min(rows.length, 6); r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const colMap: Record<string, number> = {};
+          row.forEach((cell, colIdx) => {
+            const txt = String(cell ?? '').toLowerCase().trim();
+            if (!txt) return;
+            Object.entries(matchers).forEach(([field, keywords]) => {
+              if (colMap[field] !== undefined) return;
+              if (keywords.some((kw) => txt.includes(kw))) {
+                colMap[field] = colIdx;
+              }
+            });
+          });
+          if (Object.keys(colMap).length > 0) {
+            return { headerRow: r, colMap };
+          }
+        }
+        return null;
+      };
+
+      const parseMixingRows = (rows: any[][]) => {
+        const matched = findHeaderRowAndCols(rows, {
+          name: ['ชนิดแป้ง', 'type', 'แป้ง', 'dough'],
+          unit: ['หน่วย', 'unit'],
+          size: ['ขนาด', 'size'],
+        });
+        const startRow = matched ? matched.headerRow + 1 : 0;
+        const colName = matched?.colMap.name ?? 0;
+        const colUnit = matched?.colMap.unit ?? 1;
+        const colSize = matched?.colMap.size ?? 2;
+
+        for (let r = startRow; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const name = String(row[colName] ?? '').trim().replace(/\s+/g, ' ');
+          const unit = String(row[colUnit] ?? '').trim().replace(/\s+/g, ' ');
+          const size = String(row[colSize] ?? '').trim().replace(/\s+/g, ' ');
+          if (!name) continue;
+          const low = name.toLowerCase();
+          if (low.includes('ชนิดแป้ง') || low === 'type') continue;
+          rawMixing.push({ rowIndex: r + 1, name, unit, size });
+        }
+      };
+
+      const parseCuttingRows = (rows: any[][]) => {
+        const matched = findHeaderRowAndCols(rows, {
+          sourceDough: ['ตัดจาก', 'source dough', 'source'],
+          target: ['แปลงเป็น', 'target item', 'target'],
+          ratio: ['จำนวน', 'ratio'],
+          unit: ['หน่วย', 'unit'],
+        });
+        const startRow = matched ? matched.headerRow + 1 : 0;
+        const colSource = matched?.colMap.sourceDough ?? 0;
+        const colTarget = matched?.colMap.target ?? 1;
+        const colRatio = matched?.colMap.ratio ?? 2;
+        const colUnit = matched?.colMap.unit ?? 3;
+
+        for (let r = startRow; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const sourceDough = String(row[colSource] ?? '').trim().replace(/\s+/g, ' ');
+          const target = String(row[colTarget] ?? '').trim().replace(/\s+/g, ' ');
+          const ratioNum = Number(row[colRatio]);
+          const ratio = Number.isFinite(ratioNum) && ratioNum > 0 ? ratioNum : 1;
+          const unit = String(row[colUnit] ?? '').trim().replace(/\s+/g, ' ') || 'ชิ้น';
+          if (!sourceDough && !target) continue;
+          const lowSrc = sourceDough.toLowerCase();
+          if (lowSrc.includes('ตัดจาก') || lowSrc.includes('source dough')) continue;
+          if (!sourceDough || !target) continue;
+          rawCutting.push({ rowIndex: r + 1, sourceDough, target, ratio, unit });
+        }
+      };
+
+      const parseItemOutputRows = (rows: any[][]) => {
+        const matched = findHeaderRowAndCols(rows, {
+          targetItem: ['จากรายการ', 'target item', 'target'],
+          menu: ['เมนู', 'menu'],
+        });
+        const startRow = matched ? matched.headerRow + 1 : 0;
+        const colTarget = matched?.colMap.targetItem ?? 0;
+        const colMenu = matched?.colMap.menu ?? 1;
+
+        for (let r = startRow; r < rows.length; r++) {
+          const row = rows[r];
+          if (!Array.isArray(row)) continue;
+          const targetItem = String(row[colTarget] ?? '').trim().replace(/\s+/g, ' ');
+          const menu = String(row[colMenu] ?? '').trim().replace(/\s+/g, ' ');
+          if (!targetItem && !menu) continue;
+          const lowT = targetItem.toLowerCase();
+          const lowM = menu.toLowerCase();
+          if (lowT.includes('จากรายการ') || lowT === 'target item' || lowM === 'เมนู (menu)' || lowM === 'menu') {
+            continue;
+          }
+          if (!menu && !targetItem) continue;
+          rawItems.push({ rowIndex: r + 1, targetItem, menu: menu || targetItem });
+        }
+      };
+
+      // Route each sheet to Mixing / Cutting / ItemOutput (or single-sheet fallback with Section column)
+      const classifySheet = (sheetName: string, rows: any[][], sheetIdx: number): 'mixing' | 'cutting' | 'items' | 'combined' => {
+        const sLow = sheetName.toLowerCase();
+        if (sLow.includes('mixing') || sLow.includes('ตี') || sLow.startsWith('1_')) return 'mixing';
+        if (sLow.includes('cutting') || sLow.includes('ตัด') || sLow.startsWith('2_')) return 'cutting';
+        if (sLow.includes('item') || sLow.includes('output') || sLow.includes('เมนู') || sLow.startsWith('3_')) return 'items';
+
+        // Inspect header row inside the sheet
+        const headerPreview = rows
+          .slice(0, 5)
+          .flat()
+          .map((c) => String(c ?? '').toLowerCase())
+          .join(' ');
+        if (headerPreview.includes('ส่วน') || headerPreview.includes('section')) return 'combined';
+        if (headerPreview.includes('ชนิดแป้ง') || headerPreview.includes('ขนาดต่อสูตร')) return 'mixing';
+        if (headerPreview.includes('ตัดจาก') || headerPreview.includes('ratio') || headerPreview.includes('จำนวน (ratio)')) return 'cutting';
+        if (headerPreview.includes('จากรายการ') || headerPreview.includes('เมนู')) return 'items';
+
+        if (workbook.SheetNames.length >= 3) {
+          if (sheetIdx === 0) return 'mixing';
+          if (sheetIdx === 1) return 'cutting';
+          return 'items';
+        }
+        return 'combined';
+      };
+
+      workbook.SheetNames.forEach((sheetName, idx) => {
+        const ws = workbook.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json<any[]>(ws, { header: 1 });
+        if (!rows || rows.length === 0) return;
+        const kind = classifySheet(sheetName, rows, idx);
+        if (kind === 'mixing') {
+          parseMixingRows(rows);
+        } else if (kind === 'cutting') {
+          parseCuttingRows(rows);
+        } else if (kind === 'items') {
+          parseItemOutputRows(rows);
+        } else {
+          // Single-sheet combined parser: expects Col 0 = Section marker ("1", "mixing", "2", "cutting", "3", "item", "menu")
+          rows.forEach((row, rIdx) => {
+            if (!Array.isArray(row) || row.length < 2) return;
+            const sec = String(row[0] ?? '').toLowerCase().trim();
+            if (!sec || sec.includes('ส่วน') || sec === 'section') return;
+            if (sec.startsWith('1') || sec.includes('mix') || sec.includes('ตี')) {
+              const name = String(row[1] ?? '').trim().replace(/\s+/g, ' ');
+              const unit = String(row[2] ?? '').trim().replace(/\s+/g, ' ');
+              const size = String(row[3] ?? '').trim().replace(/\s+/g, ' ');
+              if (name) rawMixing.push({ rowIndex: rIdx + 1, name, unit, size });
+            } else if (sec.startsWith('2') || sec.includes('cut') || sec.includes('ตัด')) {
+              const sourceDough = String(row[1] ?? '').trim().replace(/\s+/g, ' ');
+              const target = String(row[2] ?? '').trim().replace(/\s+/g, ' ');
+              const ratioNum = Number(row[3]);
+              const ratio = Number.isFinite(ratioNum) && ratioNum > 0 ? ratioNum : 1;
+              const unit = String(row[4] ?? '').trim().replace(/\s+/g, ' ') || 'ชิ้น';
+              if (sourceDough && target) rawCutting.push({ rowIndex: rIdx + 1, sourceDough, target, ratio, unit });
+            } else if (sec.startsWith('3') || sec.includes('item') || sec.includes('output') || sec.includes('เมนู')) {
+              const targetItem = String(row[1] ?? '').trim().replace(/\s+/g, ' ');
+              const menu = String(row[2] ?? '').trim().replace(/\s+/g, ' ');
+              if (targetItem || menu) rawItems.push({ rowIndex: rIdx + 1, targetItem, menu: menu || targetItem });
+            }
+          });
+        }
+      });
+
+      if (rawMixing.length === 0 && rawCutting.length === 0 && rawItems.length === 0) {
+        setUnifiedManagerError(
+          'ไม่พบข้อมูลที่สามารถนำเข้าได้ กรุณาตรวจสอบชื่อ Sheet (1_Mixing, 2_Cutting, 3_ItemOutput) หรือดาวน์โหลดไฟล์ Template ตัวอย่าง'
+        );
+        return;
+      }
+
+      // 1. Dedupe & compare Mixing
+      const existingMixMap = new Map<string, string>();
+      tempMixingSettings.forEach((m) => {
+        const k = `${normalizeMenuKey(m.name)}|${normalizeMenuKey(m.unit)}|${normalizeMenuKey(m.size)}`;
+        existingMixMap.set(k, `${m.name} (${m.unit || '-'} / ${m.size || '-'})`);
+      });
+      const seenMix = new Set<string>();
+      const mixingPreview: UnifiedMixingImportRow[] = rawMixing.map((r) => {
+        const k = `${normalizeMenuKey(r.name)}|${normalizeMenuKey(r.unit)}|${normalizeMenuKey(r.size)}`;
+        if (existingMixMap.has(k)) {
+          return { ...r, status: 'duplicate_existing', matchedWith: existingMixMap.get(k), selected: false };
+        }
+        if (seenMix.has(k)) {
+          return { ...r, status: 'duplicate_file', selected: false };
+        }
+        seenMix.add(k);
+        return { ...r, status: 'new', selected: true };
+      });
+
+      // 2. Dedupe & compare Cutting
+      const existingCutMap = new Map<string, string>();
+      tempCuttingSettings.forEach((c) => {
+        const k = `${normalizeMenuKey(c.sourceDough)}|${normalizeMenuKey(c.target)}`;
+        existingCutMap.set(k, `${c.sourceDough} → ${c.target}`);
+      });
+      const seenCut = new Set<string>();
+      const cuttingPreview: UnifiedCuttingImportRow[] = rawCutting.map((r) => {
+        const k = `${normalizeMenuKey(r.sourceDough)}|${normalizeMenuKey(r.target)}`;
+        if (existingCutMap.has(k)) {
+          return { ...r, status: 'duplicate_existing', matchedWith: existingCutMap.get(k), selected: false };
+        }
+        if (seenCut.has(k)) {
+          return { ...r, status: 'duplicate_file', selected: false };
+        }
+        seenCut.add(k);
+        return { ...r, status: 'new', selected: true };
+      });
+
+      // 3. Dedupe & compare Item Output & Existing Menus
+      const existingMenuMap = new Map<string, string>();
+      itemMenuOptions.forEach((m) => {
+        const mk = normalizeMenuKey(m);
+        if (mk && !existingMenuMap.has(mk)) existingMenuMap.set(mk, m);
+      });
+      const existingItemPairMap = new Map<string, string>();
+      tempItemSettings.forEach((it) => {
+        const k = `${normalizeMenuKey(it.targetItem)}|${normalizeMenuKey(it.menu)}`;
+        existingItemPairMap.set(k, `${it.targetItem} → ${it.menu}`);
+      });
+      const seenItemPair = new Set<string>();
+      const itemsPreview: UnifiedItemImportRow[] = rawItems.map((r) => {
+        const menuKey = normalizeMenuKey(r.menu);
+        const menuExists = existingMenuMap.has(menuKey);
+        const pairKey = `${normalizeMenuKey(r.targetItem)}|${menuKey}`;
+
+        if (!r.targetItem && menuExists) {
+          return {
+            ...r,
+            status: 'duplicate_existing',
+            menuExists: true,
+            matchedWith: existingMenuMap.get(menuKey),
+            selected: false,
+          };
+        }
+        if (existingItemPairMap.has(pairKey)) {
+          return {
+            ...r,
+            status: 'duplicate_existing',
+            menuExists,
+            matchedWith: existingItemPairMap.get(pairKey),
+            selected: false,
+          };
+        }
+        if (seenItemPair.has(pairKey)) {
+          return { ...r, status: 'duplicate_file', menuExists, selected: false };
+        }
+        seenItemPair.add(pairKey);
+        return { ...r, status: 'new', menuExists, selected: true };
+      });
+
+      const hasAnyNew =
+        mixingPreview.some((r) => r.status === 'new') ||
+        cuttingPreview.some((r) => r.status === 'new') ||
+        itemsPreview.some((r) => r.status === 'new');
+
+      unifiedImportSave.setIsDirty(hasAnyNew);
+      setUnifiedImportTab('all');
+      setUnifiedImportPreview({
+        fileName: file.name,
+        mixing: mixingPreview,
+        cutting: cuttingPreview,
+        items: itemsPreview,
+      });
+    } catch (err: any) {
+      console.error('Unified Excel import error:', err);
+      setUnifiedManagerError(`ไม่สามารถอ่านไฟล์ Excel ได้: ${err?.message || 'รูปแบบไฟล์ไม่ถูกต้อง'}`);
+    } finally {
+      if (unifiedExcelInputRef.current) {
+        unifiedExcelInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleConfirmUnifiedImport = async () => {
+    if (!unifiedImportPreview || unifiedImportSave.isSaving) return;
+
+    const addMixing = unifiedImportPreview.mixing.filter((r) => r.status === 'new' && r.selected);
+    const addCutting = unifiedImportPreview.cutting.filter((r) => r.status === 'new' && r.selected);
+    const addItems = unifiedImportPreview.items.filter((r) => r.status === 'new' && r.selected);
+
+    if (addMixing.length === 0 && addCutting.length === 0 && addItems.length === 0) {
+      setUnifiedImportError('กรุณาเลือกรายการใหม่อย่างน้อย 1 รายการก่อนยืนยันการนำเข้า');
+      return;
+    }
+
+    setUnifiedImportError(null);
+    const baseTs = Date.now();
+
+    const nextMixing = [
+      ...tempMixingSettings,
+      ...addMixing.map((r, i) => ({
+        id: `imp-mix-${baseTs}-${i}`,
+        name: r.name,
+        unit: r.unit,
+        size: r.size,
+      })),
+    ];
+
+    const nextCutting = [
+      ...tempCuttingSettings,
+      ...addCutting.map((r, i) => ({
+        id: `imp-cut-${baseTs}-${i}`,
+        sourceDough: r.sourceDough,
+        target: r.target,
+        ratio: r.ratio,
+        unit: r.unit,
+      })),
+    ];
+
+    const itemMappingsToAdd = addItems.filter((r) => Boolean(r.targetItem));
+    const nextItems = [
+      ...tempItemSettings,
+      ...itemMappingsToAdd.map((r, i) => ({
+        id: `imp-itm-${baseTs}-${i}`,
+        targetItem: r.targetItem,
+        menu: r.menu,
+      })),
+    ];
+
+    const addedMenus = addItems.map((r) => r.menu).filter(Boolean);
+    const addedTargets = [
+      ...addCutting.map((r) => r.target),
+      ...addItems.map((r) => r.targetItem),
+    ].filter(Boolean);
+    const addedMixUnits = addMixing.map((r) => r.unit).filter(Boolean);
+    const addedMixSizes = addMixing.map((r) => r.size).filter(Boolean);
+    const addedCutUnits = addCutting.map((r) => r.unit).filter(Boolean);
+
+    const removeExcluded = (key: DropdownOptionKey, newlyAdded: string[]) => {
+      const addedKeys = new Set(newlyAdded.map(normalizeMenuKey));
+      return (tempDropdownOptions.excluded?.[key] || []).filter(
+        (x) => !addedKeys.has(normalizeMenuKey(x))
+      );
+    };
+
+    const nextDropdown: BakeryDropdownOptions = {
+      mixingUnits: dedupeOptions([...tempDropdownOptions.mixingUnits, ...nextMixing.map((m) => m.unit), ...addedMixUnits]),
+      mixingSizes: dedupeOptions([...tempDropdownOptions.mixingSizes, ...nextMixing.map((m) => m.size), ...addedMixSizes]),
+      cuttingTargets: dedupeOptions([...tempDropdownOptions.cuttingTargets, ...nextCutting.map((c) => c.target), ...addedTargets]),
+      cuttingUnits: dedupeOptions([...tempDropdownOptions.cuttingUnits, ...nextCutting.map((c) => c.unit), ...addedCutUnits]),
+      itemMenus: dedupeOptions([...tempDropdownOptions.itemMenus, ...nextItems.map((it) => it.menu), ...addedMenus]),
+      excluded: {
+        mixingUnits: removeExcluded('mixingUnits', addedMixUnits),
+        mixingSizes: removeExcluded('mixingSizes', addedMixSizes),
+        cuttingTargets: removeExcluded('cuttingTargets', addedTargets),
+        cuttingUnits: removeExcluded('cuttingUnits', addedCutUnits),
+        itemMenus: removeExcluded('itemMenus', addedMenus),
+      },
+    };
+
+    try {
+      await unifiedImportSave.runSave(async () => {
+        setTempMixingSettings(nextMixing);
+        setTempCuttingSettings(nextCutting);
+        setTempItemSettings(nextItems);
+        setTempDropdownOptions(nextDropdown);
+
+        setMixingSettings(nextMixing);
+        setCuttingSettings(nextCutting);
+        setItemSettings(nextItems);
+        setDropdownOptions(nextDropdown);
+
+        localStorage.setItem('bakeryMixingSettings', JSON.stringify(nextMixing));
+        localStorage.setItem('bakeryCuttingSettings', JSON.stringify(nextCutting));
+        localStorage.setItem('bakeryItemSettings', JSON.stringify(nextItems));
+        localStorage.setItem('bakeryDropdownOptions', JSON.stringify(nextDropdown));
+
+        if (supabase) {
+          const nowIso = new Date().toISOString();
+          const { error } = await supabase.from('app_settings').upsert(
+            [
+              { branch: effectiveBranch, setting_key: 'bakery_mixing_settings', setting_value: nextMixing, updated_at: nowIso },
+              { branch: effectiveBranch, setting_key: 'bakery_cutting_settings', setting_value: nextCutting, updated_at: nowIso },
+              { branch: effectiveBranch, setting_key: 'bakery_item_settings', setting_value: nextItems, updated_at: nowIso },
+              { branch: effectiveBranch, setting_key: 'bakery_dropdown_options', setting_value: nextDropdown, updated_at: nowIso },
+            ],
+            { onConflict: 'branch,setting_key' }
+          );
+          if (error) {
+            throw new Error(`บันทึกลงเครื่องแล้ว แต่ไม่สามารถซิงก์ขึ้น Supabase ได้: ${error.message}`);
+          }
+        }
+      });
+
+      const totalAdded = addMixing.length + addCutting.length + addItems.length;
+      setIsSettingsDirty(false);
+      setSaveSettingsSuccess(`นำเข้าข้อมูลจาก Excel สำเร็จ (ตี Dough +${addMixing.length}, ตัด Dough +${addCutting.length}, ชิ้น/unit +${addItems.length})`);
+      setUnifiedManagerSuccess(`นำเข้าข้อมูลใหม่ทั้งหมด ${totalAdded} รายการเรียบร้อยแล้ว`);
+
+      unifiedImportCloseTimerRef.current = window.setTimeout(() => {
+        setUnifiedImportPreview(null);
+        setIsUnifiedManagerOpen(false);
+        unifiedImportCloseTimerRef.current = null;
+      }, 350);
+    } catch (err: any) {
+      setUnifiedImportError(err?.message || 'เกิดข้อผิดพลาดในการนำเข้าข้อมูล');
+    }
+  };
+
   const handleAddItem = (section: keyof typeof data) => {
     setIsDirty(true);
     const newItem = {
@@ -1948,34 +2722,58 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                           ))}
                         </select>
                       ) : section === 'cutting' ? (
-                        <select
-                          value={item.name}
-                          disabled={effectiveReadOnly}
-                          onChange={(e) => {
-                             const newName = e.target.value;
-                             const options = cuttingSettings.filter(s => s.target === newName);
-                             let updates: any = { name: newName };
-                             if (options.length > 0) {
-                               const firstOpt = options[0];
-                               updates.sourceDough = firstOpt.sourceDough;
-                               const mix = mixingSettings.find(m => m.name === firstOpt.sourceDough);
-                               updates.unit = mix ? mix.unit : '';
-                             } else {
-                               updates.sourceDough = '';
-                               updates.unit = '';
-                             }
-                             setData(prev => ({
-                               ...prev,
-                               cutting: prev.cutting.map((it: any) => it.id === item.id ? { ...it, ...updates } : it)
-                             }));
-                          }}
-                          className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] font-medium text-[#2D4A49] outline-none"
-                        >
-                          <option value="">เลือกเป้าหมาย...</option>
-                          {Array.from(new Set(cuttingSettings.map(s => s.target).filter(Boolean))).map(opt => (
-                            <option key={opt} value={opt}>{opt}</option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-1.5 w-full min-w-0">
+                          {(() => {
+                            const matchedCutImg = cuttingSettings.find((s) => s.target === item.name && s.image)?.image;
+                            if (!matchedCutImg) return null;
+                            return (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setCuttingLightbox({
+                                    id: item.id,
+                                    title: item.name || 'ตัวอย่างการตัด Dough',
+                                    subtitle: item.sourceDough ? `ตัดจาก: ${item.sourceDough}` : '',
+                                    image: matchedCutImg,
+                                    canEdit: false,
+                                  })
+                                }
+                                className="w-6 h-6 rounded border border-[#D4E4E3] overflow-hidden shrink-0 cursor-pointer hover:ring-2 hover:ring-[#5A8A88]/40 transition-all"
+                                title="คลิกเพื่อดูรูปหน้าตาการตัด"
+                              >
+                                <img src={matchedCutImg} alt={item.name} className="w-full h-full object-cover" />
+                              </button>
+                            );
+                          })()}
+                          <select
+                            value={item.name}
+                            disabled={effectiveReadOnly}
+                            onChange={(e) => {
+                               const newName = e.target.value;
+                               const options = cuttingSettings.filter(s => s.target === newName);
+                               let updates: any = { name: newName };
+                               if (options.length > 0) {
+                                 const firstOpt = options[0];
+                                 updates.sourceDough = firstOpt.sourceDough;
+                                 const mix = mixingSettings.find(m => m.name === firstOpt.sourceDough);
+                                 updates.unit = mix ? mix.unit : '';
+                               } else {
+                                 updates.sourceDough = '';
+                                 updates.unit = '';
+                               }
+                               setData(prev => ({
+                                 ...prev,
+                                 cutting: prev.cutting.map((it: any) => it.id === item.id ? { ...it, ...updates } : it)
+                               }));
+                            }}
+                            className="flex-1 min-w-0 bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] font-medium text-[#2D4A49] outline-none"
+                          >
+                            <option value="">เลือกเป้าหมาย...</option>
+                            {Array.from(new Set(cuttingSettings.map(s => s.target).filter(Boolean))).map(opt => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                          </select>
+                        </div>
                       ) : section === 'items' ? (
                         <select
                           value={item.name}
@@ -2945,19 +3743,31 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
       {isSettingsOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9]">
-              <h3 className="text-[14px] font-bold text-[#2D4A49] flex items-center gap-2">
-                <Settings size={16} className="text-[#5A8A88]" />
-                ตั้งค่าระบบ (Settings)
+            <div className="flex items-center justify-between gap-2 p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9]">
+              <h3 className="text-[14px] font-bold text-[#2D4A49] flex items-center gap-2 min-w-0">
+                <Settings size={16} className="text-[#5A8A88] shrink-0" />
+                <span className="truncate">ตั้งค่าระบบ (Settings)</span>
               </h3>
-              <button 
-                type="button"
-                onClick={closeSettings}
-                disabled={isSavingSettings}
-                className="p-1 text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-lg transition-colors cursor-pointer disabled:opacity-40"
-              >
-                <X size={16} />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={openUnifiedSettingsManager}
+                  disabled={isSavingSettings}
+                  className="h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border border-[#5A8A88]/40 text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors disabled:opacity-50"
+                  title="Setting รวม: Export และ Import Template Excel / PDF สำหรับทั้ง 3 ส่วนในไฟล์เดียว"
+                >
+                  <FileSpreadsheet size={13} className="text-[#5A8A88]" />
+                  <span>Setting รวม</span>
+                </button>
+                <button 
+                  type="button"
+                  onClick={closeSettings}
+                  disabled={isSavingSettings}
+                  className="p-1 text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-lg transition-colors cursor-pointer disabled:opacity-40"
+                >
+                  <X size={16} />
+                </button>
+              </div>
             </div>
             
             <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 custom-scrollbar bg-[#F0F5F4]/30">
@@ -3087,15 +3897,24 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   กำหนดค่าสัดส่วนการตัด เช่น 1 Dough ตัดเป็น ครัวซองค์ได้กี่ชิ้น
                 </p>
                 
-                <div className="border border-[#D4E4E3] rounded-lg overflow-hidden">
-                  <table className="w-full text-[11px] text-left">
+                <input
+                  ref={cuttingImageInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCuttingImageChange}
+                  className="hidden"
+                />
+
+                <div className="border border-[#D4E4E3] rounded-lg overflow-hidden w-full overflow-x-auto">
+                  <table className="w-full min-w-[680px] text-[11px] text-left">
                     <thead className="bg-[#2D4A49] text-white font-semibold whitespace-nowrap text-[10px] sm:text-[11px]">
                       <tr>
-                        <th className="px-2 py-2 border-b border-[#1E3A39] w-[5%] text-center"></th>
+                        <th className="px-2 py-2 border-b border-[#1E3A39] w-[42px] text-center"></th>
+                        <th className="px-2.5 py-2 border-b border-l border-[#3D6B69] w-[105px] text-center">รูป (Photo)</th>
                         <th className="px-2.5 py-2 border-b border-l border-[#3D6B69]">ตัดจาก (Source Dough)</th>
                         <th className="px-2.5 py-2 border-b border-l border-[#3D6B69]">แปลงเป็นรายการ (Target Item)</th>
-                        <th className="px-2.5 py-2 border-b border-l border-[#3D6B69] w-[15%] text-center">จำนวน (Ratio)</th>
-                        <th className="px-2.5 py-2 border-b border-l border-[#3D6B69] w-[15%] text-center">หน่วย (Unit)</th>
+                        <th className="px-2.5 py-2 border-b border-l border-[#3D6B69] w-[96px] text-center">จำนวน (Ratio)</th>
+                        <th className="px-2.5 py-2 border-b border-l border-[#3D6B69] w-[112px] text-center">หน่วย (Unit)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F0F5F4]">
@@ -3113,6 +3932,67 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                             >
                               <Trash2 size={13} />
                             </button>
+                          </td>
+                          <td className="px-2 py-1.5">
+                            {setting.image ? (
+                              <div className="flex items-center justify-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setCuttingLightbox({
+                                      id: setting.id,
+                                      title: setting.target || 'ตัวอย่างหน้าตา Cutting',
+                                      subtitle: setting.sourceDough
+                                        ? `ตัดจาก ${setting.sourceDough} • ${setting.ratio} ${setting.unit}`
+                                        : `${setting.ratio} ${setting.unit}`,
+                                      image: setting.image!,
+                                      canEdit: true,
+                                    })
+                                  }
+                                  className="relative group/thumb w-10 h-10 rounded-lg border border-[#D4E4E3] overflow-hidden shrink-0 cursor-pointer hover:ring-2 hover:ring-[#5A8A88]/40 transition-all"
+                                  title="คลิกเพื่อดูรูปหน้าตาการตัดขนาดใหญ่"
+                                >
+                                  <img
+                                    src={setting.image}
+                                    alt={setting.target || 'Cutting'}
+                                    className="w-full h-full object-cover"
+                                  />
+                                  <span className="absolute inset-0 bg-black/0 group-hover/thumb:bg-black/25 flex items-center justify-center text-white opacity-0 group-hover/thumb:opacity-100 transition-opacity">
+                                    <Eye size={13} />
+                                  </span>
+                                </button>
+                                <div className="flex flex-col gap-0.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => triggerCuttingImageUpload(setting.id)}
+                                    className="p-0.5 rounded text-[#5A8A88] hover:text-[#2D4A49] hover:bg-[#E8F3F2] cursor-pointer transition-colors"
+                                    title="เปลี่ยนรูป"
+                                  >
+                                    <Camera size={11} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveCuttingImage(setting.id)}
+                                    className="p-0.5 rounded text-[#6B8F8E] hover:text-rose-600 hover:bg-rose-50 cursor-pointer transition-colors"
+                                    title="ลบรูป"
+                                  >
+                                    <X size={11} />
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="flex justify-center">
+                                <button
+                                  type="button"
+                                  onClick={() => triggerCuttingImageUpload(setting.id)}
+                                  className="w-10 h-10 rounded-lg border border-dashed border-[#5A8A88]/50 bg-[#F8FCFC] hover:bg-[#E8F3F2] text-[#5A8A88] hover:text-[#2D4A49] flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors"
+                                  title="อัปโหลดรูปหน้าตา Cutting"
+                                >
+                                  <Camera size={13} />
+                                  <span className="text-[8.5px] font-semibold leading-none">ใส่รูป</span>
+                                </button>
+                              </div>
+                            )}
                           </td>
                           <td className="px-2 py-1.5">
                             <select 
@@ -3154,7 +4034,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                 setTempCuttingSettings(prev => prev.map(s => s.id === setting.id ? { ...s, ratio: Number(e.target.value) } : s));
                                 markSettingsDirty();
                               }}
-                              className="w-full text-[11px] text-[#2D4A49] border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-2 text-center bg-white outline-none"
+                              className="w-full text-[11px] text-[#2D4A49] border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-2 text-center bg-white outline-none tabular-nums"
                               min={1}
                             />
                           </td>
@@ -3180,7 +4060,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       ))}
                       {tempCuttingSettings.length === 0 && (
                         <tr>
-                          <td colSpan={5} className="px-3 py-5 text-center text-[#6B8F8E] text-[11px]">
+                          <td colSpan={6} className="px-3 py-5 text-center text-[#6B8F8E] text-[11px]">
                             ยังไม่มีการตั้งค่า
                           </td>
                         </tr>
@@ -3853,6 +4733,760 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
           </div>
         );
       })()}
+
+      {/* ── CUTTING IMAGE LIGHTBOX MODAL (Section 2 Photo Preview) ── */}
+      {cuttingLightbox && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-150 flex flex-col">
+            <div className="flex items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9]">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-8 h-8 rounded-[9px] bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center shrink-0 border border-[#D4E4E3]">
+                  <ImageIcon size={15} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-[13.5px] font-bold text-[#2D4A49] truncate">
+                    {cuttingLightbox.title}
+                  </h3>
+                  {cuttingLightbox.subtitle && (
+                    <p className="text-[10.5px] text-[#6B8F8E] truncate mt-0.5">
+                      {cuttingLightbox.subtitle}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCuttingLightbox(null)}
+                className="p-1 text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-lg transition-colors cursor-pointer shrink-0"
+                title="ปิด"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="p-4 bg-[#F0F5F4]/60 flex items-center justify-center">
+              <img
+                src={cuttingLightbox.image}
+                alt={cuttingLightbox.title}
+                className="max-h-[65vh] max-w-full rounded-xl border border-[#D4E4E3] shadow-sm object-contain bg-white"
+              />
+            </div>
+
+            <div className="p-3 border-t border-[#D4E4E3] bg-[#F8FAF9] flex items-center justify-between gap-2">
+              {cuttingLightbox.canEdit ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => triggerCuttingImageUpload(cuttingLightbox.id)}
+                    className="h-[32px] px-3 rounded-[8px] text-[11px] font-semibold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#5A8A88]/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Camera size={12} className="text-[#5A8A88]" />
+                    <span>เปลี่ยนรูป</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveCuttingImage(cuttingLightbox.id)}
+                    className="h-[32px] px-3 rounded-[8px] text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Trash2 size={12} />
+                    <span>ลบรูป</span>
+                  </button>
+                </div>
+              ) : (
+                <span className="text-[10.5px] text-[#6B8F8E]">รูปตัวอย่างหน้าตาการตัด Dough</span>
+              )}
+              <button
+                type="button"
+                onClick={() => setCuttingLightbox(null)}
+                className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+              >
+                ปิด
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── UNIFIED SETTINGS POP-UP (Setting รวม: Export / Import Template Excel & PDF) ── */}
+      {isUnifiedManagerOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-150">
+            {/* Header */}
+            <div className="flex items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9] shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-8 h-8 rounded-[9px] bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center shrink-0 border border-[#D4E4E3]">
+                  <FileSpreadsheet size={16} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-[14px] font-bold text-[#2D4A49] leading-tight">
+                    Setting รวม — Export & Import ทั้ง 3 ส่วน (ไฟล์เดียว)
+                  </h3>
+                  <p className="text-[10.5px] text-[#6B8F8E] mt-0.5">
+                    จัดการข้อมูลส่วนที่ 1 (ตี Dough), ส่วนที่ 2 (ตัด Dough) และส่วนที่ 3 (ชิ้น/unit) ด้วยไฟล์ Excel หรือ PDF
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeUnifiedSettingsManager}
+                disabled={isExportingUnifiedPdf || unifiedImportSave.isSaving}
+                className="p-1 text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-lg transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+                title="ปิด"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="p-4 space-y-4 overflow-y-auto flex-1 bg-[#F0F5F4]/30 custom-scrollbar">
+              {/* Summary Badges */}
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
+                  <div className="text-[10px] font-medium text-[#6B8F8E]">1. ตี Dough (Mixing)</div>
+                  <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums mt-0.5">
+                    {tempMixingSettings.length} <span className="text-[10.5px] font-normal text-[#6B8F8E]">รายการ</span>
+                  </div>
+                </div>
+                <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
+                  <div className="text-[10px] font-medium text-[#6B8F8E]">2. ตัด Dough (Cutting)</div>
+                  <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums mt-0.5">
+                    {tempCuttingSettings.length} <span className="text-[10.5px] font-normal text-[#6B8F8E]">รายการ</span>
+                  </div>
+                </div>
+                <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
+                  <div className="text-[10px] font-medium text-[#6B8F8E]">3. ชิ้น/unit (Output)</div>
+                  <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums mt-0.5">
+                    {tempItemSettings.length} <span className="text-[10.5px] font-normal text-[#6B8F8E]">รายการ</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 1: Export & Download Template */}
+              <div className="bg-white p-4 rounded-xl border border-[#D4E4E3] shadow-2xs space-y-3">
+                <div>
+                  <h4 className="text-[12.5px] font-bold text-[#2D4A49]">
+                    1. Export ข้อมูลและดาวน์โหลด Template (Excel / PDF)
+                  </h4>
+                  <p className="text-[10.5px] text-[#6B8F8E] mt-0.5">
+                    ดาวน์โหลดไฟล์ Excel ไฟล์เดียว (แยก 3 ชีต: 1_Mixing, 2_Cutting, 3_ItemOutput) เพื่อนำไปกรอกข้อมูลเพิ่มเติม หรือ Export เป็น PDF เพื่อดูและพิมพ์พร้อมรูปหน้าตา Cutting
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleExportUnifiedExcel('template')}
+                    className="h-[36px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] border border-[#D4E4E3] text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Download size={13} className="text-[#5A8A88] shrink-0" />
+                    <span>Template เปล่า (.xlsx)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleExportUnifiedExcel('data')}
+                    className="h-[36px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border border-[#5A8A88]/40 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <FileSpreadsheet size={13} className="text-[#5A8A88] shrink-0" />
+                    <span>Export Excel (.xlsx)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void handleExportUnifiedPdf();
+                    }}
+                    disabled={isExportingUnifiedPdf}
+                    className="h-[36px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+                  >
+                    {isExportingUnifiedPdf ? (
+                      <>
+                        <Loader2 size={13} className="animate-spin shrink-0" />
+                        <span>กำลังสร้าง PDF...</span>
+                      </>
+                    ) : (
+                      <>
+                        <FileText size={13} className="shrink-0" />
+                        <span>Export PDF (.pdf)</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Card 2: Import Template Excel */}
+              <div className="bg-white p-4 rounded-xl border border-[#D4E4E3] shadow-2xs space-y-3">
+                <div>
+                  <h4 className="text-[12.5px] font-bold text-[#2D4A49]">
+                    2. Import Template Excel เข้าทั้ง 3 ส่วน (ด้วยไฟล์เดียว)
+                  </h4>
+                  <p className="text-[10.5px] text-[#6B8F8E] mt-0.5">
+                    อัปโหลดไฟล์ Excel (.xlsx / .xls) ที่มีข้อมูลส่วนที่ 1, 2 และ 3 ระบบจะตรวจสอบเทียบกับข้อมูลและเมนูเดิมที่มีอยู่ว่าซ้ำกันหรือไม่ และให้กดยืนยันก่อนนำเข้าข้อมูล
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#F8FCFC] border border-dashed border-[#5A8A88]/50 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div className="text-[11px] text-[#2D4A49] space-y-0.5 text-center sm:text-left">
+                    <div className="font-semibold">รองรับทั้งไฟล์แบบ 3 ชีต (จาก Template) หรือแบบชีตเดียว</div>
+                    <div className="text-[10px] text-[#6B8F8E]">
+                      รายการที่ซ้ำกับข้อมูลเดิมหรือเมนูเดิมจะถูกแยกไว้ให้ตรวจสอบก่อนกด Confirm
+                    </div>
+                  </div>
+                  <input
+                    ref={unifiedExcelInputRef}
+                    type="file"
+                    accept=".xlsx, .xls, .csv"
+                    onChange={handleUnifiedExcelUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => unifiedExcelInputRef.current?.click()}
+                    className="h-[34px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors shadow-xs"
+                  >
+                    <FileSpreadsheet size={13} />
+                    <span>Import Template Excel</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {unifiedManagerError && (
+              <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
+                <AlertCircle size={14} className="shrink-0" />
+                <span>{unifiedManagerError}</span>
+              </div>
+            )}
+            {unifiedManagerSuccess && !unifiedManagerError && (
+              <div className="px-4 py-2 bg-[#E8F3F2] text-[#2D4A49] text-[11px] font-semibold border-t border-[#D4E4E3] flex items-center gap-1.5 shrink-0">
+                <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                <span>{unifiedManagerSuccess}</span>
+              </div>
+            )}
+
+            <div className="p-3 border-t border-[#D4E4E3] bg-[#F8FAF9] flex justify-end items-center shrink-0">
+              <button
+                type="button"
+                onClick={closeUnifiedSettingsManager}
+                disabled={isExportingUnifiedPdf || unifiedImportSave.isSaving}
+                className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                ปิด
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── UNIFIED EXCEL IMPORT PREVIEW & CONFIRM POP-UP ── */}
+      {unifiedImportPreview && (() => {
+        const newMix = unifiedImportPreview.mixing.filter((r) => r.status === 'new');
+        const newCut = unifiedImportPreview.cutting.filter((r) => r.status === 'new');
+        const newItm = unifiedImportPreview.items.filter((r) => r.status === 'new');
+
+        const selMix = newMix.filter((r) => r.selected).length;
+        const selCut = newCut.filter((r) => r.selected).length;
+        const selItm = newItm.filter((r) => r.selected).length;
+        const totalSelected = selMix + selCut + selItm;
+        const totalNew = newMix.length + newCut.length + newItm.length;
+        const totalRows =
+          unifiedImportPreview.mixing.length +
+          unifiedImportPreview.cutting.length +
+          unifiedImportPreview.items.length;
+        const totalDup = totalRows - totalNew;
+
+        const toggleUnifiedRow = (sec: 'mixing' | 'cutting' | 'items', idx: number) => {
+          setUnifiedImportPreview((prev) => {
+            if (!prev) return null;
+            const updatedSection = prev[sec].map((r: any, i: number) =>
+              i === idx && r.status === 'new' ? { ...r, selected: !r.selected } : r
+            );
+            const next = { ...prev, [sec]: updatedSection };
+            const anySel =
+              next.mixing.some((r) => r.status === 'new' && r.selected) ||
+              next.cutting.some((r) => r.status === 'new' && r.selected) ||
+              next.items.some((r) => r.status === 'new' && r.selected);
+            unifiedImportSave.setIsDirty(anySel);
+            return next;
+          });
+        };
+
+        const toggleAllUnifiedNew = (checked: boolean) => {
+          setUnifiedImportPreview((prev) => {
+            if (!prev) return null;
+            const next = {
+              ...prev,
+              mixing: prev.mixing.map((r) => (r.status === 'new' ? { ...r, selected: checked } : r)),
+              cutting: prev.cutting.map((r) => (r.status === 'new' ? { ...r, selected: checked } : r)),
+              items: prev.items.map((r) => (r.status === 'new' ? { ...r, selected: checked } : r)),
+            };
+            unifiedImportSave.setIsDirty(checked && totalNew > 0);
+            return next;
+          });
+        };
+
+        return (
+          <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-in fade-in duration-150">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-150">
+              {/* Header */}
+              <div className="bg-[#2D4A49] text-white p-3.5 px-4 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <FileSpreadsheet size={17} className="text-[#A8BCBB] shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-[13.5px] font-bold leading-tight truncate">
+                      ตรวจสอบและยืนยันการนำเข้าข้อมูลตั้งค่าระบบ (ทั้ง 3 ส่วน)
+                    </h3>
+                    <p className="text-[10.5px] text-white/75 truncate mt-0.5">
+                      📄 {unifiedImportPreview.fileName}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (unifiedImportSave.isSaving) return;
+                    setUnifiedImportPreview(null);
+                    setUnifiedImportError(null);
+                  }}
+                  disabled={unifiedImportSave.isSaving}
+                  className="p-1 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+                  title="ปิด"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="p-4 space-y-3 overflow-y-auto flex-1 bg-[#F8FCFC] custom-scrollbar">
+                {/* Summary KPI Strip */}
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
+                    <div className="text-[10px] font-medium text-[#6B8F8E]">พบข้อมูลในไฟล์ทั้งหมด</div>
+                    <div className="text-[16px] font-bold text-[#2D4A49] tabular-nums mt-0.5">{totalRows}</div>
+                  </div>
+                  <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 text-center">
+                    <div className="text-[10px] font-semibold text-emerald-700">รายการใหม่ (พร้อมนำเข้า)</div>
+                    <div className="text-[16px] font-bold text-emerald-700 tabular-nums mt-0.5">
+                      {totalSelected} <span className="text-[11px] font-medium">/ {totalNew}</span>
+                    </div>
+                  </div>
+                  <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 text-center">
+                    <div className="text-[10px] font-semibold text-amber-700">ซ้ำกับข้อมูล/เมนูเดิม (ข้าม)</div>
+                    <div className="text-[16px] font-bold text-amber-700 tabular-nums mt-0.5">{totalDup}</div>
+                  </div>
+                </div>
+
+                {/* Section Filter Tabs + Select All */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1 bg-[#F0F5F4] p-1 rounded-[10px] border border-[#D4E4E3]">
+                    {[
+                      { id: 'all', label: `ทั้งหมด (${totalRows})` },
+                      { id: 'mixing', label: `1. ตี Dough (${unifiedImportPreview.mixing.length})` },
+                      { id: 'cutting', label: `2. ตัด Dough (${unifiedImportPreview.cutting.length})` },
+                      { id: 'items', label: `3. ชิ้น/unit (${unifiedImportPreview.items.length})` },
+                    ].map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setUnifiedImportTab(t.id as any)}
+                        className={`px-2.5 py-1 rounded-[7px] text-[10.5px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                          unifiedImportTab === t.id
+                            ? 'bg-[#5A8A88] text-white shadow-2xs'
+                            : 'text-[#2D4A49] hover:bg-white/70'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {totalNew > 0 && (
+                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2D4A49] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={totalSelected === totalNew}
+                        onChange={(e) => toggleAllUnifiedNew(e.target.checked)}
+                        className="rounded border-[#D4E4E3] text-[#2D4A49] focus:ring-[#5A8A88] cursor-pointer"
+                      />
+                      <span>เลือกนำเข้าทั้งหมด ({totalNew})</span>
+                    </label>
+                  )}
+                </div>
+
+                {/* Section 1 Preview Table */}
+                {(unifiedImportTab === 'all' || unifiedImportTab === 'mixing') &&
+                  unifiedImportPreview.mixing.length > 0 && (
+                    <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
+                      <div className="px-3 py-2 bg-[#F8FAF9] border-b border-[#D4E4E3] flex items-center justify-between">
+                        <span className="text-[11.5px] font-bold text-[#2D4A49]">
+                          1. รายการ ตี Dough (Mixing)
+                        </span>
+                        <span className="text-[10.5px] font-semibold text-[#5A8A88] tabular-nums">
+                          เลือกใหม่ {selMix} / {unifiedImportPreview.mixing.length}
+                        </span>
+                      </div>
+                      <div className="overflow-x-auto max-h-[200px]">
+                        <table className="w-full text-[11px] text-left">
+                          <thead className="bg-[#2D4A49] text-white text-[10px] font-semibold sticky top-0 z-10 whitespace-nowrap">
+                            <tr>
+                              <th className="py-1.5 px-2.5 w-[38px] text-center border-r border-[#3D6B69]/70">เลือก</th>
+                              <th className="py-1.5 px-2.5 border-r border-[#3D6B69]/70">ชนิดแป้ง (Type)</th>
+                              <th className="py-1.5 px-2.5 border-r border-[#3D6B69]/70">หน่วยต่อสูตร</th>
+                              <th className="py-1.5 px-2.5 border-r border-[#3D6B69]/70">ขนาดต่อสูตร</th>
+                              <th className="py-1.5 px-2.5 w-[170px]">ผลการตรวจสอบ</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E4EFEF]">
+                            {unifiedImportPreview.mixing.map((r, i) => {
+                              const isNew = r.status === 'new';
+                              return (
+                                <tr
+                                  key={`mix-${i}-${r.rowIndex}`}
+                                  onClick={() => isNew && toggleUnifiedRow('mixing', i)}
+                                  className={isNew ? 'hover:bg-[#F4F9F8] cursor-pointer' : 'bg-slate-50/70 text-[#6B8F8E]'}
+                                >
+                                  <td className="py-1.5 px-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+                                    <input
+                                      type="checkbox"
+                                      checked={isNew ? r.selected : false}
+                                      disabled={!isNew}
+                                      onChange={() => toggleUnifiedRow('mixing', i)}
+                                      className="rounded border-[#D4E4E3] text-[#2D4A49] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                    />
+                                  </td>
+                                  <td className="py-1.5 px-2.5 font-semibold text-[#2D4A49]">{r.name}</td>
+                                  <td className="py-1.5 px-2.5">{r.unit || '-'}</td>
+                                  <td className="py-1.5 px-2.5">{r.size || '-'}</td>
+                                  <td className="py-1.5 px-2.5">
+                                    {isNew ? (
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                        รายการใหม่
+                                      </span>
+                                    ) : r.status === 'duplicate_existing' ? (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                                        ซ้ำกับรายการเดิม (ข้าม)
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                        ซ้ำในไฟล์ (ข้าม)
+                                      </span>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                {/* Section 2 Preview Table */}
+                {(unifiedImportTab === 'all' || unifiedImportTab === 'cutting') &&
+                  unifiedImportPreview.cutting.length > 0 && (
+                    <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
+                      <div className="px-3 py-2 bg-[#F8FAF9] border-b border-[#D4E4E3] flex items-center justify-between">
+                        <span className="text-[11.5px] font-bold text-[#2D4A49]">
+                          2. รายการ ตัด Dough (Cutting Ratios)
+                        </span>
+                        <span className="text-[10.5px] font-semibold text-[#5A8A88] tabular-nums">
+                          เลือกใหม่ {selCut} / {unifiedImportPreview.cutting.length}
+                        </span>
+                      </div>
+                      <div className="overflow-x-auto max-h-[200px]">
+                        <table className="w-full text-[11px] text-left">
+                          <thead className="bg-[#2D4A49] text-white text-[10px] font-semibold sticky top-0 z-10 whitespace-nowrap">
+                            <tr>
+                              <th className="py-1.5 px-2.5 w-[38px] text-center border-r border-[#3D6B69]/70">เลือก</th>
+                              <th className="py-1.5 px-2.5 border-r border-[#3D6B69]/70">ตัดจาก (Source Dough)</th>
+                              <th className="py-1.5 px-2.5 border-r border-[#3D6B69]/70">แปลงเป็นรายการ (Target Item)</th>
+                              <th className="py-1.5 px-2.5 text-center border-r border-[#3D6B69]/70">จำนวน</th>
+                              <th className="py-1.5 px-2.5 text-center border-r border-[#3D6B69]/70">หน่วย</th>
+                              <th className="py-1.5 px-2.5 w-[170px]">ผลการตรวจสอบ</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E4EFEF]">
+                            {unifiedImportPreview.cutting.map((r, i) => {
+                              const isNew = r.status === 'new';
+                              return (
+                                <tr
+                                  key={`cut-${i}-${r.rowIndex}`}
+                                  onClick={() => isNew && toggleUnifiedRow('cutting', i)}
+                                  className={isNew ? 'hover:bg-[#F4F9F8] cursor-pointer' : 'bg-slate-50/70 text-[#6B8F8E]'}
+                                >
+                                  <td className="py-1.5 px-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+                                    <input
+                                      type="checkbox"
+                                      checked={isNew ? r.selected : false}
+                                      disabled={!isNew}
+                                      onChange={() => toggleUnifiedRow('cutting', i)}
+                                      className="rounded border-[#D4E4E3] text-[#2D4A49] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                    />
+                                  </td>
+                                  <td className="py-1.5 px-2.5">{r.sourceDough}</td>
+                                  <td className="py-1.5 px-2.5 font-semibold text-[#2D4A49]">{r.target}</td>
+                                  <td className="py-1.5 px-2.5 text-center tabular-nums">{r.ratio}</td>
+                                  <td className="py-1.5 px-2.5 text-center">{r.unit}</td>
+                                  <td className="py-1.5 px-2.5">
+                                    {isNew ? (
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                        รายการใหม่
+                                      </span>
+                                    ) : r.status === 'duplicate_existing' ? (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                                        ซ้ำกับรายการเดิม (ข้าม)
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                        ซ้ำในไฟล์ (ข้าม)
+                                      </span>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                {/* Section 3 Preview Table */}
+                {(unifiedImportTab === 'all' || unifiedImportTab === 'items') &&
+                  unifiedImportPreview.items.length > 0 && (
+                    <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
+                      <div className="px-3 py-2 bg-[#F8FAF9] border-b border-[#D4E4E3] flex items-center justify-between">
+                        <span className="text-[11.5px] font-bold text-[#2D4A49]">
+                          3. ชิ้น/unit (item output) & เทียบรายการเมนูเดิม
+                        </span>
+                        <span className="text-[10.5px] font-semibold text-[#5A8A88] tabular-nums">
+                          เลือกใหม่ {selItm} / {unifiedImportPreview.items.length}
+                        </span>
+                      </div>
+                      <div className="overflow-x-auto max-h-[220px]">
+                        <table className="w-full text-[11px] text-left">
+                          <thead className="bg-[#2D4A49] text-white text-[10px] font-semibold sticky top-0 z-10 whitespace-nowrap">
+                            <tr>
+                              <th className="py-1.5 px-2.5 w-[38px] text-center border-r border-[#3D6B69]/70">เลือก</th>
+                              <th className="py-1.5 px-2.5 border-r border-[#3D6B69]/70">จากรายการ (Target Item)</th>
+                              <th className="py-1.5 px-2.5 border-r border-[#3D6B69]/70">เมนู (Menu)</th>
+                              <th className="py-1.5 px-2.5 w-[210px]">ผลการเทียบกับเมนูเดิม</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E4EFEF]">
+                            {unifiedImportPreview.items.map((r, i) => {
+                              const isNew = r.status === 'new';
+                              return (
+                                <tr
+                                  key={`itm-${i}-${r.rowIndex}`}
+                                  onClick={() => isNew && toggleUnifiedRow('items', i)}
+                                  className={isNew ? 'hover:bg-[#F4F9F8] cursor-pointer' : 'bg-slate-50/70 text-[#6B8F8E]'}
+                                >
+                                  <td className="py-1.5 px-2.5 text-center" onClick={(e) => e.stopPropagation()}>
+                                    <input
+                                      type="checkbox"
+                                      checked={isNew ? r.selected : false}
+                                      disabled={!isNew}
+                                      onChange={() => toggleUnifiedRow('items', i)}
+                                      className="rounded border-[#D4E4E3] text-[#2D4A49] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                                    />
+                                  </td>
+                                  <td className="py-1.5 px-2.5">{r.targetItem || <span className="text-slate-400 italic">(เพิ่มเฉพาะเมนู)</span>}</td>
+                                  <td className="py-1.5 px-2.5 font-semibold text-[#2D4A49]">{r.menu}</td>
+                                  <td className="py-1.5 px-2.5">
+                                    {isNew ? (
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                        {r.menuExists ? 'นำเข้าใหม่ (มีเมนูนี้แล้ว)' : 'นำเข้าใหม่ (+เมนูใหม่)'}
+                                      </span>
+                                    ) : r.status === 'duplicate_existing' ? (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap" title={r.matchedWith}>
+                                        ซ้ำกับรายการ/เมนูเดิม (ข้าม)
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                        ซ้ำในไฟล์ (ข้าม)
+                                      </span>
+                                    )}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+
+                {totalNew === 0 && (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center gap-2">
+                    <Info size={15} className="shrink-0 text-amber-600" />
+                    <span>ข้อมูลทั้งหมดในไฟล์ซ้ำกับข้อมูลเดิมในระบบแล้ว ไม่มีรายการใหม่ให้นำเข้าเพิ่มเติม</span>
+                  </div>
+                )}
+              </div>
+
+              {unifiedImportError && (
+                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
+                  <AlertCircle size={14} className="shrink-0" />
+                  <span>{unifiedImportError}</span>
+                </div>
+              )}
+
+              {/* Footer */}
+              <div className="p-3.5 border-t border-[#D4E4E3] bg-[#F8FAF9] flex items-center justify-between gap-2 shrink-0">
+                <span className="text-[11px] text-[#6B8F8E] tabular-nums">
+                  {totalSelected > 0
+                    ? `ยืนยันนำเข้าข้อมูลใหม่ทั้งหมด ${totalSelected} รายการ`
+                    : 'ไม่มีรายการใหม่ที่เลือกนำเข้า'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (unifiedImportSave.isSaving) return;
+                      setUnifiedImportPreview(null);
+                      setUnifiedImportError(null);
+                    }}
+                    disabled={unifiedImportSave.isSaving}
+                    className="h-[32px] px-3.5 text-[11px] sm:text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    ปิด
+                  </button>
+                  <SaveButton
+                    onClick={() => {
+                      void handleConfirmUnifiedImport();
+                    }}
+                    isSaving={unifiedImportSave.isSaving}
+                    isDirty={totalSelected > 0}
+                    justSaved={unifiedImportSave.justSaved}
+                    disabled={totalSelected === 0}
+                    label="บันทึก"
+                    savingLabel="กำลังนำเข้า..."
+                    savedLabel="นำเข้าสำเร็จ"
+                    dirtyTooltip="กดเพื่อยืนยันการนำเข้าข้อมูลใหม่ทั้งหมดเข้าสู่ระบบ"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── OFF-SCREEN PDF EXPORT TEMPLATE (ALL 3 SECTIONS + CUTTING PHOTOS) ── */}
+      {isExportingUnifiedPdf && (
+        <div className="fixed left-[-99999px] top-0 pointer-events-none select-none z-[-1]">
+          <div
+            ref={unifiedPdfSheetRef}
+            className="w-[800px] bg-white text-[#2D4A49] p-6 space-y-5 font-sans"
+          >
+            {/* PDF Header */}
+            <div className="flex items-center justify-between border-b-2 border-[#2D4A49] pb-3">
+              <div>
+                <div className="text-[18px] font-black tracking-wider text-[#2D4A49]">
+                  CRENN CAFE MANAGEMENT
+                </div>
+                <div className="text-[13px] font-bold text-[#5A8A88]">
+                  สรุปการตั้งค่าระบบแผนงาน Bakery (Mixing / Cutting Ratios / Item Output)
+                </div>
+              </div>
+              <div className="text-right text-[11px] text-[#6B8F8E] tabular-nums">
+                <div className="font-bold text-[#2D4A49]">สาขา: {effectiveBranch}</div>
+                <div>วันที่พิมพ์: {format(new Date(), 'dd/MM/yyyy HH:mm')}</div>
+              </div>
+            </div>
+
+            {/* Section 1 PDF */}
+            <div className="space-y-1.5">
+              <h4 className="text-[13px] font-bold text-[#2D4A49]">
+                1. รายการ ตี Dough (Mixing) — {tempMixingSettings.length} รายการ
+              </h4>
+              <table className="w-full text-[11px] border-collapse border border-[#D4E4E3]">
+                <thead className="bg-[#2D4A49] text-white">
+                  <tr>
+                    <th className="py-1.5 px-2.5 text-center w-[40px] border border-[#3D6B69]">#</th>
+                    <th className="py-1.5 px-2.5 text-left border border-[#3D6B69]">ชนิดแป้ง (Type)</th>
+                    <th className="py-1.5 px-2.5 text-left border border-[#3D6B69]">หน่วยต่อสูตร (Unit)</th>
+                    <th className="py-1.5 px-2.5 text-left border border-[#3D6B69]">ขนาดต่อสูตร (Size)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tempMixingSettings.map((m, idx) => (
+                    <tr key={m.id} className={idx % 2 === 1 ? 'bg-[#F8FCFC]' : 'bg-white'}>
+                      <td className="py-1.5 px-2.5 text-center border border-[#E4EFEF] tabular-nums">{idx + 1}</td>
+                      <td className="py-1.5 px-2.5 font-semibold border border-[#E4EFEF]">{m.name || '-'}</td>
+                      <td className="py-1.5 px-2.5 border border-[#E4EFEF]">{m.unit || '-'}</td>
+                      <td className="py-1.5 px-2.5 border border-[#E4EFEF]">{m.size || '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Section 2 PDF (with Cutting Photo) */}
+            <div className="space-y-1.5">
+              <h4 className="text-[13px] font-bold text-[#2D4A49]">
+                2. รายการ ตัด Dough (Cutting Ratios) — {tempCuttingSettings.length} รายการ
+              </h4>
+              <table className="w-full text-[11px] border-collapse border border-[#D4E4E3]">
+                <thead className="bg-[#2D4A49] text-white">
+                  <tr>
+                    <th className="py-1.5 px-2 text-center w-[36px] border border-[#3D6B69]">#</th>
+                    <th className="py-1.5 px-2 text-center w-[64px] border border-[#3D6B69]">รูป</th>
+                    <th className="py-1.5 px-2.5 text-left border border-[#3D6B69]">ตัดจาก (Source Dough)</th>
+                    <th className="py-1.5 px-2.5 text-left border border-[#3D6B69]">แปลงเป็นรายการ (Target Item)</th>
+                    <th className="py-1.5 px-2 text-center w-[70px] border border-[#3D6B69]">จำนวน</th>
+                    <th className="py-1.5 px-2 text-center w-[70px] border border-[#3D6B69]">หน่วย</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tempCuttingSettings.map((c, idx) => (
+                    <tr key={c.id} className={idx % 2 === 1 ? 'bg-[#F8FCFC]' : 'bg-white'}>
+                      <td className="py-1.5 px-2 text-center border border-[#E4EFEF] tabular-nums">{idx + 1}</td>
+                      <td className="py-1 px-2 text-center border border-[#E4EFEF]">
+                        {c.image ? (
+                          <img
+                            src={c.image}
+                            alt={c.target}
+                            className="w-10 h-10 object-cover rounded border border-[#D4E4E3] mx-auto"
+                          />
+                        ) : (
+                          <span className="text-[10px] text-slate-400">-</span>
+                        )}
+                      </td>
+                      <td className="py-1.5 px-2.5 border border-[#E4EFEF]">{c.sourceDough || '-'}</td>
+                      <td className="py-1.5 px-2.5 font-semibold border border-[#E4EFEF]">{c.target || '-'}</td>
+                      <td className="py-1.5 px-2 text-center border border-[#E4EFEF] tabular-nums">{c.ratio}</td>
+                      <td className="py-1.5 px-2 text-center border border-[#E4EFEF]">{c.unit || '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Section 3 PDF */}
+            <div className="space-y-1.5">
+              <h4 className="text-[13px] font-bold text-[#2D4A49]">
+                3. ชิ้น/unit (item output) — {tempItemSettings.length} รายการ
+              </h4>
+              <table className="w-full text-[11px] border-collapse border border-[#D4E4E3]">
+                <thead className="bg-[#2D4A49] text-white">
+                  <tr>
+                    <th className="py-1.5 px-2.5 text-center w-[40px] border border-[#3D6B69]">#</th>
+                    <th className="py-1.5 px-2.5 text-left border border-[#3D6B69]">จากรายการ (Target Item)</th>
+                    <th className="py-1.5 px-2.5 text-left border border-[#3D6B69]">เมนู (Menu)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tempItemSettings.map((it, idx) => (
+                    <tr key={it.id} className={idx % 2 === 1 ? 'bg-[#F8FCFC]' : 'bg-white'}>
+                      <td className="py-1.5 px-2.5 text-center border border-[#E4EFEF] tabular-nums">{idx + 1}</td>
+                      <td className="py-1.5 px-2.5 border border-[#E4EFEF]">{it.targetItem || '-'}</td>
+                      <td className="py-1.5 px-2.5 font-semibold border border-[#E4EFEF]">{it.menu || '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
