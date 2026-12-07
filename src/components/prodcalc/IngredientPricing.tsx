@@ -1061,21 +1061,25 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       <div ref={tableExportRef}>
       <StandardTableCard>
-        <StandardTable fixedLayout minWidthClassName="min-w-[780px]">
+        <StandardTable fixedLayout minWidthClassName="min-w-[940px]">
           <colgroup>
             <col className="w-[44px]" />
             <col className="w-auto" />
+            <col className="w-[130px]" />
+            <col className="w-[68px]" />
             <col className="w-[82px]" />
-            <col className="w-[108px]" />
-            <col className="w-[208px]" />
-            <col className="w-[74px]" />
-            <col className="w-[98px]" />
+            <col className="w-[104px]" />
+            <col className="w-[206px]" />
+            <col className="w-[72px]" />
+            <col className="w-[96px]" />
             {!isReadOnly && <col className="w-[66px]" />}
           </colgroup>
           <StandardThead sticky={false}>
             <StandardHeaderRow>
               <StandardTh compact align="center">รูป</StandardTh>
               <StandardTh compact>ชื่อวัตถุดิบ</StandardTh>
+              <StandardTh compact>หมวดหมู่</StandardTh>
+              <StandardTh compact align="center">แผนก</StandardTh>
               <StandardTh compact>ยี่ห้อ</StandardTh>
               <StandardTh compact>ขนาด/หน่วย</StandardTh>
               <StandardTh compact>Sourcing (แหล่งราคา)</StandardTh>
@@ -1087,7 +1091,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
           <StandardTbody>
             {isLoading ? (
               <tr>
-                <td colSpan={isReadOnly ? 7 : 8} className="py-10 text-center text-[#6B8F8E]">
+                <td colSpan={isReadOnly ? 9 : 10} className="py-10 text-center text-[#6B8F8E]">
                   <div className="flex flex-col items-center gap-2">
                     <RefreshCw size={20} className="animate-spin text-[#5A8A88]" />
                     <span className="text-[11px]">กำลังโหลดข้อมูลวัตถุดิบ...</span>
@@ -1096,7 +1100,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
               </tr>
             ) : filteredItems.length === 0 ? (
               <StandardTableEmpty
-                colSpan={isReadOnly ? 7 : 8}
+                colSpan={isReadOnly ? 9 : 10}
                 icon={<Package size={22} />}
                 title="ไม่พบรายการวัตถุดิบ"
                 description={!isReadOnly ? 'สามารถกดปุ่ม "นำเข้า Excel" เพื่อเพิ่มรายการวัตถุดิบ หรือปรับเปลี่ยนตัวกรองด้านบน' : 'ลองปรับเปลี่ยนตัวกรองหรือคำค้นหาด้านบน'}
@@ -1131,25 +1135,33 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                         <div className="font-semibold text-[#2D4A49] text-[11.5px] sm:text-[12px] leading-[1.35] break-words">
                           {item.ingredient_name}
                         </div>
-                        {(item.department || item.category) && (
-                          <div className="flex flex-wrap items-center gap-1 mt-0.5">
-                            {item.department && (
-                              <span
-                                className={`inline-block text-[9.5px] font-bold px-1.5 py-0.5 rounded-[5px] border whitespace-nowrap ${
-                                  item.department === 'Bar'
-                                    ? 'bg-sky-50 text-sky-700 border-sky-200'
-                                    : 'bg-amber-50 text-amber-700 border-amber-200'
-                                }`}
-                              >
-                                {item.department === 'Bar' ? 'บาร์' : 'ครัว'}
-                              </span>
-                            )}
-                            {item.category && (
-                              <span className="inline-block text-[10px] font-medium text-[#6B8F8E] bg-[#F0F5F4] px-1.5 py-0.5 rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
-                                {item.category}
-                              </span>
-                            )}
-                          </div>
+                      </StandardTd>
+
+                      {/* Category */}
+                      <StandardTd compact>
+                        {item.category ? (
+                          <span className="inline-block text-[10px] font-medium text-[#6B8F8E] bg-[#F0F5F4] px-1.5 py-0.5 rounded-[5px] border border-[#D4E4E3] leading-snug break-words">
+                            {item.category}
+                          </span>
+                        ) : (
+                          <span className="text-[#A8BCBB] text-[11px]">-</span>
+                        )}
+                      </StandardTd>
+
+                      {/* Department */}
+                      <StandardTd compact align="center" nowrap>
+                        {item.department ? (
+                          <span
+                            className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-[5px] border whitespace-nowrap ${
+                              item.department === 'Bar'
+                                ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                : 'bg-amber-50 text-amber-700 border-amber-200'
+                            }`}
+                          >
+                            {item.department === 'Bar' ? 'บาร์' : 'ครัว'}
+                          </span>
+                        ) : (
+                          <span className="text-[#A8BCBB] text-[11px]">-</span>
                         )}
                       </StandardTd>
 
@@ -1271,7 +1283,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
                       {isExpanded && (
                         <tr className="bg-[#F8FCFC]">
-                          <td colSpan={isReadOnly ? 7 : 8} className="p-3 border-t border-b border-[#D4E4E3]">
+                          <td colSpan={isReadOnly ? 9 : 10} className="p-3 border-t border-b border-[#D4E4E3]">
                             <div className="bg-white p-3.5 rounded-xl border border-[#D4E4E3] space-y-2.5">
                               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
                                 <div className="flex items-center gap-2 flex-wrap">
