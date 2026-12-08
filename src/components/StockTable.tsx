@@ -279,32 +279,32 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 bg-white p-3 sm:px-4 sm:py-2.5 rounded-[10px] border border-[#D4E4E3] shadow-[0_1px_4px_rgba(90,138,136,0.06)]">
         <div className="flex flex-col lg:flex-row lg:items-center lg:flex-wrap gap-2.5 lg:gap-x-3.5 lg:gap-y-1.5 min-w-0 flex-1">
           <div className="flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-3">
-            <span className="text-[12px] lg:text-[11px] font-semibold text-[#6B8F8E] whitespace-nowrap shrink-0">
+            <span className="text-[10px] md:text-[11px] font-semibold text-[#6B8F8E] whitespace-nowrap shrink-0">
               แสดง:
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:items-center gap-x-4 gap-y-2 lg:gap-x-3.5 lg:gap-y-0">
-              <label className="flex items-center gap-2 lg:gap-1.5 text-[12px] lg:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
+              <label className="flex items-center gap-2 lg:gap-1.5 text-[10px] md:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
                 <input type="checkbox" checked={visibleCols.brand} onChange={(e) => setVisibleCols(prev => ({...prev, brand: e.target.checked}))} className="w-4 h-4 lg:w-3.5 lg:h-3.5 rounded border-[#D4E4E3] text-[#5A8A88] focus:ring-[#5A8A88] accent-[#5A8A88] shrink-0 cursor-pointer" />
                 <span>ยี่ห้อ</span>
               </label>
-              <label className="flex items-center gap-2 lg:gap-1.5 text-[12px] lg:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
+              <label className="flex items-center gap-2 lg:gap-1.5 text-[10px] md:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
                 <input type="checkbox" checked={visibleCols.sizePerUnit} onChange={(e) => setVisibleCols(prev => ({...prev, sizePerUnit: e.target.checked}))} className="w-4 h-4 lg:w-3.5 lg:h-3.5 rounded border-[#D4E4E3] text-[#5A8A88] focus:ring-[#5A8A88] accent-[#5A8A88] shrink-0 cursor-pointer" />
                 <span>ขนาด/หน่วย</span>
               </label>
-              <label className="flex items-center gap-2 lg:gap-1.5 text-[12px] lg:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
+              <label className="flex items-center gap-2 lg:gap-1.5 text-[10px] md:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
                 <input type="checkbox" checked={visibleCols.minStock} onChange={(e) => setVisibleCols(prev => ({...prev, minStock: e.target.checked}))} className="w-4 h-4 lg:w-3.5 lg:h-3.5 rounded border-[#D4E4E3] text-[#5A8A88] focus:ring-[#5A8A88] accent-[#5A8A88] shrink-0 cursor-pointer" />
                 <span>คงเหลือขั้นต่ำ</span>
               </label>
-              <label className="flex items-center gap-2 lg:gap-1.5 text-[12px] lg:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
+              <label className="flex items-center gap-2 lg:gap-1.5 text-[10px] md:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
                 <input type="checkbox" checked={visibleCols.minOrder} onChange={(e) => setVisibleCols(prev => ({...prev, minOrder: e.target.checked}))} className="w-4 h-4 lg:w-3.5 lg:h-3.5 rounded border-[#D4E4E3] text-[#5A8A88] focus:ring-[#5A8A88] accent-[#5A8A88] shrink-0 cursor-pointer" />
                 <span>สั่งซื้อขั้นต่ำ</span>
               </label>
-              <label className="flex items-center gap-2 lg:gap-1.5 text-[12px] lg:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
+              <label className="flex items-center gap-2 lg:gap-1.5 text-[10px] md:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
                 <input type="checkbox" checked={visibleCols.supplier} onChange={(e) => setVisibleCols(prev => ({...prev, supplier: e.target.checked}))} className="w-4 h-4 lg:w-3.5 lg:h-3.5 rounded border-[#D4E4E3] text-[#5A8A88] focus:ring-[#5A8A88] accent-[#5A8A88] shrink-0 cursor-pointer" />
                 <span>ผู้จัดจำหน่าย</span>
               </label>
               {isAdmin && (
-                <label className="flex lg:hidden items-center gap-2 text-[12px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
+                <label className="flex lg:hidden items-center gap-2 text-[10px] md:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
                   <input
                     type="checkbox"
                     checked={visibleCols.manage}
@@ -328,18 +328,18 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             <label 
               htmlFor="showObsolete"
               className={cn(
-                "text-[12px] lg:text-[11px] cursor-pointer select-none flex items-center flex-wrap gap-1.5",
+                "text-[10px] md:text-[11px] cursor-pointer select-none flex items-center flex-wrap gap-1.5",
                 showObsolete ? "text-[#92400E] font-medium" : "text-[#6B8F8E]"
               )}
             >
               <span>แสดงรายการที่ซ่อน (Obsolete)</span>
               {hiddenIngredients.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800 font-semibold border border-amber-200 tabular-nums leading-none">
+                <span className="px-1.5 py-0.5 rounded-full text-[9.5px] md:text-[10px] bg-amber-100 text-amber-800 font-semibold border border-amber-200 tabular-nums leading-none">
                   {hiddenIngredients.length}
                 </span>
               )}
               {showObsolete && (
-                <span className="text-[10px] bg-[#FEF3C7] text-[#92400E] rounded px-1.5 py-0.5 font-semibold whitespace-nowrap">
+                <span className="text-[9.5px] md:text-[10px] bg-[#FEF3C7] text-[#92400E] rounded px-1.5 py-0.5 font-semibold whitespace-nowrap">
                   กำลังแสดงรายการที่ซ่อน
                 </span>
               )}
@@ -349,7 +349,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
 
         {isAdmin && (
           <div className="hidden lg:flex items-center gap-3 pl-3.5 border-l border-[#D4E4E3] shrink-0">
-            <label className="flex items-center gap-1.5 text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
+            <label className="flex items-center gap-1.5 text-[10px] md:text-[11px] text-[#2D4A49] font-normal cursor-pointer hover:text-[#5A8A88] whitespace-nowrap select-none">
               <input 
                 type="checkbox" 
                 checked={visibleCols.manage} 
@@ -397,14 +397,14 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
           <tr className="bg-[#2D4A49] text-white border-b-2 border-[#5A8A88]">
             {showManageCol && (
               <th className={cn(
-                "px-1 py-2 text-center border-r border-[#3D6B69] bg-[#2D4A49] no-print text-[10px] font-semibold",
+                "px-1 py-2 text-center border-r border-[#3D6B69] bg-[#2D4A49] no-print text-[10px] md:text-[11px] font-semibold",
                 isSingleDay ? "w-[60px] min-w-[60px] max-w-[60px]" : "sticky left-0 z-50 w-[64px] min-w-[64px] max-w-[64px]"
               )}>
                 จัดการ
               </th>
             )}
             <th className={cn(
-              "px-1 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px]",
+              "px-1 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px]",
               isSingleDay 
                 ? "w-[42px] min-w-[42px] max-w-[42px]" 
                 : cn("sticky z-50 w-[48px] min-w-[48px] max-w-[48px]", showManageCol ? "left-[64px]" : "left-0")
@@ -412,7 +412,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
               รูป
             </th>
             <th className={cn(
-              "px-2.5 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px]",
+              "px-2.5 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px]",
               isSingleDay 
                 ? "w-auto min-w-[165px]" 
                 : cn("sticky z-50 w-[175px] min-w-[175px] max-w-[175px]", showManageCol ? "left-[112px]" : "left-[48px]")
@@ -420,18 +420,18 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
               รายการสินค้า
             </th>
             {visibleCols.brand && (
-              <th className="px-2 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] w-[150px] min-w-[150px]">
+              <th className="px-2 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px] w-[150px] min-w-[150px]">
                 ยี่ห้อ
               </th>
             )}
             {visibleCols.sizePerUnit && (
-              <th className="px-2 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] w-[155px] min-w-[155px]">
+              <th className="px-2 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px] w-[155px] min-w-[155px]">
                 ขนาด/หน่วย
               </th>
             )}
             {visibleCols.minStock && (
               <th className={cn(
-                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] leading-tight",
+                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px] leading-tight",
                 isSingleDay ? "w-[70px] min-w-[70px] max-w-[70px]" : "w-[80px] min-w-[80px] max-w-[80px]"
               )}>
                 คงเหลือ<br/>ขั้นต่ำ
@@ -439,14 +439,14 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             )}
             {visibleCols.minOrder && (
               <th className={cn(
-                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] leading-tight",
+                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px] leading-tight",
                 isSingleDay ? "w-[70px] min-w-[70px] max-w-[70px]" : "w-[80px] min-w-[80px] max-w-[80px]"
               )}>
                 สั่งซื้อ<br/>ขั้นต่ำ
               </th>
             )}
             {visibleCols.supplier && (
-              <th className="px-2 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] w-[115px] min-w-[115px]">
+              <th className="px-2 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px] w-[115px] min-w-[115px]">
                 ผู้จัดจำหน่าย
               </th>
             )}
@@ -472,9 +472,9 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                     </button>
                   )}
 
-                  <div className="text-[10px] uppercase font-semibold text-white">{format(day, 'EEE')}</div>
-                  <div className="text-[10px] font-normal text-white/90 mb-1">{format(day, 'd/M')}</div>
-                  <div className="grid grid-cols-3 gap-1 text-[9px] sm:text-[10px] bg-[#4A7A78] rounded px-1 py-0.5 text-white font-medium text-center">
+                  <div className="text-[10px] md:text-[11px] uppercase font-semibold text-white">{format(day, 'EEE')}</div>
+                  <div className="text-[10px] md:text-[11px] font-normal text-white/90 mb-1 tabular-nums">{format(day, 'd/M')}</div>
+                  <div className="grid grid-cols-3 gap-1 text-[9.5px] md:text-[10.5px] bg-[#4A7A78] rounded px-1 py-0.5 text-white font-medium text-center">
                     <div>เข้า</div>
                     <div>เบิก</div>
                     <div>เหลือ</div>
@@ -498,7 +498,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             <React.Fragment key={category}>
               <tr className="bg-[#F0F5F4] border-y border-[#D4E4E3]">
                 <td colSpan={baseColsCount} className="p-0">
-                  <div className="w-fit p-1.5 pl-3 font-semibold text-[10px] text-[#5A8A88] flex items-center gap-1.5 bg-[#F0F5F4] border-l-[3px] border-[#5A8A88]">
+                  <div className="w-fit p-1.5 pl-3 font-semibold text-[10.5px] text-[#5A8A88] flex items-center gap-1.5 bg-[#F0F5F4] border-l-[3px] border-[#5A8A88]">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88]"></span>
                     {category}
                   </div>
@@ -591,7 +591,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                       : cn("sticky z-20 w-[175px] min-w-[175px] max-w-[175px] shadow-[4px_0_8px_-2px_rgba(90,138,136,0.06)]", showManageCol ? "left-[112px]" : "left-[48px]")
                   )}>
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <div className={cn("text-[11.5px] font-medium leading-[1.35] break-words", isObsolete ? "text-[#8BA3A2] line-through decoration-dotted" : "text-[#2D4A49]")} title={item.name}>
+                      <div className={cn("text-[9.5px] md:text-[10.5px] font-medium leading-[1.35] break-words", isObsolete ? "text-[#8BA3A2] line-through decoration-dotted" : "text-[#2D4A49]")} title={item.name}>
                         {item.name}
                       </div>
                       {isObsolete && (
@@ -602,18 +602,18 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                     </div>
                   </td>
                   {visibleCols.brand && (
-                    <td className="px-2 py-1.5 border-r border-[#D4E4E3] text-[11px] text-[#6B8F8E] font-normal bg-inherit w-[150px] min-w-[150px]">
+                    <td className="px-2 py-1.5 border-r border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-normal bg-inherit w-[150px] min-w-[150px]">
                       {item.brand ? (
-                        <div className="bg-[#F0F5F4] px-2 py-0.5 rounded text-[11px] inline-block text-[#2D4A49]/85 font-normal whitespace-normal break-words leading-[1.35] max-w-full border border-[#D4E4E3]" title={item.brand}>
+                        <div className="bg-[#F0F5F4] px-2 py-0.5 rounded text-[9.5px] md:text-[10.5px] inline-block text-[#2D4A49]/85 font-normal whitespace-normal break-words leading-[1.35] max-w-full border border-[#D4E4E3]" title={item.brand}>
                           {item.brand}
                         </div>
                       ) : (
-                        <span className="text-[#A8BCBB] text-[11px]">-</span>
+                        <span className="text-[#A8BCBB] text-[9.5px] md:text-[10.5px]">-</span>
                       )}
                     </td>
                   )}
                   {visibleCols.sizePerUnit && (
-                    <td className="px-2 py-1.5 border-r border-[#D4E4E3] text-[11px] text-[#6B8F8E] font-normal text-center bg-inherit whitespace-normal break-words leading-[1.35] w-[155px] min-w-[155px]" title={item.sizePerUnit || '-'}>
+                    <td className="px-2 py-1.5 border-r border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-normal text-center bg-inherit whitespace-normal break-words leading-[1.35] w-[155px] min-w-[155px]" title={item.sizePerUnit || '-'}>
                       {item.sizePerUnit || '-'}
                     </td>
                   )}
@@ -622,7 +622,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                       "px-1 py-1.5 border-r border-[#D4E4E3] text-center bg-inherit",
                       isSingleDay ? "w-[70px] min-w-[70px] max-w-[70px]" : "w-[80px] min-w-[80px] max-w-[80px]"
                     )}>
-                      <span className="bg-[#E8F3F2] text-[#5A8A88] px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-[#B8D4D2] inline-block tabular-nums">
+                      <span className="bg-[#E8F3F2] text-[#5A8A88] px-1.5 py-0.5 rounded-md text-[9.5px] md:text-[10.5px] font-semibold border border-[#B8D4D2] inline-block tabular-nums">
                         {item.minStock} {item.min_stock_unit || item.unit}
                       </span>
                     </td>
@@ -632,14 +632,14 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                       "px-1 py-1.5 border-r border-[#D4E4E3] text-center bg-inherit",
                       isSingleDay ? "w-[70px] min-w-[70px] max-w-[70px]" : "w-[80px] min-w-[80px] max-w-[80px]"
                     )}>
-                      <span className="bg-[#FEF3C7] text-[#F59E0B] px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-[#FDE68A] inline-block tabular-nums">
+                      <span className="bg-[#FEF3C7] text-[#F59E0B] px-1.5 py-0.5 rounded-md text-[9.5px] md:text-[10.5px] font-semibold border border-[#FDE68A] inline-block tabular-nums">
                         {item.minOrder} {item.min_order_unit || item.unit}
                       </span>
                     </td>
                   )}
                   {visibleCols.supplier && (
-                    <td className="px-2 py-1.5 border-r border-[#D4E4E3] text-[10.5px] text-[#6B8F8E] font-normal bg-inherit group/supplier relative w-[115px] min-w-[115px]" title={item.supplier}>
-                      <div className="whitespace-normal break-words leading-[1.35] text-[10.5px] font-normal">
+                    <td className="px-2 py-1.5 border-r border-[#D4E4E3] text-[10px] md:text-[11px] text-[#6B8F8E] font-normal bg-inherit group/supplier relative w-[115px] min-w-[115px]" title={item.supplier}>
+                      <div className="whitespace-normal break-words leading-[1.35] text-[10px] md:text-[11px] font-normal">
                         {item.supplier.split(',').map((sup, idx, arr) => {
                           const isPrimary = sup.includes('(หลัก)');
                           const text = sup.replace(' (หลัก)', '').trim();
@@ -675,7 +675,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                             type="number"
                             min="0"
                             className={cn(
-                              "w-full text-center focus:outline-none tabular-nums text-[10px] font-medium rounded-md border border-[#D4E4E3] bg-white text-[#2D4A49] p-0.5 focus:bg-white focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88]/20 disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed",
+                              "w-full text-center focus:outline-none tabular-nums text-[9.5px] md:text-[10.5px] font-medium rounded-md border border-[#D4E4E3] bg-white text-[#2D4A49] p-0.5 focus:bg-white focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88]/20 disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed",
                               isSingleDay ? "h-6" : "h-7"
                             )}
                             placeholder="0"
@@ -690,7 +690,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                             type="number"
                             min="0"
                             className={cn(
-                              "w-full text-center focus:outline-none tabular-nums text-[10px] font-medium rounded-md border border-[#D4E4E3] bg-white text-[#2D4A49] p-0.5 focus:bg-white focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88]/20 disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed",
+                              "w-full text-center focus:outline-none tabular-nums text-[9.5px] md:text-[10.5px] font-medium rounded-md border border-[#D4E4E3] bg-white text-[#2D4A49] p-0.5 focus:bg-white focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88]/20 disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed",
                               isSingleDay ? "h-6" : "h-7"
                             )}
                             placeholder="0"
@@ -706,7 +706,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                               type="number"
                               min="0"
                               className={cn(
-                                "w-full text-center focus:outline-none tabular-nums text-[10px] font-medium rounded-md border p-0.5 transition-all shadow-xs disabled:opacity-75 disabled:cursor-not-allowed",
+                                "w-full text-center focus:outline-none tabular-nums text-[9.5px] md:text-[10.5px] font-medium rounded-md border p-0.5 transition-all shadow-xs disabled:opacity-75 disabled:cursor-not-allowed",
                                 isSingleDay ? "h-6" : "h-7",
                                 isLowStock 
                                   ? "border-[#FECACA] bg-[#FEE2E2] text-[#EF4444] font-semibold focus:border-[#EF4444] focus:ring-1 focus:ring-[#EF4444]/20" 
@@ -750,8 +750,8 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                   <div className="w-16 h-16 bg-[#F0F5F4] rounded-full flex items-center justify-center border border-[#D4E4E3]">
                     <ShoppingCart size={32} className="text-[#A8BCBB]" />
                   </div>
-                  <p className="text-[10px] font-semibold text-[#2D4A49]">ยังไม่มีรายการสินค้า</p>
-                  <p className="text-[10px] text-[#6B8F8E]">กดปุ่ม "เพิ่มรายการวัตถุดิบ" เพื่อเริ่มต้นใช้งาน</p>
+                  <p className="text-[10px] md:text-[11px] font-semibold text-[#2D4A49]">ยังไม่มีรายการสินค้า</p>
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">กดปุ่ม "เพิ่มรายการวัตถุดิบ" เพื่อเริ่มต้นใช้งาน</p>
                 </div>
               </td>
             </tr>
