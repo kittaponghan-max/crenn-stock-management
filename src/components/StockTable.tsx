@@ -431,7 +431,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             )}
             {visibleCols.minStock && (
               <th className={cn(
-                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px] leading-tight",
+                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[9.5px] md:text-[10.5px] leading-tight",
                 isSingleDay ? "w-[70px] min-w-[70px] max-w-[70px]" : "w-[80px] min-w-[80px] max-w-[80px]"
               )}>
                 คงเหลือ<br/>ขั้นต่ำ
@@ -439,7 +439,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             )}
             {visibleCols.minOrder && (
               <th className={cn(
-                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px] leading-tight",
+                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[9.5px] md:text-[10.5px] leading-tight",
                 isSingleDay ? "w-[70px] min-w-[70px] max-w-[70px]" : "w-[80px] min-w-[80px] max-w-[80px]"
               )}>
                 สั่งซื้อ<br/>ขั้นต่ำ
@@ -773,15 +773,15 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                 <EyeOff size={14} />
               </div>
               <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
-                <span className="text-xs font-bold text-[#2D4A49]">
+                <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">
                   รายการที่ซ่อน ({hiddenIngredients.length} รายการ)
                 </span>
-                <span className="text-[11px] text-[#6B8F8E]">
+                <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">
                   วัตถุดิบที่ถูกกำหนดสถานะไม่ใช้งาน (Obsolete) จะไม่นำไปคำนวณในแดชบอร์ด
                 </span>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-[#5A8A88] font-medium">
+            <div className="flex items-center gap-1.5 text-[10px] md:text-[11px] text-[#5A8A88] font-medium">
               <span>{isObsoleteListExpanded ? 'ซ่อนรายละเอียด' : 'ดูรายการ'}</span>
               {isObsoleteListExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             </div>
@@ -811,22 +811,22 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                           </div>
                         </div>
                         <div className="min-w-0">
-                          <div className="font-semibold text-xs text-[#2D4A49] truncate" title={item.name}>
+                          <div className="font-semibold text-[10px] md:text-[11px] text-[#2D4A49] truncate" title={item.name}>
                             {item.name}
                           </div>
-                          <div className="text-[10px] text-[#6B8F8E] flex items-center gap-1.5 flex-wrap mt-0.5">
+                          <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] flex items-center gap-1.5 flex-wrap mt-0.5">
                             <span className="bg-[#E8F3F2] text-[#5A8A88] px-1.5 py-0.2 rounded font-medium">
                               {item.category}
                             </span>
                             {item.brand && <span>· {item.brand}</span>}
                           </div>
                           {reason && (
-                            <div className="text-[10px] text-amber-800 bg-amber-50 rounded px-1.5 py-0.5 mt-1 border border-amber-200/60 truncate" title={reason}>
+                            <div className="text-[9.5px] md:text-[10.5px] text-amber-800 bg-amber-50 rounded px-1.5 py-0.5 mt-1 border border-amber-200/60 truncate" title={reason}>
                               เหตุผล: {reason}
                             </div>
                           )}
                           {dateStr && (
-                            <div className="text-[9px] text-[#A8BCBB] mt-0.5">
+                            <div className="text-[8.5px] md:text-[9px] text-[#A8BCBB] mt-0.5 tabular-nums">
                               ซ่อนเมื่อ: {format(new Date(dateStr), 'dd/MM/yyyy HH:mm')}
                             </div>
                           )}
@@ -837,7 +837,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                         <button
                           type="button"
                           onClick={() => setItemToRestore(item)}
-                          className="shrink-0 px-2 py-1 bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#B45309] font-medium text-[11px] rounded-md transition-colors flex items-center gap-1 shadow-2xs"
+                          className="shrink-0 px-2 py-1 bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#B45309] font-medium text-[10px] md:text-[11px] rounded-md transition-colors flex items-center gap-1 shadow-2xs"
                           title="คืนสถานะวัตถุดิบนี้"
                         >
                           <Eye size={12} />
