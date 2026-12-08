@@ -188,9 +188,9 @@ export const StandardTableEmpty: React.FC<StandardTableEmptyProps> = ({
         <div className="w-12 h-12 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center mb-2.5">
           {icon || <Inbox size={22} />}
         </div>
-        <p className="text-[13px] font-bold text-[#2D4A49]">{title}</p>
+        <p className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">{title}</p>
         {description && (
-          <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-1 max-w-md mx-auto leading-relaxed">
+          <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1 max-w-md mx-auto leading-relaxed">
             {description}
           </p>
         )}
