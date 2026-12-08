@@ -3080,14 +3080,14 @@ export default function App() {
                   </div>
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center flex-wrap gap-1.5">
-                      <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                      <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                         {activeTab === 'barStock' ? 'สรุป Stock บาร์' : 'สรุป Stock ครัว'}
                       </h1>
-                      <span className="text-[11px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                      <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                         สาขา {user?.branch || 'Rayong'}
                       </span>
                     </div>
-                    <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">
+                    <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                       {activeTab === 'barStock' ? 'ภาพรวมการใช้วัตถุดิบสต็อกบาร์และยอดคงเหลือ' : 'ภาพรวมการใช้วัตถุดิบสต็อกครัวและยอดคงเหลือ'}
                     </p>
                   </div>
@@ -3105,7 +3105,7 @@ export default function App() {
                       const diff = differenceInDays(today, w);
                       setStockActiveChunkIdx(Math.max(0, Math.min(6, diff)));
                     }}
-                    className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[30px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
+                    className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[30px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
                     title="ไปยังสัปดาห์ปัจจุบัน / วันนี้"
                   >
                     <Calendar size={13} className="text-[#5A8A88]" />
@@ -3122,7 +3122,7 @@ export default function App() {
                       <ChevronLeft size={14} />
                     </button>
 
-                    <span className="h-[38px] md:h-[30px] inline-flex items-center text-[12px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
+                    <span className="h-[38px] md:h-[30px] inline-flex items-center text-[10px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
                       สัปดาห์: {format(stockWeek, 'd MMM', { locale: th })} - {format(addDays(stockWeek, 6), 'd MMM yyyy', { locale: th })}
                     </span>
 
@@ -3145,7 +3145,7 @@ export default function App() {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 w-full pt-0.5">
                 {/* LEFT: View Mode Dropdown + Day/Chunk Selector */}
                 <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                  <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">มุมมอง:</span>
+                  <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">มุมมอง:</span>
 
                   {/* Dropdown list for View Mode */}
                   <div className="relative">
@@ -3163,7 +3163,7 @@ export default function App() {
                           setStockActiveChunkIdx(0);
                         }
                       }}
-                      className="appearance-none bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] hover:border-[#5A8A88] text-[#2D4A49] text-[13px] md:text-[11px] font-medium rounded-[8px] pl-3 pr-8 py-[6px] h-[38px] md:h-[32px] outline-none focus:ring-1 focus:ring-[#5A8A88] focus:border-[#5A8A88] transition-colors cursor-pointer shadow-2xs"
+                      className="appearance-none bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] hover:border-[#5A8A88] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[8px] pl-3 pr-8 py-[6px] h-[38px] md:h-[32px] outline-none focus:ring-1 focus:ring-[#5A8A88] focus:border-[#5A8A88] transition-colors cursor-pointer shadow-2xs"
                     >
                       <option value="1day">1 วัน</option>
                       <option value="2days">2 วัน</option>
@@ -3181,7 +3181,7 @@ export default function App() {
                           key={d.dateStr}
                           type="button"
                           onClick={() => setStockActiveChunkIdx(i)}
-                          className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[11px] md:text-[10px] font-semibold transition-all cursor-pointer ${
+                          className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer ${
                             stockActiveChunkIdx === i
                               ? 'bg-[#E8F3F2] text-[#5A8A88] border border-[#5A8A88]'
                               : 'bg-white text-[#6B8F8E] border border-[#D4E4E3] hover:bg-[#F0F5F4]'
@@ -3205,7 +3205,7 @@ export default function App() {
                           key={chunk.idx}
                           type="button"
                           onClick={() => setStockActiveChunkIdx(chunk.idx)}
-                          className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[11px] md:text-[10px] font-semibold transition-all cursor-pointer ${
+                          className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer ${
                             stockActiveChunkIdx === chunk.idx
                               ? 'bg-[#E8F3F2] text-[#5A8A88] border border-[#5A8A88]'
                               : 'bg-white text-[#6B8F8E] border border-[#D4E4E3] hover:bg-[#F0F5F4]'
@@ -3228,7 +3228,7 @@ export default function App() {
                           key={chunk.idx}
                           type="button"
                           onClick={() => setStockActiveChunkIdx(chunk.idx)}
-                          className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[11px] md:text-[10px] font-semibold transition-all cursor-pointer ${
+                          className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer ${
                             stockActiveChunkIdx === chunk.idx
                               ? 'bg-[#E8F3F2] text-[#5A8A88] border border-[#5A8A88]'
                               : 'bg-white text-[#6B8F8E] border border-[#D4E4E3] hover:bg-[#F0F5F4]'
@@ -3241,7 +3241,7 @@ export default function App() {
                   )}
 
                   {stockViewMode === 'week' && (
-                    <div className="flex items-center gap-1 text-[11px] md:text-[10px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2.5 py-1.5 md:px-2 md:py-1 rounded-[6px] border border-[#D4E4E3]">
+                    <div className="flex items-center gap-1 text-[10px] md:text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2.5 py-1.5 md:px-2 md:py-1 rounded-[6px] border border-[#D4E4E3]">
                       <span>จ.-อา. (7 วัน)</span>
                     </div>
                   )}
@@ -3292,7 +3292,7 @@ export default function App() {
                           XLSX.utils.book_append_sheet(wb, ws, "Template");
                           XLSX.writeFile(wb, "Ingredient_Template.xlsx");
                         }}
-                        className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                        className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                         title="ดาวน์โหลดไฟล์ตัวอย่างเทมเพลต Excel"
                       >
                         <Download size={13} className="text-[#5A8A88]" />
@@ -3303,7 +3303,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                        className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                         title="นำเข้ารายการวัตถุดิบจากไฟล์ Excel (.xlsx, .xls, .csv)"
                       >
                         <Upload size={13} className="text-[#5A8A88]" />
@@ -3320,7 +3320,7 @@ export default function App() {
                         e.stopPropagation();
                         setIsExportDropdownOpen(!isExportDropdownOpen);
                       }}
-                      className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                      className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                       title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
                     >
                       <Download size={13} className="text-[#5A8A88]" />
@@ -3336,7 +3336,7 @@ export default function App() {
                             exportExcel();
                             setIsExportDropdownOpen(false);
                           }}
-                          className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                          className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                         >
                           <Download size={13} className="text-[#5A8A88]" />
                           <span>Excel (.xlsx)</span>
@@ -3351,7 +3351,7 @@ export default function App() {
                               backgroundColor: '#F0F5F4',
                             });
                           }}
-                          className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                          className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                         >
                           <ImageIcon size={13} className="text-[#5A8A88]" />
                           <span>รูปภาพ (.png)</span>
@@ -3362,7 +3362,7 @@ export default function App() {
                             handlePrint();
                             setIsExportDropdownOpen(false);
                           }}
-                          className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                          className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                         >
                           <Printer size={13} className="text-[#5A8A88]" />
                           <span>PDF / พิมพ์</span>
@@ -3378,7 +3378,7 @@ export default function App() {
                         type="button"
                         onClick={handleSaveStock}
                         disabled={isSavingStock}
-                        className={`flex items-center gap-1.5 text-white text-[12px] font-[600] rounded-[8px] px-3.5 py-[6px] h-[38px] md:h-[32px] transition-all shadow-xs disabled:opacity-50 cursor-pointer whitespace-nowrap ${
+                        className={`flex items-center gap-1.5 text-white text-[10px] md:text-[11px] font-[600] rounded-[8px] px-3.5 py-[6px] h-[38px] md:h-[32px] transition-all shadow-xs disabled:opacity-50 cursor-pointer whitespace-nowrap ${
                           justSavedStock
                             ? 'bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-400/50'
                             : isStockDirty 
@@ -3413,7 +3413,7 @@ export default function App() {
 
                       <button
                         onClick={() => setIsFormOpen(true)}
-                        className="flex items-center gap-1.5 bg-[#2D4A49] text-white px-3.5 h-[38px] md:h-[32px] rounded-[8px] text-[12px] md:text-[11px] font-semibold hover:bg-[#1D3A39] transition-all shadow-xs cursor-pointer whitespace-nowrap"
+                        className="flex items-center gap-1.5 bg-[#2D4A49] text-white px-3.5 h-[38px] md:h-[32px] rounded-[8px] text-[10px] md:text-[11px] font-semibold hover:bg-[#1D3A39] transition-all shadow-xs cursor-pointer whitespace-nowrap"
                       >
                         <Plus size={14} strokeWidth={2.5} />
                         <span>เพิ่มรายการวัตถุดิบ</span>
