@@ -4,7 +4,9 @@ import { cn } from '../../lib/utils';
 import { STANDARD_CLASSES } from './tokens';
 
 export interface SaveButtonProps {
-  onClick: () => void | Promise<void>;
+  onClick?: () => void | Promise<void>;
+  type?: 'button' | 'submit';
+  form?: string;
   isSaving?: boolean;
   isDirty?: boolean;
   justSaved?: boolean;
@@ -21,10 +23,12 @@ export interface SaveButtonProps {
 
 /**
  * Standard 4-State Save Button (Normal -> Dirty -> Saving -> Saved)
- * Spec: h-[32px], rounded-[8px], text-[11px] sm:text-[12px] font-[600]
+ * Spec: h-[32px], rounded-[8px], text-[10px] md:text-[11px] font-[600]
  */
 export const SaveButton: React.FC<SaveButtonProps> = ({
   onClick,
+  type = 'button',
+  form,
   isSaving = false,
   isDirty = false,
   justSaved = false,
@@ -37,7 +41,8 @@ export const SaveButton: React.FC<SaveButtonProps> = ({
 }) => {
   return (
     <button
-      type="button"
+      type={type}
+      form={form}
       onClick={onClick}
       disabled={isSaving || disabled}
       aria-busy={isSaving}
