@@ -86,7 +86,7 @@ export function DateRangeFilter<T extends string = string>({
     <div className={cn('space-y-2', className)}>
       <div className="flex flex-wrap items-center gap-2">
         {label && (
-          <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">
+          <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">
             {label}
           </span>
         )}
@@ -107,7 +107,7 @@ export function DateRangeFilter<T extends string = string>({
         </div>
 
         {rangeSummary && (
-          <span className="text-[12px] md:text-[11px] text-[#6B8F8E] flex items-center gap-1 tabular-nums">
+          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] flex items-center gap-1 tabular-nums">
             <Calendar size={12} className="text-[#5A8A88] shrink-0" />
             <span>{rangeSummary}</span>
           </span>
@@ -116,7 +116,7 @@ export function DateRangeFilter<T extends string = string>({
 
       {showCustomInputs && onDateChange && (
         <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#F0F5F4]">
-          <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E]">ตั้งแต่:</span>
+          <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">ตั้งแต่:</span>
           <input
             type="date"
             value={startDate}
@@ -127,7 +127,7 @@ export function DateRangeFilter<T extends string = string>({
             }}
             className={STANDARD_CLASSES.dateInput}
           />
-          <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E]">ถึง:</span>
+          <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">ถึง:</span>
           <input
             type="date"
             value={endDate}
@@ -144,7 +144,7 @@ export function DateRangeFilter<T extends string = string>({
               onClick={onApplyCustom}
               disabled={!isCustomValid}
               className={cn(
-                'flex items-center gap-1.5 h-[38px] md:h-[32px] text-[12px] md:text-[11px] font-[600] rounded-[8px] px-3 transition-colors cursor-pointer',
+                'flex items-center gap-1.5 h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-[600] rounded-[8px] px-3 transition-colors cursor-pointer',
                 isCustomValid
                   ? 'bg-[#5A8A88] text-white hover:bg-[#476E6C] shadow-xs'
                   : 'bg-[#D4E4E3] text-slate-400 cursor-not-allowed'
