@@ -154,10 +154,10 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
             <LayoutGrid size={18} />
           </div>
           <div>
-            <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+            <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-snug">
               ภาพรวมสต็อกสินค้า (Dashboard)
             </h1>
-            <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">สรุปสถานะวัตถุดิบและรายการที่ต้องสั่งซื้อ</p>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">สรุปสถานะวัตถุดิบและรายการที่ต้องสั่งซื้อ</p>
           </div>
         </div>
         
@@ -177,7 +177,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                   setActiveFilter('needsAttention');
                 }}
                 className={cn(
-                  "flex items-center gap-1.5 px-2.5 min-h-[34px] md:min-h-0 md:py-1 rounded-[6px] text-[12px] md:text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap",
+                  "flex items-center gap-1.5 px-2.5 min-h-[34px] md:min-h-0 md:py-1 rounded-[6px] text-[10px] md:text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap",
                   isActive 
                     ? "bg-[#5A8A88] text-white shadow-xs" 
                     : "text-[#2D4A49] hover:bg-white"
@@ -206,7 +206,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
             <Package className="text-blue-600" size={20} />
           </div>
           <div className="min-w-0">
-            <p className="text-[11.5px] sm:text-[13px] font-medium text-slate-500 leading-snug">รายการทั้งหมด</p>
+            <p className="text-[11px] md:text-[12px] font-medium text-slate-500 leading-snug">รายการทั้งหมด</p>
             <h3 className="text-xl md:text-2xl font-bold text-slate-800 tabular-nums">{stats.total}</h3>
           </div>
         </div>
@@ -222,7 +222,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
             <AlertCircle className="text-red-600" size={20} />
           </div>
           <div className="min-w-0">
-            <p className="text-[11.5px] sm:text-[13px] font-medium text-red-600 leading-snug">สินค้าหมด (Out of Stock)</p>
+            <p className="text-[11px] md:text-[12px] font-medium text-red-600 leading-snug">สินค้าหมด (Out of Stock)</p>
             <h3 className="text-xl md:text-2xl font-bold text-red-700 tabular-nums">{stats.outOfStock}</h3>
           </div>
         </div>
@@ -238,7 +238,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
             <TrendingDown className="text-orange-600" size={20} />
           </div>
           <div className="min-w-0">
-            <p className="text-[11.5px] sm:text-[13px] font-medium text-orange-600 leading-snug">ใกล้หมด (Low Stock)</p>
+            <p className="text-[11px] md:text-[12px] font-medium text-orange-600 leading-snug">ใกล้หมด (Low Stock)</p>
             <h3 className="text-xl md:text-2xl font-bold text-orange-700 tabular-nums">{stats.lowStock}</h3>
           </div>
         </div>
@@ -254,22 +254,22 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
             <CheckCircle2 className="text-green-600" size={20} />
           </div>
           <div className="min-w-0">
-            <p className="text-[11.5px] sm:text-[13px] font-medium text-green-600 leading-snug">สถานะปกติ</p>
+            <p className="text-[11px] md:text-[12px] font-medium text-green-600 leading-snug">สถานะปกติ</p>
             <h3 className="text-xl md:text-2xl font-bold text-green-700 tabular-nums">{stats.goodStock}</h3>
           </div>
         </div>
       </div>
 
       {/* Alerts Section */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-sm overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-[#D4E4E3] bg-[#F8FAFA] flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             {tableHeaderInfo.icon}
-            <h3 className="font-bold text-slate-800 text-[15px] flex items-center flex-wrap gap-1.5">
+            <h3 className="font-bold text-[#2D4A49] text-[12px] md:text-[13px] flex items-center flex-wrap gap-1.5">
               <span>{tableHeaderInfo.title}</span>
-              <span className="text-slate-400 font-normal">|</span>
+              <span className="text-[#A8BCBB] font-normal">|</span>
               <span className={cn(
-                "px-2 py-0.5 rounded-md text-[11px] sm:text-[12px] font-bold uppercase whitespace-nowrap",
+                "px-2 py-0.5 rounded-md text-[9.5px] md:text-[10.5px] font-bold uppercase whitespace-nowrap shrink-0",
                 activeDepartment === 'All' ? "bg-blue-100 text-blue-700" :
                 activeDepartment === 'Bar' ? "bg-orange-100 text-orange-700" :
                 "bg-pink-100 text-pink-700"
@@ -277,7 +277,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                 {activeDepartment === 'All' ? 'ทุกแผนก' : activeDepartment === 'Bar' ? 'แผนกบาร์' : 'แผนกครัว'}
               </span>
             </h3>
-            <span className={cn("py-0.5 px-2 rounded-full text-[11px] font-bold whitespace-nowrap tabular-nums", tableHeaderInfo.bg, tableHeaderInfo.color)}>
+            <span className={cn("py-0.5 px-2 rounded-full text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 tabular-nums", tableHeaderInfo.bg, tableHeaderInfo.color)}>
               {filteredIngredients.length} รายการ
             </span>
           </div>
@@ -285,9 +285,9 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
             <button 
               type="button"
               onClick={() => setActiveFilter('needsAttention')}
-              className="text-[12px] text-slate-600 hover:text-slate-800 flex items-center gap-1 bg-white border border-slate-200 px-2.5 h-[36px] md:h-[30px] rounded-lg shadow-sm transition-colors hover:bg-slate-100 cursor-pointer whitespace-nowrap"
+              className="text-[10px] md:text-[11px] text-[#2D4A49] hover:bg-[#F0F5F4] flex items-center gap-1 bg-white border border-[#D4E4E3] px-2.5 h-[38px] md:h-[32px] rounded-[8px] shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Filter size={14} />
+              <Filter size={13} />
               ล้างตัวกรอง
             </button>
           )}
@@ -333,19 +333,19 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
 
             <div 
               ref={tableContainerRef}
-              className="overflow-auto max-h-[480px] relative scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent border-t border-slate-100"
+              className="isolate overflow-auto max-h-[480px] relative scrollbar-thin border-t border-[#E4EFEF]"
             >
               <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 z-20 shadow-sm">
-                <tr className="bg-[#2D4A49] border-b border-[#1E3A39] text-[10px] sm:text-[11px] text-white font-semibold whitespace-nowrap tracking-wide">
-                  <th className="px-3 py-2 bg-[#2D4A49] sticky left-0 z-30 border-r border-[#3D6B69] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] w-[260px] max-w-[260px]">สินค้า</th>
-                  {activeDepartment === 'All' && <th className="px-2 py-2 text-center bg-[#2D4A49] border-r border-[#3D6B69] w-[80px]">แผนก</th>}
-                  <th className="px-2 py-2 text-center bg-[#2D4A49] border-r border-[#3D6B69] w-[100px]">คงเหลือล่าสุด</th>
-                  <th className="px-2 py-2 text-center bg-[#2D4A49] border-r border-[#3D6B69] w-[80px]">ขั้นต่ำ</th>
+                <tr className="bg-[#2D4A49] border-b border-[#1E3A39] text-[10px] md:text-[11px] text-white font-semibold whitespace-nowrap tracking-wide">
+                  <th className="px-3 py-2 bg-[#2D4A49] sticky left-0 z-30 border-r border-[#3D6B69]/70 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)] w-[260px] max-w-[260px]">สินค้า</th>
+                  {activeDepartment === 'All' && <th className="px-2 py-2 text-center bg-[#2D4A49] border-r border-[#3D6B69]/70 w-[80px]">แผนก</th>}
+                  <th className="px-2 py-2 text-center bg-[#2D4A49] border-r border-[#3D6B69]/70 w-[100px]">คงเหลือล่าสุด</th>
+                  <th className="px-2 py-2 text-center bg-[#2D4A49] border-r border-[#3D6B69]/70 w-[80px]">ขั้นต่ำ</th>
                   <th className="px-3 py-2 text-right bg-[#2D4A49] w-[100px]">อัปเดตล่าสุด</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D4E4E3] text-[11px] sm:text-[12px] text-[#2D4A49]">
+              <tbody className="divide-y divide-[#E4EFEF] text-[11px] md:text-[12px] text-[#2D4A49]">
                 {filteredIngredients.map(item => {
                   const record = latestStock[item.id];
                   const isOut = record.stock === 0;
@@ -353,7 +353,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                   
                   return (
                     <tr key={item.id} className="hover:bg-[#F4F9F8] transition-colors group">
-                      <td className="px-3 py-2 sticky left-0 z-10 bg-white group-hover:bg-[#F4F9F8] border-r border-[#D4E4E3] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)] w-[260px] max-w-[260px]">
+                      <td className="px-3 py-2 sticky left-0 z-10 bg-white group-hover:bg-[#F4F9F8] border-r border-[#E4EFEF] shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)] w-[260px] max-w-[260px]">
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-lg overflow-hidden bg-[#F0F5F4] border border-[#D4E4E3] shrink-0">
                             {item.image ? (
@@ -363,15 +363,15 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                             )}
                           </div>
                           <div className="min-w-0 pr-2">
-                            <p className="font-semibold text-[11px] text-[#2D4A49] truncate" title={item.name}>{item.name}</p>
-                            <p className="text-[10px] text-[#6B8F8E] truncate" title={item.brand || '-'}>{item.brand || '-'}</p>
+                            <p className="font-semibold text-[11px] md:text-[12px] text-[#2D4A49] truncate" title={item.name}>{item.name}</p>
+                            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] truncate" title={item.brand || '-'}>{item.brand || '-'}</p>
                           </div>
                         </div>
                       </td>
                       {activeDepartment === 'All' && (
                         <td className="px-2 py-2 text-center">
                           <span className={cn(
-                            "px-1.5 py-0.5 rounded text-[10px] font-bold uppercase whitespace-nowrap",
+                            "px-1.5 py-0.5 rounded text-[9.5px] md:text-[10.5px] font-bold uppercase whitespace-nowrap shrink-0",
                             item.department === 'Bar' ? "bg-orange-50 text-orange-600 border border-orange-100" : "bg-pink-50 text-pink-600 border border-pink-100"
                           )}>
                             {item.department}
@@ -380,7 +380,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                       )}
                       <td className="px-2 py-2 text-center tabular-nums">
                         <span className={cn(
-                          "px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap tabular-nums",
+                          "px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold border whitespace-nowrap shrink-0 tabular-nums",
                           isOut ? "bg-red-50 text-red-700 border-red-200" : 
                           isLow ? "bg-orange-50 text-orange-700 border-orange-200" :
                           "bg-green-50 text-green-700 border-green-200"
@@ -388,10 +388,10 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                           {record.stock} {item.unit}
                         </span>
                       </td>
-                      <td className="px-2 py-2 text-center text-[11px] text-[#6B8F8E] tabular-nums">
+                      <td className="px-2 py-2 text-center text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                         {item.minStock}
                       </td>
-                      <td className="px-3 py-2 text-[11px] text-[#6B8F8E] text-right whitespace-nowrap tabular-nums">
+                      <td className="px-3 py-2 text-[10px] md:text-[11px] text-[#6B8F8E] text-right whitespace-nowrap tabular-nums">
                         {record.date === format(new Date(), 'yyyy-MM-dd') ? 'วันนี้' : record.date}
                       </td>
                     </tr>
@@ -403,11 +403,11 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
         </div>
       ) : (
         <div className="p-12 text-center flex flex-col items-center justify-center">
-            <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
-              <CheckCircle2 size={32} className="text-slate-400" />
+            <div className="w-16 h-16 bg-[#F0F5F4] rounded-full flex items-center justify-center mb-4">
+              <CheckCircle2 size={32} className="text-[#A8BCBB]" />
             </div>
-            <h4 className="text-slate-800 font-medium mb-1">ไม่มีรายการในหมวดหมู่นี้</h4>
-            <p className="text-[13px] text-slate-500">
+            <h4 className="text-[10px] md:text-[11px] text-[#2D4A49] font-bold mb-1">ไม่มีรายการในหมวดหมู่นี้</h4>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">
               {activeFilter === 'needsAttention' ? 'สต็อกสินค้าอยู่ในเกณฑ์ปกติ ไม่มีรายการสินค้าที่ต่ำกว่าเกณฑ์ขั้นต่ำในขณะนี้' : 'ไม่พบรายการสินค้าที่ตรงกับเงื่อนไขที่เลือก'}
             </p>
           </div>
