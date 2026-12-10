@@ -1077,7 +1077,7 @@ export function HelloCrennApp({
               role="menu"
               className="absolute bottom-[calc(100%+10px)] left-0 w-[265px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-[#D4E4E3] p-2 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150"
             >
-              <div className="px-3 pt-1 pb-1.5 text-[10.5px] font-bold text-[#5A8A88] uppercase tracking-wider select-none">
+              <div className="px-3 pt-1 pb-1.5 text-[10px] font-bold text-[#5A8A88] uppercase tracking-wider select-none">
                 ระบบลงเวลา (Attendance)
               </div>
               <div className="space-y-1">
@@ -1102,7 +1102,7 @@ export function HelloCrennApp({
                         <span className="text-sm shrink-0 leading-none mt-0.5">{sub.emoji}</span>
                         <div className="min-w-0">
                           <span className="block text-[12px] leading-tight">{sub.label}</span>
-                          <span className="block text-[10.5px] font-normal text-[#6B8F8E] mt-0.5 leading-tight">
+                          <span className="block text-[10px] font-normal text-[#6B8F8E] mt-0.5 leading-tight">
                             {sub.description}
                           </span>
                         </div>
