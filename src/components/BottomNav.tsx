@@ -540,21 +540,21 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
       {/* Profile Modal */}
       {showProfileModal && (
         <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl p-6 max-w-xs w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 max-w-xs w-full shadow-2xl border border-[#D4E4E3] space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="w-16 h-16 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center font-bold text-2xl mx-auto shadow-xs border-2 border-[#D4E4E3]">
               {user.name.charAt(0)}
             </div>
             <div className="text-center">
-              <h3 className="text-base font-bold text-slate-800">{user.name}</h3>
-              <p className="text-xs font-semibold text-[#5A8A88] mt-0.5">{user.role}</p>
-              <p className="text-[11px] text-slate-400 mt-1">สาขา: {user.branch === 'Rayong' ? 'ระยอง' : 'กรุงเทพฯ'}</p>
+              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] leading-snug">{user.name}</h3>
+              <p className="text-[10px] md:text-[11px] font-semibold text-[#5A8A88] mt-0.5">{user.role}</p>
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1">สาขา: {user.branch === 'Rayong' ? 'ระยอง' : 'กรุงเทพฯ'}</p>
             </div>
             <div className="pt-2 space-y-2">
               {canSeeSettings(user) && (
                 <button
                   type="button"
                   onClick={() => { setShowProfileModal(false); onNavigate('userSettings'); }}
-                  className="w-full min-h-[42px] md:min-h-[38px] py-2 rounded-full bg-[#E8F3F2] text-[#476E6C] font-semibold text-[13px] md:text-xs hover:bg-[#D8EAE8] transition-colors cursor-pointer"
+                  className="w-full h-[38px] md:h-[32px] rounded-[8px] bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] font-semibold text-[10px] md:text-[11px] hover:bg-[#D8EAE8] transition-colors cursor-pointer"
                 >
                   จัดการบัญชีและความปลอดภัย
                 </button>
@@ -562,16 +562,16 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
               <button
                 type="button"
                 onClick={() => { setShowProfileModal(false); onLogout(); }}
-                className="w-full min-h-[42px] md:min-h-[38px] py-2 rounded-full bg-rose-50 text-rose-600 font-semibold text-[13px] md:text-xs hover:bg-rose-100 transition-colors cursor-pointer"
+                className="w-full h-[38px] md:h-[32px] rounded-[8px] bg-rose-50 border border-rose-200 text-rose-600 font-semibold text-[10px] md:text-[11px] hover:bg-rose-100 transition-colors cursor-pointer"
               >
                 ออกจากระบบ
               </button>
               <button
                 type="button"
                 onClick={() => setShowProfileModal(false)}
-                className="w-full min-h-[40px] md:min-h-[36px] py-2 rounded-full text-slate-500 font-medium text-[13px] md:text-xs hover:text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="w-full h-[38px] md:h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] font-medium text-[10px] md:text-[11px] transition-colors cursor-pointer"
               >
-                ปิดหน้าต่าง
+                ปิด
               </button>
             </div>
           </div>
@@ -581,25 +581,25 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
       {/* Branch Info Modal */}
       {showBranchModal && (
         <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl p-6 max-w-xs w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-12 h-12 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center mx-auto">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 max-w-xs w-full shadow-2xl border border-[#D4E4E3] space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-12 h-12 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] flex items-center justify-center mx-auto">
               <Building size={24} />
             </div>
             <div className="text-center">
-              <h3 className="text-sm font-bold text-slate-800">ข้อมูลสาขา (Branch Info)</h3>
-              <p className="text-xs text-slate-600 mt-2 font-medium">
+              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] leading-snug">ข้อมูลสาขา (Branch Info)</h3>
+              <p className="text-[10px] md:text-[11px] text-[#2D4A49] mt-2 font-medium">
                 📍 สาขาปัจจุบัน: <span className="font-bold text-[#5A8A88]">{user.branch === 'Rayong' ? 'สาขาระยอง (Rayong)' : 'สาขากรุงเทพฯ (Bangkok)'}</span>
               </p>
-              <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-2 leading-relaxed">
                 ระบบจัดเก็บข้อมูลและประวัติสต็อกแยกตามสาขาเพื่อความถูกต้องของการดำเนินงาน
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowBranchModal(false)}
-              className="w-full min-h-[44px] md:min-h-[38px] py-2 rounded-full bg-[#5A8A88] text-white font-semibold text-[13px] md:text-xs hover:bg-[#476E6C] transition-colors cursor-pointer"
+              className="w-full h-[38px] md:h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#6B8F8E] hover:text-[#2D4A49] font-medium text-[10px] md:text-[11px] transition-colors cursor-pointer"
             >
-              ตกลง (OK)
+              ปิด
             </button>
           </div>
         </div>
