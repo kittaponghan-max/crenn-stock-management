@@ -1040,7 +1040,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               <button
                 type="button"
                 onClick={onOpenGeofenceSettings}
-                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <MapPin size={13} className="text-[#5A8A88]" />
                 <span>ตั้งค่าพิกัดสาขา</span>
@@ -1052,7 +1052,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 {!((activeTab === 'templates' && canEditTemplates) ||
                   (activeTab === 'employees' && canEditEmployees) ||
                   (activeTab === 'holidays' && canEditHolidays)) && (
-                  <div className="min-h-[38px] md:min-h-0 md:h-[32px] py-1 md:py-0 px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5">
+                  <div className="min-h-[38px] md:min-h-0 md:h-[32px] py-1 md:py-0 px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5">
                     <Shield size={13} className="shrink-0" />
                     <span>แท็บนี้ดูอย่างเดียว (Read-Only)</span>
                   </div>
@@ -1067,7 +1067,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 />
               </div>
             ) : (
-              <div className="min-h-[38px] md:min-h-0 md:h-[32px] py-1 md:py-0 px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5">
+              <div className="min-h-[38px] md:min-h-0 md:h-[32px] py-1 md:py-0 px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5">
                 <Shield size={13} className="shrink-0" />
                 <span>โหมดดูอย่างเดียว (เฉพาะ Admin / ผู้จัดการสาขา)</span>
               </div>
@@ -1081,7 +1081,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('templates')}
-                  className={`h-[38px] md:h-[30px] px-3 rounded-[7px] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[34px] md:min-h-0 py-1.5 px-3 rounded-[7px] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                     activeTab === 'templates'
                       ? 'bg-[#5A8A88] text-white shadow-xs'
                       : 'text-[#2D4A49] hover:bg-white'
@@ -1095,7 +1095,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('employees')}
-                  className={`h-[38px] md:h-[30px] px-3 rounded-[7px] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[34px] md:min-h-0 py-1.5 px-3 rounded-[7px] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                     activeTab === 'employees'
                       ? 'bg-[#5A8A88] text-white shadow-xs'
                       : 'text-[#2D4A49] hover:bg-white'
@@ -1109,7 +1109,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('holidays')}
-                  className={`h-[38px] md:h-[30px] px-3 rounded-[7px] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[34px] md:min-h-0 py-1.5 px-3 rounded-[7px] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                     activeTab === 'holidays'
                       ? 'bg-[#5A8A88] text-white shadow-xs'
                       : 'text-[#2D4A49] hover:bg-white'
@@ -1121,12 +1121,12 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               )}
             </div>
 
-            <div className="text-[11px] text-[#6B8F8E] flex items-center gap-2">
+            <div className="text-[10px] md:text-[11px] text-[#6B8F8E] flex items-center gap-2">
               <span>ค่าเริ่มต้นสาขา:</span>
               <span className="tabular-nums font-bold text-[#2D4A49]">
                 {draft.shiftStartTime}–{draft.shiftEndTime} น.
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-[#E8F3F2] text-[#2D4A49] font-semibold text-[10px]">
+              <span className="px-1.5 py-0.5 rounded bg-[#E8F3F2] text-[#2D4A49] font-semibold text-[9.5px] md:text-[10.5px]">
                 {getOtTypeLabel(draft.defaultOtMultiplier ?? 1.5)}
               </span>
             </div>
@@ -1135,7 +1135,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       />
 
       {notice && (
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] text-xs font-medium">
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={15} className="text-[#5A8A88] shrink-0" />
             <span>{notice}</span>
@@ -1143,7 +1143,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           <button
             type="button"
             onClick={() => setNotice(null)}
-            className="min-h-[34px] md:min-h-0 px-2 text-[12px] md:text-[11px] underline cursor-pointer shrink-0"
+            className="min-h-[34px] md:min-h-0 px-2 text-[10px] md:text-[11px] underline cursor-pointer shrink-0"
           >
             ปิด
           </button>
@@ -1167,7 +1167,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   value={templateSearch}
                   onChange={(e) => setTemplateSearch(e.target.value)}
                   placeholder="ค้นหาชื่อตารางเวลากะงาน..."
-                  className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] outline-none focus:border-[#5A8A88]"
                 />
               </div>
             </div>
@@ -1177,7 +1177,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 <button
                   type="button"
                   onClick={() => openCreateTemplate('standard')}
-                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#5A8A88] hover:bg-[#4A7876] text-white text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#5A8A88] hover:bg-[#4A7876] text-white text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shadow-xs"
                 >
                   <Plus size={13} />
                   <span>เพิ่มตารางเวลา</span>
@@ -1185,7 +1185,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 <button
                   type="button"
                   onClick={() => openCreateTemplate('flexible')}
-                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Plus size={13} className="text-[#5A8A88]" />
                   <span>เพิ่มตารางเวลายืดหยุ่น</span>
@@ -1193,7 +1193,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 <button
                   type="button"
                   onClick={() => openCreateTemplate('overtime')}
-                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Plus size={13} />
                   <span>เพิ่มตารางเวลาล่วงเวลา</span>
@@ -1242,15 +1242,15 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               </div>
                               <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                                 {tpl.isOvertimeSchedule || tpl.scheduleType === 'overtime' ? (
-                                  <span className="inline-flex items-center whitespace-nowrap shrink-0 text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                                  <span className="inline-flex items-center whitespace-nowrap shrink-0 text-[9.5px] md:text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                                     ตารางเวลาล่วงเวลา
                                   </span>
                                 ) : tpl.scheduleType === 'flexible' ? (
-                                  <span className="inline-flex items-center whitespace-nowrap shrink-0 text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">
+                                  <span className="inline-flex items-center whitespace-nowrap shrink-0 text-[9.5px] md:text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">
                                     ยืดหยุ่น
                                   </span>
                                 ) : (
-                                  <span className="text-[10.5px] font-medium text-[#6B8F8E] whitespace-nowrap">
+                                  <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">
                                     กะปกติ · อนุโลมสาย {tpl.graceMinutes} น.
                                   </span>
                                 )}
@@ -1268,7 +1268,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           <span className="font-semibold text-[#2D4A49] tabular-nums">
                             {tpl.workMinutes} น.
                           </span>
-                          <span className="text-[10.5px] text-[#6B8F8E] ml-1">
+                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] ml-1">
                             ({(tpl.workMinutes / 60).toFixed(1)} ชม.)
                           </span>
                         </StandardTd>
@@ -1278,7 +1278,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         <StandardTd align="center" nowrap>
                           <div className="inline-flex flex-col items-center gap-0.5">
                             <span
-                              className={`inline-flex items-center whitespace-nowrap shrink-0 text-[10.5px] font-bold px-2 py-0.5 rounded-[6px] border ${
+                              className={`inline-flex items-center whitespace-nowrap shrink-0 text-[9.5px] md:text-[10.5px] font-bold px-2 py-0.5 rounded-[6px] border ${
                                 tpl.otMultiplier === 3
                                   ? 'bg-rose-50 text-rose-700 border-rose-200'
                                   : tpl.otMultiplier === 2
@@ -1288,7 +1288,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             >
                               {otTypeLabel}
                             </span>
-                            <span className="text-[10.5px] text-[#6B8F8E] whitespace-nowrap">
+                            <span className="text-[10px] md:text-[11px] text-[#6B8F8E] whitespace-nowrap">
                               {tpl.otCalculationMode === 'actual'
                                 ? `ขั้นต่ำ ${tpl.lateOutMinOtMinutes} น. (ตามจริง)`
                                 : tpl.otStepMinutes > 0
@@ -1298,7 +1298,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           </div>
                         </StandardTd>
                         <StandardTd align="center" numeric nowrap>
-                          <span className="inline-flex items-center whitespace-nowrap shrink-0 px-2 py-0.5 rounded-[6px] bg-[#F0F5F4] text-[#2D4A49] text-[10.5px] font-semibold">
+                          <span className="inline-flex items-center whitespace-nowrap shrink-0 px-2 py-0.5 rounded-[6px] bg-[#F0F5F4] text-[#2D4A49] text-[9.5px] md:text-[10.5px] font-semibold">
                             {empCount} คน
                           </span>
                         </StandardTd>
@@ -1307,7 +1307,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             <button
                               type="button"
                               onClick={() => openEditTemplate(tpl)}
-                              className="h-[34px] md:h-[28px] px-2.5 rounded-[6px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[11.5px] md:text-[10.5px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                              className="h-[32px] md:h-[28px] px-2.5 rounded-[6px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                               title="แก้ไขตารางเวลาและตั้งค่าโอที"
                             >
                               <Pencil size={11} className="text-[#5A8A88] shrink-0" />
@@ -1318,7 +1318,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleDuplicateTemplate(tpl)}
-                                  className="h-[34px] w-[34px] md:h-[28px] md:w-[28px] shrink-0 rounded-[6px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#5A8A88] inline-flex items-center justify-center cursor-pointer"
+                                  className="h-[32px] w-[32px] md:h-[28px] md:w-[28px] shrink-0 rounded-[6px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#5A8A88] inline-flex items-center justify-center cursor-pointer"
                                   title="คัดลอกตารางเวลา"
                                 >
                                   <Copy size={11} />
@@ -1327,7 +1327,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                   type="button"
                                   onClick={() => handleDeleteTemplate(tpl)}
                                   disabled={templates.length <= 1}
-                                  className="h-[34px] w-[34px] md:h-[28px] md:w-[28px] shrink-0 rounded-[6px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                                  className="h-[32px] w-[32px] md:h-[28px] md:w-[28px] shrink-0 rounded-[6px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                                   title="ลบตารางเวลา"
                                 >
                                   <Trash2 size={11} />
@@ -1353,14 +1353,14 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
         <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
-              <h2 className="text-[14px] font-bold text-[#2D4A49] flex items-center gap-1.5">
+              <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                 <Users size={16} className="text-[#5A8A88]" />
                 <span>
                   ผูกกะงานและอัตราโอทีรายบุคคล ({combinedEmployees.length} คน
                   {ignoredCount > 0 ? ` · Ignore ${ignoredCount} คน` : ''})
                 </span>
               </h2>
-              <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                 เลือกผูกกับตารางเวลากะงานที่สร้างไว้ กำหนดตารางสลับรายวัน (จันทร์–อาทิตย์) หรือกำหนดเวลาเฉพาะคนได้อย่างยืดหยุ่น
               </p>
             </div>
@@ -1376,7 +1376,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   value={empSearch}
                   onChange={(e) => setEmpSearch(e.target.value)}
                   placeholder="ค้นหาชื่อพนักงาน / ตำแหน่ง..."
-                  className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] outline-none focus:border-[#5A8A88]"
                 />
               </div>
 
@@ -1386,7 +1386,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     <select
                       value={bulkTemplateId}
                       onChange={(e) => setBulkTemplateId(e.target.value)}
-                      className="h-[34px] md:h-[28px] px-2 rounded-[6px] bg-white text-[#2D4A49] text-[12px] md:text-[11px] outline-none min-w-0 max-w-[180px] sm:max-w-none"
+                      className="h-[34px] md:h-[28px] px-2 rounded-[6px] bg-white text-[#2D4A49] text-[10px] md:text-[11px] outline-none min-w-0 max-w-[180px] sm:max-w-none"
                       aria-label="เลือกกะงานเพื่อกำหนดให้ทุกคน"
                     >
                       {templates.map((t) => (
@@ -1398,7 +1398,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     <button
                       type="button"
                       onClick={handleBulkAssignTemplate}
-                      className="h-[34px] md:h-[28px] px-2.5 rounded-[6px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[11.5px] md:text-[10.5px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
+                      className="h-[34px] md:h-[28px] px-2.5 rounded-[6px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[10px] md:text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0"
                     >
                       ใช้กับทุกคน
                     </button>
@@ -1407,7 +1407,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   <button
                     type="button"
                     onClick={resetAllEmployeesToBranchDefault}
-                    className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-medium flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                    className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium flex items-center gap-1 cursor-pointer whitespace-nowrap"
                     title="รีเซ็ตทุกคนให้ใช้ค่าเริ่มต้นสาขา"
                   >
                     <RotateCcw size={12} className="text-[#5A8A88]" />
@@ -1417,7 +1417,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowAddStaff((prev) => !prev)}
-                    className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[12px] md:text-[11px] font-semibold flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                    className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold flex items-center gap-1 cursor-pointer whitespace-nowrap"
                   >
                     <Plus size={13} className="text-[#5A8A88]" />
                     <span>เพิ่มพนักงาน</span>
@@ -1430,7 +1430,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           {canEditEmployees && showAddStaff && (
             <div className="flex flex-wrap items-end gap-2.5 p-3 rounded-xl bg-[#F8FCFC] border border-[#D4E4E3]">
               <div className="flex-1 min-w-[180px]">
-                <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   ชื่อพนักงาน (ต้องตรงกับชื่อผู้ใช้เข้าระบบ)
                 </label>
                 <input
@@ -1438,11 +1438,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   value={newStaffName}
                   onChange={(e) => setNewStaffName(e.target.value)}
                   placeholder="เช่น Mint, Somchai..."
-                  className="w-full h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] outline-none focus:border-[#5A8A88]"
                 />
               </div>
               <div className="w-full sm:w-40">
-                <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   ตำแหน่ง
                 </label>
                 <input
@@ -1450,23 +1450,23 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   value={newStaffRole}
                   onChange={(e) => setNewStaffRole(e.target.value)}
                   placeholder="เช่น Barista, Baker"
-                  className="w-full h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] outline-none focus:border-[#5A8A88]"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleAddManualEmployee}
                 disabled={!newStaffName.trim()}
-                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold cursor-pointer disabled:opacity-45 whitespace-nowrap"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[10px] md:text-[11px] font-semibold cursor-pointer disabled:opacity-45 whitespace-nowrap"
               >
                 เพิ่มเข้ารายการ
               </button>
               <button
                 type="button"
                 onClick={() => setShowAddStaff(false)}
-                className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[#6B8F8E] text-[12px] md:text-[11px] font-medium cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] text-[10px] md:text-[11px] font-medium cursor-pointer"
               >
-                ยกเลิก
+                ปิด
               </button>
             </div>
           )}
@@ -1524,12 +1524,12 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               {emp.name}
                             </span>
                             {isIgnored && (
-                              <span className="inline-flex items-center whitespace-nowrap shrink-0 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+                              <span className="inline-flex items-center whitespace-nowrap shrink-0 text-[9.5px] md:text-[10.5px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
                                 Ignore
                               </span>
                             )}
                           </div>
-                          <div className="text-[10.5px] text-[#6B8F8E] leading-tight mt-0.5">
+                          <div className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-tight mt-0.5">
                             {emp.role}
                           </div>
                         </StandardTd>
@@ -1544,7 +1544,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 e.target.value as EmployeeShiftAssignmentMode
                               )
                             }
-                            className={`${STANDARD_NATIVE_SELECT_CLASS} h-[30px] text-[11px] w-[156px]`}
+                            className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-[156px]`}
                           >
                             <option value="branch_default">ค่าเริ่มต้นสาขา</option>
                             <option value="template">เลือกตารางเวลา (1 กะ)</option>
@@ -1555,7 +1555,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
 
                         <StandardTd>
                           {mode === 'branch_default' && (
-                            <div className="text-[11px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
+                            <div className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
                               ใช้ค่าสาขา:{' '}
                               <strong className="text-[#2D4A49] tabular-nums">
                                 {draft.shiftStartTime}–{draft.shiftEndTime}
@@ -1569,7 +1569,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               disabled={!canEditEmployees || isIgnored}
                               value={matchedTpl?.id || ''}
                               onChange={(e) => handleAssignEmployeeTemplate(emp, e.target.value)}
-                              className={`${STANDARD_NATIVE_SELECT_CLASS} h-[30px] text-[11px] w-full max-w-[230px]`}
+                              className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-full max-w-[230px]`}
                             >
                               {templates.map((t) => (
                                 <option key={t.id} value={t.id}>
@@ -1582,7 +1582,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           {mode === 'weekly' && (
                             <div className="flex items-center justify-between gap-2">
                               <span
-                                className="text-[11px] text-[#2D4A49] max-w-[165px] truncate"
+                                className="text-[10px] md:text-[11px] text-[#2D4A49] max-w-[165px] truncate"
                                 title={summarizeWeeklySchedule(entry)}
                               >
                                 {summarizeWeeklySchedule(entry)}
@@ -1591,7 +1591,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 type="button"
                                 disabled={isIgnored}
                                 onClick={() => openWeeklyModal(emp)}
-                                className="h-[28px] px-2 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45 whitespace-nowrap shrink-0"
+                                className="h-[32px] md:h-[28px] px-2 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45 whitespace-nowrap shrink-0"
                               >
                                 <CalendarDays size={11} className="text-[#5A8A88] shrink-0" />
                                 <span>จัดตาราง จ.-อา.</span>
@@ -1613,9 +1613,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                       shiftStartTime: e.target.value,
                                     }))
                                   }
-                                  className="h-[26px] w-[92px] px-1.5 rounded-[6px] bg-[#F8FCFC] border border-[#D4E4E3] text-[11px] tabular-nums text-[#2D4A49]"
+                                  className="h-[30px] md:h-[26px] w-[92px] px-1.5 rounded-[6px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
                                 />
-                                <span className="text-[#6B8F8E] text-[11px]">–</span>
+                                <span className="text-[#6B8F8E] text-[10px] md:text-[11px]">–</span>
                                 <input
                                   type="time"
                                   disabled={!canEditEmployees || isIgnored}
@@ -1627,10 +1627,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                       shiftEndTime: e.target.value,
                                     }))
                                   }
-                                  className="h-[26px] w-[92px] px-1.5 rounded-[6px] bg-[#F8FCFC] border border-[#D4E4E3] text-[11px] tabular-nums text-[#2D4A49]"
+                                  className="h-[30px] md:h-[26px] w-[92px] px-1.5 rounded-[6px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
                                 />
                               </div>
-                              <div className="flex items-center gap-2 text-[10.5px] text-[#6B8F8E] whitespace-nowrap">
+                              <div className="flex items-center gap-2 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] whitespace-nowrap">
                                 <label className="inline-flex items-center gap-1">
                                   <span>สาย</span>
                                   <input
@@ -1646,7 +1646,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                         graceMinutes: Math.max(0, parseInt(e.target.value, 10) || 0),
                                       }))
                                     }
-                                    className="h-[24px] w-[42px] px-1 text-center rounded-[5px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10.5px] tabular-nums text-[#2D4A49]"
+                                    className="h-[28px] md:h-[24px] w-[42px] px-1 text-center rounded-[5px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
                                   />
                                   <span>น.</span>
                                 </label>
@@ -1666,7 +1666,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                         otStepMinutes: Math.max(0, parseInt(e.target.value, 10) || 0),
                                       }))
                                     }
-                                    className="h-[24px] w-[42px] px-1 text-center rounded-[5px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10.5px] tabular-nums text-[#2D4A49]"
+                                    className="h-[28px] md:h-[24px] w-[42px] px-1 text-center rounded-[5px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
                                   />
                                   <span>น.</span>
                                 </label>
@@ -1687,7 +1687,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                   val === 'INHERIT' ? undefined : normalizeOtMultiplier(val),
                               }));
                             }}
-                            className={`${STANDARD_NATIVE_SELECT_CLASS} h-[30px] text-[11px] w-[116px]`}
+                            className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-[116px]`}
                           >
                             <option value="INHERIT">ตามกะ / วัน</option>
                             <option value="1.5">OT 1.5 เท่า</option>
@@ -1733,7 +1733,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                             : v === 'REQUIRED',
                                       }));
                                     }}
-                                    className={`${STANDARD_NATIVE_SELECT_CLASS} h-[28px] text-[10.5px] w-[132px] ${
+                                    className={`${STANDARD_NATIVE_SELECT_CLASS} h-[32px] md:h-[28px] text-[9.5px] md:text-[10.5px] w-[132px] ${
                                       isSelfieCustom
                                         ? effectiveSelfie
                                           ? 'border-[#5A8A88] bg-[#E8F3F2] font-semibold'
@@ -1758,7 +1758,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                       bypassDeviceBinding: !cur.bypassDeviceBinding,
                                     }))
                                   }
-                                  className={`h-[22px] px-2 rounded-[5px] border text-[10px] font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap ${
+                                  className={`h-[26px] md:h-[22px] px-2 rounded-[5px] border text-[9.5px] md:text-[10.5px] font-medium inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap ${
                                     entry.bypassDeviceBinding
                                       ? 'border-sky-300 bg-sky-50 text-sky-800 font-semibold'
                                       : 'border-[#D4E4E3] bg-[#F8FCFC] text-[#6B8F8E] hover:text-[#2D4A49]'
@@ -1790,7 +1790,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                     ignored: !cur.ignored,
                                   }))
                                 }
-                                className={`h-[34px] md:h-[28px] px-2 rounded-[6px] border text-[11.5px] md:text-[10.5px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
+                                className={`h-[32px] md:h-[28px] px-2 rounded-[6px] border text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 ${
                                   isIgnored
                                     ? 'border-amber-300 bg-amber-50 text-amber-800'
                                     : 'border-[#D4E4E3] bg-white text-[#6B8F8E] hover:bg-[#F0F5F4] hover:text-[#2D4A49]'
@@ -1802,7 +1802,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               <button
                                 type="button"
                                 onClick={() => resetSingleEmployee(emp)}
-                                className="h-[34px] md:h-[28px] px-2 rounded-[6px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[11.5px] md:text-[10.5px] font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                                className="h-[32px] md:h-[28px] px-2 rounded-[6px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                                 title="รีเซ็ตกลับเป็นค่าสาขา"
                               >
                                 <RotateCcw size={10} className="shrink-0" />
@@ -1812,7 +1812,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => removeManualEmployee(emp)}
-                                  className="h-[34px] w-[34px] md:h-[28px] md:w-[28px] shrink-0 rounded-[6px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center cursor-pointer"
+                                  className="h-[32px] w-[32px] md:h-[28px] md:w-[28px] shrink-0 rounded-[6px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center cursor-pointer"
                                   title="ลบรายชื่อที่เพิ่มเอง"
                                 >
                                   <Trash2 size={11} />
@@ -1839,10 +1839,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
             <div className="flex items-center justify-between border-b border-[#E8F3F2] pb-3">
               <div>
-                <h2 className="text-[14px] font-bold text-[#2D4A49]">
+                <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">
                   ค่าเริ่มต้นกะงานและชนิดโอทีของสาขา
                 </h2>
-                <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                   ใช้เป็นค่าหลักสำหรับพนักงานที่เลือก &quot;ค่าเริ่มต้นสาขา&quot; และกำหนดอัตรา OT เริ่มต้น
                 </p>
               </div>
@@ -1851,7 +1851,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   เข้างานมาตรฐาน
                 </label>
                 <input
@@ -1859,11 +1859,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   disabled={!canEditHolidays}
                   value={draft.shiftStartTime}
                   onChange={(e) => updateBranchField('shiftStartTime', e.target.value)}
-                  className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+                  className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   เลิกงานมาตรฐาน
                 </label>
                 <input
@@ -1871,11 +1871,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   disabled={!canEditHolidays}
                   value={draft.shiftEndTime}
                   onChange={(e) => updateBranchField('shiftEndTime', e.target.value)}
-                  className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+                  className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   อนุโลมสายได้ (นาที)
                 </label>
                 <input
@@ -1887,11 +1887,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   onChange={(e) =>
                     updateBranchField('graceMinutes', Math.max(0, parseInt(e.target.value, 10) || 0))
                   }
-                  className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+                  className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   คิดโอทีทุกๆ (นาที)
                 </label>
                 <input
@@ -1904,11 +1904,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   onChange={(e) =>
                     updateBranchField('otStepMinutes', Math.max(0, parseInt(e.target.value, 10) || 0))
                   }
-                  className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+                  className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   ชนิด OT เริ่มต้นสาขา
                 </label>
                 <select
@@ -1917,7 +1917,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   onChange={(e) =>
                     updateBranchField('defaultOtMultiplier', normalizeOtMultiplier(e.target.value))
                   }
-                  className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[36px] text-[13px] md:text-xs`}
+                  className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
                 >
                   {OT_MULTIPLIER_OPTIONS.map((opt) => (
                     <option key={opt.value} value={String(opt.value)}>
@@ -1941,8 +1941,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         : 'bg-[#F8FCFC] border-[#D4E4E3]'
                   }`}
                 >
-                  <div className="font-bold text-xs text-[#2D4A49]">{opt.label}</div>
-                  <p className="text-[11px] text-[#6B8F8E] mt-1">{opt.description}</p>
+                  <div className="font-bold text-[11px] md:text-[12px] text-[#2D4A49]">{opt.label}</div>
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1">{opt.description}</p>
                 </div>
               ))}
             </div>
@@ -1951,10 +1951,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           {/* Special Holiday OT Override List */}
           <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
             <div className="border-b border-[#E8F3F2] pb-3">
-              <h2 className="text-[14px] font-bold text-[#2D4A49]">
+              <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">
                 กำหนดวันหยุดนักขัตฤกษ์ / วันพิเศษ (บังคับใช้อัตรา OT อัตโนมัติ)
               </h2>
-              <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                 เมื่อพนักงานลงเวลาในวันที่กำหนดไว้ด้านล่าง ระบบจะคิดชั่วโมง OT ด้วยชนิดโอทีที่ตั้งไว้ของวันนั้นโดยอัตโนมัติ (เช่น 2 เท่า หรือ 3 เท่า)
               </p>
             </div>
@@ -1962,18 +1962,18 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             {canEditHolidays && (
               <div className="flex flex-wrap items-end gap-2.5 p-3 rounded-xl bg-[#F8FCFC] border border-[#D4E4E3]">
                 <div className="w-full sm:w-auto">
-                  <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                     วันที่
                   </label>
                   <input
                     type="date"
                     value={newHolidayDate}
                     onChange={(e) => setNewHolidayDate(e.target.value)}
-                    className="w-full sm:w-auto h-[38px] md:h-[34px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[13px] md:text-xs text-[#2D4A49]"
+                    className="w-full sm:w-auto h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#2D4A49] tabular-nums"
                   />
                 </div>
                 <div className="flex-1 min-w-[200px]">
-                  <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                     ชื่อวันหยุด / เหตุผล
                   </label>
                   <input
@@ -1981,17 +1981,17 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     value={newHolidayLabel}
                     onChange={(e) => setNewHolidayLabel(e.target.value)}
                     placeholder="เช่น วันขึ้นปีใหม่, วันสงกรานต์, วันหยุดร้านประจำปี..."
-                    className="w-full h-[38px] md:h-[34px] px-3 rounded-[8px] bg-white border border-[#D4E4E3] text-[13px] md:text-xs text-[#2D4A49]"
+                    className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#2D4A49]"
                   />
                 </div>
                 <div className="w-full sm:w-auto">
-                  <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                     ชนิด OT ที่ใช้
                   </label>
                   <select
                     value={String(newHolidayMult)}
                     onChange={(e) => setNewHolidayMult(normalizeOtMultiplier(e.target.value, 3))}
-                    className={`${STANDARD_NATIVE_SELECT_CLASS} w-full sm:w-auto h-[38px] md:h-[34px] text-[13px] md:text-xs`}
+                    className={`${STANDARD_NATIVE_SELECT_CLASS} w-full sm:w-auto h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
                   >
                     {OT_MULTIPLIER_OPTIONS.map((opt) => (
                       <option key={opt.value} value={String(opt.value)}>
@@ -2004,7 +2004,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   type="button"
                   onClick={handleAddHoliday}
                   disabled={!newHolidayDate}
-                  className="w-full sm:w-auto min-h-[44px] md:min-h-0 md:h-[34px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-semibold cursor-pointer disabled:opacity-45 whitespace-nowrap"
+                  className="w-full sm:w-auto min-h-[44px] md:min-h-0 md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold cursor-pointer disabled:opacity-45 whitespace-nowrap"
                 >
                   + เพิ่มวันพิเศษ
                 </button>
@@ -2038,7 +2038,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         <StandardTd className="font-medium text-[#2D4A49]">{hol.label}</StandardTd>
                         <StandardTd align="center" nowrap>
                           <span
-                            className={`inline-flex items-center whitespace-nowrap shrink-0 text-[10.5px] font-bold px-2.5 py-0.5 rounded-[6px] border ${
+                            className={`inline-flex items-center whitespace-nowrap shrink-0 text-[9.5px] md:text-[10.5px] font-bold px-2.5 py-0.5 rounded-[6px] border ${
                               hol.otMultiplier === 3
                                 ? 'bg-rose-50 text-rose-700 border-rose-200'
                                 : hol.otMultiplier === 2
@@ -2054,7 +2054,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             <button
                               type="button"
                               onClick={() => handleRemoveHoliday(hol.id)}
-                              className="h-[34px] w-[34px] md:h-[28px] md:w-[28px] shrink-0 rounded-[6px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center cursor-pointer"
+                              className="h-[32px] w-[32px] md:h-[28px] md:w-[28px] shrink-0 rounded-[6px] border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 inline-flex items-center justify-center cursor-pointer"
                             >
                               <Trash2 size={11} />
                             </button>
@@ -2083,10 +2083,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             {/* Modal Header */}
             <div className="px-5 py-3.5 bg-[#2D4A49] text-white flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold">
+                <h3 className="text-[14px] md:text-[15px] font-bold">
                   {isNewTemplate ? 'เพิ่มตารางเวลากะงานใหม่' : `แก้ไขตารางเวลา: ${editingTemplate.name}`}
                 </h3>
-                <p className="text-[11px] text-[#D4E4E3]">
+                <p className="text-[10px] md:text-[11px] text-[#D4E4E3]">
                   ตั้งค่าเวลาเช็คอิน-เอาท์ หน้าต่างลงเวลา เกณฑ์ล่วงเวลา และชนิด OT (1.5x / 2x / 3x)
                 </p>
               </div>
@@ -2095,6 +2095,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 onClick={closeTemplateModal}
                 disabled={templateSave.isSaving}
                 className="w-9 h-9 rounded-lg hover:bg-white/10 flex items-center justify-center cursor-pointer disabled:opacity-50 shrink-0"
+                title="ปิด"
+                aria-label="ปิด"
               >
                 <X size={16} />
               </button>
@@ -2113,7 +2115,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => setTemplateModalTab(t.id)}
-                  className={`min-h-[38px] md:min-h-0 pb-2.5 text-[12px] md:text-xs font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`min-h-[34px] md:min-h-0 pb-2.5 text-[10px] md:text-[11px] font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     templateModalTab === t.id
                       ? 'border-[#5A8A88] text-[#5A8A88]'
                       : 'border-transparent text-[#6B8F8E] hover:text-[#2D4A49]'
@@ -2133,7 +2135,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         * ชื่อตารางเวลา
                       </label>
                       <input
@@ -2144,11 +2146,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           setEditingTemplate((prev) => (prev ? { ...prev, name: e.target.value } : prev))
                         }
                         placeholder="เช่น ทีมครัว จันทร์-เสาร์, ทีมบาร์ เสาร์..."
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         รูปแบบตารางเวลา
                       </label>
                       <select
@@ -2166,7 +2168,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               : prev
                           );
                         }}
-                        className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[36px] text-[13px] md:text-xs`}
+                        className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
                       >
                         <option value="standard">ตารางเวลาปกติ (Standard)</option>
                         <option value="flexible">ตารางเวลายืดหยุ่น (Flexible)</option>
@@ -2177,7 +2179,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         * เช็คอิน
                       </label>
                       <input
@@ -2198,11 +2200,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             };
                           })
                         }
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums text-[#2D4A49]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         * เช็คเอาท์
                       </label>
                       <input
@@ -2223,11 +2225,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             };
                           })
                         }
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums text-[#2D4A49]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         ช่วงเวลาพัก (นาที)
                       </label>
                       <input
@@ -2250,11 +2252,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             };
                           })
                         }
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums text-[#2D4A49]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         เวลาทำงานสุทธิ (นาที)
                       </label>
                       <input
@@ -2278,7 +2280,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               : prev
                           )
                         }
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums text-[#2D4A49] disabled:bg-[#F0F5F4]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49] disabled:bg-[#F0F5F4]"
                       />
                     </div>
                   </div>
@@ -2286,7 +2288,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   {/* Check-in / Check-out Scan Windows (from Screenshot 3) */}
                   <div className="pt-3 border-t border-[#E8F3F2] grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         * ช่วงเวลาเช็คอินก่อนเริ่มงาน (นาที)
                       </label>
                       <input
@@ -2305,11 +2307,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               : prev
                           )
                         }
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums text-[#2D4A49]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         * ช่วงเวลาเช็คอินหลังเริ่มงาน (นาที)
                       </label>
                       <input
@@ -2328,11 +2330,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               : prev
                           )
                         }
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums text-[#2D4A49]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         * ช่วงเวลาเช็คเอาท์ก่อนเลิกงาน (นาที)
                       </label>
                       <input
@@ -2351,11 +2353,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               : prev
                           )
                         }
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums text-[#2D4A49]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         * ช่วงเวลาเช็คเอาท์หลังเลิกงาน (นาที)
                       </label>
                       <input
@@ -2374,7 +2376,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               : prev
                           )
                         }
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums text-[#2D4A49]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49]"
                       />
                     </div>
                   </div>
@@ -2382,10 +2384,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   {/* Toggle: ตั้งเป็นตารางเวลาล่วงเวลา (Screenshot 3) */}
                   <label className="flex items-center justify-between p-3 rounded-xl border border-[#D4E4E3] bg-[#F8FCFC] cursor-pointer">
                     <div>
-                      <span className="text-xs font-bold text-[#2D4A49] block">
+                      <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] block">
                         * ตั้งเป็นตารางเวลาล่วงเวลา
                       </span>
-                      <span className="text-[10.5px] text-[#6B8F8E]">
+                      <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">
                         เมื่อเปิดใช้ ชั่วโมงการทำงานทั้งหมดในตารางเวลานี้จะถูกนับเป็นเวลาล่วงเวลา (OT)
                       </span>
                     </div>
@@ -2418,7 +2420,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 <div className="space-y-4">
                   {/* OT Multiplier Selector (1.5x / 2x / 3x) */}
                   <div>
-                    <label className="block text-[11px] font-bold text-[#2D4A49] mb-1.5">
+                    <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1.5">
                       * ชนิดอัตราโอที (OT Multiplier) ของตารางเวลานี้
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -2441,8 +2443,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 : 'bg-[#F8FCFC] border-[#D4E4E3] hover:bg-[#F0F5F4]'
                             }`}
                           >
-                            <div className="text-xs font-bold text-[#2D4A49]">{opt.label}</div>
-                            <div className="text-[10px] text-[#6B8F8E] mt-0.5 leading-snug">
+                            <div className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">{opt.label}</div>
+                            <div className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-snug">
                               {opt.description}
                             </div>
                           </button>
@@ -2455,7 +2457,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   <div className="p-3.5 rounded-xl border border-[#D4E4E3] bg-[#F8FCFC] space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                           * เข้าเร็วกว่ากำหนด
                         </label>
                         <select
@@ -2466,14 +2468,14 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               prev ? { ...prev, earlyInRule: e.target.value as OvertimeEdgeRule } : prev
                             )
                           }
-                          className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[34px] text-[13px] md:text-xs`}
+                          className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
                         >
                           <option value="ignore">ละเว้น</option>
                           <option value="count_ot">คำนวณเป็นล่วงเวลา</option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                           เกณฑ์เข้าเร็วกว่ากำหนด (นาที)
                         </label>
                         <input
@@ -2492,11 +2494,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 : prev
                             )
                           }
-                          className="w-full h-[38px] md:h-[34px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums disabled:opacity-45"
+                          className="w-full h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums disabled:opacity-45"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                           ระยะเวลาล่วงเวลาขั้นต่ำ (นาที)
                         </label>
                         <input
@@ -2515,7 +2517,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 : prev
                             )
                           }
-                          className="w-full h-[38px] md:h-[34px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums disabled:opacity-45"
+                          className="w-full h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums disabled:opacity-45"
                         />
                       </div>
                     </div>
@@ -2525,7 +2527,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   <div className="p-3.5 rounded-xl border border-[#D4E4E3] bg-[#F8FCFC] space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                           * ออกช้ากว่ากำหนด
                         </label>
                         <select
@@ -2536,14 +2538,14 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               prev ? { ...prev, lateOutRule: e.target.value as OvertimeEdgeRule } : prev
                             )
                           }
-                          className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[34px] text-[13px] md:text-xs`}
+                          className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
                         >
                           <option value="ignore">ละเว้น</option>
                           <option value="count_ot">คำนวณเป็นล่วงเวลา</option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                           เกณฑ์ออกช้ากว่ากำหนด (นาที)
                         </label>
                         <input
@@ -2562,11 +2564,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 : prev
                             )
                           }
-                          className="w-full h-[38px] md:h-[34px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums disabled:opacity-45"
+                          className="w-full h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums disabled:opacity-45"
                         />
                       </div>
                       <div>
-                        <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                           ระยะเวลาล่วงเวลาขั้นต่ำ (นาที)
                         </label>
                         <input
@@ -2585,7 +2587,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 : prev
                             )
                           }
-                          className="w-full h-[38px] md:h-[34px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums disabled:opacity-45"
+                          className="w-full h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums disabled:opacity-45"
                         />
                       </div>
                     </div>
@@ -2594,7 +2596,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   {/* Rounding Mode (Actual vs Step) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         วิธีคำนวณเวลาล่วงเวลา
                       </label>
                       <select
@@ -2610,14 +2612,14 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               : prev
                           )
                         }
-                        className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[36px] text-[13px] md:text-xs`}
+                        className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
                       >
                         <option value="actual">แสดงตามเวลาจริงเมื่อถึงขั้นต่ำ</option>
                         <option value="step">ปัดรอบลงทุกๆ X นาที</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         คิดโอทีทุกๆ กี่นาที (โหมดปัดรอบ / 0 = ปิด OT)
                       </label>
                       <input
@@ -2634,13 +2636,13 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               : prev
                           )
                         }
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums"
                       />
                     </div>
                   </div>
 
                   {/* Explanatory Box matching Screenshot 2 */}
-                  <div className="p-3 rounded-xl bg-[#F0F5F4] border border-[#D4E4E3] text-[11px] text-[#6B8F8E] space-y-1 leading-relaxed">
+                  <div className="p-3 rounded-xl bg-[#F0F5F4] border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#6B8F8E] space-y-1 leading-relaxed">
                     <p className="font-semibold text-[#2D4A49]">
                       {editingTemplate.otCalculationMode === 'actual'
                         ? `ตัวอย่าง (โหมดเวลาจริง · ขั้นต่ำ ${editingTemplate.lateOutMinOtMinutes} นาที · ${getOtTypeLabel(editingTemplate.otMultiplier)}):`
@@ -2671,7 +2673,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         อนุโลมสายได้ (นาที)
                       </label>
                       <input
@@ -2687,14 +2689,14 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                               : prev
                           )
                         }
-                        className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[13px] md:text-xs tabular-nums text-[#2D4A49]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49]"
                       />
-                      <p className="text-[10px] text-[#6B8F8E] mt-1">
+                      <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1">
                         หากสแกนเข้างานเกินเวลาเช็คอิน + นาทีอนุโลมสาย ระบบจะบันทึกสถานะเป็น &quot;มาสาย&quot;
                       </p>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                         สีป้ายกำกับตารางเวลา
                       </label>
                       <div className="flex items-center gap-2 pt-1">
@@ -2725,7 +2727,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             </div>
 
             {modalSaveError && (
-              <div className="mx-5 mb-2 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium">
+              <div className="mx-5 mb-2 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] md:text-[11px] font-medium">
                 {modalSaveError}
               </div>
             )}
@@ -2736,7 +2738,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 type="button"
                 onClick={closeTemplateModal}
                 disabled={templateSave.isSaving}
-                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
+                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
               >
                 ปิด
               </button>
@@ -2798,10 +2800,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             >
               <div className="px-5 py-3.5 bg-[#2D4A49] text-white flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold">
+                  <h3 className="text-[14px] md:text-[15px] font-bold">
                     จัดตารางกะงานรายวัน (จ.–อา.) · {weeklyModalEmp.name}
                   </h3>
-                  <p className="text-[11px] text-[#D4E4E3]">
+                  <p className="text-[10px] md:text-[11px] text-[#D4E4E3]">
                     {weeklyModalEmp.role} — กำหนดกะงานแยกแต่ละวัน หรือตั้งวันหยุดประจำสัปดาห์
                   </p>
                 </div>
@@ -2810,6 +2812,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   onClick={closeWeeklyModal}
                   disabled={weeklySave.isSaving}
                   className="w-9 h-9 rounded-lg hover:bg-white/10 flex items-center justify-center cursor-pointer disabled:opacity-50 shrink-0"
+                  title="ปิด"
+                  aria-label="ปิด"
                 >
                   <X size={16} />
                 </button>
@@ -2818,18 +2822,18 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               <div className="p-5 overflow-y-auto space-y-3">
                 {canEditEmployees && (
                   <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[#E8F3F2]">
-                    <span className="text-[11px] font-semibold text-[#6B8F8E]">ตั้งค่าด่วน:</span>
+                    <span className="text-[10px] md:text-[11px] font-semibold text-[#6B8F8E]">ตั้งค่าด่วน:</span>
                     <button
                       type="button"
                       onClick={() => applyQuickWeek('mon_fri')}
-                      className="h-[34px] md:h-[28px] px-2.5 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D8EAE8] text-[#2D4A49] text-[11.5px] md:text-[10.5px] font-semibold cursor-pointer"
+                      className="h-[32px] md:h-[28px] px-2.5 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D8EAE8] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold cursor-pointer"
                     >
                       จันทร์–ศุกร์ (หยุด ส.-อา.)
                     </button>
                     <button
                       type="button"
                       onClick={() => applyQuickWeek('mon_sat')}
-                      className="h-[34px] md:h-[28px] px-2.5 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D8EAE8] text-[#2D4A49] text-[11.5px] md:text-[10.5px] font-semibold cursor-pointer"
+                      className="h-[32px] md:h-[28px] px-2.5 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D8EAE8] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold cursor-pointer"
                     >
                       จันทร์–เสาร์ (หยุด อา.)
                     </button>
@@ -2844,7 +2848,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         key={day.key}
                         className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 p-2.5 rounded-xl bg-[#F8FCFC] border border-[#D4E4E3]"
                       >
-                        <span className="text-xs font-bold text-[#2D4A49] sm:w-24 shrink-0">
+                        <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] sm:w-24 shrink-0">
                           วัน{day.label}
                         </span>
                         <select
@@ -2865,7 +2869,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             );
                             weeklySave.markDirty();
                           }}
-                          className={`${STANDARD_NATIVE_SELECT_CLASS} w-full sm:flex-1 h-[38px] md:h-[32px] text-[13px] md:text-xs`}
+                          className={`${STANDARD_NATIVE_SELECT_CLASS} w-full sm:flex-1 h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
                         >
                           <option value="OFF">วันหยุดประจำสัปดาห์ (OFF — หากมาทำคิดเป็น OT)</option>
                           <option value="BRANCH_DEFAULT">ใช้ค่าเริ่มต้นสาขา ({draft.shiftStartTime}–{draft.shiftEndTime})</option>
@@ -2881,7 +2885,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 </div>
 
                 <div className="pt-3 border-t border-[#E8F3F2] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
-                  <span className="text-[11px] font-semibold text-[#2D4A49]">
+                  <span className="text-[10px] md:text-[11px] font-semibold text-[#2D4A49]">
                     ชนิด OT หากมาทำงานในวันหยุด (OFF):
                   </span>
                   <select
@@ -2894,7 +2898,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                       );
                       weeklySave.markDirty();
                     }}
-                    className={`${STANDARD_NATIVE_SELECT_CLASS} w-full sm:w-auto h-[38px] md:h-[32px] text-[13px] md:text-xs`}
+                    className={`${STANDARD_NATIVE_SELECT_CLASS} w-full sm:w-auto h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
                   >
                     <option value="1.5">OT 1.5 เท่า</option>
                     <option value="2">OT 2 เท่า</option>
@@ -2904,7 +2908,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               </div>
 
               {modalSaveError && (
-                <div className="mx-5 mb-2 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium">
+                <div className="mx-5 mb-2 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] md:text-[11px] font-medium">
                   {modalSaveError}
                 </div>
               )}
@@ -2914,7 +2918,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   type="button"
                   onClick={closeWeeklyModal}
                   disabled={weeklySave.isSaving}
-                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[12px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   ปิด
                 </button>
