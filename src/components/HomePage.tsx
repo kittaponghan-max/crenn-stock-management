@@ -1739,29 +1739,31 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {isNotificationsOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-[#D4E4E3] animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center">
                   <Bell size={18} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-[#2D4A49] text-base">การแจ้งเตือนระบบ</h3>
-                  <p className="text-xs text-[#6B8F8E]">แจ้งเตือนสต็อกและการเคลื่อนไหวล่าสุด</p>
+                  <h3 className="font-bold text-[#2D4A49] text-[14px] md:text-[15px]">การแจ้งเตือนระบบ</h3>
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">แจ้งเตือนสต็อกและการเคลื่อนไหวล่าสุด</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsNotificationsOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center"
+                title="ปิด"
+                aria-label="ปิด"
+                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] hover:bg-[#E8F3F2] text-[#6B8F8E] hover:text-[#2D4A49] flex items-center justify-center transition-colors cursor-pointer"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
 
             <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-              <div className="p-3 rounded-xl bg-red-50 border border-red-100 text-xs">
-                <div className="font-bold text-red-800 flex items-center gap-1.5">
+              <div className="p-3 rounded-xl bg-red-50 border border-red-100 text-[10px] md:text-[11px]">
+                <div className="text-[11px] md:text-[12px] font-bold text-red-800 flex items-center gap-1.5">
                   <AlertTriangle size={14} className="text-red-500" />
                   วัตถุดิบหมดสต็อก 9 รายการ
                 </div>
@@ -1770,8 +1772,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-100 text-xs">
-                <div className="font-bold text-amber-800 flex items-center gap-1.5">
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-100 text-[10px] md:text-[11px]">
+                <div className="text-[11px] md:text-[12px] font-bold text-amber-800 flex items-center gap-1.5">
                   <Clock size={14} className="text-amber-500" />
                   วัตถุดิบใกล้หมด 26 รายการ
                 </div>
@@ -1780,8 +1782,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-xs">
-                <div className="font-bold text-emerald-800 flex items-center gap-1.5">
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100 text-[10px] md:text-[11px]">
+                <div className="text-[11px] md:text-[12px] font-bold text-emerald-800 flex items-center gap-1.5">
                   <CheckCircle2 size={14} className="text-emerald-500" />
                   Supabase Cloud Synchronization
                 </div>
@@ -1795,9 +1797,9 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => setIsNotificationsOpen(false)}
-                className="px-5 py-2 rounded-full bg-[#5A8A88] text-white text-xs font-bold hover:bg-[#4a7573] transition-colors"
+                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:bg-[#F0F5F4] text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer"
               >
-                ปิดหน้าต่าง
+                ปิด
               </button>
             </div>
           </div>
