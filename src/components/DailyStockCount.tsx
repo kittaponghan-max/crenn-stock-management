@@ -96,21 +96,21 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-white p-4 rounded-xl shadow-xs border border-[#D4E4E3] gap-4">
         <div className="flex flex-col gap-2 w-full sm:w-auto">
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-2 text-[#2D4A49] font-medium whitespace-nowrap text-[12px] md:text-[11px]">
+            <div className="flex items-center gap-2 text-[#2D4A49] font-medium whitespace-nowrap text-[10px] md:text-[11px]">
               <CalendarIcon size={16} className="text-[#5A8A88]" />
-              <span className="font-semibold text-[12px] md:text-[11px]">เลือกวันที่ตรวจนับ:</span>
+              <span className="font-semibold text-[10px] md:text-[11px]">เลือกวันที่ตรวจนับ:</span>
             </div>
             <input 
               type="date" 
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 h-[38px] md:h-[32px] focus:outline-none focus:border-[#5A8A88] w-full sm:w-auto text-[13px] md:text-[11px] text-[#2D4A49] tabular-nums"
+              className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 h-[38px] md:h-[32px] focus:outline-none focus:border-[#5A8A88] w-full sm:w-auto text-[10px] md:text-[11px] text-[#2D4A49] tabular-nums"
             />
           </div>
           {lastSubmittedDate && (
-            <div className="flex items-center gap-1.5 text-[11px] text-[#6B8F8E] font-medium pl-1 tabular-nums">
+            <div className="flex items-center gap-1.5 text-[10px] md:text-[11px] text-[#6B8F8E] font-medium pl-1 tabular-nums">
               <Clock size={13} className="text-[#6B8F8E]" />
-              <span>Last Submitted Date: <span className="text-[#2D4A49] font-semibold text-[11px] tabular-nums">{lastSubmittedDate}</span></span>
+              <span>Last Submitted Date: <span className="text-[#2D4A49] font-semibold text-[10px] md:text-[11px] tabular-nums">{lastSubmittedDate}</span></span>
             </div>
           )}
         </div>
@@ -119,7 +119,7 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
             <>
               <button
                 onClick={() => setCounts({})}
-                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-[#F0F5F4] text-[#2D4A49] px-3.5 h-[38px] md:h-[32px] rounded-[8px] text-[12px] font-[600] hover:bg-[#E8F3F2] transition-colors border border-[#D4E4E3] cursor-pointer whitespace-nowrap"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-[#F0F5F4] text-[#2D4A49] px-3.5 h-[38px] md:h-[32px] rounded-[8px] text-[10px] md:text-[11px] font-[600] hover:bg-[#E8F3F2] transition-colors border border-[#D4E4E3] cursor-pointer whitespace-nowrap"
               >
                 <RotateCcw size={13} className="text-[#5A8A88]" />
                 ล้างข้อมูล
@@ -127,7 +127,7 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
               <button
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-[#2D4A49] text-white px-4 min-h-[44px] md:min-h-0 md:h-[32px] rounded-[8px] text-[13px] md:text-[12px] font-[600] hover:bg-[#203635] transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 bg-[#2D4A49] text-white px-4 min-h-[44px] md:min-h-0 md:h-[32px] rounded-[8px] text-[12px] md:text-[11px] font-[600] hover:bg-[#203635] transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
               >
                 <Send size={14} />
                 {isSubmitting ? 'กำลังส่ง...' : 'ส่งรายงาน'}
@@ -140,12 +140,12 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
       <div className="isolate overflow-auto max-h-[560px] border border-[#D4E4E3] rounded-xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] bg-white scrollbar-thin">
         <table className="w-full min-w-max border-collapse relative">
           <thead className="sticky top-0 z-40 shadow-sm">
-            <tr className="bg-[#2D4A49] text-white border-b border-[#1E3A39] text-[10px] sm:text-[11px] font-semibold tracking-wide">
+            <tr className="bg-[#2D4A49] text-white border-b border-[#1E3A39] text-[10px] md:text-[11px] font-semibold tracking-wide">
               <th className="sticky left-0 z-50 px-2 py-2.5 text-center font-semibold tracking-wide w-[45px] min-w-[45px] max-w-[45px] bg-[#2D4A49] border-r border-[#3D6B69]">รูป</th>
               <th className="sticky left-[45px] z-50 px-3 py-2.5 text-left font-semibold tracking-wide w-[170px] min-w-[170px] max-w-[170px] bg-[#2D4A49] border-r border-[#3D6B69] shadow-[2px_0_6px_-1px_rgba(0,0,0,0.2)]">รายการสินค้า</th>
               <th className="hidden md:table-cell px-2 py-2.5 text-left font-semibold tracking-wide w-[100px] min-w-[100px] max-w-[100px] bg-[#2D4A49] border-r border-[#3D6B69]">ยี่ห้อ</th>
               <th className="hidden md:table-cell px-2 py-2.5 text-left font-semibold tracking-wide w-[100px] min-w-[100px] max-w-[100px] bg-[#2D4A49] border-r border-[#3D6B69]">ขนาด/หน่วย</th>
-              <th className="px-2 py-2.5 text-center font-semibold tracking-wide w-[85px] min-w-[85px] max-w-[85px] bg-[#2D4A49] border-r border-[#3D6B69] leading-tight">คงเหลือ<br/>ขั้นต่ำ</th>
+              <th className="px-2 py-2.5 text-center font-semibold tracking-wide text-[9.5px] md:text-[10.5px] w-[85px] min-w-[85px] max-w-[85px] bg-[#2D4A49] border-r border-[#3D6B69] leading-tight">คงเหลือ<br/>ขั้นต่ำ</th>
               <th className="px-3 py-2.5 text-center font-semibold tracking-wide w-[120px] min-w-[120px] max-w-[120px] bg-[#3D6B69] text-white">
                 ยอดตรวจนับ
               </th>
@@ -165,7 +165,7 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
               <React.Fragment key={category}>
                 <tr className="bg-[#F0F5F4] border-y border-[#D4E4E3]">
                   <td colSpan={6} className="p-0">
-                    <div className="sticky left-0 w-fit p-2.5 pl-4 font-semibold text-[11px] text-[#5A8A88] flex items-center gap-2 bg-[#F0F5F4] z-20 border-l-[3px] border-[#5A8A88]">
+                    <div className="sticky left-0 w-fit p-2.5 pl-4 font-semibold text-[10.5px] text-[#5A8A88] flex items-center gap-2 bg-[#F0F5F4] z-20 border-l-[3px] border-[#5A8A88]">
                       <span className="w-2 h-2 rounded-full bg-[#5A8A88]"></span>
                       {category}
                     </div>
@@ -196,22 +196,22 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
                         </div>
                       </td>
                       <td className="sticky left-[45px] z-20 px-2.5 py-2 w-[170px] min-w-[170px] max-w-[170px] border-r border-[#D4E4E3] font-medium text-[#2D4A49] bg-inherit shadow-[2px_0_6px_-1px_rgba(90,138,136,0.06)]">
-                        <div className="truncate text-[12px] md:text-[11px] font-medium text-[#2D4A49]" title={item.name}>{item.name}</div>
-                        <div className="text-[10.5px] text-[#6B8F8E] truncate md:hidden mt-0.5">
+                        <div className="truncate text-[9.5px] md:text-[10.5px] font-medium text-[#2D4A49]" title={item.name}>{item.name}</div>
+                        <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] truncate md:hidden mt-0.5">
                           {item.brand ? <span>{item.brand} · </span> : null}
                           <span>{item.sizePerUnit || item.unit}</span>
                         </div>
                       </td>
-                      <td className="hidden md:table-cell px-2 py-2 w-[100px] min-w-[100px] max-w-[100px] border-r border-[#D4E4E3] text-[10.5px] text-[#6B8F8E] bg-inherit">
-                        <div className="bg-[#F0F5F4] px-1.5 py-0.5 rounded text-[10.5px] inline-block text-[#6B8F8E] font-normal truncate max-w-full border border-[#D4E4E3]" title={item.brand || '-'}>
+                      <td className="hidden md:table-cell px-2 py-2 w-[100px] min-w-[100px] max-w-[100px] border-r border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#6B8F8E] bg-inherit">
+                        <div className="bg-[#F0F5F4] px-1.5 py-0.5 rounded text-[9.5px] md:text-[10.5px] inline-block text-[#6B8F8E] font-normal truncate max-w-full border border-[#D4E4E3]" title={item.brand || '-'}>
                           {item.brand || '-'}
                         </div>
                       </td>
-                      <td className="hidden md:table-cell px-2 py-2 w-[100px] min-w-[100px] max-w-[100px] border-r border-[#D4E4E3] text-[11px] text-[#6B8F8E] tabular-nums bg-inherit truncate" title={item.sizePerUnit || '-'}>
+                      <td className="hidden md:table-cell px-2 py-2 w-[100px] min-w-[100px] max-w-[100px] border-r border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums bg-inherit truncate" title={item.sizePerUnit || '-'}>
                         {item.sizePerUnit || '-'}
                       </td>
-                      <td className="px-2 py-2 w-[85px] min-w-[85px] max-w-[85px] border-r border-[#D4E4E3] tabular-nums text-[11px] text-center bg-inherit">
-                        <span className="bg-[#E8F3F2] text-[#5A8A88] px-2 py-0.5 rounded-full text-[11px] font-semibold border border-[#B8D4D2] tabular-nums whitespace-nowrap">
+                      <td className="px-2 py-2 w-[85px] min-w-[85px] max-w-[85px] border-r border-[#D4E4E3] tabular-nums text-[9.5px] md:text-[10.5px] text-center bg-inherit">
+                        <span className="bg-[#E8F3F2] text-[#5A8A88] px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold border border-[#B8D4D2] tabular-nums whitespace-nowrap">
                           {item.minStock} {item.unit}
                         </span>
                       </td>
@@ -221,7 +221,7 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
                             type="number"
                             min="0"
                             className={cn(
-                              "w-full h-10 text-center focus:outline-none text-[13px] md:text-[11px] font-medium rounded-lg border-2 bg-white transition-all disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed tabular-nums",
+                              "w-full h-[34px] md:h-[30px] text-center focus:outline-none text-[9.5px] md:text-[10.5px] font-medium rounded-[7px] border-2 bg-white transition-all disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed tabular-nums",
                               isLowStock
                                 ? "border-[#FECACA] bg-[#FEE2E2] text-[#EF4444] font-bold shadow-xs focus:border-[#EF4444] focus:ring-2 focus:ring-[#EF4444]/20"
                                 : "border-[#D4E4E3] text-[#2D4A49] font-medium focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 shadow-xs"
@@ -259,7 +259,7 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
                     <div className="w-16 h-16 bg-[#F0F5F4] rounded-full flex items-center justify-center border border-[#D4E4E3]">
                       <ShoppingCart size={32} className="text-[#A8BCBB]" />
                     </div>
-                    <p className="text-[11px] font-bold text-[#2D4A49]">ยังไม่มีรายการสินค้า</p>
+                    <p className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">ยังไม่มีรายการสินค้า</p>
                   </div>
                 </td>
               </tr>
@@ -298,16 +298,16 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
             <div className="w-16 h-16 bg-[#E8F3F2] text-[#5A8A88] rounded-full flex items-center justify-center mx-auto mb-4 border border-[#B8D4D2]">
               <Send size={32} />
             </div>
-            <h3 className="text-lg font-bold text-[#2D4A49] mb-2">ยืนยันการส่งรายงาน</h3>
-            <p className="text-[#6B8F8E] text-[14px] mb-6">
-              คุณแน่ใจหรือไม่ว่าต้องการส่งรายงานตรวจนับสต็อกประจำวันที่ <span className="font-bold text-[#2D4A49]">{format(new Date(selectedDate + 'T00:00:00'), 'dd/MM/yyyy')}</span>?
+            <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-2">ยืนยันการส่งรายงาน</h3>
+            <p className="text-[#6B8F8E] text-[11px] md:text-[12px] mb-6">
+              คุณแน่ใจหรือไม่ว่าต้องการส่งรายงานตรวจนับสต็อกประจำวันที่ <span className="font-bold text-[#2D4A49] tabular-nums">{format(new Date(selectedDate + 'T00:00:00'), 'dd/MM/yyyy')}</span>?
             </p>
             <div className="flex gap-3 justify-center">
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
                 disabled={isSubmitting}
-                className="flex-1 h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[12px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] transition-colors border border-[#D4E4E3] cursor-pointer disabled:opacity-50"
+                className="flex-1 h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-[500] text-[#6B8F8E] bg-white hover:bg-[#F0F5F4] transition-colors border border-[#D4E4E3] cursor-pointer disabled:opacity-50"
               >
                 ปิด
               </button>
