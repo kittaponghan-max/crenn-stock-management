@@ -278,7 +278,7 @@ const CreatableSelectCell: React.FC<CreatableSelectCellProps> = ({
         ref={triggerRef}
         type="button"
         onClick={handleToggle}
-        className={`w-full text-[11px] text-[#2D4A49] border rounded-md py-1 px-2 bg-white outline-none flex items-center justify-between gap-1.5 cursor-pointer transition-colors ${
+        className={`w-full text-[9.5px] md:text-[10.5px] text-[#2D4A49] border rounded-[7px] py-1 px-2 bg-white outline-none flex items-center justify-between gap-1.5 cursor-pointer transition-colors ${
           isOpen
             ? 'border-[#5A8A88] ring-2 ring-[#5A8A88]/15'
             : 'border-[#D4E4E3] hover:border-[#5A8A88]'
@@ -339,7 +339,7 @@ const CreatableSelectCell: React.FC<CreatableSelectCellProps> = ({
                     }
                   }}
                   placeholder="ค้นหาในรายการ..."
-                  className="w-full h-[28px] pl-6 pr-2 text-[11px] text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-md outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[30px] md:h-[28px] pl-6 pr-2 text-[10px] md:text-[11px] text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[7px] outline-none focus:border-[#5A8A88]"
                   autoFocus
                 />
               </div>
@@ -373,7 +373,7 @@ const CreatableSelectCell: React.FC<CreatableSelectCellProps> = ({
                               handleCancelEdit();
                             }
                           }}
-                          className="flex-1 min-w-0 h-[26px] px-2 text-[11px] text-[#2D4A49] bg-white border border-[#5A8A88] rounded-md outline-none"
+                          className="flex-1 min-w-0 h-[28px] md:h-[26px] px-2 text-[10px] md:text-[11px] text-[#2D4A49] bg-white border border-[#5A8A88] rounded-[7px] outline-none"
                           autoFocus
                         />
                         <button
@@ -409,7 +409,7 @@ const CreatableSelectCell: React.FC<CreatableSelectCellProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSelectOption(opt)}
-                        className="flex-1 min-w-0 flex items-center gap-1.5 text-left text-[11px] py-0.5 cursor-pointer"
+                        className="flex-1 min-w-0 flex items-center gap-1.5 text-left text-[10px] md:text-[11px] py-0.5 cursor-pointer"
                       >
                         <span className="truncate">{opt}</span>
                         {isSelected && <Check size={12} className="text-[#5A8A88] shrink-0" />}
@@ -443,7 +443,7 @@ const CreatableSelectCell: React.FC<CreatableSelectCellProps> = ({
                   );
                 })
               ) : (
-                <div className="px-2.5 py-2.5 text-center text-[10px] text-[#6B8F8E]">
+                <div className="px-2.5 py-2.5 text-center text-[10px] md:text-[11px] text-[#6B8F8E]">
                   ไม่พบรายการที่ค้นหา
                 </div>
               )}
@@ -452,7 +452,7 @@ const CreatableSelectCell: React.FC<CreatableSelectCellProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCreateOption(trimmedSearch)}
-                  className="w-full px-2.5 py-2 text-left text-[11px] font-bold text-[#2D4A49] bg-[#E8F3F2]/70 hover:bg-[#E8F3F2] flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="w-full px-2.5 py-2 text-left text-[10px] md:text-[11px] font-bold text-[#2D4A49] bg-[#E8F3F2]/70 hover:bg-[#E8F3F2] flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <PlusCircle size={13} className="text-[#5A8A88] shrink-0" />
                   <span className="truncate">เพิ่ม &ldquo;{trimmedSearch}&rdquo;</span>
@@ -462,7 +462,7 @@ const CreatableSelectCell: React.FC<CreatableSelectCellProps> = ({
 
             {/* Dedicated Add New Item Bar */}
             <div className="p-2 border-t border-[#D4E4E3] bg-[#F8FAF9] space-y-1">
-              <div className="text-[9.5px] font-semibold text-[#5A8A88] flex items-center gap-1">
+              <div className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] flex items-center gap-1">
                 <PlusCircle size={11} />
                 <span>เพิ่ม / สร้างรายการใหม่</span>
               </div>
@@ -478,13 +478,13 @@ const CreatableSelectCell: React.FC<CreatableSelectCellProps> = ({
                     }
                   }}
                   placeholder={addPlaceholder}
-                  className="flex-1 min-w-0 h-[27px] px-2 text-[11px] text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-md outline-none focus:border-[#5A8A88]"
+                  className="flex-1 min-w-0 h-[30px] md:h-[28px] px-2 text-[10px] md:text-[11px] text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[7px] outline-none focus:border-[#5A8A88]"
                 />
                 <button
                   type="button"
                   onClick={() => handleCreateOption(newItemInput)}
                   disabled={!newItemInput.trim()}
-                  className="h-[27px] px-2 rounded-md bg-[#2D4A49] hover:bg-[#203635] text-white text-[10px] font-bold shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="h-[30px] md:h-[28px] px-2.5 rounded-[7px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[9.5px] md:text-[10.5px] font-bold shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   เพิ่ม
                 </button>
@@ -2643,10 +2643,10 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
     const list = data[section];
     
     return (
-      <div className="overflow-x-auto shadow-xs rounded-xl border border-[#D4E4E3] border-t-2 border-t-[#5A8A88] max-h-[70vh] bg-white">
+      <div className="overflow-x-auto scrollbar-thin shadow-xs rounded-xl border border-[#D4E4E3] border-t-2 border-t-[#5A8A88] max-h-[70vh] bg-white isolate">
         <table className="min-w-full divide-y divide-[#D4E4E3] relative table-fixed">
           <thead className="bg-[#2D4A49] sticky top-0 z-20">
-            <tr className="bg-[#2D4A49] text-white text-[10px] sm:text-[11px] font-semibold tracking-wide">
+            <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold tracking-wide">
               <th scope="col" className="py-2 pl-3 pr-2 text-left sticky left-0 z-30 bg-[#2D4A49] border-r border-b border-[#3D6B69] min-w-[140px] md:min-w-[200px] w-[140px] md:w-[200px] max-w-[140px] md:max-w-[200px]">
                 รายการ
               </th>
@@ -2663,12 +2663,12 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 return (
                   <th key={day.key} colSpan={4} className="px-2.5 py-2 text-center border-r border-b border-l-2 border-[#3D6B69] border-l-[#5A8A88]">
                     <div className="font-semibold">{day.label}</div>
-                    <div className="text-[10px] font-medium text-[#B8D4D2] mt-0.5 tabular-nums">{format(dayDate, 'd MMM', { locale: th })}</div>
+                    <div className="text-[9.5px] md:text-[10.5px] font-medium text-[#B8D4D2] mt-0.5 tabular-nums">{format(dayDate, 'd MMM', { locale: th })}</div>
                   </th>
                 );
               })}
             </tr>
-            <tr className="bg-[#3D6B69] text-[10px]">
+            <tr className="bg-[#3D6B69] text-[9.5px] md:text-[10.5px]">
               <th className="sticky left-0 z-30 bg-[#3D6B69] border-r border-b border-[#2D4A49]"></th>
               <th className="sticky left-[140px] md:left-[200px] z-30 bg-[#3D6B69] border-r border-b border-[#2D4A49]"></th>
               {(section === 'mixing' || section === 'cutting') && <th className="hidden md:table-cell md:sticky md:left-[320px] z-30 bg-[#3D6B69] border-r border-b border-[#2D4A49]"></th>}
@@ -2684,8 +2684,8 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
           </thead>
           <tbody className="divide-y divide-[#D4E4E3] bg-white">
             {list.map((item) => (
-              <tr key={item.id} className="hover:bg-[#F0F5F4]/60 transition-colors group">
-                <td className="whitespace-nowrap py-1.5 pl-2 pr-3 text-[10px] font-medium text-[#2D4A49] sticky left-0 z-10 bg-white group-hover:bg-[#F8FAF9] border-r border-[#D4E4E3] shadow-[1px_0_0_0_#D4E4E3] min-w-[140px] md:min-w-[200px] w-[140px] md:w-[200px] max-w-[140px] md:max-w-[200px]">
+              <tr key={item.id} className="hover:bg-[#F4F9F8] transition-colors group">
+                <td className="whitespace-nowrap py-1.5 pl-2 pr-3 text-[9.5px] md:text-[10.5px] font-medium text-[#2D4A49] sticky left-0 z-10 bg-white group-hover:bg-[#F8FAF9] border-r border-[#D4E4E3] shadow-[1px_0_0_0_#D4E4E3] min-w-[140px] md:min-w-[200px] w-[140px] md:w-[200px] max-w-[140px] md:max-w-[200px]">
                   <div className="flex items-start gap-1.5">
                     {!effectiveReadOnly && (
                       <button onClick={() => handleDeleteItem(section, item.id)} className="mt-0.5 p-1 text-[#6B8F8E] hover:text-[#EF4444] hover:bg-[#FEE2E2] rounded transition-colors opacity-100 sm:opacity-0 group-hover:opacity-100 shrink-0 cursor-pointer" title="ลบรายการ">
@@ -2714,7 +2714,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                mixing: prev.mixing.map((it: any) => it.id === item.id ? { ...it, ...updates } : it)
                              }));
                           }}
-                          className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] font-medium text-[#2D4A49] outline-none"
+                          className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] font-medium text-[#2D4A49] outline-none"
                         >
                           <option value="">เลือกชนิดแป้ง...</option>
                           {Array.from(new Set(mixingSettings.map(s => s.name).filter(Boolean))).map(opt => (
@@ -2766,7 +2766,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                  cutting: prev.cutting.map((it: any) => it.id === item.id ? { ...it, ...updates } : it)
                                }));
                             }}
-                            className="flex-1 min-w-0 bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] font-medium text-[#2D4A49] outline-none"
+                            className="flex-1 min-w-0 bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] font-medium text-[#2D4A49] outline-none"
                           >
                             <option value="">เลือกเป้าหมาย...</option>
                             {Array.from(new Set(cuttingSettings.map(s => s.target).filter(Boolean))).map(opt => (
@@ -2792,7 +2792,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                items: prev.items.map((it: any) => it.id === item.id ? { ...it, ...updates } : it)
                              }));
                           }}
-                          className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] font-medium text-[#2D4A49] outline-none"
+                          className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] font-medium text-[#2D4A49] outline-none"
                         >
                           <option value="">เลือกรายการผลผลิต...</option>
                           {Array.from(new Set(itemSettings.map(s => s.targetItem).filter(Boolean))).map(opt => (
@@ -2807,14 +2807,14 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                             disabled={effectiveReadOnly}
                             placeholder="ชื่อรายการ"
                             onChange={(e) => handleRowFieldChange(section, item.id, 'name', e.target.value)}
-                            className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] font-medium text-[#2D4A49] outline-none"
+                            className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] font-medium text-[#2D4A49] outline-none"
                           />
                         </div>
                       )}
                     </div>
                   </div>
                 </td>
-                <td className="whitespace-nowrap py-1.5 px-2 text-[10px] text-[#6B8F8E] border-r border-[#D4E4E3] text-center sticky left-[140px] md:left-[200px] z-10 bg-white group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3] min-w-[90px] md:min-w-[120px] w-[90px] md:w-[120px] max-w-[90px] md:max-w-[120px]">
+                <td className="whitespace-nowrap py-1.5 px-2 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] border-r border-[#D4E4E3] text-center sticky left-[140px] md:left-[200px] z-10 bg-white group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3] min-w-[90px] md:min-w-[120px] w-[90px] md:w-[120px] max-w-[90px] md:max-w-[120px]">
                   {section === 'mixing' ? (
                     <select
                       value={item.unit}
@@ -2831,7 +2831,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                            mixing: prev.mixing.map((it: any) => it.id === item.id ? { ...it, ...updates } : it)
                          }));
                       }}
-                      className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
+                      className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] text-center text-[#2D4A49] outline-none"
                     >
                       <option value="">เลือกหน่วย...</option>
                       {Array.from(new Set(mixingSettings.filter(s => s.name === item.name).map(s => s.unit).filter(Boolean))).map(opt => (
@@ -2856,7 +2856,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                            cutting: prev.cutting.map((it: any) => it.id === item.id ? { ...it, ...updates } : it)
                          }));
                       }}
-                      className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
+                      className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] text-center text-[#2D4A49] outline-none"
                     >
                       <option value="">เลือก Dough...</option>
                       {Array.from(new Set(cuttingSettings.filter(s => s.target === item.name).map(s => s.sourceDough).filter(Boolean))).map(opt => (
@@ -2868,7 +2868,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       value={item.unit || ''}
                       disabled={effectiveReadOnly}
                       onChange={(e) => handleRowFieldChange(section, item.id, 'unit', e.target.value)}
-                      className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
+                      className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] text-center text-[#2D4A49] outline-none"
                     >
                       <option value="">เลือกเมนู...</option>
                       {Array.from(new Set(itemSettings.filter(s => s.targetItem === item.name).map(s => s.menu).filter(Boolean))).map(opt => (
@@ -2882,12 +2882,12 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       disabled={effectiveReadOnly}
                       placeholder="หน่วย"
                       onChange={(e) => handleRowFieldChange(section, item.id, 'unit', e.target.value)}
-                      className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
+                      className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] text-center text-[#2D4A49] outline-none"
                     />
                   )}
                 </td>
                 {(section === 'mixing' || section === 'cutting') && (
-                  <td className="whitespace-nowrap py-1.5 px-2 text-[10px] text-[#6B8F8E] border-r border-[#D4E4E3] text-center hidden md:table-cell md:sticky md:left-[320px] z-10 bg-white group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3]">
+                  <td className="whitespace-nowrap py-1.5 px-2 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] border-r border-[#D4E4E3] text-center hidden md:table-cell md:sticky md:left-[320px] z-10 bg-white group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3]">
                     {section === 'mixing' ? (
                       <select
                         value={item.size || ''}
@@ -2899,7 +2899,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                              mixing: prev.mixing.map((it: any) => it.id === item.id ? { ...it, size: newSize } : it)
                            }));
                         }}
-                        className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
+                        className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] text-center text-[#2D4A49] outline-none"
                       >
                         <option value="">เลือกขนาด...</option>
                         {Array.from(new Set(mixingSettings.filter(s => s.name === item.name && s.unit === item.unit).map(s => s.size).filter(Boolean))).map(opt => (
@@ -2911,7 +2911,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                         value={item.unit || ''}
                         disabled={effectiveReadOnly}
                         onChange={(e) => handleRowFieldChange(section, item.id, 'unit', e.target.value)}
-                        className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
+                        className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] text-center text-[#2D4A49] outline-none"
                       >
                         <option value="">เลือกหน่วย...</option>
                         {Array.from(new Set(mixingSettings.filter(s => s.name === item.sourceDough).map(s => s.unit).filter(Boolean))).map(opt => (
@@ -2926,16 +2926,16 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   return (
                     <React.Fragment key={day.key}>
                       <td className="border-l-2 border-b border-r-0 border-l-[#B8D4D2] border-[#D4E4E3] p-0 text-center relative min-w-[48px]">
-                        <input type="text" value={dData?.p || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'p', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[10px] bg-transparent text-[#2D4A49] outline-none font-medium" />
+                        <input type="text" value={dData?.p || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'p', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[9.5px] md:text-[10.5px] bg-transparent text-[#2D4A49] outline-none font-medium tabular-nums" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#FEF3C7]/20">
-                        <input type="text" value={dData?.a || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'a', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#F59E0B] p-0 m-0 text-[10px] bg-transparent text-[#B45309] font-medium outline-none" />
+                        <input type="text" value={dData?.a || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'a', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#F59E0B] p-0 m-0 text-[9.5px] md:text-[10.5px] bg-transparent text-[#B45309] font-medium outline-none tabular-nums" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#DCFCE7]/20">
-                        <input type="text" value={dData?.ac || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'ac', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#22C55E] p-0 m-0 text-[10px] bg-transparent font-bold text-[#15803D] outline-none" />
+                        <input type="text" value={dData?.ac || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'ac', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#22C55E] p-0 m-0 text-[9.5px] md:text-[10.5px] bg-transparent font-bold text-[#15803D] outline-none tabular-nums" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#FEE2E2]/20">
-                        <input type="text" value={dData?.w || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'w', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#EF4444] p-0 m-0 text-[10px] bg-transparent font-medium text-[#DC2626] outline-none" />
+                        <input type="text" value={dData?.w || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange(section, item.id, day.key, 'w', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#EF4444] p-0 m-0 text-[9.5px] md:text-[10.5px] bg-transparent font-medium text-[#DC2626] outline-none tabular-nums" />
                       </td>
                     </React.Fragment>
                   );
@@ -2945,13 +2945,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             {!effectiveReadOnly && (
               <tr className="bg-[#F8FAF9]">
                 <td colSpan={2} className="md:hidden py-2 pl-3 sticky left-0 z-10 bg-[#F8FAF9] border-r border-[#D4E4E3] shadow-[1px_0_0_0_#D4E4E3]">
-                  <button onClick={() => handleAddItem(section)} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#5A8A88] hover:text-[#4A7876] hover:bg-[#E8F3F2] px-2.5 py-1 rounded-[6px] border border-[#D4E4E3] transition-colors bg-white shadow-2xs cursor-pointer">
+                  <button onClick={() => handleAddItem(section)} className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] font-semibold text-[#5A8A88] hover:text-[#4A7876] hover:bg-[#E8F3F2] px-2.5 py-1 rounded-[7px] border border-[#D4E4E3] transition-colors bg-white shadow-2xs cursor-pointer">
                     <Plus size={13} className="text-[#5A8A88]" />
                     เพิ่มรายการ
                   </button>
                 </td>
                 <td colSpan={(section === 'mixing' || section === 'cutting') ? 3 : 2} className="hidden md:table-cell py-2 pl-3 sticky left-0 z-10 bg-[#F8FAF9] border-r border-[#D4E4E3] shadow-[1px_0_0_0_#D4E4E3]">
-                  <button onClick={() => handleAddItem(section)} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#5A8A88] hover:text-[#4A7876] hover:bg-[#E8F3F2] px-2.5 py-1 rounded-[6px] border border-[#D4E4E3] transition-colors bg-white shadow-2xs cursor-pointer">
+                  <button onClick={() => handleAddItem(section)} className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] font-semibold text-[#5A8A88] hover:text-[#4A7876] hover:bg-[#E8F3F2] px-2.5 py-1 rounded-[7px] border border-[#D4E4E3] transition-colors bg-white shadow-2xs cursor-pointer">
                     <Plus size={13} className="text-[#5A8A88]" />
                     เพิ่มรายการ
                   </button>
@@ -2967,10 +2967,10 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
   const renderSalesTable = () => {
     return (
-      <div className="overflow-x-auto shadow-xs rounded-xl border border-[#D4E4E3] border-t-2 border-t-[#5A8A88] max-h-[70vh] bg-white">
+      <div className="overflow-x-auto scrollbar-thin shadow-xs rounded-xl border border-[#D4E4E3] border-t-2 border-t-[#5A8A88] max-h-[70vh] bg-white isolate">
         <table className="min-w-full divide-y divide-[#D4E4E3] relative table-fixed">
           <thead className="bg-[#2D4A49] sticky top-0 z-20">
-            <tr className="bg-[#2D4A49] text-white text-[10px] sm:text-[11px] font-semibold tracking-wide">
+            <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold tracking-wide">
               <th scope="col" className="py-2 pl-3 pr-2 text-center sticky left-0 z-30 bg-[#2D4A49] border-r border-b border-[#3D6B69] min-w-[70px] w-[70px] max-w-[70px]">
                 เหลือจากแผน
               </th>
@@ -2985,12 +2985,12 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 return (
                   <th key={day.key} colSpan={5} className="px-2.5 py-2 text-center border-r border-b border-l-2 border-[#3D6B69] border-l-[#5A8A88]">
                     <div className="font-semibold">{day.label}</div>
-                    <div className="text-[10px] font-medium text-[#B8D4D2] mt-0.5 tabular-nums">{format(dayDate, 'd MMM', { locale: th })}</div>
+                    <div className="text-[9.5px] md:text-[10.5px] font-medium text-[#B8D4D2] mt-0.5 tabular-nums">{format(dayDate, 'd MMM', { locale: th })}</div>
                   </th>
                 );
               })}
             </tr>
-            <tr className="bg-[#3D6B69] text-[10px]">
+            <tr className="bg-[#3D6B69] text-[9.5px] md:text-[10.5px]">
               <th className="sticky left-0 z-30 bg-[#3D6B69] border-r border-b border-[#2D4A49]"></th>
               <th className="sticky left-[70px] z-30 bg-[#3D6B69] border-r border-b border-[#2D4A49]"></th>
               <th className="hidden md:table-cell md:sticky md:left-[250px] z-30 bg-[#3D6B69] border-r border-b border-[#2D4A49]"></th>
@@ -3007,8 +3007,8 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
           </thead>
           <tbody className="divide-y divide-[#D4E4E3] bg-white">
             {data.sales.map((item) => (
-              <tr key={item.id} className="hover:bg-[#F0F5F4]/60 transition-colors group">
-                <td className="whitespace-nowrap py-1.5 px-2 text-[10px] font-medium text-[#6B8F8E] sticky left-0 z-10 bg-white border-r border-[#D4E4E3] min-w-[70px] w-[70px] max-w-[70px] text-center group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3]">
+              <tr key={item.id} className="hover:bg-[#F4F9F8] transition-colors group">
+                <td className="whitespace-nowrap py-1.5 px-2 text-[9.5px] md:text-[10.5px] font-medium text-[#6B8F8E] sticky left-0 z-10 bg-white border-r border-[#D4E4E3] min-w-[70px] w-[70px] max-w-[70px] text-center group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3]">
                   <div className="flex items-center gap-1 justify-center">
                     {!effectiveReadOnly && (
                       <button onClick={() => handleDeleteItem('sales', item.id)} className="p-1 text-[#6B8F8E] hover:text-[#EF4444] hover:bg-[#FEE2E2] rounded transition-colors opacity-100 sm:opacity-0 group-hover:opacity-100 shrink-0 cursor-pointer" title="ลบรายการ">
@@ -3020,28 +3020,28 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       value={item.leftoverPlan || ''} 
                       disabled={effectiveReadOnly}
                       onChange={(e) => handleRowFieldChange('sales', item.id, 'leftoverPlan', e.target.value)}
-                      className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
+                      className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] text-center text-[#2D4A49] outline-none tabular-nums"
                     />
                   </div>
                 </td>
-                <td className="whitespace-nowrap py-1.5 pl-3 pr-2 text-[10px] font-medium text-[#2D4A49] sticky left-[70px] z-10 bg-white border-r border-[#D4E4E3] group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3] min-w-[140px] md:min-w-[180px] w-[140px] md:w-[180px] max-w-[140px] md:max-w-[180px]">
+                <td className="whitespace-nowrap py-1.5 pl-3 pr-2 text-[9.5px] md:text-[10.5px] font-medium text-[#2D4A49] sticky left-[70px] z-10 bg-white border-r border-[#D4E4E3] group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3] min-w-[140px] md:min-w-[180px] w-[140px] md:w-[180px] max-w-[140px] md:max-w-[180px]">
                   <input 
                     type="text" 
                     value={item.name || ''} 
                     disabled={effectiveReadOnly}
                     placeholder="ชื่อรายการ"
                     onChange={(e) => handleRowFieldChange('sales', item.id, 'name', e.target.value)}
-                    className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] font-medium text-[#2D4A49] outline-none"
+                    className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] font-medium text-[#2D4A49] outline-none"
                   />
                 </td>
-                <td className="hidden md:table-cell whitespace-nowrap px-3 py-1.5 text-[10px] text-[#6B8F8E] border-r border-[#D4E4E3] text-center md:sticky md:left-[250px] z-10 bg-white group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3]">
+                <td className="hidden md:table-cell whitespace-nowrap px-3 py-1.5 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] border-r border-[#D4E4E3] text-center md:sticky md:left-[250px] z-10 bg-white group-hover:bg-[#F8FAF9] shadow-[1px_0_0_0_#D4E4E3]">
                   <input 
                     type="text" 
                     value={item.unit || ''} 
                     disabled={effectiveReadOnly}
                     placeholder="หน่วย"
                     onChange={(e) => handleRowFieldChange('sales', item.id, 'unit', e.target.value)}
-                    className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[10px] text-center text-[#2D4A49] outline-none"
+                    className="w-full bg-transparent border-none focus:ring-1 focus:ring-[#5A8A88] p-0 text-[9.5px] md:text-[10.5px] text-center text-[#2D4A49] outline-none"
                   />
                 </td>
                 {DAYS.map(day => {
@@ -3049,19 +3049,19 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   return (
                     <React.Fragment key={day.key}>
                       <td className="border-l-2 border-b border-r-0 border-l-[#B8D4D2] border-[#D4E4E3] p-0 text-center relative min-w-[48px]">
-                        <input type="text" value={dData?.p || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'p', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[10px] bg-transparent text-[#2D4A49] outline-none font-medium" />
+                        <input type="text" value={dData?.p || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'p', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[9.5px] md:text-[10.5px] bg-transparent text-[#2D4A49] outline-none font-medium tabular-nums" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#FEF3C7]/20">
-                        <input type="text" value={dData?.a || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'a', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#F59E0B] p-0 m-0 text-[10px] bg-transparent text-[#B45309] font-medium outline-none" />
+                        <input type="text" value={dData?.a || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'a', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#F59E0B] p-0 m-0 text-[9.5px] md:text-[10.5px] bg-transparent text-[#B45309] font-medium outline-none tabular-nums" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#E8F3F2]/50">
-                        <input type="text" value={dData?.t || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 't', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[10px] bg-transparent font-bold text-[#2D4A49] outline-none" />
+                        <input type="text" value={dData?.t || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 't', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#5A8A88] p-0 m-0 text-[9.5px] md:text-[10.5px] bg-transparent font-bold text-[#2D4A49] outline-none tabular-nums" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#DCFCE7]/20">
-                        <input type="text" value={dData?.s || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 's', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#22C55E] p-0 m-0 text-[10px] bg-transparent font-bold text-[#15803D] outline-none" />
+                        <input type="text" value={dData?.s || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 's', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#22C55E] p-0 m-0 text-[9.5px] md:text-[10.5px] bg-transparent font-bold text-[#15803D] outline-none tabular-nums" />
                       </td>
                       <td className="border-l border-b border-[#D4E4E3] p-0 text-center relative min-w-[48px] bg-[#FEE2E2]/20">
-                        <input type="text" value={dData?.l || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'l', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#EF4444] p-0 m-0 text-[10px] bg-transparent font-bold text-[#DC2626] outline-none" />
+                        <input type="text" value={dData?.l || ''} disabled={effectiveReadOnly} onChange={(e) => handleDataChange('sales', item.id, day.key, 'l', e.target.value)} className="w-full h-full min-h-[34px] sm:min-h-[36px] text-center border-none focus:ring-1 focus:ring-inset focus:ring-[#EF4444] p-0 m-0 text-[9.5px] md:text-[10.5px] bg-transparent font-bold text-[#DC2626] outline-none tabular-nums" />
                       </td>
                     </React.Fragment>
                   );
@@ -3071,13 +3071,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             {!effectiveReadOnly && (
               <tr className="bg-[#F8FAF9]">
                 <td colSpan={2} className="md:hidden py-2 pl-3 sticky left-0 z-10 bg-[#F8FAF9] border-r border-[#D4E4E3] shadow-[1px_0_0_0_#D4E4E3]">
-                  <button onClick={() => handleAddItem('sales')} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#5A8A88] hover:text-[#4A7876] hover:bg-[#E8F3F2] px-2.5 py-1 rounded-[6px] border border-[#D4E4E3] transition-colors bg-white shadow-2xs cursor-pointer">
+                  <button onClick={() => handleAddItem('sales')} className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] font-semibold text-[#5A8A88] hover:text-[#4A7876] hover:bg-[#E8F3F2] px-2.5 py-1 rounded-[7px] border border-[#D4E4E3] transition-colors bg-white shadow-2xs cursor-pointer">
                     <Plus size={13} className="text-[#5A8A88]" />
                     เพิ่มรายการ
                   </button>
                 </td>
                 <td colSpan={3} className="hidden md:table-cell py-2 pl-3 sticky left-0 z-10 bg-[#F8FAF9] border-r border-[#D4E4E3] shadow-[1px_0_0_0_#D4E4E3]">
-                  <button onClick={() => handleAddItem('sales')} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#5A8A88] hover:text-[#4A7876] hover:bg-[#E8F3F2] px-2.5 py-1 rounded-[6px] border border-[#D4E4E3] transition-colors bg-white shadow-2xs cursor-pointer">
+                  <button onClick={() => handleAddItem('sales')} className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] font-semibold text-[#5A8A88] hover:text-[#4A7876] hover:bg-[#E8F3F2] px-2.5 py-1 rounded-[7px] border border-[#D4E4E3] transition-colors bg-white shadow-2xs cursor-pointer">
                     <Plus size={13} className="text-[#5A8A88]" />
                     เพิ่มรายการ
                   </button>
@@ -3102,7 +3102,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             ? 'bg-rose-50 border-rose-300 text-rose-800'
             : 'bg-amber-50 border-amber-300 text-amber-800'
         }`}>
-          <div className="flex items-center gap-2 text-[11px] font-medium">
+          <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-medium">
             {saveStatus.type === 'success' && <CheckCircle2 size={15} className="text-[#5A8A88] shrink-0" />}
             {saveStatus.type === 'error' && <AlertCircle size={15} className="text-rose-600 shrink-0" />}
             {saveStatus.type === 'info' && <Info size={15} className="text-amber-600 shrink-0" />}
@@ -3126,14 +3126,14 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center flex-wrap gap-1.5">
-                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-snug">
                   แผนงาน Bakery
                 </h1>
-                <span className="text-[11px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                   สาขา {branch || 'Rayong'}
                 </span>
               </div>
-              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 จัดการแผนการผลิตและการเตรียมงานของเบเกอรี่ ตารางแสดงข้อมูลรายสัปดาห์
               </p>
             </div>
@@ -3145,13 +3145,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               type="button"
               disabled={effectiveReadOnly}
               onClick={() => setCurrentWeek(prev => subWeeks(prev, 1))}
-              className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-40 shrink-0"
+              className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-40 shrink-0"
               title="สัปดาห์ก่อนหน้า"
             >
               <ChevronLeft size={14} />
             </button>
 
-            <span className="h-[38px] md:h-[30px] inline-flex items-center text-[12px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
+            <span className="h-[36px] md:h-[30px] inline-flex items-center text-[10px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
               สัปดาห์: {format(currentWeek, 'd MMM', { locale: th })} - {format(addDays(currentWeek, 6), 'd MMM yyyy', { locale: th })}
             </span>
 
@@ -3159,7 +3159,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               type="button"
               disabled={effectiveReadOnly}
               onClick={() => setCurrentWeek(prev => addWeeks(prev, 1))}
-              className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-40 shrink-0"
+              className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs disabled:opacity-40 shrink-0"
               title="สัปดาห์ถัดไป"
             >
               <ChevronRight size={14} />
@@ -3176,13 +3176,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
           
           {/* LEFT: View Mode Dropdown */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">มุมมอง:</span>
+            <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">มุมมอง:</span>
             
             <div className="relative">
               <select
                 value={activeTab}
                 onChange={(e) => setActiveTab(e.target.value as 'production' | 'sales')}
-                className="appearance-none bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] hover:border-[#5A8A88] text-[#2D4A49] text-[13px] md:text-[11px] font-medium rounded-[8px] pl-3 pr-8 py-[6px] h-[38px] md:h-[32px] outline-none focus:ring-1 focus:ring-[#5A8A88] focus:border-[#5A8A88] transition-colors cursor-pointer shadow-2xs"
+                className="appearance-none bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] hover:border-[#5A8A88] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[8px] pl-3 pr-8 py-[6px] h-[38px] md:h-[32px] outline-none focus:ring-1 focus:ring-[#5A8A88] focus:border-[#5A8A88] transition-colors cursor-pointer shadow-2xs"
               >
                 {permProduction !== 'hidden' && <option value="production">แผนการผลิต</option>}
                 {permSales !== 'hidden' && <option value="sales">แผนการขาย</option>}
@@ -3198,7 +3198,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 <button
                   type="button"
                   onClick={() => setShowLoadTemplateModal(true)}
-                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap tabular-nums"
                   title="เลือกใช้แผนงานที่บันทึกไว้"
                 >
                   <CalendarIcon size={13} className="text-[#5A8A88]" />
@@ -3209,7 +3209,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   type="button"
                   onClick={() => setShowSaveTemplateModal(true)}
                   disabled={doughTemplates.length >= 20}
-                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50"
+                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50"
                   title="บันทึกโครงสร้างเป็นแผนงานแม่แบบ"
                 >
                   <FolderPlus size={13} className="text-[#5A8A88]" />
@@ -3222,7 +3222,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               <button
                 type="button"
                 onClick={() => openSettings()}
-                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                 title="ตั้งค่าระบบสัดส่วนและเมนู"
               >
                 <Settings size={13} className="text-[#5A8A88]" />
@@ -3256,8 +3256,8 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               {/* ── SECTION 1: MIXING ───────────────────────── */}
               <section>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2.5 gap-2">
-                  <h3 className="text-[13px] sm:text-[14px] font-bold text-[#2D4A49] flex items-center gap-2">
-                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#B8D4D2] text-[10px] font-bold shadow-2xs">1</span>
+                  <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] flex items-center gap-2">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#B8D4D2] text-[10px] font-bold shadow-2xs tabular-nums">1</span>
                     ตี Dough (Mixing)
                   </h3>
                 </div>
@@ -3266,8 +3266,8 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
               {/* ── SECTION 2: CUTTING ───────────────────────── */}
               <section>
-                <h3 className="text-[13px] sm:text-[14px] font-bold text-[#2D4A49] mb-2.5 flex items-center gap-2 mt-1">
-                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#B8D4D2] text-[10px] font-bold shadow-2xs">2</span>
+                <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] mb-2.5 flex items-center gap-2 mt-1">
+                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#B8D4D2] text-[10px] font-bold shadow-2xs tabular-nums">2</span>
                   ตัด Dough (Cutting)
                 </h3>
                 {renderStandardTable('cutting', 'ตารางการตัด Dough')}
@@ -3275,8 +3275,8 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
               {/* ── SECTION 3: ITEMS ───────────────────────── */}
               <section>
-                <h3 className="text-[13px] sm:text-[14px] font-bold text-[#2D4A49] mb-2.5 flex items-center gap-2 mt-1">
-                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#B8D4D2] text-[10px] font-bold shadow-2xs">3</span>
+                <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] mb-2.5 flex items-center gap-2 mt-1">
+                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#B8D4D2] text-[10px] font-bold shadow-2xs tabular-nums">3</span>
                   ชิ้น/Unit (Item Output)
                 </h3>
                 {renderStandardTable('items', 'ตารางผลผลิต (ชิ้น)')}
@@ -3291,10 +3291,10 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
         </div>
       </div>
       
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-1.5 mt-2 mb-4 text-[10px] sm:text-[11px] text-[#6B8F8E] px-1">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-1.5 mt-2 mb-4 text-[10px] md:text-[11px] text-[#6B8F8E] px-1">
         <span>* ข้อมูลในตารางจะถูกบันทึกชั่วคราวขณะใช้งาน กดปุ่มบันทึกข้อมูลเพื่ออัปเดตระบบ</span>
         {lastSaved && (
-          <span className="font-medium">
+          <span className="font-medium tabular-nums">
             Last saved: {format(lastSaved.date, 'dd MMM yyyy HH:mm')} by {lastSaved.user}
           </span>
         )}
@@ -3305,7 +3305,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9]">
-              <h3 className="text-[13px] font-bold text-[#2D4A49]">บันทึกเป็นแผนงาน</h3>
+              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">บันทึกเป็นแผนงาน</h3>
               <button
                 type="button"
                 onClick={() => {
@@ -3319,10 +3319,10 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             </div>
             <div className="p-3.5 space-y-3">
               <div>
-                <label className="block text-[11px] font-medium text-[#6B8F8E] mb-1">ชื่อแผนงาน</label>
+                <label className="block text-[10px] md:text-[11px] font-medium text-[#6B8F8E] mb-1">ชื่อแผนงาน</label>
                 <input
                   type="text"
-                  className="w-full px-3 py-1.5 bg-white border border-[#D4E4E3] rounded-lg focus:ring-2 focus:ring-[#5A8A88]/15 focus:border-[#5A8A88] outline-none text-[11px] text-[#2D4A49] shadow-xs"
+                  className="w-full h-[38px] md:h-[32px] px-3 py-1.5 bg-white border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/15 focus:border-[#5A8A88] outline-none text-[10px] md:text-[11px] text-[#2D4A49] shadow-xs"
                   placeholder="เช่น แผนงานช่วง High Season"
                   value={templateNameInput}
                   onChange={e => {
@@ -3341,7 +3341,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   setShowSaveTemplateModal(false);
                 }}
                 disabled={isSavingTemplate}
-                className="h-[32px] px-3.5 text-[11px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] transition-colors cursor-pointer disabled:opacity-50"
+                className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] transition-colors cursor-pointer disabled:opacity-50"
               >
                 ปิด
               </button>
@@ -3367,21 +3367,21 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200 max-h-[80vh]">
             <div className="flex items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9]">
-              <h3 className="text-[13px] font-bold text-[#2D4A49]">เลือกใช้แผนงาน</h3>
+              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">เลือกใช้แผนงาน</h3>
               <button onClick={() => setShowLoadTemplateModal(false)} className="text-[#6B8F8E] hover:text-[#2D4A49] transition-colors p-1 rounded-lg hover:bg-[#E8F3F2] cursor-pointer">
                 <X size={15} />
               </button>
             </div>
             <div className="p-3 overflow-y-auto custom-scrollbar">
               {doughTemplates.length === 0 ? (
-                <div className="p-5 text-center text-[#6B8F8E] text-[11px] bg-[#F8FAF9] rounded-xl border border-[#D4E4E3]">
+                <div className="p-5 text-center text-[#6B8F8E] text-[10px] md:text-[11px] bg-[#F8FAF9] rounded-xl border border-[#D4E4E3]">
                   ยังไม่มีแผนงานที่บันทึกไว้
                 </div>
               ) : (
                 <div className="space-y-1.5">
                   {doughTemplates.map((template, idx) => (
                     <div key={template.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 rounded-xl hover:bg-[#F0F5F4] border border-[#D4E4E3] transition-all gap-2">
-                      <span className="font-semibold text-[11px] text-[#2D4A49]">{template.name}</span>
+                      <span className="font-semibold text-[11px] md:text-[12px] text-[#2D4A49]">{template.name}</span>
                       <div className="flex items-center gap-1.5">
                         <button 
                           onClick={() => handleDeleteTemplate(idx)}
@@ -3392,7 +3392,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                         </button>
                         <button 
                           onClick={() => handleLoadTemplate(template)}
-                          className="flex items-center justify-center w-full sm:w-auto gap-1 px-2.5 py-1 bg-[#E8F3F2] hover:bg-[#B8D4D2] text-[#5A8A88] text-[11px] font-semibold transition-colors border border-[#D4E4E3] rounded-lg cursor-pointer"
+                          className="flex items-center justify-center w-full sm:w-auto gap-1 h-[32px] md:h-[28px] px-2.5 bg-[#E8F3F2] hover:bg-[#B8D4D2] text-[#5A8A88] text-[10px] md:text-[11px] font-semibold transition-colors border border-[#D4E4E3] rounded-[8px] cursor-pointer"
                         >
                           <Check size={12} />
                           <span>เลือกใช้</span>
@@ -3406,16 +3406,16 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             <div className="p-3 border-t border-[#D4E4E3] bg-[#F8FAF9] flex justify-between gap-2.5">
               <button 
                 onClick={initCreateTemplate}
-                className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] hover:bg-[#B8D4D2] rounded-lg transition-colors border border-[#D4E4E3] cursor-pointer"
+                className="flex items-center gap-1 h-[38px] md:h-[32px] px-3 text-[10px] md:text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] hover:bg-[#B8D4D2] rounded-[8px] transition-colors border border-[#D4E4E3] cursor-pointer"
               >
                 <Plus size={13} />
                 <span>สร้างแผนงาน</span>
               </button>
               <button 
                 onClick={() => setShowLoadTemplateModal(false)}
-                className="px-3 py-1.5 text-[11px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-lg transition-colors cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] transition-colors cursor-pointer"
               >
-                ปิดหน้าต่าง
+                ปิด
               </button>
             </div>
           </div>
@@ -3430,7 +3430,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             onChangeCapture={markCreateTemplateDirty}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9] gap-3">
-              <h3 className="text-[14px] font-bold text-[#2D4A49] flex items-center gap-2">
+              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] flex items-center gap-2">
                 <PlusCircle size={16} className="text-[#5A8A88]" />
                 สร้างแผนงาน ตี & ตัด Dough
               </h3>
@@ -3438,7 +3438,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 <input
                   type="text"
                   placeholder="ชื่อแผนงาน (เช่น แผนช่วงเทศกาล)"
-                  className="px-2.5 py-1.5 border border-[#D4E4E3] rounded-lg focus:ring-2 focus:ring-[#5A8A88]/15 focus:border-[#5A8A88] outline-none text-[11px] text-[#2D4A49] w-56 sm:w-64 bg-white shadow-xs"
+                  className="h-[38px] md:h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/15 focus:border-[#5A8A88] outline-none text-[10px] md:text-[11px] text-[#2D4A49] w-56 sm:w-64 bg-white shadow-xs"
                   value={createTemplateName}
                   onChange={e => setCreateTemplateName(e.target.value)}
                 />
@@ -3458,13 +3458,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             <div className="overflow-y-auto custom-scrollbar flex-1 bg-[#F0F5F4]/40 flex flex-col gap-4 p-3.5 sm:p-4">
               <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-xs">
                 <div className="px-3 py-2 border-b border-[#D4E4E3] flex items-center gap-2 bg-[#E8F3F2]">
-                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-white text-[#5A8A88] text-[10px] font-bold border border-[#B8D4D2]">1</span>
-                  <h4 className="font-bold text-[#2D4A49] text-[12px]">รายการ ตี Dough (Mixing)</h4>
+                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-white text-[#5A8A88] text-[10px] font-bold border border-[#B8D4D2] tabular-nums">1</span>
+                  <h4 className="font-bold text-[#2D4A49] text-[11px] md:text-[12px]">รายการ ตี Dough (Mixing)</h4>
                 </div>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto scrollbar-thin">
                   <table className="w-full text-left border-collapse min-w-[760px]">
                     <thead className="bg-[#2D4A49] text-white border-b border-[#1E3A39]">
-                      <tr className="text-[10px] sm:text-[11px] font-semibold">
+                      <tr className="text-[10px] md:text-[11px] font-semibold">
                         <th className="p-2 min-w-[180px] border-r border-[#3D6B69]">รายการ</th>
                         <th className="p-2 text-center w-24 border-r border-[#3D6B69]">หน่วย</th>
                         <th className="p-2 text-center w-28 border-r border-[#3D6B69]">ขนาด</th>
@@ -3489,7 +3489,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                 newItems[index].size = '';
                                 setCreateTemplateItems(newItems);
                               }}
-                              className="w-full bg-white border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-1.5 text-[11px] text-[#2D4A49] outline-none"
+                              className="w-full bg-white border border-[#D4E4E3] rounded-[7px] focus:border-[#5A8A88] py-1 px-1.5 text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none"
                             >
                               <option value="">-- เลือกชนิดแป้ง --</option>
                               {Array.from(new Set(mixingSettings.map((s: any) => s.name).filter(Boolean))).map((opt: string) => (
@@ -3507,7 +3507,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                 setCreateTemplateItems(newItems);
                               }}
                               disabled={!item.name}
-                              className="w-full bg-white border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-1.5 text-[11px] text-[#2D4A49] outline-none disabled:opacity-50"
+                              className="w-full bg-white border border-[#D4E4E3] rounded-[7px] focus:border-[#5A8A88] py-1 px-1.5 text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none disabled:opacity-50"
                             >
                               <option value="">หน่วย</option>
                               {Array.from(new Set(mixingSettings.filter((s:any) => s.name === item.name).map((s:any) => s.unit).filter(Boolean))).map((opt: string) => (
@@ -3524,7 +3524,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                 setCreateTemplateItems(newItems);
                               }}
                               disabled={!item.unit}
-                              className="w-full bg-white border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-1.5 text-[11px] text-[#2D4A49] outline-none disabled:opacity-50"
+                              className="w-full bg-white border border-[#D4E4E3] rounded-[7px] focus:border-[#5A8A88] py-1 px-1.5 text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none disabled:opacity-50"
                             >
                               <option value="">ขนาด</option>
                               {Array.from(new Set(mixingSettings.filter((s:any) => s.name === item.name && s.unit === item.unit).map((s:any) => s.size).filter(Boolean))).map((opt: string) => (
@@ -3537,7 +3537,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                               <input
                                 type="number"
                                 min="0"
-                                className="w-full text-center py-1 px-1 bg-white border border-[#D4E4E3] rounded-md hover:border-[#5A8A88] focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88] outline-none text-[11px] text-[#2D4A49] transition-all"
+                                className="w-full text-center py-1 px-1 bg-white border border-[#D4E4E3] rounded-[7px] hover:border-[#5A8A88] focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88] outline-none text-[9.5px] md:text-[10.5px] text-[#2D4A49] transition-all tabular-nums"
                                 placeholder="-"
                                 value={item[day as keyof typeof item]?.p || ''}
                                 onChange={(e) => {
@@ -3567,7 +3567,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                         <td colSpan={11} className="py-2 px-3 border-t border-[#D4E4E3] bg-[#F8FAF9]">
                           <button 
                             onClick={addCreateTemplateRow} 
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] hover:bg-[#B8D4D2] px-2.5 py-1 rounded-md transition-colors border border-[#D4E4E3] cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[10px] md:text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] hover:bg-[#B8D4D2] px-2.5 py-1 rounded-[7px] transition-colors border border-[#D4E4E3] cursor-pointer"
                           >
                             <Plus size={13} />
                             เพิ่มรายการตี Dough
@@ -3581,13 +3581,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
               <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-xs">
                 <div className="px-3 py-2 border-b border-[#D4E4E3] flex items-center gap-2 bg-[#E8F3F2]">
-                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-white text-[#5A8A88] text-[10px] font-bold border border-[#B8D4D2]">2</span>
-                  <h4 className="font-bold text-[#2D4A49] text-[12px]">รายการ ตัด Dough (Cutting)</h4>
+                  <span className="flex items-center justify-center w-5 h-5 rounded-full bg-white text-[#5A8A88] text-[10px] font-bold border border-[#B8D4D2] tabular-nums">2</span>
+                  <h4 className="font-bold text-[#2D4A49] text-[11px] md:text-[12px]">รายการ ตัด Dough (Cutting)</h4>
                 </div>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto scrollbar-thin">
                   <table className="w-full text-left border-collapse min-w-[760px]">
                     <thead className="bg-[#2D4A49] text-white border-b border-[#1E3A39]">
-                      <tr className="text-[10px] sm:text-[11px] font-semibold">
+                      <tr className="text-[10px] md:text-[11px] font-semibold">
                         <th className="p-2 min-w-[180px] border-r border-[#3D6B69]">เป้าหมาย</th>
                         <th className="p-2 text-center w-32 border-r border-[#3D6B69]">Dough ต้นทาง</th>
                         <th className="p-2 text-center w-24 border-r border-[#3D6B69]">หน่วย</th>
@@ -3621,7 +3621,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                 }
                                 setCreateTemplateCuttingItems(newItems);
                               }}
-                              className="w-full bg-white border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-1.5 text-[11px] text-[#2D4A49] outline-none"
+                              className="w-full bg-white border border-[#D4E4E3] rounded-[7px] focus:border-[#5A8A88] py-1 px-1.5 text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none"
                             >
                               <option value="">-- เลือกเป้าหมาย --</option>
                               {Array.from(new Set(cuttingSettings.map((s: any) => s.target).filter(Boolean))).map((opt: string) => (
@@ -3645,7 +3645,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                 setCreateTemplateCuttingItems(newItems);
                               }}
                               disabled={!item.name}
-                              className="w-full bg-white border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-1.5 text-[11px] text-[#2D4A49] outline-none disabled:opacity-50"
+                              className="w-full bg-white border border-[#D4E4E3] rounded-[7px] focus:border-[#5A8A88] py-1 px-1.5 text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none disabled:opacity-50"
                             >
                               <option value="">เลือก Dough...</option>
                               {Array.from(new Set(cuttingSettings.filter(s => s.target === item.name).map(s => s.sourceDough).filter(Boolean))).map(opt => (
@@ -3659,7 +3659,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                               value={item.unit}
                               readOnly
                               placeholder="-"
-                              className="w-full text-center bg-[#F0F5F4] border border-[#D4E4E3] rounded-md py-1 px-1.5 text-[11px] text-[#6B8F8E] outline-none select-none"
+                              className="w-full text-center bg-[#F0F5F4] border border-[#D4E4E3] rounded-[7px] py-1 px-1.5 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] outline-none select-none"
                             />
                           </td>
                           {['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((day) => (
@@ -3667,7 +3667,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                               <input
                                 type="number"
                                 min="0"
-                                className="w-full text-center py-1 px-1 bg-white border border-[#D4E4E3] rounded-md hover:border-[#5A8A88] focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88] outline-none text-[11px] text-[#2D4A49] transition-all"
+                                className="w-full text-center py-1 px-1 bg-white border border-[#D4E4E3] rounded-[7px] hover:border-[#5A8A88] focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88] outline-none text-[9.5px] md:text-[10.5px] text-[#2D4A49] transition-all tabular-nums"
                                 placeholder="-"
                                 value={item[day as keyof typeof item]?.p || ''}
                                 onChange={(e) => {
@@ -3697,7 +3697,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                         <td colSpan={11} className="py-2 px-3 border-t border-[#D4E4E3] bg-[#F8FAF9]">
                           <button 
                             onClick={addCreateTemplateCuttingRow} 
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] hover:bg-[#B8D4D2] px-2.5 py-1 rounded-md transition-colors border border-[#D4E4E3] cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[10px] md:text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] hover:bg-[#B8D4D2] px-2.5 py-1 rounded-[7px] transition-colors border border-[#D4E4E3] cursor-pointer"
                           >
                             <Plus size={13} />
                             เพิ่มรายการตัด Dough
@@ -3718,7 +3718,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   setShowCreateTemplateModal(false);
                 }}
                 disabled={isCreatingTemplate}
-                className="h-[32px] px-3.5 text-[11px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] transition-colors cursor-pointer disabled:opacity-50"
+                className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] transition-colors cursor-pointer disabled:opacity-50"
               >
                 ปิด
               </button>
@@ -3744,7 +3744,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden border border-[#D4E4E3] animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between gap-2 p-3.5 border-b border-[#D4E4E3] bg-[#F8FAF9]">
-              <h3 className="text-[14px] font-bold text-[#2D4A49] flex items-center gap-2 min-w-0">
+              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] flex items-center gap-2 min-w-0">
                 <Settings size={16} className="text-[#5A8A88] shrink-0" />
                 <span className="truncate">ตั้งค่าระบบ (Settings)</span>
               </h3>
@@ -3753,7 +3753,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   type="button"
                   onClick={openUnifiedSettingsManager}
                   disabled={isSavingSettings}
-                  className="h-[36px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border border-[#5A8A88]/40 text-[12px] md:text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors disabled:opacity-50"
+                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border border-[#5A8A88]/40 text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors disabled:opacity-50"
                   title="Setting รวม: Export และ Import Template Excel / PDF สำหรับทั้ง 3 ส่วนในไฟล์เดียว"
                 >
                   <FileSpreadsheet size={13} className="text-[#5A8A88]" />
@@ -3774,7 +3774,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               {/* 1. Mixing Settings */}
               <div className="bg-white p-4 rounded-xl border border-[#D4E4E3] shadow-xs">
                 <div className="flex items-center justify-between mb-1.5">
-                  <h4 className="text-[13px] font-bold text-[#2D4A49]">1. รายการ ตี Dough (Mixing)</h4>
+                  <h4 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">1. รายการ ตี Dough (Mixing)</h4>
                   <button 
                     type="button"
                     onClick={() => {
@@ -3782,18 +3782,18 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       setTempMixingSettings([...tempMixingSettings, { id: newId, name: '', unit: '', size: '' }]);
                       markSettingsDirty();
                     }}
-                    className="text-[#5A8A88] hover:text-[#4A7876] text-[11px] flex items-center gap-1 font-semibold bg-[#E8F3F2] hover:bg-[#B8D4D2] px-2 py-1 rounded-md border border-[#D4E4E3] cursor-pointer"
+                    className="text-[#5A8A88] hover:text-[#4A7876] text-[10px] md:text-[11px] flex items-center gap-1 font-semibold bg-[#E8F3F2] hover:bg-[#B8D4D2] px-2.5 h-[32px] md:h-[28px] rounded-[7px] border border-[#D4E4E3] cursor-pointer"
                   >
                     <PlusCircle size={13} /> เพิ่มรายการ
                   </button>
                 </div>
-                <p className="text-[10px] text-[#6B8F8E] mb-3 pb-2.5 border-b border-[#D4E4E3]">
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mb-3 pb-2.5 border-b border-[#D4E4E3]">
                   กำหนดชนิดแป้ง หน่วย และขนาด สำหรับใช้ในแผนงานตี Dough
                 </p>
                 
                 <div className="border border-[#D4E4E3] rounded-lg overflow-hidden">
-                  <table className="w-full text-[11px] text-left">
-                    <thead className="bg-[#2D4A49] text-white font-semibold whitespace-nowrap text-[10px] sm:text-[11px]">
+                  <table className="w-full text-[9.5px] md:text-[10.5px] text-left">
+                    <thead className="bg-[#2D4A49] text-white font-semibold whitespace-nowrap text-[10px] md:text-[11px]">
                       <tr>
                         <th className="px-2 py-2 border-b border-[#1E3A39] w-[5%] text-center"></th>
                         <th className="px-2.5 py-2 border-b border-l border-[#3D6B69]">ชนิดแป้ง (Type)</th>
@@ -3803,7 +3803,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                     </thead>
                     <tbody className="divide-y divide-[#F0F5F4]">
                       {tempMixingSettings.map((setting) => (
-                        <tr key={setting.id} className="hover:bg-[#F8FAF9]">
+                        <tr key={setting.id} className="hover:bg-[#F4F9F8]">
                           <td className="px-1.5 py-1.5 text-center">
                             <button 
                               type="button"
@@ -3825,7 +3825,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                 setTempMixingSettings(prev => prev.map(s => s.id === setting.id ? { ...s, name: e.target.value } : s));
                                 markSettingsDirty();
                               }}
-                              className="w-full text-[11px] text-[#2D4A49] border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-2 bg-white outline-none"
+                              className="w-full text-[9.5px] md:text-[10.5px] text-[#2D4A49] border border-[#D4E4E3] rounded-[7px] focus:border-[#5A8A88] py-1 px-2 bg-white outline-none"
                               placeholder="เช่น ครัวซองค์"
                             />
                           </td>
@@ -3867,7 +3867,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       ))}
                       {tempMixingSettings.length === 0 && (
                         <tr>
-                          <td colSpan={4} className="px-3 py-5 text-center text-[#6B8F8E] text-[11px]">
+                          <td colSpan={4} className="px-3 py-5 text-center text-[#6B8F8E] text-[10px] md:text-[11px]">
                             ยังไม่มีการตั้งค่า
                           </td>
                         </tr>
@@ -3880,7 +3880,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               {/* 2. Cutting Ratios */}
               <div className="bg-white p-4 rounded-xl border border-[#D4E4E3] shadow-xs">
                 <div className="flex items-center justify-between mb-1.5">
-                  <h4 className="text-[13px] font-bold text-[#2D4A49]">2. รายการ ตัด Dough (Cutting Ratios)</h4>
+                  <h4 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">2. รายการ ตัด Dough (Cutting Ratios)</h4>
                   <button 
                     type="button"
                     onClick={() => {
@@ -3888,12 +3888,12 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       setTempCuttingSettings([...tempCuttingSettings, { id: newId, sourceDough: '', target: '', ratio: 1, unit: '' }]);
                       markSettingsDirty();
                     }}
-                    className="text-[#5A8A88] hover:text-[#4A7876] text-[11px] flex items-center gap-1 font-semibold bg-[#E8F3F2] hover:bg-[#B8D4D2] px-2 py-1 rounded-md border border-[#D4E4E3] cursor-pointer"
+                    className="text-[#5A8A88] hover:text-[#4A7876] text-[10px] md:text-[11px] flex items-center gap-1 font-semibold bg-[#E8F3F2] hover:bg-[#B8D4D2] px-2.5 h-[32px] md:h-[28px] rounded-[7px] border border-[#D4E4E3] cursor-pointer"
                   >
                     <PlusCircle size={13} /> เพิ่มรายการ
                   </button>
                 </div>
-                <p className="text-[10px] text-[#6B8F8E] mb-3 pb-2.5 border-b border-[#D4E4E3]">
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mb-3 pb-2.5 border-b border-[#D4E4E3]">
                   กำหนดค่าสัดส่วนการตัด เช่น 1 Dough ตัดเป็น ครัวซองค์ได้กี่ชิ้น
                 </p>
                 
@@ -3905,9 +3905,9 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   className="hidden"
                 />
 
-                <div className="border border-[#D4E4E3] rounded-lg overflow-hidden w-full overflow-x-auto">
-                  <table className="w-full min-w-[680px] text-[11px] text-left">
-                    <thead className="bg-[#2D4A49] text-white font-semibold whitespace-nowrap text-[10px] sm:text-[11px]">
+                <div className="border border-[#D4E4E3] rounded-lg overflow-hidden w-full overflow-x-auto scrollbar-thin">
+                  <table className="w-full min-w-[680px] text-[9.5px] md:text-[10.5px] text-left">
+                    <thead className="bg-[#2D4A49] text-white font-semibold whitespace-nowrap text-[10px] md:text-[11px]">
                       <tr>
                         <th className="px-2 py-2 border-b border-[#1E3A39] w-[42px] text-center"></th>
                         <th className="px-2.5 py-2 border-b border-l border-[#3D6B69] w-[105px] text-center">รูป (Photo)</th>
@@ -3919,7 +3919,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                     </thead>
                     <tbody className="divide-y divide-[#F0F5F4]">
                       {tempCuttingSettings.map((setting) => (
-                        <tr key={setting.id} className="hover:bg-[#F8FAF9]">
+                        <tr key={setting.id} className="hover:bg-[#F4F9F8]">
                           <td className="px-1.5 py-1.5 text-center">
                             <button 
                               type="button"
@@ -4001,7 +4001,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                 setTempCuttingSettings(prev => prev.map(s => s.id === setting.id ? { ...s, sourceDough: e.target.value } : s));
                                 markSettingsDirty();
                               }}
-                              className="w-full text-[11px] text-[#2D4A49] border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-2 bg-white outline-none"
+                              className="w-full text-[9.5px] md:text-[10.5px] text-[#2D4A49] border border-[#D4E4E3] rounded-[7px] focus:border-[#5A8A88] py-1 px-2 bg-white outline-none"
                             >
                               <option value="">เลือกจากรายการที่ตี...</option>
                               {Array.from(new Set(tempMixingSettings.map(m => m.name).filter(Boolean))).map(opt => (
@@ -4034,7 +4034,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                 setTempCuttingSettings(prev => prev.map(s => s.id === setting.id ? { ...s, ratio: Number(e.target.value) } : s));
                                 markSettingsDirty();
                               }}
-                              className="w-full text-[11px] text-[#2D4A49] border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-2 text-center bg-white outline-none tabular-nums"
+                              className="w-full text-[9.5px] md:text-[10.5px] text-[#2D4A49] border border-[#D4E4E3] rounded-[7px] focus:border-[#5A8A88] py-1 px-2 text-center bg-white outline-none tabular-nums"
                               min={1}
                             />
                           </td>
@@ -4060,7 +4060,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       ))}
                       {tempCuttingSettings.length === 0 && (
                         <tr>
-                          <td colSpan={6} className="px-3 py-5 text-center text-[#6B8F8E] text-[11px]">
+                          <td colSpan={6} className="px-3 py-5 text-center text-[#6B8F8E] text-[10px] md:text-[11px]">
                             ยังไม่มีการตั้งค่า
                           </td>
                         </tr>
@@ -4073,7 +4073,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               {/* 3. Item Output Settings */}
               <div className="bg-white p-4 rounded-xl border border-[#D4E4E3] shadow-xs">
                 <div className="flex items-center justify-between mb-1.5">
-                  <h4 className="text-[13px] font-bold text-[#2D4A49]">3. ชิ้น/unit (item output)</h4>
+                  <h4 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">3. ชิ้น/unit (item output)</h4>
                   <button 
                     type="button"
                     onClick={() => {
@@ -4081,18 +4081,18 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       setTempItemSettings([...tempItemSettings, { id: newId, targetItem: '', menu: '' }]);
                       markSettingsDirty();
                     }}
-                    className="text-[#5A8A88] hover:text-[#4A7876] text-[11px] flex items-center gap-1 font-semibold bg-[#E8F3F2] hover:bg-[#B8D4D2] px-2 py-1 rounded-md border border-[#D4E4E3] cursor-pointer"
+                    className="text-[#5A8A88] hover:text-[#4A7876] text-[10px] md:text-[11px] flex items-center gap-1 font-semibold bg-[#E8F3F2] hover:bg-[#B8D4D2] px-2.5 h-[32px] md:h-[28px] rounded-[7px] border border-[#D4E4E3] cursor-pointer"
                   >
                     <PlusCircle size={13} /> เพิ่มรายการ
                   </button>
                 </div>
-                <p className="text-[10px] text-[#6B8F8E] mb-3 pb-2.5 border-b border-[#D4E4E3]">
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mb-3 pb-2.5 border-b border-[#D4E4E3]">
                   กำหนดการแปลงจากรายการที่ตัด (Target Item) ไปเป็นชื่อเมนู (Menu)
                 </p>
                 
-                <div className="border border-[#D4E4E3] rounded-lg overflow-hidden w-full overflow-x-auto">
-                  <table className="w-full text-[11px] text-left">
-                    <thead className="bg-[#2D4A49] text-white font-semibold whitespace-nowrap text-[10px] sm:text-[11px]">
+                <div className="border border-[#D4E4E3] rounded-lg overflow-hidden w-full overflow-x-auto scrollbar-thin">
+                  <table className="w-full text-[9.5px] md:text-[10.5px] text-left">
+                    <thead className="bg-[#2D4A49] text-white font-semibold whitespace-nowrap text-[10px] md:text-[11px]">
                       <tr>
                         <th className="px-2 py-2 border-b border-[#1E3A39] w-[5%] min-w-[48px] text-center"></th>
                         <th className="px-2.5 py-2 border-b border-l border-[#3D6B69] w-[48%] min-w-[180px]">จากรายการ (Target Item)</th>
@@ -4102,7 +4102,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                             <button
                               type="button"
                               onClick={openMenuManager}
-                              className="h-[24px] px-2 rounded-md bg-white/15 hover:bg-white/25 text-white border border-white/25 text-[10px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+                              className="h-[26px] md:h-[24px] px-2 rounded-[6px] bg-white/15 hover:bg-white/25 text-white border border-white/25 text-[9.5px] md:text-[10.5px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
                               title="ดูรายการเมนูที่มีให้เลือกและนำเข้าเมนูจาก Excel"
                             >
                               <Settings size={11} />
@@ -4114,7 +4114,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                     </thead>
                     <tbody className="divide-y divide-[#F0F5F4]">
                       {tempItemSettings.map((setting) => (
-                        <tr key={setting.id} className="hover:bg-[#F8FAF9]">
+                        <tr key={setting.id} className="hover:bg-[#F4F9F8]">
                           <td className="px-1.5 py-1.5 text-center w-[5%] min-w-[48px]">
                             <button 
                               type="button"
@@ -4135,7 +4135,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                 setTempItemSettings(prev => prev.map(s => s.id === setting.id ? { ...s, targetItem: e.target.value } : s));
                                 markSettingsDirty();
                               }}
-                              className="w-full text-[11px] text-[#2D4A49] border border-[#D4E4E3] rounded-md focus:border-[#5A8A88] py-1 px-2.5 bg-white outline-none"
+                              className="w-full text-[9.5px] md:text-[10.5px] text-[#2D4A49] border border-[#D4E4E3] rounded-[7px] focus:border-[#5A8A88] py-1 px-2.5 bg-white outline-none"
                             >
                               <option value="">เลือกจากรายการที่ตัด...</option>
                               {Array.from(new Set(tempCuttingSettings.map(m => m.target).filter(Boolean))).map(opt => (
@@ -4164,7 +4164,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       ))}
                       {tempItemSettings.length === 0 && (
                         <tr>
-                          <td colSpan={3} className="px-3 py-5 text-center text-[#6B8F8E] text-[11px]">
+                          <td colSpan={3} className="px-3 py-5 text-center text-[#6B8F8E] text-[10px] md:text-[11px]">
                             ยังไม่มีการตั้งค่า
                           </td>
                         </tr>
@@ -4176,20 +4176,20 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
               {/* 4. Other Settings Note */}
               <div className="bg-white p-3.5 rounded-xl border border-[#D4E4E3] shadow-xs">
-                <h4 className="text-[12px] font-bold text-[#2D4A49] mb-0.5">การตั้งค่าอื่นๆ (รอการพัฒนา)</h4>
-                <p className="text-[10px] text-[#6B8F8E]">ส่วนนี้สำหรับตั้งค่าการแจ้งเตือน หรือสิทธิ์การเข้าถึงในอนาคต</p>
+                <h4 className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] mb-0.5">การตั้งค่าอื่นๆ (รอการพัฒนา)</h4>
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">ส่วนนี้สำหรับตั้งค่าการแจ้งเตือน หรือสิทธิ์การเข้าถึงในอนาคต</p>
               </div>
             </div>
 
             {saveSettingsError && (
-              <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5">
+              <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[10px] md:text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5">
                 <AlertCircle size={14} className="shrink-0" />
                 <span>{saveSettingsError}</span>
               </div>
             )}
 
             {saveSettingsSuccess && !saveSettingsError && (
-              <div className="px-4 py-2 bg-[#E8F3F2] text-[#2D4A49] text-[11px] font-semibold border-t border-[#D4E4E3] flex items-center gap-1.5">
+              <div className="px-4 py-2 bg-[#E8F3F2] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold border-t border-[#D4E4E3] flex items-center gap-1.5">
                 <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
                 <span>{saveSettingsSuccess}</span>
               </div>
@@ -4200,7 +4200,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 type="button"
                 onClick={closeSettings}
                 disabled={isSavingSettings}
-                className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 ปิด
               </button>
@@ -4240,14 +4240,14 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-[14px] font-bold text-[#2D4A49] leading-tight">
+                      <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] leading-tight">
                         รายการเมนู (Menu List)
                       </h3>
-                      <span className="px-2 py-0.5 rounded-full text-[11px] md:text-[10px] font-bold bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] tabular-nums">
+                      <span className="px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] tabular-nums">
                         {menuDraftList.length} เมนู
                       </span>
                     </div>
-                    <p className="text-[11px] md:text-[10.5px] text-[#6B8F8E] mt-0.5">
+                    <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                       ดู แก้ไข เพิ่มรายการเมนูที่มีให้เลือกใน Column เมนู หรือนำเข้าเพิ่มเติมจากไฟล์ Excel
                     </p>
                   </div>
@@ -4274,7 +4274,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       value={menuSearchQuery}
                       onChange={(e) => setMenuSearchQuery(e.target.value)}
                       placeholder="ค้นหารายการเมนูที่บันทึกไว้..."
-                      className="w-full h-[38px] md:h-[32px] pl-8 pr-3 text-[13px] md:text-[11px] text-[#2D4A49] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] outline-none focus:border-[#5A8A88] focus:bg-white"
+                      className="w-full h-[38px] md:h-[32px] pl-8 pr-3 text-[10px] md:text-[11px] text-[#2D4A49] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] outline-none focus:border-[#5A8A88] focus:bg-white"
                     />
                   </div>
 
@@ -4283,7 +4283,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                     <button
                       type="button"
                       onClick={handleDownloadMenuSampleExcel}
-                      className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
+                      className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer transition-colors"
                       title="ดาวน์โหลดไฟล์ตัวอย่าง (.xlsx) สำหรับนำเข้าเมนู"
                     >
                       <Download size={12} className="text-[#5A8A88]" />
@@ -4300,7 +4300,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                     <button
                       type="button"
                       onClick={() => menuExcelInputRef.current?.click()}
-                      className="h-[38px] md:h-[32px] px-3 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#5A8A88]/40 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                      className="h-[38px] md:h-[32px] px-3 rounded-[8px] text-[10px] md:text-[11px] font-semibold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#5A8A88]/40 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
                       title="นำเข้ารายการเมนูเพิ่มเติมจากไฟล์ Excel (.xlsx, .xls, .csv)"
                     >
                       <FileSpreadsheet size={13} className="text-[#5A8A88]" />
@@ -4325,13 +4325,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       }
                     }}
                     placeholder="พิมพ์ชื่อเมนูใหม่เพื่อเพิ่มเข้ารายการตัวเลือก..."
-                    className="flex-1 min-w-0 h-[38px] md:h-[32px] px-3 text-[13px] md:text-[11px] text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] outline-none focus:border-[#5A8A88]"
+                    className="flex-1 min-w-0 h-[38px] md:h-[32px] px-3 text-[10px] md:text-[11px] text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] outline-none focus:border-[#5A8A88]"
                   />
                   <button
                     type="button"
                     onClick={handleAddMenuInManager}
                     disabled={!menuNewInput.trim()}
-                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
                     <PlusCircle size={13} />
                     <span>เพิ่มเมนู</span>
@@ -4342,9 +4342,9 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               {/* Menu List Table */}
               <div className="p-3.5 overflow-y-auto flex-1 bg-[#F0F5F4]/30 custom-scrollbar">
                 <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-2xs">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-[11px] text-left">
-                      <thead className="bg-[#2D4A49] text-white text-[10.5px] font-semibold whitespace-nowrap">
+                  <div className="overflow-x-auto scrollbar-thin">
+                    <table className="w-full text-[11px] md:text-[12px] text-left">
+                      <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold whitespace-nowrap">
                         <tr>
                           <th className="py-2 px-3 w-[48px] text-center border-r border-[#3D6B69]/70">#</th>
                           <th className="py-2 px-3 border-r border-[#3D6B69]/70">ชื่อเมนู (Menu)</th>
@@ -4362,7 +4362,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
                             return (
                               <tr key={`${name}-${idx}`} className="hover:bg-[#F4F9F8] transition-colors">
-                                <td className="py-2 px-3 text-center text-[#6B8F8E] font-medium tabular-nums">
+                                <td className="py-2 px-3 text-center text-[#6B8F8E] text-[10px] md:text-[11px] font-medium tabular-nums">
                                   {displayIdx + 1}
                                 </td>
                                 <td className="py-2 px-3 text-[#2D4A49] font-medium">
@@ -4382,14 +4382,14 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                             setEditingMenuVal('');
                                           }
                                         }}
-                                        className="flex-1 min-w-0 h-[28px] px-2 text-[11px] text-[#2D4A49] bg-white border border-[#5A8A88] rounded-[7px] outline-none"
+                                        className="flex-1 min-w-0 h-[30px] md:h-[28px] px-2 text-[10px] md:text-[11px] text-[#2D4A49] bg-white border border-[#5A8A88] rounded-[7px] outline-none"
                                         autoFocus
                                       />
                                       <button
                                         type="button"
                                         onClick={() => handleConfirmEditMenuInManager(idx)}
                                         disabled={!editingMenuVal.trim()}
-                                        className="h-[28px] w-[28px] rounded-[7px] bg-[#2D4A49] hover:bg-[#203635] text-white inline-flex items-center justify-center cursor-pointer disabled:opacity-40 shrink-0"
+                                        className="h-[30px] md:h-[28px] w-[30px] md:w-[28px] rounded-[7px] bg-[#2D4A49] hover:bg-[#203635] text-white inline-flex items-center justify-center cursor-pointer disabled:opacity-40 shrink-0"
                                         title="ยืนยันชื่อเมนู"
                                       >
                                         <Check size={12} />
@@ -4400,31 +4400,31 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                           setEditingMenuIdx(null);
                                           setEditingMenuVal('');
                                         }}
-                                        className="h-[28px] w-[28px] rounded-[7px] bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] inline-flex items-center justify-center cursor-pointer shrink-0"
+                                        className="h-[30px] md:h-[28px] w-[30px] md:w-[28px] rounded-[7px] bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] inline-flex items-center justify-center cursor-pointer shrink-0"
                                         title="ยกเลิก"
                                       >
                                         <X size={12} />
                                       </button>
                                     </div>
                                   ) : (
-                                    <span className="text-[11.5px] font-semibold text-[#2D4A49]">{name}</span>
+                                    <span className="text-[11px] md:text-[12px] font-semibold text-[#2D4A49]">{name}</span>
                                   )}
                                 </td>
                                 <td className="py-2 px-3 text-center">
                                   {isNewlyImported ? (
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                       นำเข้าใหม่
                                     </span>
                                   ) : isInMapping ? (
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F3F2] text-[#2D4A49] border border-[#D4E4E3] whitespace-nowrap">
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-[#E8F3F2] text-[#2D4A49] border border-[#D4E4E3] whitespace-nowrap">
                                       ผูกสูตรแล้ว
                                     </span>
                                   ) : isInSales ? (
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
                                       จากยอดขาย
                                     </span>
                                   ) : (
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-50 text-[#6B8F8E] border border-slate-200 whitespace-nowrap">
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-medium bg-slate-50 text-[#6B8F8E] border border-slate-200 whitespace-nowrap">
                                       บันทึกไว้
                                     </span>
                                   )}
@@ -4458,7 +4458,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                           })
                         ) : (
                           <tr>
-                            <td colSpan={4} className="px-4 py-8 text-center text-[#6B8F8E] text-[11px]">
+                            <td colSpan={4} className="px-4 py-8 text-center text-[#6B8F8E] text-[10px] md:text-[11px]">
                               {menuDraftList.length === 0
                                 ? 'ยังไม่มีรายการเมนูที่บันทึกไว้ สามารถพิมพ์เพิ่มด้านบน หรือกด Import Excel'
                                 : 'ไม่พบเมนูที่ตรงกับคำค้นหา'}
@@ -4473,13 +4473,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
               {/* Status Banner */}
               {menuManagerError && (
-                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
+                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[10px] md:text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
                   <AlertCircle size={14} className="shrink-0" />
                   <span>{menuManagerError}</span>
                 </div>
               )}
               {menuManagerSuccess && !menuManagerError && (
-                <div className="px-4 py-2 bg-[#E8F3F2] text-[#2D4A49] text-[11px] font-semibold border-t border-[#D4E4E3] flex items-center gap-1.5 shrink-0">
+                <div className="px-4 py-2 bg-[#E8F3F2] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold border-t border-[#D4E4E3] flex items-center gap-1.5 shrink-0">
                   <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
                   <span>{menuManagerSuccess}</span>
                 </div>
@@ -4491,7 +4491,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   type="button"
                   onClick={closeMenuManager}
                   disabled={menuManagerSave.isSaving || menuImportSave.isSaving}
-                  className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -4552,10 +4552,10 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 <div className="flex items-center gap-2 min-w-0">
                   <FileSpreadsheet size={17} className="text-[#A8BCBB] shrink-0" />
                   <div className="min-w-0">
-                    <h3 className="text-[13.5px] font-bold leading-tight truncate">
+                    <h3 className="text-[14px] md:text-[15px] font-bold leading-tight truncate">
                       ตรวจสอบและยืนยันการนำเข้าเมนูจาก Excel
                     </h3>
-                    <p className="text-[10.5px] text-white/75 truncate mt-0.5">
+                    <p className="text-[10px] md:text-[11px] text-white/75 truncate mt-0.5">
                       📄 {menuImportPreview.fileName}
                     </p>
                   </div>
@@ -4579,19 +4579,19 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               <div className="p-4 space-y-3 overflow-y-auto flex-1 bg-[#F8FCFC] custom-scrollbar">
                 <div className="grid grid-cols-3 gap-2.5">
                   <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] font-medium text-[#6B8F8E]">พบในไฟล์ทั้งหมด</div>
+                    <div className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">พบในไฟล์ทั้งหมด</div>
                     <div className="text-[16px] font-bold text-[#2D4A49] tabular-nums mt-0.5">
                       {totalRows}
                     </div>
                   </div>
                   <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] font-semibold text-emerald-700">เมนูใหม่ (พร้อมนำเข้า)</div>
+                    <div className="text-[10px] md:text-[11px] font-semibold text-emerald-700">เมนูใหม่ (พร้อมนำเข้า)</div>
                     <div className="text-[16px] font-bold text-emerald-700 tabular-nums mt-0.5">
-                      {selectedNewCount} <span className="text-[11px] font-medium">/ {newRows.length}</span>
+                      {selectedNewCount} <span className="text-[10px] md:text-[11px] font-medium">/ {newRows.length}</span>
                     </div>
                   </div>
                   <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] font-semibold text-amber-700">ซ้ำกับเมนูเดิม / ในไฟล์</div>
+                    <div className="text-[10px] md:text-[11px] font-semibold text-amber-700">ซ้ำกับเมนูเดิม / ในไฟล์</div>
                     <div className="text-[16px] font-bold text-amber-700 tabular-nums mt-0.5">
                       {dupExistingCount + dupFileCount}
                     </div>
@@ -4599,22 +4599,22 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 </div>
 
                 {newRows.length === 0 ? (
-                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center gap-2">
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[10px] md:text-[11px] font-semibold flex items-center gap-2">
                     <Info size={15} className="shrink-0 text-amber-600" />
                     <span>รายการเมนูทั้งหมดในไฟล์ซ้ำกับเมนูเดิมที่มีอยู่แล้ว ไม่มีรายการใหม่ให้นำเข้าเพิ่มเติม</span>
                   </div>
                 ) : (
                   <div className="flex items-center justify-between gap-2 px-1">
-                    <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#2D4A49] cursor-pointer select-none">
+                    <label className="inline-flex items-center gap-2 text-[10px] md:text-[11px] font-semibold text-[#2D4A49] cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={allNewSelected}
                         onChange={(e) => toggleSelectAllNew(e.target.checked)}
                         className="rounded border-[#D4E4E3] text-[#2D4A49] focus:ring-[#5A8A88] cursor-pointer"
                       />
-                      <span>เลือกนำเข้าเมนูใหม่ทั้งหมด ({newRows.length} รายการ)</span>
+                      <span className="tabular-nums">เลือกนำเข้าเมนูใหม่ทั้งหมด ({newRows.length} รายการ)</span>
                     </label>
-                    <span className="text-[10.5px] text-[#6B8F8E]">
+                    <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">
                       รายการที่ซ้ำจะถูกข้ามโดยอัตโนมัติ
                     </span>
                   </div>
@@ -4622,9 +4622,9 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
                 {/* Comparison Table */}
                 <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
-                  <div className="max-h-[300px] overflow-y-auto overflow-x-auto">
-                    <table className="w-full text-[11px] text-left">
-                      <thead className="bg-[#2D4A49] text-white text-[10.5px] font-semibold sticky top-0 z-10 whitespace-nowrap">
+                  <div className="max-h-[300px] overflow-y-auto overflow-x-auto scrollbar-thin">
+                    <table className="w-full text-[11px] md:text-[12px] text-left">
+                      <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold sticky top-0 z-10 whitespace-nowrap">
                         <tr>
                           <th className="py-2 px-2.5 w-[38px] text-center border-r border-[#3D6B69]/70">เลือก</th>
                           <th className="py-2 px-2.5 w-[52px] text-center border-r border-[#3D6B69]/70">แถว</th>
@@ -4656,7 +4656,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                   className="rounded border-[#D4E4E3] text-[#2D4A49] focus:ring-[#5A8A88] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
                                 />
                               </td>
-                              <td className="py-2 px-2.5 text-center text-[#6B8F8E] tabular-nums">
+                              <td className="py-2 px-2.5 text-center text-[#6B8F8E] text-[10px] md:text-[11px] tabular-nums">
                                 {row.rowIndex}
                               </td>
                               <td className="py-2 px-3 font-semibold text-[#2D4A49]">
@@ -4664,16 +4664,16 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                               </td>
                               <td className="py-2 px-3">
                                 {row.status === 'new' ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                     <CheckCircle2 size={11} />
                                     เมนูใหม่ (นำเข้า)
                                   </span>
                                 ) : row.status === 'duplicate_existing' ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap" title={`ซ้ำกับเมนูเดิม: ${row.matchedWith}`}>
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap" title={`ซ้ำกับเมนูเดิม: ${row.matchedWith}`}>
                                     ซ้ำกับเมนูเดิม (ข้าม)
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
                                     ซ้ำในไฟล์ Excel (ข้าม)
                                   </span>
                                 )}
@@ -4688,7 +4688,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               </div>
 
               {menuImportError && (
-                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
+                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[10px] md:text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
                   <AlertCircle size={14} className="shrink-0" />
                   <span>{menuImportError}</span>
                 </div>
@@ -4696,7 +4696,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
               {/* Footer */}
               <div className="p-3.5 border-t border-[#D4E4E3] bg-[#F8FAF9] flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
-                <span className="text-[11px] text-[#6B8F8E]">
+                <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                   {selectedNewCount > 0
                     ? `ยืนยันนำเข้าเมนูใหม่จำนวน ${selectedNewCount} รายการ`
                     : 'ไม่มีรายการใหม่ที่เลือกนำเข้า'}
@@ -4710,7 +4710,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       setMenuImportError(null);
                     }}
                     disabled={menuImportSave.isSaving}
-                    className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                    className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     ปิด
                   </button>
@@ -4744,11 +4744,11 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <ImageIcon size={15} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[13.5px] font-bold text-[#2D4A49] truncate">
+                  <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] truncate">
                     {cuttingLightbox.title}
                   </h3>
                   {cuttingLightbox.subtitle && (
-                    <p className="text-[10.5px] text-[#6B8F8E] truncate mt-0.5">
+                    <p className="text-[10px] md:text-[11px] text-[#6B8F8E] truncate mt-0.5 tabular-nums">
                       {cuttingLightbox.subtitle}
                     </p>
                   )}
@@ -4778,7 +4778,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <button
                     type="button"
                     onClick={() => triggerCuttingImageUpload(cuttingLightbox.id)}
-                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#5A8A88]/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] text-[10px] md:text-[11px] font-semibold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#5A8A88]/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Camera size={12} className="text-[#5A8A88]" />
                     <span>เปลี่ยนรูป</span>
@@ -4786,19 +4786,19 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <button
                     type="button"
                     onClick={() => handleRemoveCuttingImage(cuttingLightbox.id)}
-                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] text-[10px] md:text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Trash2 size={12} />
                     <span>ลบรูป</span>
                   </button>
                 </div>
               ) : (
-                <span className="text-[11px] md:text-[10.5px] text-[#6B8F8E]">รูปตัวอย่างหน้าตาการตัด Dough</span>
+                <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">รูปตัวอย่างหน้าตาการตัด Dough</span>
               )}
               <button
                 type="button"
                 onClick={() => setCuttingLightbox(null)}
-                className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer ml-auto"
+                className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer ml-auto"
               >
                 ปิด
               </button>
@@ -4818,10 +4818,10 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <FileSpreadsheet size={16} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-[14px] font-bold text-[#2D4A49] leading-tight">
+                  <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] leading-tight">
                     Setting รวม — Export & Import ทั้ง 3 ส่วน (ไฟล์เดียว)
                   </h3>
-                  <p className="text-[10.5px] text-[#6B8F8E] mt-0.5">
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                     จัดการข้อมูลส่วนที่ 1 (ตี Dough), ส่วนที่ 2 (ตัด Dough) และส่วนที่ 3 (ชิ้น/unit) ด้วยไฟล์ Excel หรือ PDF
                   </p>
                 </div>
@@ -4842,21 +4842,21 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               {/* Summary Badges */}
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
-                  <div className="text-[10px] font-medium text-[#6B8F8E]">1. ตี Dough (Mixing)</div>
+                  <div className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">1. ตี Dough (Mixing)</div>
                   <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums mt-0.5">
-                    {tempMixingSettings.length} <span className="text-[10.5px] font-normal text-[#6B8F8E]">รายการ</span>
+                    {tempMixingSettings.length} <span className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E]">รายการ</span>
                   </div>
                 </div>
                 <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
-                  <div className="text-[10px] font-medium text-[#6B8F8E]">2. ตัด Dough (Cutting)</div>
+                  <div className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">2. ตัด Dough (Cutting)</div>
                   <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums mt-0.5">
-                    {tempCuttingSettings.length} <span className="text-[10.5px] font-normal text-[#6B8F8E]">รายการ</span>
+                    {tempCuttingSettings.length} <span className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E]">รายการ</span>
                   </div>
                 </div>
                 <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
-                  <div className="text-[10px] font-medium text-[#6B8F8E]">3. ชิ้น/unit (Output)</div>
+                  <div className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">3. ชิ้น/unit (Output)</div>
                   <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums mt-0.5">
-                    {tempItemSettings.length} <span className="text-[10.5px] font-normal text-[#6B8F8E]">รายการ</span>
+                    {tempItemSettings.length} <span className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E]">รายการ</span>
                   </div>
                 </div>
               </div>
@@ -4864,10 +4864,10 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               {/* Card 1: Export & Download Template */}
               <div className="bg-white p-4 rounded-xl border border-[#D4E4E3] shadow-2xs space-y-3">
                 <div>
-                  <h4 className="text-[12.5px] font-bold text-[#2D4A49]">
+                  <h4 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">
                     1. Export ข้อมูลและดาวน์โหลด Template (Excel / PDF)
                   </h4>
-                  <p className="text-[10.5px] text-[#6B8F8E] mt-0.5">
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                     ดาวน์โหลดไฟล์ Excel ไฟล์เดียว (แยก 3 ชีต: 1_Mixing, 2_Cutting, 3_ItemOutput) เพื่อนำไปกรอกข้อมูลเพิ่มเติม หรือ Export เป็น PDF เพื่อดูและพิมพ์พร้อมรูปหน้าตา Cutting
                   </p>
                 </div>
@@ -4875,7 +4875,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <button
                     type="button"
                     onClick={() => handleExportUnifiedExcel('template')}
-                    className="h-[40px] md:h-[36px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] border border-[#D4E4E3] text-[12px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] border border-[#D4E4E3] text-[10px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Download size={13} className="text-[#5A8A88] shrink-0" />
                     <span>Template เปล่า (.xlsx)</span>
@@ -4883,7 +4883,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <button
                     type="button"
                     onClick={() => handleExportUnifiedExcel('data')}
-                    className="h-[40px] md:h-[36px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border border-[#5A8A88]/40 text-[12px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border border-[#5A8A88]/40 text-[10px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <FileSpreadsheet size={13} className="text-[#5A8A88] shrink-0" />
                     <span>Export Excel (.xlsx)</span>
@@ -4894,7 +4894,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       void handleExportUnifiedPdf();
                     }}
                     disabled={isExportingUnifiedPdf}
-                    className="h-[40px] md:h-[36px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[10px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
                   >
                     {isExportingUnifiedPdf ? (
                       <>
@@ -4914,18 +4914,18 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               {/* Card 2: Import Template Excel */}
               <div className="bg-white p-4 rounded-xl border border-[#D4E4E3] shadow-2xs space-y-3">
                 <div>
-                  <h4 className="text-[12.5px] font-bold text-[#2D4A49]">
+                  <h4 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">
                     2. Import Template Excel เข้าทั้ง 3 ส่วน (ด้วยไฟล์เดียว)
                   </h4>
-                  <p className="text-[11px] md:text-[10.5px] text-[#6B8F8E] mt-0.5">
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                     อัปโหลดไฟล์ Excel (.xlsx / .xls) ที่มีข้อมูลส่วนที่ 1, 2 และ 3 ระบบจะตรวจสอบเทียบกับข้อมูลและเมนูเดิมที่มีอยู่ว่าซ้ำกันหรือไม่ และให้กดยืนยันก่อนนำเข้าข้อมูล
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#F8FCFC] border border-dashed border-[#5A8A88]/50 flex flex-col sm:flex-row items-center justify-between gap-3">
-                  <div className="text-[11.5px] md:text-[11px] text-[#2D4A49] space-y-0.5 text-center sm:text-left">
+                  <div className="text-[10px] md:text-[11px] text-[#2D4A49] space-y-0.5 text-center sm:text-left">
                     <div className="font-semibold">รองรับทั้งไฟล์แบบ 3 ชีต (จาก Template) หรือแบบชีตเดียว</div>
-                    <div className="text-[10.5px] md:text-[10px] text-[#6B8F8E]">
+                    <div className="text-[10px] md:text-[11px] text-[#6B8F8E]">
                       รายการที่ซ้ำกับข้อมูลเดิมหรือเมนูเดิมจะถูกแยกไว้ให้ตรวจสอบก่อนกด Confirm
                     </div>
                   </div>
@@ -4939,7 +4939,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   <button
                     type="button"
                     onClick={() => unifiedExcelInputRef.current?.click()}
-                    className="w-full sm:w-auto h-[40px] md:h-[34px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors shadow-xs"
+                    className="w-full sm:w-auto h-[38px] md:h-[32px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[10px] md:text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors shadow-xs"
                   >
                     <FileSpreadsheet size={13} />
                     <span>Import Template Excel</span>
@@ -4949,13 +4949,13 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             </div>
 
             {unifiedManagerError && (
-              <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
+              <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[10px] md:text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
                 <AlertCircle size={14} className="shrink-0" />
                 <span>{unifiedManagerError}</span>
               </div>
             )}
             {unifiedManagerSuccess && !unifiedManagerError && (
-              <div className="px-4 py-2 bg-[#E8F3F2] text-[#2D4A49] text-[11px] font-semibold border-t border-[#D4E4E3] flex items-center gap-1.5 shrink-0">
+              <div className="px-4 py-2 bg-[#E8F3F2] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold border-t border-[#D4E4E3] flex items-center gap-1.5 shrink-0">
                 <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
                 <span>{unifiedManagerSuccess}</span>
               </div>
@@ -4966,7 +4966,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 type="button"
                 onClick={closeUnifiedSettingsManager}
                 disabled={isExportingUnifiedPdf || unifiedImportSave.isSaving}
-                className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 ปิด
               </button>
@@ -5030,10 +5030,10 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 <div className="flex items-center gap-2 min-w-0">
                   <FileSpreadsheet size={17} className="text-[#A8BCBB] shrink-0" />
                   <div className="min-w-0">
-                    <h3 className="text-[13.5px] font-bold leading-tight truncate">
+                    <h3 className="text-[14px] md:text-[15px] font-bold leading-tight truncate">
                       ตรวจสอบและยืนยันการนำเข้าข้อมูลตั้งค่าระบบ (ทั้ง 3 ส่วน)
                     </h3>
-                    <p className="text-[10.5px] text-white/75 truncate mt-0.5">
+                    <p className="text-[10px] md:text-[11px] text-white/75 truncate mt-0.5">
                       📄 {unifiedImportPreview.fileName}
                     </p>
                   </div>
@@ -5058,24 +5058,24 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                 {/* Summary KPI Strip */}
                 <div className="grid grid-cols-3 gap-2.5">
                   <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] font-medium text-[#6B8F8E]">พบข้อมูลในไฟล์ทั้งหมด</div>
+                    <div className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">พบข้อมูลในไฟล์ทั้งหมด</div>
                     <div className="text-[16px] font-bold text-[#2D4A49] tabular-nums mt-0.5">{totalRows}</div>
                   </div>
                   <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] font-semibold text-emerald-700">รายการใหม่ (พร้อมนำเข้า)</div>
+                    <div className="text-[10px] md:text-[11px] font-semibold text-emerald-700">รายการใหม่ (พร้อมนำเข้า)</div>
                     <div className="text-[16px] font-bold text-emerald-700 tabular-nums mt-0.5">
-                      {totalSelected} <span className="text-[11px] font-medium">/ {totalNew}</span>
+                      {totalSelected} <span className="text-[10px] md:text-[11px] font-medium">/ {totalNew}</span>
                     </div>
                   </div>
                   <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] font-semibold text-amber-700">ซ้ำกับข้อมูล/เมนูเดิม (ข้าม)</div>
+                    <div className="text-[10px] md:text-[11px] font-semibold text-amber-700">ซ้ำกับข้อมูล/เมนูเดิม (ข้าม)</div>
                     <div className="text-[16px] font-bold text-amber-700 tabular-nums mt-0.5">{totalDup}</div>
                   </div>
                 </div>
 
                 {/* Section Filter Tabs + Select All */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1 bg-[#F0F5F4] p-1 rounded-[10px] border border-[#D4E4E3]">
+                  <div className="flex flex-wrap items-center gap-1 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3]">
                     {[
                       { id: 'all', label: `ทั้งหมด (${totalRows})` },
                       { id: 'mixing', label: `1. ตี Dough (${unifiedImportPreview.mixing.length})` },
@@ -5086,7 +5086,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                         key={t.id}
                         type="button"
                         onClick={() => setUnifiedImportTab(t.id as any)}
-                        className={`px-2.5 py-1 rounded-[7px] text-[10.5px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                        className={`px-2.5 py-1 min-h-[34px] md:min-h-0 rounded-[7px] text-[10px] md:text-[11px] font-semibold transition-colors cursor-pointer tabular-nums ${
                           unifiedImportTab === t.id
                             ? 'bg-[#5A8A88] text-white shadow-2xs'
                             : 'text-[#2D4A49] hover:bg-white/70'
@@ -5098,14 +5098,14 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   </div>
 
                   {totalNew > 0 && (
-                    <label className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2D4A49] cursor-pointer select-none">
+                    <label className="inline-flex items-center gap-1.5 text-[10px] md:text-[11px] font-semibold text-[#2D4A49] cursor-pointer select-none">
                       <input
                         type="checkbox"
                         checked={totalSelected === totalNew}
                         onChange={(e) => toggleAllUnifiedNew(e.target.checked)}
                         className="rounded border-[#D4E4E3] text-[#2D4A49] focus:ring-[#5A8A88] cursor-pointer"
                       />
-                      <span>เลือกนำเข้าทั้งหมด ({totalNew})</span>
+                      <span className="tabular-nums">เลือกนำเข้าทั้งหมด ({totalNew})</span>
                     </label>
                   )}
                 </div>
@@ -5115,16 +5115,16 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   unifiedImportPreview.mixing.length > 0 && (
                     <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
                       <div className="px-3 py-2 bg-[#F8FAF9] border-b border-[#D4E4E3] flex items-center justify-between">
-                        <span className="text-[11.5px] font-bold text-[#2D4A49]">
+                        <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">
                           1. รายการ ตี Dough (Mixing)
                         </span>
-                        <span className="text-[10.5px] font-semibold text-[#5A8A88] tabular-nums">
+                        <span className="text-[10px] md:text-[11px] font-semibold text-[#5A8A88] tabular-nums">
                           เลือกใหม่ {selMix} / {unifiedImportPreview.mixing.length}
                         </span>
                       </div>
-                      <div className="overflow-x-auto max-h-[200px]">
-                        <table className="w-full text-[11px] text-left">
-                          <thead className="bg-[#2D4A49] text-white text-[10px] font-semibold sticky top-0 z-10 whitespace-nowrap">
+                      <div className="overflow-x-auto max-h-[200px] scrollbar-thin">
+                        <table className="w-full text-[11px] md:text-[12px] text-left">
+                          <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold sticky top-0 z-10 whitespace-nowrap">
                             <tr>
                               <th className="py-1.5 px-2.5 w-[38px] text-center border-r border-[#3D6B69]/70">เลือก</th>
                               <th className="py-1.5 px-2.5 border-r border-[#3D6B69]/70">ชนิดแป้ง (Type)</th>
@@ -5156,15 +5156,15 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                   <td className="py-1.5 px-2.5">{r.size || '-'}</td>
                                   <td className="py-1.5 px-2.5">
                                     {isNew ? (
-                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                         รายการใหม่
                                       </span>
                                     ) : r.status === 'duplicate_existing' ? (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
                                         ซ้ำกับรายการเดิม (ข้าม)
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
                                         ซ้ำในไฟล์ (ข้าม)
                                       </span>
                                     )}
@@ -5183,16 +5183,16 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   unifiedImportPreview.cutting.length > 0 && (
                     <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
                       <div className="px-3 py-2 bg-[#F8FAF9] border-b border-[#D4E4E3] flex items-center justify-between">
-                        <span className="text-[11.5px] font-bold text-[#2D4A49]">
+                        <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">
                           2. รายการ ตัด Dough (Cutting Ratios)
                         </span>
-                        <span className="text-[10.5px] font-semibold text-[#5A8A88] tabular-nums">
+                        <span className="text-[10px] md:text-[11px] font-semibold text-[#5A8A88] tabular-nums">
                           เลือกใหม่ {selCut} / {unifiedImportPreview.cutting.length}
                         </span>
                       </div>
-                      <div className="overflow-x-auto max-h-[200px]">
-                        <table className="w-full text-[11px] text-left">
-                          <thead className="bg-[#2D4A49] text-white text-[10px] font-semibold sticky top-0 z-10 whitespace-nowrap">
+                      <div className="overflow-x-auto max-h-[200px] scrollbar-thin">
+                        <table className="w-full text-[11px] md:text-[12px] text-left">
+                          <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold sticky top-0 z-10 whitespace-nowrap">
                             <tr>
                               <th className="py-1.5 px-2.5 w-[38px] text-center border-r border-[#3D6B69]/70">เลือก</th>
                               <th className="py-1.5 px-2.5 border-r border-[#3D6B69]/70">ตัดจาก (Source Dough)</th>
@@ -5226,15 +5226,15 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                   <td className="py-1.5 px-2.5 text-center">{r.unit}</td>
                                   <td className="py-1.5 px-2.5">
                                     {isNew ? (
-                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                         รายการใหม่
                                       </span>
                                     ) : r.status === 'duplicate_existing' ? (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
                                         ซ้ำกับรายการเดิม (ข้าม)
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
                                         ซ้ำในไฟล์ (ข้าม)
                                       </span>
                                     )}
@@ -5253,16 +5253,16 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   unifiedImportPreview.items.length > 0 && (
                     <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
                       <div className="px-3 py-2 bg-[#F8FAF9] border-b border-[#D4E4E3] flex items-center justify-between">
-                        <span className="text-[11.5px] font-bold text-[#2D4A49]">
+                        <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">
                           3. ชิ้น/unit (item output) & เทียบรายการเมนูเดิม
                         </span>
-                        <span className="text-[10.5px] font-semibold text-[#5A8A88] tabular-nums">
+                        <span className="text-[10px] md:text-[11px] font-semibold text-[#5A8A88] tabular-nums">
                           เลือกใหม่ {selItm} / {unifiedImportPreview.items.length}
                         </span>
                       </div>
-                      <div className="overflow-x-auto max-h-[220px]">
-                        <table className="w-full text-[11px] text-left">
-                          <thead className="bg-[#2D4A49] text-white text-[10px] font-semibold sticky top-0 z-10 whitespace-nowrap">
+                      <div className="overflow-x-auto max-h-[220px] scrollbar-thin">
+                        <table className="w-full text-[11px] md:text-[12px] text-left">
+                          <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold sticky top-0 z-10 whitespace-nowrap">
                             <tr>
                               <th className="py-1.5 px-2.5 w-[38px] text-center border-r border-[#3D6B69]/70">เลือก</th>
                               <th className="py-1.5 px-2.5 border-r border-[#3D6B69]/70">จากรายการ (Target Item)</th>
@@ -5292,15 +5292,15 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                                   <td className="py-1.5 px-2.5 font-semibold text-[#2D4A49]">{r.menu}</td>
                                   <td className="py-1.5 px-2.5">
                                     {isNew ? (
-                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                         {r.menuExists ? 'นำเข้าใหม่ (มีเมนูนี้แล้ว)' : 'นำเข้าใหม่ (+เมนูใหม่)'}
                                       </span>
                                     ) : r.status === 'duplicate_existing' ? (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap" title={r.matchedWith}>
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap" title={r.matchedWith}>
                                         ซ้ำกับรายการ/เมนูเดิม (ข้าม)
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
                                         ซ้ำในไฟล์ (ข้าม)
                                       </span>
                                     )}
@@ -5315,7 +5315,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                   )}
 
                 {totalNew === 0 && (
-                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold flex items-center gap-2">
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[10px] md:text-[11px] font-semibold flex items-center gap-2">
                     <Info size={15} className="shrink-0 text-amber-600" />
                     <span>ข้อมูลทั้งหมดในไฟล์ซ้ำกับข้อมูลเดิมในระบบแล้ว ไม่มีรายการใหม่ให้นำเข้าเพิ่มเติม</span>
                   </div>
@@ -5323,7 +5323,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
               </div>
 
               {unifiedImportError && (
-                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
+                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[10px] md:text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
                   <AlertCircle size={14} className="shrink-0" />
                   <span>{unifiedImportError}</span>
                 </div>
@@ -5331,7 +5331,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
               {/* Footer */}
               <div className="p-3.5 border-t border-[#D4E4E3] bg-[#F8FAF9] flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
-                <span className="text-[11px] text-[#6B8F8E] tabular-nums">
+                <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                   {totalSelected > 0
                     ? `ยืนยันนำเข้าข้อมูลใหม่ทั้งหมด ${totalSelected} รายการ`
                     : 'ไม่มีรายการใหม่ที่เลือกนำเข้า'}
@@ -5345,7 +5345,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                       setUnifiedImportError(null);
                     }}
                     disabled={unifiedImportSave.isSaving}
-                    className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
+                    className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     ปิด
                   </button>
