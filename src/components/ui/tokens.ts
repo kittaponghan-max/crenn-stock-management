@@ -66,7 +66,7 @@ export const STANDARD_CLASSES = {
   tableHeadCellCompact:
     'py-2 px-2 border-r border-[#3D6B69]/70 last:border-r-0 align-middle whitespace-nowrap text-[10px] md:text-[11px]',
   tableBody:
-    'divide-y divide-[#E4EFEF] text-[12px] text-[#2D4A49]',
+    'divide-y divide-[#E4EFEF] text-[11px] md:text-[12px] text-[#2D4A49] leading-[1.45]',
   tableRow:
     'hover:bg-[#F4F9F8] transition-colors',
   tableCell:
