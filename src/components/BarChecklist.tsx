@@ -1,9 +1,11 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { CheckCircle2, Circle, ClipboardList, Save, Send, Clock, MapPin, Coffee, Package, CreditCard, Sparkles, AlertCircle, Calendar, User, Printer, LogOut, ChevronDown, FileDown, ChefHat, Check, Download, Image as ImageIcon } from 'lucide-react';
+import { CheckCircle2, Circle, Clock, MapPin, Coffee, Sparkles, AlertCircle, Calendar, User, Printer, LogOut, ChevronDown, FileDown, Check, ShieldCheck, Thermometer, Gauge, Droplets, Download, Image as ImageIcon } from 'lucide-react';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
 import { format } from 'date-fns';
 import { Ingredient } from '../types';
+import * as XLSX from 'xlsx';
+import { useObsoleteIngredients, isIngredientActive } from '../utils/obsoleteIngredients';
 import { exportElementToPng, SaveButton, useSaveState } from './ui';
 
 interface ChecklistItem {
@@ -19,31 +21,19 @@ interface ChecklistCategory {
   items: ChecklistItem[];
 }
 
-interface BakeryChecklistProps {
+interface BarChecklistProps {
+  ingredients: Ingredient[];
   onSave: (type: 'Check-in' | 'Check-out', data: any) => void;
   user: { name: string; role: string };
   checklistRecords?: any[];
   isReadOnly?: boolean;
 }
 
-function highlightKeywords(label: string) {
-  const keywords = ['เช็ค', 'ตรวจสอบ', 'ตั้งค่า', 'ทำความสะอาด'];
-  const regex = new RegExp(`(${keywords.join('|')})`, 'g');
-  const parts = label.split(regex);
-  return parts.map((part, i) =>
-    keywords.includes(part) ? (
-      <span key={i} className="text-[#5A8A88] font-bold">{part}</span>
-    ) : (
-      part
-    )
-  );
-}
-
-export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnly = false }: BakeryChecklistProps) {
+export function BarChecklist({ ingredients, onSave, user, checklistRecords = [], isReadOnly = false }: BarChecklistProps) {
   const [type, setType] = useState<'Check-in' | 'Check-out'>('Check-in');
   const reportDate = format(new Date(), 'yyyy-MM-dd');
   const reporterName = user.name;
-
+  
   const branch = (user as any)?.branch || (() => {
     try {
       const savedUser = localStorage.getItem('cafe-user');
@@ -71,152 +61,284 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
       }
     };
   }, []);
+  const [coffeeWeights, setCoffeeWeights] = useState<Record<string, string>>({});
+  const [coffeeDialIn, setCoffeeDialIn] = useState<Record<string, { dose: string; yield: string; time: string }>>({});
+  const [cashInDrawer, setCashInDrawer] = useState<string>('');
+  const [cupCounts, setCupCounts] = useState<{ 
+    '16oz': { sleeves: string; loose: string }; 
+    '12oz': { sleeves: string; loose: string }; 
+    '8oz': { sleeves: string; loose: string } 
+  }>({ 
+    '16oz': { sleeves: '', loose: '' }, 
+    '12oz': { sleeves: '', loose: '' }, 
+    '8oz': { sleeves: '', loose: '' } 
+  });
+  
+  const [cupUsage, setCupUsage] = useState<{
+    '16oz': { added: string; remainingSleeves: string; remainingLoose: string };
+    '12oz': { added: string; remainingSleeves: string; remainingLoose: string };
+    '8oz': { added: string; remainingSleeves: string; remainingLoose: string };
+  }>({
+    '16oz': { added: '', remainingSleeves: '', remainingLoose: '' },
+    '12oz': { added: '', remainingSleeves: '', remainingLoose: '' },
+    '8oz': { added: '', remainingSleeves: '', remainingLoose: '' }
+  });
+  
+  // Sales summary state for Check-out
+  const [salesSummary, setSalesSummary] = useState({
+    total: '',
+    totalCashInDrawer: '',
+    cash: '',
+    transfer: '',
+    notes: ''
+  });
+
+  const [machineStatus, setMachineStatus] = useState({ steamBoiler: '', pumpPressure: '', temp: '' });
+  const [waterQuality, setWaterQuality] = useState('');
+  const [fridgeStatus, setFridgeStatus] = useState({
+    chillerTemp: '',
+    chillerStatus: '',
+    freezerTemp: '',
+    freezerStatus: ''
+  });
+
+  const obsoleteMap = useObsoleteIngredients();
+  const coffeeIngredients = useMemo(() => {
+    return ingredients.filter(ing => ing.category === 'Coffee' && isIngredientActive(ing, obsoleteMap));
+  }, [ingredients, obsoleteMap]);
 
   const initialCheckIn: ChecklistCategory[] = [
     {
-      id: 'b_equipment',
-      title: '1. ระบบไฟฟ้าและอุปกรณ์เครื่องจักร (Equipment & Utilities)',
-      icon: <ChefHat size={20} />,
+      id: 'ambiance',
+      title: '1. การเตรียมความพร้อมของสถานที่ (Ambiance & Cleanliness)',
+      icon: <Sparkles size={18} />,
       items: [
-        { id: 'be1', label: 'เปิดสวิตช์ไฟและพัดลมดูดอากาศในครัว', checked: false },
-        { id: 'be2', label: 'เปิดเตาอบและตั้งค่าอุณหภูมิเพื่อวอร์มเตา (Pre-heat) สำหรับขนมล็อตแรก', checked: false },
-        { id: 'be3', label: 'เปิดตู้พรูฟแป้ง (Proofing Cabinet) ตั้งค่าอุณหภูมิและความชื้นให้พร้อมใช้งาน', checked: false },
-        { id: 'be4', label: 'ตรวจสอบและจดบันทึกอุณหภูมิตู้เย็น (ควรอยู่ที่ 2-4°C) และตู้แช่แข็ง (ควรอยู่ที่ -18°C) ว่าทำงานปกติ ไม่มีน้ำแข็งเกาะหนา', checked: false },
-        { id: 'be5', label: 'ตรวจสอบการทำงานของเครื่องชั่งน้ำหนักดิจิทัล (เปิดเทสว่าตัวเลขขึ้นปกติ)', checked: false }
+        { id: 'a1', label: 'ความสะอาดภายนอกและภายใน: ปัดกวาดเช็ดถูทางเดินหน้าร้าน กระจก พื้น โต๊ะ และที่นั่งให้พร้อมใช้งาน', checked: false },
+        { id: 'a2', label: 'ระบบไฟและอากาศ: เปิดไฟในร้านและป้ายไฟหน้าร้าน เช็คระบบเครื่องปรับอากาศหรือพัดลมให้ทำงานปกติ', checked: false },
+        { id: 'a3', label: 'ห้องน้ำ: ตรวจเช็คความสะอาด เติมกระดาษชำระ สบู่ล้างมือ และเช็คความเรียบร้อยของชักโครก', checked: false },
+        { id: 'a4', label: 'เสียงเพลง: เปิดเพลงสร้างบรรยากาศที่เหมาะสมกับสไตล์ร้าน', checked: false },
       ]
     },
     {
-      id: 'b_prep',
-      title: '2. การจัดการแป้งโดว์และขนม (Dough & Baking Process)',
-      icon: <Coffee size={20} />,
+      id: 'equipment',
+      title: '2. สถานีชงเครื่องดื่มและอุปกรณ์ (Coffee Bar & Equipment)',
+      icon: <Coffee size={18} />,
       items: [
-        { id: 'bp1', label: 'นำแป้งโดว์ที่พักไว้ข้ามคืน (Overnight Dough) ออกจากตู้เย็น เช่น ครัวซองต์, แป้งทาร์ต, หรือขนมปัง นำเข้าตู้พรูฟ หรือพักให้คลายความเย็น', checked: false },
-        { id: 'bp2', label: 'นำขนมที่ทำเสร็จแล้วจากตู้เย็น/ตู้แช่แข็ง ออกมาจัดตกแต่ง (Garnish) เช่น บีบครีม, วางผลไม้สด', checked: false },
-        { id: 'bp3', label: 'อบขนมล็อตเช้า (Morning Bake) เช่น พัฟ, ครัวซองต์, มัฟฟิน', checked: false },
-        { id: 'bp4', label: 'ตรวจสอบเช็คสภาพขนมเค้กหรือขนมที่ค้างจากเมื่อวานในตู้แช่ ว่าหน้าตาและคุณภาพยังพร้อมขายหรือไม่ (ตามหลักอายุการเก็บรักษา - Shelf Life)', checked: false },
-        { id: 'bp5', label: 'ส่งมอบขนมที่เสร็จแล้ว พร้อมจัดเรียงขึ้นตู้โชว์ (Showcase) ให้ทีมหน้าร้าน', checked: false }
+        { id: 'e1', label: 'เครื่องชงและเครื่องบดกาแฟ: เปิดเครื่องล่วงหน้าเพื่อให้เครื่องร้อนพร้อมใช้งาน ตรวจสอบความสะอาดของด้ามชง (Portafilter) และหัวกรุ๊ป', checked: false },
+        { id: 'e_machine_ready', label: 'ทำการตรวจความพร้อมเครื่องชง โดยกรอกข้อมูล ค่าแรงดัน Steam Boiler, Pump และอุณหภูมิ', checked: false },
+        { id: 'e_water_quality', label: 'ทำการตรวจวัดค่าน้ำ และกรอกข้อมูล (ppm)', checked: false },
+        { id: 'e_coffee_weigh', label: 'ชั่งน้ำหนักเมล็ดกาแฟทุกชนิดที่มีในสต็อก (กรอกน้ำหนักก่อนใช้งาน)', checked: false },
+        { id: 'e2', label: 'การตั้งค่ารสชาติ (Dial-in Coffee): ชิมรสชาติเอสเพรสโซ่ช็อตแรกของวันเพื่อปรับค่าบดเมล็ดกาแฟให้ได้มาตรฐาน', checked: false },
+        { id: 'e3', label: 'อุปกรณ์เบ็ดเตล็ด: เช็คความพร้อมของเครื่องตีฟองนม เครื่องปั่น เครื่องชั่งน้ำหนัก และช้อนตวงต่างๆ', checked: false },
+        { id: 'e_fridge_temp', label: 'ตรวจเช็คอุณหภูมิตู้แช่เย็น / ตู้แช่แข็ง และบันทึกสถานะ', checked: false },
       ]
     },
     {
-      id: 'b_daily_prep',
-      title: '3. การเตรียมวัตถุดิบประจำวัน (Daily Prep / Mise en place)',
-      icon: <Package size={20} />,
+      id: 'pos',
+      title: '3. ระบบแคชเชียร์และการเงิน (POS & Cash Handling)',
+      icon: <CheckCircle2 size={18} />,
       items: [
-        { id: 'bdp1', label: 'เช็คและจัดเรียงวัตถุดิบตามระบบ FIFO (First In, First Out) ของเก่าใช้ก่อน ของใหม่ดันไว้ด้านหลัง', checked: false },
-        { id: 'bdp2', label: 'ชั่งตวงวัตถุดิบ (Scaling) สำหรับสูตรขนมที่จะทำในวันนี้ (เช่น ตวงแป้ง, น้ำตาล, ผงฟู แยกใส่ถาดไว้)', checked: false },
-        { id: 'bdp3', label: 'เตรียมส่วนผสมที่ต้องใช้ระหว่างวัน เช่น ตีวิปครีม, ทำซอสผลไม้, ละลายช็อกโกแลต, หรือหั่นผลไม้สด', checked: false },
-        { id: 'bdp4', label: 'นำเนยและไข่ไก่ออกจากตู้เย็น เพื่อให้ได้อุณหภูมิห้อง (Room Temperature) ตามที่สูตรต้องการ', checked: false }
+        { id: 'p1', label: 'ระบบ POS และเครื่องพิมพ์ใบเสร็จ: เปิดเครื่อง เช็คสัญญาณอินเทอร์เน็ต และตรวจสอบกระดาษพิมพ์ใบเสร็จ', checked: false },
+        { id: 'p2', label: 'เงินทอน (Cash Float): นับเงินทอนในลิ้นชักให้ถูกต้องตรงตามยอดที่กำหนดก่อนเปิดรับออเดอร์', checked: false },
+        { id: 'p3', label: 'ป้าย QR Code / เครื่องรูดบัตร: วางในตำแหน่งที่ลูกค้าเห็นชัดเจนและพร้อมรับชำระแบบไร้เงินสด', checked: false },
       ]
     },
     {
-      id: 'b_inventory',
-      title: '4. การจัดการสต็อก (Stock & Inventory)',
-      icon: <ClipboardList size={20} />,
+      id: 'ingredients',
+      title: '4. วัตถุดิบและบรรจุภัณฑ์ (Stock & Mis En Place)',
+      icon: <Sparkles size={18} />,
       items: [
-        { id: 'bi1', label: 'ตรวจสอบวัตถุดิบหลัก (แป้ง, น้ำตาล, เนย, นม, ไข่) ว่าเพียงพอต่อยอดการผลิตวันนี้หรือไม่', checked: false },
-        { id: 'bi2', label: 'แจ้งทีมสั่งซื้อหรือจดลงใบสั่งของ (Ordering List) ทันทีหากมีวัตถุดิบใดใกล้หมด (Below Minimum Stock)', checked: false }
+        { id: 'i1', label: 'เมล็ดกาแฟ: เติมเมล็ดกาแฟใส่โถบด (Hopper) ให้เพียงพอสำหรับการขายช่วงเช้า', checked: false },
+        { id: 'i2', label: 'นมและของสด: เช็คสต็อกนมสด นมทางเลือก ไซรัป ซอส และวัตถุดิบที่ต้องแช่เย็นว่าอยู่ในอุณหภูมิที่เหมาะสมและไม่หมดอายุ', checked: false },
+        { id: 'i3', label: 'น้ำแข็ง: ตรวจสอบความสะอาดของถังน้ำแข็งและปริมาณน้ำแข็งให้พร้อมใช้งาน', checked: false },
+        { id: 'i4', label: 'บรรจุภัณฑ์: เติมแก้ว ฝา หลอด ทิชชู่ ถุงใส่แก้ว และปลอกสวมแก้วให้เต็มทุกจุดบริการ', checked: false },
+      ]
+    },
+    {
+      id: 'staff',
+      title: '5. ความพร้อมของพนักงาน (Staff & Team Alignment)',
+      icon: <User size={18} />,
+      items: [
+        { id: 's1', label: 'การแต่งกายและสุขอนามัย: สวมเครื่องแบบสะอาด ผูกผ้ากันเปื้อน สวมหมวก/เน็ตคลุมผม และล้างมือก่อนเริ่มงาน', checked: false },
+        { id: 's2', label: 'การสื่อสารในทีม (Morning Brief): พูดคุยเป้าหมายประจำวัน เมนูแนะนำพิเศษ หรือปัญหาที่ต้องระวัง', checked: false },
       ]
     }
   ];
 
   const initialCheckOut: ChecklistCategory[] = [
     {
-      id: 'bo_storage',
-      title: '1. การจัดการขนมและวัตถุดิบที่เหลือ (Food & Waste Management)',
-      icon: <Package size={20} />,
+      id: 'equipment_out',
+      title: '1. การทำความสะอาดอุปกรณ์และเครื่องชง (Equipment Care & Cleaning)',
+      icon: <Coffee size={18} />,
       items: [
-        { id: 'bos1', label: 'เก็บขนมและวัตถุดิบที่เหลือเข้าตู้เย็น โดย ต้องใส่กล่องปิดฝามิดชิด หรือซีลพลาสติก (Wrap) ทุกครั้ง', checked: false },
-        { id: 'bos2', label: 'ติดป้ายชื่อและวันที่ (Date Labeling) บนกล่องวัตถุดิบที่เปิดใช้แล้ว หรือขนมที่เตรียมไว้ เพื่อใช้เช็คอายุการเก็บ', checked: false },
-        { id: 'bos3', label: 'ทิ้งขนมหรือวัตถุดิบที่หมดอายุ/ไม่ได้คุณภาพ พร้อมจดบันทึกลงใน Waste Log (สมุดจดของเสีย) เพื่อนำไปคำนวณต้นทุน', checked: false },
-        { id: 'bos4', label: 'เคลียร์ของสด เช่น ผลไม้ตกแต่ง หรือครีมที่เหลือ หากเก็บไม่ได้ให้ทิ้ง ห้ามปล่อยคาตู้เย็น', checked: false }
+        { id: 'eo1', label: 'ล้างหัวกรุ๊ปและ Backflush: ทำความสะอาดหัวกรุ๊ปด้วยผงล้างเครื่องชงกาแฟ (Espresso Machine Cleaner) และขัดล้าง Shower Screen', checked: false },
+        { id: 'eo2', label: 'ทำความสะอาดก้านสตรีมนม (Steam Wand): แช่และเช็ดคราบน้ำนมออกให้หมด ทำการ purge ไอน้ำทิ้ง', checked: false },
+        { id: 'eo3', label: 'เครื่องบดกาแฟ: ปิดสไลด์โถบด นำเมล็ดกาแฟที่เหลือใส่ภาชนะสุญญากาศ ปัดผงกาแฟที่ค้างอยู่ออก และทำความสะอาดถาดรอง', checked: false },
+        { id: 'e_coffee_weigh', label: 'ชั่งน้ำหนักเมล็ดกาแฟคงเหลือตอนปิดร้านทุกชนิด (กรอกน้ำหนักหลังปิดร้าน)', checked: false },
+        { id: 'eo4', label: 'อุปกรณ์บาร์: ล้างทำความสะอาดด้ามชง (Portafilter), พิชเชอร์ (Pitcher), เครื่องปั่น, ถังเคาะกากกาแฟ (Knock Box) และคว่ำให้แห้ง', checked: false },
+        { id: 'eo5', label: 'ปิดสวิตช์เครื่องใช้ไฟฟ้า: ปิดเครื่องชง เครื่องบด เครื่องปั่น และถอดปลั๊กอุปกรณ์ที่ไม่จำเป็น', checked: false },
       ]
     },
     {
-      id: 'bo_prep_tmr',
-      title: '2. การเตรียมงานสำหรับวันพรุ่งนี้ (Prep for Tomorrow)',
-      icon: <Coffee size={20} />,
+      id: 'inventory_out',
+      title: '2. การจัดเก็บวัตถุดิบและเคลียร์สต็อก (Inventory & Food Safety)',
+      icon: <Sparkles size={18} />,
       items: [
-        { id: 'bot1', label: 'นวดแป้งโดว์ หรือผสมส่วนผสมที่ต้องพักข้ามคืน (Overnight Retardation) และเก็บเข้าตู้เย็น', checked: false },
-        { id: 'bot2', label: 'นำวัตถุดิบแช่แข็งที่ต้องใช้พรุ่งนี้ (เช่น เนย, ซอสผลไม้แช่แข็ง, แป้งแช่แข็ง) ลงมาละลาย (Defrost) ในตู้เย็นช่องธรรมดา', checked: false },
-        { id: 'bot3', label: 'ชั่งตวงของแห้ง (Dry Ingredients) สำหรับคิวงานอบตอนเช้าของวันพรุ่งนี้ เพื่อความรวดเร็ว', checked: false }
+        { id: 'io1', label: 'จัดเก็บของสดและนม: เช็ควันหมดอายุ ปิดฝาให้สนิท และแช่ในตู้เย็นตามอุณหภูมิที่กำหนด (First In, First Out: FIFO)', checked: false },
+        { id: 'io2', label: 'เคลียร์ของเสีย (Wastage Log): ตรวจสอบและบันทึกรายการวัตถุดิบหรือขนมที่เสียหาย/หมดอายุลงในระบบ', checked: false },
+        { id: 'io3', label: 'เช็คสต็อกวัตถุดิบ: ตรวจดูรายการที่ใกล้หมดและบันทึกรายการที่ต้องสั่งซื้อสำหรับวันถัดไป', checked: false },
+        { id: 'io4', label: 'ตู้เย็นและตู้แช่: เช็คว่าประตูปิดสนิท อุณหภูมิปกติ และเช็ดคราบสกปรกภายในตู้', checked: false },
+        { id: 'io5', label: 'ตรวจนับแก้วที่ใช้และคงเหลือตอนปิดร้าน', checked: false },
       ]
     },
     {
-      id: 'bo_cleaning',
-      title: '3. การทำความสะอาดเครื่องมือและอุปกรณ์ (Equipment Cleaning)',
-      icon: <Sparkles size={20} />,
+      id: 'cleaning_out',
+      title: '3. ความสะอาดและสุขอนามัยภายในร้าน (Sanitization & Waste)',
+      icon: <Sparkles size={18} />,
       items: [
-        { id: 'boc1', label: 'ปิดเตาอบ (ทิ้งไว้ให้คลายความร้อน) จากนั้นใช้ผ้าชุบน้ำหมาดเช็ดคราบเนย/เศษขนมปังภายในเตาและหน้ากระจก', checked: false },
-        { id: 'boc2', label: 'ทำความสะอาดเครื่องผสมอาหาร (Stand Mixer) ทั้งตัวเครื่อง, หัวตี (ตะกร้อ/ใบไม้/ตะขอ) และโถผสมอาหาร ให้ปราศจากคราบไขมัน', checked: false },
-        { id: 'boc3', label: 'เทน้ำออกจากตู้พรูฟแป้ง และเช็ดทำความสะอาดภายในตู้ไม่ให้มีคราบน้ำขัง (ป้องกันเชื้อรา)', checked: false },
-        { id: 'boc4', label: 'ล้างทำความสะอาดถาดอบ, พิมพ์ขนม, แผ่นซิลิโคน (Silpat), ไม้พาย, ถ้วยตวง นำไปผึ่งหรือเช็ดให้แห้งสนิท', checked: false },
-        { id: 'boc5', label: 'เก็บอุปกรณ์ทั้งหมดเข้าตู้หรือชั้นวางให้เป็นระเบียบ', checked: false }
+        { id: 'co1', label: 'เคาน์เตอร์บาร์และซิงค์ล้าง: เช็ดทำความสะอาดเคาน์เตอร์ทั้งหมดด้วยน้ำยาฆ่าเชื้อ ล้างซิงค์และเทเศษขยะในตะแกรงดักกลิ่น', checked: false },
+        { id: 'co2', label: 'ผ้าเช็ดทำความสะอาด: นำผ้าบาร์ ผ้าเช็ดโต๊ะ และผ้าสตรีมนมที่ใช้แล้วไปซัก ตาก หรือส่งซักให้เรียบร้อย (ไม่ทิ้งผ้าเปียกค้างคืน)', checked: false },
+        { id: 'co3', label: 'เคลียร์ขยะ: มัดปากถุงขยะทุกถังในร้าน และนำไปทิ้งที่จุดทิ้งขยะภายนอกร้าน ล้างทำความสะอาดถังขยะ', checked: false },
+        { id: 'co4', label: 'พื้นร้านและโต๊ะที่นั่ง: กวาดและถูพื้นทั้งบริเวณเคาน์เตอร์และโซนลูกค้า เช็ดทำความสะอาดโต๊ะ เก้าอี้ และจัดให้เข้าที่', checked: false },
+        { id: 'co5', label: 'ห้องน้ำ: ทำความสะอาดชักโครก อ่างล้างหน้า พื้น เติมสบู่/กระดาษ และทิ้งขยะ', checked: false },
       ]
     },
     {
-      id: 'bo_area_cleaning',
-      title: '4. การทำความสะอาดพื้นที่ครัว (Area Cleaning)',
-      icon: <Sparkles size={20} />,
+      id: 'sales_out',
+      title: '4. สรุปยอดขายและการเงิน (Closing Register & POS)',
+      icon: <CheckCircle2 size={18} />,
       items: [
-        { id: 'boa1', label: 'เช็ดทำความสะอาดโต๊ะสแตนเลส/โต๊ะเตรียมขนม (Workbench) ด้วยน้ำยาทำความสะอาดและน้ำยาฆ่าเชื้อ (Sanitizer)', checked: false },
-        { id: 'boa2', label: 'ขัดล้างอ่างล้างจาน (Sink) และตักเศษอาหารออกจาก บ่อดักไขมัน (Grease Trap) (ควรทำทุกวันเพื่อไม่ให้ท่อตันและส่งกลิ่นเหม็น)', checked: false },
-        { id: 'boa3', label: 'กวาดเศษแป้ง ขยะ บนพื้น และถูพื้นครัวด้วยน้ำยาทำความสะอาดพื้น', checked: false },
-        { id: 'boa4', label: 'รวบรวมขยะเปียกและขยะแห้งทั้งหมดในครัว มัดปากถุงให้สนิท และนำไปทิ้งที่จุดทิ้งขยะด้านนอก (ห้ามมีขยะค้างคืนในครัวเด็ดขาด ป้องกันหนูและแมลงสาบ)', checked: false }
+        { id: 'so_sales', label: 'สรุปยอดขายประจำวัน: ตรวจสอบยอดขายรวม เงินสด และเงินโอน', checked: false },
+        { id: 'so1', label: 'ปิดรอบการขาย (Z-Report): ดึงรายงานสรุปยอดขายประจำวันจากระบบ POS', checked: false },
+        { id: 'so2', label: 'นับเงินสด: นับเงินสดในลิ้นชัก แยกเงินยอดขายออกจากเงินทอน และตรวจเช็คว่ายอดตรงกับระบบหรือไม่', checked: false },
+        { id: 'so3', label: 'เก็บเงินสดในที่ปลอดภัย: นำเงินยอดขายใส่ซองและนำไปเก็บในตู้เซฟหรือตามมาตรการความปลอดภัยของร้าน', checked: false },
       ]
     },
     {
-      id: 'bo_security',
-      title: '5. ความปลอดภัยก่อนออกจากครัว (Safety Check)',
-      icon: <CreditCard size={20} />,
+      id: 'security_out',
+      title: '5. ความปลอดภัยและการปิดร้าน (Store Security & Lock-up)',
+      icon: <ShieldCheck size={18} />,
       items: [
-        { id: 'boe1', label: 'ตรวจสอบว่า ปิดสวิตช์เตาอบ, เครื่องผสม, ตู้พรูฟ และถอดปลั๊กเครื่องใช้ไฟฟ้าขนาดเล็ก เรียบร้อยแล้ว (ยกเว้นตู้เย็น/ตู้แช่แข็ง)', checked: false },
-        { id: 'boe2', label: 'เช็คว่าปิดวาล์วแก๊ส (ถ้ามีเตาแก๊ส) และก็อกน้ำทุกจุดสนิทดี', checked: false },
-        { id: 'boe3', label: 'ผลักประตูตู้เย็นและตู้แช่แข็งให้แน่ใจว่าปิดสนิท ยางขอบประตูดูดติดแน่น ไม่มีรอยเผยอ', checked: false },
-        { id: 'boe4', label: 'ปิดไฟและพัดลมดูดอากาศในครัวเป็นลำดับสุดท้าย', checked: false }
+        { id: 'sec1', label: 'ปิดระบบน้ำ: ปิดวาล์วน้ำหลักของเครื่องชงกาแฟและจุดจ่ายน้ำ เพื่อป้องกันน้ำรั่วซึมเวลากลางคืน', checked: false },
+        { id: 'sec2', label: 'ปิดระบบปรับอากาศและไฟ: ปิดแอร์ พัดลมระบายอากาศ ป้ายไฟหน้าร้าน และไฟทุกดวง (ยกเว้นไฟรักษาความปลอดภัยที่จำเป็น)', checked: false },
+        { id: 'sec3', label: 'ตรวจสอบความปลอดภัย: เช็คหน้าต่าง ประตูด้านหลัง และระบบเตือนภัย/กล้องวงจรปิดให้ทำงานปกติ', checked: false },
+        { id: 'sec4', label: 'ล็อคประตูร้าน: ตรวจสอบการล็อคประตูด้านหน้าและดึงประตูม้วน/มู่ลี่ลงให้เรียบร้อยก่อนเดินทางกลับ', checked: false },
       ]
     }
   ];
 
-  const [checkInCategories, setCheckInCategories] = useState<ChecklistCategory[]>(initialCheckIn);
-  const [checkOutCategories, setCheckOutCategories] = useState<ChecklistCategory[]>(initialCheckOut);
+  const [categories, setCategories] = useState<ChecklistCategory[]>(initialCheckIn);
 
-  const categories = type === 'Check-in' ? checkInCategories : checkOutCategories;
+  // Sync categories when type changes
+  React.useEffect(() => {
+    setCategories(type === 'Check-in' ? initialCheckIn : initialCheckOut);
+  }, [type]);
 
   const toggleItem = (categoryId: string, itemId: string) => {
-    const setter = type === 'Check-in' ? setCheckInCategories : setCheckOutCategories;
-    setter(prev => prev.map(cat => {
-      if (cat.id === categoryId) {
-        return {
-          ...cat,
-          items: cat.items.map(item => 
-            item.id === itemId ? { ...item, checked: !item.checked } : item
-          )
-        };
-      }
-      return cat;
+    if (isReadOnly) return;
+    setCategories(prev => prev.map(cat => {
+      if (cat.id !== categoryId) return cat;
+      return {
+        ...cat,
+        items: cat.items.map(item => {
+          if (item.id !== itemId) return item;
+          return { ...item, checked: !item.checked };
+        })
+      };
     }));
   };
 
-  const isAllChecked = categories.every(cat => cat.items.every(item => item.checked));
-  const totalItems = categories.reduce((acc, cat) => acc + cat.items.length, 0);
-  const checkedItems = categories.reduce((acc, cat) => acc + cat.items.filter(i => i.checked).length, 0);
-  const progress = (checkedItems / totalItems) * 100;
+  const totalItems = useMemo(() => {
+    return categories.reduce((acc, cat) => acc + cat.items.length, 0);
+  }, [categories]);
 
-  const exportExcel = async () => {
-    const XLSX = await import('xlsx');
+  const checkedItems = useMemo(() => {
+    return categories.reduce((acc, cat) => acc + cat.items.filter(i => i.checked).length, 0);
+  }, [categories]);
+
+  const progress = Math.round((checkedItems / (totalItems || 1)) * 100);
+  const isAllChecked = checkedItems === totalItems && totalItems > 0;
+
+  // Retrieve today's Check-in cash if available
+  const checkInCash = useMemo(() => {
+    const todayCheckIn = checklistRecords.find(
+      (r: any) => r.type === 'Check-in' && r.reportDate === reportDate && r.cashInDrawer
+    );
+    return todayCheckIn ? parseFloat(todayCheckIn.cashInDrawer) || 0 : 0;
+  }, [checklistRecords, reportDate]);
+
+  // Retrieve today's Check-in cups if available
+  const getBroughtForward = (size: '16oz' | '12oz' | '8oz') => {
+    const todayCheckIn = checklistRecords.find(
+      (r: any) => r.type === 'Check-in' && r.reportDate === reportDate && r.cupCounts
+    );
+    if (!todayCheckIn || !todayCheckIn.cupCounts || !todayCheckIn.cupCounts[size]) return 0;
+    const sleeves = parseInt(todayCheckIn.cupCounts[size].sleeves) || 0;
+    const loose = parseInt(todayCheckIn.cupCounts[size].loose) || 0;
+    return (sleeves * 50) + loose;
+  };
+
+  const exportExcel = () => {
     const wb = XLSX.utils.book_new();
 
-    const summaryData = [
-      ['รายงาน', `Bakery ${type}`],
-      ['วันที่', format(new Date(reportDate), 'dd/MM/yyyy')],
+    // Summary Sheet
+    const summaryData: (string | number)[][] = [
+      ['รายงาน Bar Checklist', `${type} (${reportDate})`],
       ['ผู้ทำรายงาน', reporterName],
-      ['ความคืบหน้า', `${checkedItems} / ${totalItems}`],
-      [],
+      ['สาขา', branch],
+      ['ความคืบหน้า', `${checkedItems} / ${totalItems} (${progress}%)`],
+      []
     ];
+
+    if (type === 'Check-in' && (machineStatus.steamBoiler || machineStatus.pumpPressure || machineStatus.temp)) {
+      summaryData.push(['การตรวจเช็คเครื่องชง', '']);
+      summaryData.push(['Steam Boiler (bar)', machineStatus.steamBoiler || '-']);
+      summaryData.push(['Pump Pressure (bar)', machineStatus.pumpPressure || '-']);
+      summaryData.push(['อุณหภูมิ (°C)', machineStatus.temp || '-']);
+      summaryData.push([]);
+    }
+
+    if (type === 'Check-in' && waterQuality) {
+      summaryData.push(['ค่าน้ำ (ppm)', waterQuality]);
+      summaryData.push([]);
+    }
+
+    if (type === 'Check-in' && (fridgeStatus.chillerTemp || fridgeStatus.freezerTemp || fridgeStatus.chillerStatus || fridgeStatus.freezerStatus)) {
+      summaryData.push(['อุณหภูมิตู้แช่เย็น', '']);
+      summaryData.push(['สถานะ', fridgeStatus.chillerStatus || '-']);
+      summaryData.push(['อุณหภูมิ (°C)', fridgeStatus.chillerTemp || '-']);
+      summaryData.push(['อุณหภูมิตู้แช่แข็ง', '']);
+      summaryData.push(['สถานะ', fridgeStatus.freezerStatus || '-']);
+      summaryData.push(['อุณหภูมิ (°C)', fridgeStatus.freezerTemp || '-']);
+      summaryData.push([]);
+    }
+
+    if (type === 'Check-out' && salesSummary.total) {
+      summaryData.push(['สรุปยอดขาย', '']);
+      summaryData.push(['ยอดขายทั้งหมด', salesSummary.total || '0']);
+      summaryData.push(['เงินสดภายในลิ้นชักทั้งหมด', salesSummary.totalCashInDrawer || '0']);
+      summaryData.push(['เงินสด (Cash)', salesSummary.cash || '0']);
+      summaryData.push(['เงินโอน (Transfer)', salesSummary.transfer || '0']);
+      summaryData.push(['หมายเหตุ', salesSummary.notes || '-']);
+      summaryData.push([]);
+    }
+
+    // specific data handling
+    const hasCoffeeWeights = Object.keys(coffeeWeights).length > 0;
+    if (hasCoffeeWeights) {
+      summaryData.push(['น้ำหนักเมล็ดกาแฟ', 'ปริมาณ (กรัม)']);
+      coffeeIngredients.forEach(ing => {
+        if (coffeeWeights[ing.id]) {
+          summaryData.push([ing.name, coffeeWeights[ing.id]]);
+        }
+      });
+      summaryData.push([]);
+    }
 
     const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
     XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
 
+    // Checklist Sheet
     const checklistData = [
       ['หมวดหมู่', 'รายการ', 'สถานะ']
     ];
@@ -230,7 +352,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
     const wsChecklist = XLSX.utils.aoa_to_sheet(checklistData);
     XLSX.utils.book_append_sheet(wb, wsChecklist, 'Checklist');
 
-    XLSX.writeFile(wb, `Bakery_${type}_${format(new Date(reportDate), 'yyyyMMdd')}.xlsx`);
+    XLSX.writeFile(wb, `Bar_${type}_${format(new Date(reportDate), 'yyyyMMdd')}.xlsx`);
   };
 
   React.useEffect(() => {
@@ -241,17 +363,57 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
     return () => document.removeEventListener('click', handleClickOutside);
   }, [isExportDropdownOpen]);
 
+  React.useEffect(() => {
+    if (type === 'Check-out') {
+      const totalSales = parseFloat(salesSummary.total || '0');
+      const currentDrawer = parseFloat(salesSummary.totalCashInDrawer || '0');
+      
+      const cashSales = Math.max(0, currentDrawer - checkInCash);
+      const transferSales = Math.max(0, totalSales - cashSales);
+
+      setSalesSummary(prev => {
+        const newCash = cashSales > 0 ? cashSales.toString() : '';
+        const newTransfer = transferSales > 0 ? transferSales.toString() : '';
+        if (prev.cash !== newCash || prev.transfer !== newTransfer) {
+          return { ...prev, cash: newCash, transfer: newTransfer };
+        }
+        return prev;
+      });
+    }
+  }, [salesSummary.total, salesSummary.totalCashInDrawer, checkInCash, type]);
+
   const handleSubmit = () => {
     setShowConfirm(true);
   };
 
   const confirmSubmit = async () => {
+    // Check if coffee weights are filled if the item is checked
+    const weighItem = categories.find(c => c.id === 'equipment' || c.id === 'equipment_out')?.items.find(i => i.id === 'e_coffee_weigh');
+    if (weighItem?.checked) {
+      const unfilled = coffeeIngredients.some(ing => !coffeeWeights[ing.id]);
+      if (unfilled) {
+        if (!window.confirm('คุณยังกรอกน้ำหนักเมล็ดกาแฟไม่ครบ ต้องการบันทึกใช่หรือไม่?')) {
+          setShowConfirm(false);
+          return;
+        }
+      }
+    }
+
     await runConfirmSave(async () => {
       await Promise.resolve(onSave(type, {
         timestamp: new Date().toISOString(),
         reportDate,
         reporterName,
-        department: 'Bakery',
+        branch,
+        coffeeWeights,
+        coffeeDialIn: type === 'Check-in' ? coffeeDialIn : undefined,
+        machineStatus: type === 'Check-in' ? machineStatus : undefined,
+        waterQuality: type === 'Check-in' ? waterQuality : undefined,
+        fridgeStatus: type === 'Check-in' ? fridgeStatus : undefined,
+        cashInDrawer: type === 'Check-in' ? cashInDrawer : undefined,
+        cupCounts: type === 'Check-in' ? cupCounts : undefined,
+        cupUsage: type === 'Check-out' ? cupUsage : undefined,
+        salesSummary: type === 'Check-out' ? salesSummary : undefined,
         categories: categories.map(cat => ({
           title: cat.title,
           items: cat.items.map(i => ({ label: i.label, checked: i.checked }))
@@ -377,12 +539,22 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
         pageIndex++;
       }
 
-      pdf.save(`Bakery_${type}_${format(new Date(reportDate), 'yyyyMMdd')}.pdf`);
+      pdf.save(`Bar_${type}_${format(new Date(reportDate), 'yyyyMMdd')}.pdf`);
     } catch (error) {
       console.warn('Error generating PDF:', error);
       alert('เกิดข้อผิดพลาดในการสร้างไฟล์ PDF โปรดลองอีกครั้ง');
     }
   };
+
+  // Water quality status indicator helper
+  const waterPpm = parseFloat(waterQuality) || 0;
+  const getWaterStatus = (ppm: number) => {
+    if (!waterQuality) return null;
+    if (ppm < 50) return { text: 'น้ำนุ่มเกินไป (Too Soft < 50 ppm)', color: 'text-[#EF4444] bg-[#FEE2E2] border-[#FCA5A5]' };
+    if (ppm <= 150) return { text: 'ค่ามาตรฐานเหมาะสม (Optimal 50-150 ppm)', color: 'text-[#22C55E] bg-[#DCFCE7] border-[#86EFAC]' };
+    return { text: 'น้ำกระด้างเกินไป (Hard > 150 ppm)', color: 'text-[#F59E0B] bg-[#FEF3C7] border-[#FDE68A]' };
+  };
+  const waterStatus = getWaterStatus(waterPpm);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-300" id="checklist-report">
@@ -392,12 +564,12 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="w-9 h-9 bg-[#E8F3F2] rounded-[10px] border border-[#D4E4E3]/50 shadow-xs shrink-0 flex items-center justify-center text-[#5A8A88]">
-                <ChefHat size={18} className="text-[#5A8A88]" />
+                <Clock size={18} className="text-[#5A8A88]" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-snug">
-                    Kitchen Check-in & Check-out
+                    Bar Check-in & Check-out
                   </h1>
                   <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                     สาขา {branch}
@@ -405,8 +577,8 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                 </div>
                 <p className="text-[#6B8F8E] text-[10px] md:text-[11px] max-w-[500px] leading-relaxed mt-0.5">
                   {type === 'Check-in' 
-                    ? 'การเตรียมตัวก่อนเปิดครัวในช่วงเช้าเป็นขั้นตอนที่สำคัญมาก เพื่อเตรียมความพร้อมสำหรับการทำขนมและเบเกอรี่ตลอดทั้งวัน'
-                    : 'การทำ Checklist ช่วงปิดครัวที่ดีจะช่วยให้คนมาเปิดครัวในวันถัดไปทำงานได้ง่ายขึ้น และรักษามาตรฐานความสะอาดของส่วนครัว'}
+                    ? 'การเตรียมตัวก่อนเปิดร้านคาเฟ่ในช่วงเช้าเป็นขั้นตอนที่สำคัญมาก เพื่อให้การทำงานตลอดทั้งวันราบรื่นและลดข้อผิดพลาดหน้างาน'
+                    : 'การทำ Checklist ช่วงปิดร้านที่ดีจะช่วยให้คนเปิดร้านตอนเช้าทำงานง่ายขึ้น และช่วยรักษามาตรฐานความสะอาดรวมถึงอายุการใช้งานของอุปกรณ์'}
                 </p>
               </div>
             </div>
@@ -447,7 +619,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                       setIsExportDropdownOpen(false);
                       exportElementToPng({
                         elementId: 'checklist-report',
-                        fileName: `Bakery_${type}_${format(new Date(reportDate), 'yyyyMMdd')}`,
+                        fileName: `Bar_${type}_${format(new Date(reportDate), 'yyyyMMdd')}`,
                         backgroundColor: '#F0F5F4',
                       });
                     }}
@@ -486,7 +658,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
               )}
             >
               <span>☀️</span>
-              <span>เช็คลิสต์เปิดครัว (Check-in)</span>
+              <span>เช็คลิสต์เปิดบาร์ (Check-in)</span>
             </button>
             <button
               type="button"
@@ -499,7 +671,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
               )}
             >
               <span>🌙</span>
-              <span>เช็คลิสต์ปิดครัว (Check-out)</span>
+              <span>เช็คลิสต์ปิดบาร์ (Check-out)</span>
             </button>
           </div>
 
@@ -552,47 +724,530 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                       </div>
                       <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">{category.title}</h3>
                     </div>
-                    
-                    <div className={cn(
-                      "px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap tabular-nums",
-                      catChecked === catTotal && catTotal > 0
-                        ? "bg-[#E8F3F2] text-[#5A8A88]"
-                        : "bg-[#F0F5F4] text-[#6B8F8E]"
-                    )}>
-                      <span>{catChecked}/{catTotal} สำเร็จ</span>
-                    </div>
+                    <span className="px-2 py-0.5 bg-[#E8F3F2] text-[#5A8A88] rounded-full text-[9.5px] md:text-[10.5px] font-semibold shrink-0 whitespace-nowrap tabular-nums">
+                      {catChecked}/{catTotal} สำเร็จ
+                    </span>
                   </div>
 
-                  {/* Section Items */}
+                  {/* Checklist Items */}
                   <div className="p-2.5 sm:p-3 space-y-1.5">
                     {category.items.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => toggleItem(category.id, item.id)}
-                        className={cn(
-                          "w-full p-2.5 sm:px-3 sm:py-2 rounded-lg border text-left transition-all flex items-start gap-2.5 cursor-pointer group",
-                          item.checked
-                            ? "bg-[#F8FAF9] border-[#D4E4E3]"
-                            : "bg-white border-[#E2EAE9] hover:border-[#B8D4D2] hover:bg-[#F8FAF9]"
-                        )}
-                      >
-                        <div className="mt-0.5 shrink-0 transition-colors">
-                          {item.checked ? (
-                            <div className="w-4 h-4 rounded-md bg-[#5A8A88] flex items-center justify-center text-white shadow-xs">
-                              <Check size={11} strokeWidth={3} />
-                            </div>
-                          ) : (
-                            <div className="w-4 h-4 rounded-md border-2 border-[#B8D4D2] bg-white group-hover:border-[#5A8A88] transition-colors" />
+                      <div key={item.id} className="space-y-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleItem(category.id, item.id)}
+                          className={cn(
+                            "w-full flex items-start gap-2.5 p-2.5 sm:px-3 sm:py-2 rounded-lg border transition-all text-left group cursor-pointer",
+                            item.checked 
+                              ? "bg-[#E8F3F2] border-[#B8D4D2]" 
+                              : "bg-[#F8FAF9] border-[#E2EAE9] hover:bg-white hover:border-[#D4E4E3]"
                           )}
-                        </div>
-                        <span className={cn(
-                          "text-[11px] md:text-[12px] leading-relaxed select-none",
-                          item.checked ? "line-through text-[#6B8F8E]" : "text-[#2D4A49] font-medium"
-                        )}>
-                          {item.label}
-                        </span>
-                      </button>
+                        >
+                          <div className="mt-0.5 shrink-0 transition-colors">
+                            {item.checked ? (
+                              <div className="w-4 h-4 rounded-md bg-[#5A8A88] flex items-center justify-center text-white shadow-xs">
+                                <Check size={11} strokeWidth={3} />
+                              </div>
+                            ) : (
+                              <div className="w-4 h-4 rounded-md border-2 border-[#B8D4D2] bg-white group-hover:border-[#5A8A88] transition-colors" />
+                            )}
+                          </div>
+                          <span className={cn(
+                            "text-[11px] md:text-[12px] leading-relaxed select-none",
+                            item.checked ? "line-through text-[#6B8F8E]" : "text-[#2D4A49] font-medium"
+                          )}>
+                            {item.label}
+                          </span>
+                        </button>
+                        
+                        {/* Machine Status Sub-section */}
+                        {item.id === 'e_machine_ready' && item.checked && (
+                          <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
+                          >
+                            <div className="flex items-center gap-2 text-[12px] md:text-[13px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
+                              <Gauge size={16} className="text-[#5A8A88]" />
+                              <span>บันทึกความพร้อมเครื่องชงกาแฟ</span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                              <div className="bg-white p-3 rounded-lg border border-[#D4E4E3] shadow-xs flex flex-col gap-1.5">
+                                <label className="text-[10px] md:text-[11px] font-semibold text-[#6B8F8E]">Steam Boiler</label>
+                                <div className="flex items-center gap-2">
+                                  <input 
+                                    type="number" 
+                                    step="0.1" 
+                                    placeholder="1.2" 
+                                    value={machineStatus.steamBoiler} 
+                                    onChange={e => setMachineStatus(p => ({...p, steamBoiler: e.target.value}))} 
+                                    className="w-full h-[38px] md:h-[32px] px-2.5 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[8px] text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums" 
+                                  />
+                                  <span className="text-[10px] md:text-[11px] font-bold text-[#6B8F8E]">bar</span>
+                                </div>
+                              </div>
+                              <div className="bg-white p-3 rounded-lg border border-[#D4E4E3] shadow-xs flex flex-col gap-1.5">
+                                <label className="text-[10px] md:text-[11px] font-semibold text-[#6B8F8E]">Pump Pressure</label>
+                                <div className="flex items-center gap-2">
+                                  <input 
+                                    type="number" 
+                                    step="0.1" 
+                                    placeholder="9.0" 
+                                    value={machineStatus.pumpPressure} 
+                                    onChange={e => setMachineStatus(p => ({...p, pumpPressure: e.target.value}))} 
+                                    className="w-full h-[38px] md:h-[32px] px-2.5 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[8px] text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums" 
+                                  />
+                                  <span className="text-[10px] md:text-[11px] font-bold text-[#6B8F8E]">bar</span>
+                                </div>
+                              </div>
+                              <div className="bg-white p-3 rounded-lg border border-[#D4E4E3] shadow-xs flex flex-col gap-1.5">
+                                <label className="text-[10px] md:text-[11px] font-semibold text-[#6B8F8E]">อุณหภูมิ (Temp)</label>
+                                <div className="flex items-center gap-2">
+                                  <input 
+                                    type="number" 
+                                    step="0.1" 
+                                    placeholder="93.5" 
+                                    value={machineStatus.temp} 
+                                    onChange={e => setMachineStatus(p => ({...p, temp: e.target.value}))} 
+                                    className="w-full h-[38px] md:h-[32px] px-2.5 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[8px] text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums" 
+                                  />
+                                  <span className="text-[10px] md:text-[11px] font-bold text-[#6B8F8E]">°C</span>
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* Water Quality Sub-section */}
+                        {item.id === 'e_water_quality' && item.checked && (
+                          <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
+                          >
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div className="flex items-center gap-2">
+                                <Droplets size={16} className="text-[#5A8A88]" />
+                                <span className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">ตรวจวัดค่าน้ำชงกาแฟ (TDS)</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <input 
+                                  type="number" 
+                                  placeholder="80" 
+                                  value={waterQuality} 
+                                  onChange={e => setWaterQuality(e.target.value)} 
+                                  className="w-28 h-[38px] md:h-[32px] px-3 bg-white border border-[#D4E4E3] rounded-[8px] text-right text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:border-[#5A8A88] outline-none tabular-nums" 
+                                />
+                                <span className="text-[10px] md:text-[11px] font-bold text-[#6B8F8E]">ppm</span>
+                              </div>
+                            </div>
+                            
+                            {/* Water Range Status Indicator */}
+                            {waterStatus ? (
+                              <div className={cn("px-3 py-1.5 rounded-lg border text-[10px] md:text-[11px] font-bold flex items-center justify-between tabular-nums", waterStatus.color)}>
+                                <span>{waterStatus.text}</span>
+                                <span>เกณฑ์มาตรฐาน: 50 - 150 ppm</span>
+                              </div>
+                            ) : (
+                              <div className="text-[10px] md:text-[11px] text-[#6B8F8E] flex gap-3 flex-wrap tabular-nums">
+                                <span>เกณฑ์: &lt;50 (นุ่ม)</span>
+                                <span className="text-[#22C55E] font-semibold">50-150 (แนะนำ)</span>
+                                <span>&gt;150 (กระด้าง)</span>
+                              </div>
+                            )}
+                          </motion.div>
+                        )}
+
+                        {/* Fridge Status Sub-section */}
+                        {item.id === 'e_fridge_temp' && item.checked && (
+                          <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-4"
+                          >
+                            <div className="flex items-center gap-2 text-[12px] md:text-[13px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
+                              <Thermometer size={16} className="text-[#5A8A88]" />
+                              <span>ตรวจเช็คอุณหภูมิตู้แช่</span>
+                            </div>
+
+                            {/* Chiller */}
+                            <div className="flex flex-col gap-1.5">
+                              <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] tabular-nums">อุณหภูมิตู้แช่เย็น (Chiller ปกติ 2 - 6°C)</span>
+                              <div className="flex flex-wrap items-center gap-3 bg-white p-3 rounded-lg border border-[#D4E4E3]">
+                                <label className="flex items-center gap-1.5 cursor-pointer text-[10px] md:text-[11px] font-medium text-[#2D4A49]">
+                                  <input type="radio" name="chillerStatus" value="ปกติ" checked={fridgeStatus.chillerStatus === 'ปกติ'} onChange={e => setFridgeStatus(p => ({...p, chillerStatus: e.target.value}))} className="accent-[#5A8A88]" />
+                                  <span>ปกติ</span>
+                                </label>
+                                <label className="flex items-center gap-1.5 cursor-pointer text-[10px] md:text-[11px] font-medium text-[#2D4A49]">
+                                  <input type="radio" name="chillerStatus" value="ไม่ปกติ" checked={fridgeStatus.chillerStatus === 'ไม่ปกติ'} onChange={e => setFridgeStatus(p => ({...p, chillerStatus: e.target.value}))} className="accent-[#EF4444]" />
+                                  <span className="text-[#EF4444]">ไม่ปกติ</span>
+                                </label>
+                                <label className="flex items-center gap-1.5 cursor-pointer text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">
+                                  <input type="radio" name="chillerStatus" value="ไม่มีตู้" checked={fridgeStatus.chillerStatus === 'ไม่มีตู้'} onChange={e => setFridgeStatus(p => ({...p, chillerStatus: e.target.value}))} className="accent-[#6B8F8E]" />
+                                  <span>ไม่มีตู้</span>
+                                </label>
+                                
+                                <div className="flex items-center gap-2 ml-auto">
+                                  <input type="number" placeholder="2-6" value={fridgeStatus.chillerTemp} onChange={e => setFridgeStatus(p => ({...p, chillerTemp: e.target.value}))} disabled={fridgeStatus.chillerStatus === 'ไม่มีตู้'} className="w-24 h-[34px] md:h-[30px] px-2.5 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[7px] text-right text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none disabled:opacity-50 tabular-nums" />
+                                  <span className="text-[10px] md:text-[11px] font-bold text-[#6B8F8E]">°C</span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Freezer */}
+                            <div className="flex flex-col gap-1.5">
+                              <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] tabular-nums">อุณหภูมิตู้แช่แข็ง (Freezer ปกติ -18°C หรือต่ำกว่า)</span>
+                              <div className="flex flex-wrap items-center gap-3 bg-white p-3 rounded-lg border border-[#D4E4E3]">
+                                <label className="flex items-center gap-1.5 cursor-pointer text-[10px] md:text-[11px] font-medium text-[#2D4A49]">
+                                  <input type="radio" name="freezerStatus" value="ปกติ" checked={fridgeStatus.freezerStatus === 'ปกติ'} onChange={e => setFridgeStatus(p => ({...p, freezerStatus: e.target.value}))} className="accent-[#5A8A88]" />
+                                  <span>ปกติ</span>
+                                </label>
+                                <label className="flex items-center gap-1.5 cursor-pointer text-[10px] md:text-[11px] font-medium text-[#2D4A49]">
+                                  <input type="radio" name="freezerStatus" value="ไม่ปกติ" checked={fridgeStatus.freezerStatus === 'ไม่ปกติ'} onChange={e => setFridgeStatus(p => ({...p, freezerStatus: e.target.value}))} className="accent-[#EF4444]" />
+                                  <span className="text-[#EF4444]">ไม่ปกติ</span>
+                                </label>
+                                <label className="flex items-center gap-1.5 cursor-pointer text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">
+                                  <input type="radio" name="freezerStatus" value="ไม่มีตู้" checked={fridgeStatus.freezerStatus === 'ไม่มีตู้'} onChange={e => setFridgeStatus(p => ({...p, freezerStatus: e.target.value}))} className="accent-[#6B8F8E]" />
+                                  <span>ไม่มีตู้</span>
+                                </label>
+                                
+                                <div className="flex items-center gap-2 ml-auto">
+                                  <input type="number" placeholder="-18" value={fridgeStatus.freezerTemp} onChange={e => setFridgeStatus(p => ({...p, freezerTemp: e.target.value}))} disabled={fridgeStatus.freezerStatus === 'ไม่มีตู้'} className="w-24 h-[34px] md:h-[30px] px-2.5 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[7px] text-right text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none disabled:opacity-50 tabular-nums" />
+                                  <span className="text-[10px] md:text-[11px] font-bold text-[#6B8F8E]">°C</span>
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* Coffee Weigh Table Sub-section */}
+                        {item.id === 'e_coffee_weigh' && item.checked && (
+                          <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
+                          >
+                            <div className="flex items-center justify-between text-[11px] md:text-[12px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
+                              <span>ชั่งน้ำหนักเมล็ดกาแฟ ({type === 'Check-in' ? 'ก่อนเปิดร้าน' : 'หลังปิดร้าน'})</span>
+                              <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium tabular-nums">{coffeeIngredients.length} รายการ</span>
+                            </div>
+                            <div className="overflow-hidden rounded-xl border border-[#D4E4E3]">
+                              <table className="w-full text-left border-collapse">
+                                <thead>
+                                  <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold tracking-wide border-b border-[#1E3A39]">
+                                    <th className="py-2 px-3 border-r border-[#3D6B69]">เมล็ดกาแฟ</th>
+                                    <th className="py-2 px-3 text-right">น้ำหนักชั่งจริง</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[#D4E4E3] text-[11px] md:text-[12px] text-[#2D4A49]">
+                                  {coffeeIngredients.map(ing => (
+                                    <tr key={ing.id} className="bg-white hover:bg-[#F4F9F8] transition-colors">
+                                      <td className="py-2 px-3">
+                                        <div className="flex items-center gap-2">
+                                          {ing.image && (
+                                            <img src={ing.image} alt={ing.name} className="w-7 h-7 rounded-md object-cover border border-[#D4E4E3]" referrerPolicy="no-referrer" />
+                                          )}
+                                          <span className="text-[11px] md:text-[12px] font-semibold text-[#2D4A49]">{ing.name}</span>
+                                        </div>
+                                      </td>
+                                      <td className="py-2 px-3 text-right">
+                                        <div className="inline-flex items-center gap-1.5">
+                                          <input
+                                            type="number"
+                                            placeholder="0.00"
+                                            value={coffeeWeights[ing.id] || ''}
+                                            onChange={(e) => setCoffeeWeights(prev => ({ ...prev, [ing.id]: e.target.value }))}
+                                            className="w-24 h-[34px] md:h-[30px] px-2 py-1 bg-white border border-[#D4E4E3] rounded-[7px] text-right text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:border-[#5A8A88] outline-none tabular-nums"
+                                          />
+                                          <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">กรัม</span>
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* Dial-in Coffee Sub-section */}
+                        {item.id === 'e2' && item.checked && type === 'Check-in' && (
+                          <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
+                          >
+                            <div className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
+                              บันทึกการตั้งค่ารสชาติ (Dial-in Coffee)
+                            </div>
+                            <div className="grid gap-3">
+                              {coffeeIngredients.map(ing => (
+                                <div key={ing.id} className="bg-white p-3.5 rounded-lg border border-[#D4E4E3] shadow-xs space-y-2.5">
+                                  <div className="flex items-center gap-2.5 pb-2 border-b border-[#E2EAE9]">
+                                    {ing.image && (
+                                      <img src={ing.image} alt={ing.name} className="w-6 h-6 rounded-md object-cover border border-[#D4E4E3]" referrerPolicy="no-referrer" />
+                                    )}
+                                    <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">{ing.name}</span>
+                                  </div>
+                                  <div className="grid grid-cols-3 gap-2.5">
+                                    <div className="space-y-1">
+                                      <label className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">Dose (g)</label>
+                                      <input
+                                        type="number"
+                                        placeholder="18.5"
+                                        value={coffeeDialIn[ing.id]?.dose || ''}
+                                        onChange={(e) => setCoffeeDialIn(prev => ({ 
+                                          ...prev, 
+                                          [ing.id]: { ...(prev[ing.id] || { dose: '', yield: '', time: '' }), dose: e.target.value } 
+                                        }))}
+                                        className="w-full h-[34px] md:h-[30px] px-2 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[7px] text-center text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums"
+                                      />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <label className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">Yield (ml/g)</label>
+                                      <input
+                                        type="number"
+                                        placeholder="38"
+                                        value={coffeeDialIn[ing.id]?.yield || ''}
+                                        onChange={(e) => setCoffeeDialIn(prev => ({ 
+                                          ...prev, 
+                                          [ing.id]: { ...(prev[ing.id] || { dose: '', yield: '', time: '' }), yield: e.target.value } 
+                                        }))}
+                                        className="w-full h-[34px] md:h-[30px] px-2 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[7px] text-center text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums"
+                                      />
+                                    </div>
+                                    <div className="space-y-1">
+                                      <label className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">Time (s)</label>
+                                      <input
+                                        type="number"
+                                        placeholder="28"
+                                        value={coffeeDialIn[ing.id]?.time || ''}
+                                        onChange={(e) => setCoffeeDialIn(prev => ({ 
+                                          ...prev, 
+                                          [ing.id]: { ...(prev[ing.id] || { dose: '', yield: '', time: '' }), time: e.target.value } 
+                                        }))}
+                                        className="w-full h-[34px] md:h-[30px] px-2 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[7px] text-center text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums"
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* Cash in Drawer Sub-section */}
+                        {item.id === 'p1' && item.checked && type === 'Check-in' && (
+                          <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
+                          >
+                            <div className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
+                              ระบุจำนวนเงินทอนในเก๊ะ (Cash in Drawer)
+                            </div>
+                            <div className="bg-white p-3.5 rounded-lg border border-[#D4E4E3] flex items-center justify-between gap-4">
+                              <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">จำนวนเงินสดเริ่มต้น</span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-[14px] md:text-[15px] font-bold text-[#5A8A88]">฿</span>
+                                <input
+                                  type="number"
+                                  placeholder="0.00"
+                                  value={cashInDrawer}
+                                  onChange={(e) => setCashInDrawer(e.target.value)}
+                                  className="w-36 h-[38px] md:h-[32px] px-3 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[8px] text-right text-[14px] md:text-[15px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums"
+                                />
+                                <span className="text-[10px] md:text-[11px] font-bold text-[#6B8F8E]">บาท</span>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* Cup Counts Sub-section */}
+                        {item.id === 'i4' && item.checked && type === 'Check-in' && (
+                          <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
+                          >
+                            <div className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
+                              ตรวจนับจำนวนแก้วก่อนเปิดร้าน (1 แถว = 50 ใบ)
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                              {(['16oz', '12oz', '8oz'] as const).map(size => {
+                                const sleeves = parseInt(cupCounts[size].sleeves) || 0;
+                                const loose = parseInt(cupCounts[size].loose) || 0;
+                                const total = (sleeves * 50) + loose;
+
+                                return (
+                                  <div key={size} className="bg-white p-3 rounded-lg border border-[#D4E4E3] flex flex-col gap-2">
+                                    <label className="text-[10px] md:text-[11px] font-bold text-[#6B8F8E] uppercase">แก้ว {size.replace('oz', ' Oz.')}</label>
+                                    <div className="flex items-center gap-2">
+                                      <input
+                                        type="number"
+                                        placeholder="0"
+                                        value={cupCounts[size].sleeves}
+                                        onChange={(e) => setCupCounts(prev => ({ ...prev, [size]: { ...prev[size], sleeves: e.target.value } }))}
+                                        className="w-full h-[34px] md:h-[30px] px-2 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[7px] text-center text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums"
+                                      />
+                                      <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">แถว</span>
+                                      <input
+                                        type="number"
+                                        placeholder="0"
+                                        value={cupCounts[size].loose}
+                                        onChange={(e) => setCupCounts(prev => ({ ...prev, [size]: { ...prev[size], loose: e.target.value } }))}
+                                        className="w-full h-[34px] md:h-[30px] px-2 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[7px] text-center text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums"
+                                      />
+                                      <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">ใบ</span>
+                                    </div>
+                                    <div className="mt-1 pt-1.5 border-t border-[#E2EAE9] flex justify-between items-center text-[10px] md:text-[11px]">
+                                      <span className="text-[#6B8F8E]">รวมทั้งหมด</span>
+                                      <span className="font-bold text-[#5A8A88] tabular-nums">{total} ใบ</span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* Cup Usage Sub-section (Check-out) */}
+                        {item.id === 'io5' && item.checked && type === 'Check-out' && (
+                          <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-4 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-3"
+                          >
+                            <div className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] border-b border-[#E2EAE9] pb-2">
+                              สรุปการใช้งานแก้วประจำวัน (1 แถว = 50 ใบ)
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                              {(['16oz', '12oz', '8oz'] as const).map((size) => {
+                                const broughtForward = getBroughtForward(size);
+                                const added = parseInt(cupUsage[size].added) || 0;
+                                const remainingSleeves = parseInt(cupUsage[size].remainingSleeves) || 0;
+                                const remainingLoose = parseInt(cupUsage[size].remainingLoose) || 0;
+                                const remainingTotal = (remainingSleeves * 50) + remainingLoose;
+                                const actualUsage = broughtForward + added - remainingTotal;
+
+                                return (
+                                  <div key={size} className="bg-white p-3 rounded-lg border border-[#D4E4E3] flex flex-col gap-2.5">
+                                    <div className="flex justify-between items-center border-b border-[#E2EAE9] pb-1.5">
+                                      <label className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] uppercase">แก้ว {size.replace('oz', ' Oz.')}</label>
+                                      <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2 py-0.5 rounded tabular-nums">
+                                        ยกมา: {broughtForward}
+                                      </span>
+                                    </div>
+                                    
+                                    <div className="space-y-2">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">เบิกเพิ่ม (ใบ)</span>
+                                        <input
+                                          type="number"
+                                          placeholder="0"
+                                          value={cupUsage[size].added}
+                                          onChange={(e) => setCupUsage(prev => ({ ...prev, [size]: { ...prev[size], added: e.target.value } }))}
+                                          className="w-20 h-[32px] md:h-[28px] px-2 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[7px] text-center text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums"
+                                        />
+                                      </div>
+                                      
+                                      <div className="flex flex-col gap-1">
+                                        <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">คงเหลือตอนปิดร้าน</span>
+                                        <div className="flex items-center gap-1.5">
+                                          <input
+                                            type="number"
+                                            placeholder="0"
+                                            value={cupUsage[size].remainingSleeves}
+                                            onChange={(e) => setCupUsage(prev => ({ ...prev, [size]: { ...prev[size], remainingSleeves: e.target.value } }))}
+                                            className="w-full h-[32px] md:h-[28px] px-2 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[7px] text-center text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums"
+                                          />
+                                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">แถว</span>
+                                          <input
+                                            type="number"
+                                            placeholder="0"
+                                            value={cupUsage[size].remainingLoose}
+                                            onChange={(e) => setCupUsage(prev => ({ ...prev, [size]: { ...prev[size], remainingLoose: e.target.value } }))}
+                                            className="w-full h-[32px] md:h-[28px] px-2 bg-[#F8FAF9] border border-[#D4E4E3] rounded-[7px] text-center text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:bg-white focus:border-[#5A8A88] outline-none tabular-nums"
+                                          />
+                                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">ใบ</span>
+                                        </div>
+                                      </div>
+                                    </div>
+
+                                    <div className="mt-1 pt-1.5 border-t border-[#E2EAE9] flex justify-between items-center text-[10px] md:text-[11px]">
+                                      <span className="text-[#6B8F8E]">ยอดใช้งานจริง</span>
+                                      <span className={cn("font-bold text-[11px] md:text-[12px] tabular-nums", actualUsage < 0 ? "text-[#EF4444]" : "text-[#5A8A88]")}>
+                                        {actualUsage} ใบ
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* Sales Summary Sub-section (Check-out) */}
+                        {item.id === 'so_sales' && item.checked && type === 'Check-out' && (
+                          <motion.div 
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            className="bg-[#F8FAF9] rounded-xl p-3.5 sm:p-5 border border-[#D4E4E3] ml-2 sm:ml-8 space-y-4"
+                          >
+                            <div className="flex justify-between items-center border-b border-[#E2EAE9] pb-2 gap-2 flex-wrap">
+                              <span className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">สรุปยอดขายประจำวัน</span>
+                              <span className="bg-[#E8F3F2] text-[#5A8A88] px-2.5 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold tabular-nums whitespace-nowrap">
+                                เงินทอนยกมา: {checkInCash.toLocaleString()} บาท
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                              <div className="space-y-1">
+                                <label className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">ยอดขายทั้งหมด</label>
+                                <input
+                                  type="number"
+                                  placeholder="0.00"
+                                  value={salesSummary.total}
+                                  onChange={(e) => setSalesSummary(prev => ({ ...prev, total: e.target.value }))}
+                                  className="w-full h-[38px] md:h-[32px] px-3 bg-white border border-[#D4E4E3] rounded-[8px] text-right text-[12px] md:text-[13px] font-bold text-[#2D4A49] focus:border-[#5A8A88] outline-none shadow-xs tabular-nums"
+                                />
+                              </div>
+                              <div className="space-y-1">
+                                <label className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">เงินสดภายในลิ้นชักทั้งหมด</label>
+                                <input
+                                  type="number"
+                                  placeholder="0.00"
+                                  value={salesSummary.totalCashInDrawer}
+                                  onChange={(e) => setSalesSummary(prev => ({ ...prev, totalCashInDrawer: e.target.value }))}
+                                  className="w-full h-[38px] md:h-[32px] px-3 bg-white border border-[#D4E4E3] rounded-[8px] text-right text-[12px] md:text-[13px] font-bold text-[#2D4A49] focus:border-[#5A8A88] outline-none shadow-xs tabular-nums"
+                                />
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2 border-t border-[#E2EAE9]">
+                              <div className="space-y-1">
+                                <label className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">เงินสด (Cash)</label>
+                                <div className="w-full h-[38px] md:h-[32px] px-3 flex items-center justify-end bg-[#F0F5F4] border border-[#D4E4E3] rounded-[8px] text-right text-[11px] md:text-[12px] font-bold text-[#2D4A49] tabular-nums">
+                                  {salesSummary.cash || '0'} บาท
+                                </div>
+                              </div>
+                              <div className="space-y-1">
+                                <label className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">เงินโอน (Transfer)</label>
+                                <div className="w-full h-[38px] md:h-[32px] px-3 flex items-center justify-end bg-[#F0F5F4] border border-[#D4E4E3] rounded-[8px] text-right text-[11px] md:text-[12px] font-bold text-[#2D4A49] tabular-nums">
+                                  {salesSummary.transfer || '0'} บาท
+                                </div>
+                              </div>
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">หมายเหตุ (กรณีเงินสดไม่ครบถ้วน)</label>
+                              <textarea
+                                placeholder="ระบุสาเหตุ..."
+                                value={salesSummary.notes}
+                                onChange={(e) => setSalesSummary(prev => ({ ...prev, notes: e.target.value }))}
+                                className="w-full px-3 py-2 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] md:text-[12px] text-[#2D4A49] focus:border-[#5A8A88] outline-none shadow-xs min-h-[70px]"
+                              />
+                            </div>
+                          </motion.div>
+                        )}
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -626,11 +1281,13 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
           >
             <div className="p-6 text-center">
               <div className="w-14 h-14 bg-[#E8F3F2] text-[#5A8A88] rounded-full flex items-center justify-center mx-auto mb-3">
-                <CheckCircle2 size={28} />
+                <AlertCircle size={28} />
               </div>
               <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-1.5">ยืนยันการบันทึกรายการ?</h3>
               <p className="text-[11px] md:text-[12px] text-[#6B8F8E] mb-5">
-                คุณต้องการบันทึก {type} Checklist ของครัวใช่หรือไม่? ข้อมูลจะถูกบันทึกและไม่สามารถย้อนกลับได้
+                {isAllChecked 
+                  ? 'คุณได้ตรวจสอบครบทุกรายการแล้ว ต้องการบันทึกข้อมูลใช่หรือไม่?' 
+                  : `คุณยังตรวจสอบไม่ครบ (ตรวจสอบแล้ว ${checkedItems}/${totalItems} รายการ) ต้องการบันทึกข้อมูลใช่หรือไม่?`}
               </p>
               
               <div className="grid grid-cols-2 gap-2.5">
