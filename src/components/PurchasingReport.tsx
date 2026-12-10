@@ -1434,16 +1434,16 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center flex-wrap gap-1.5">
-                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-snug">
                   สรุปยอดสั่งซื้อวัตถุดิบ (Purchasing)
                 </h1>
                 {branch && (
-                  <span className="text-[11px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                  <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                     สาขา {branch}
                   </span>
                 )}
               </div>
-              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 อ้างอิงจากรายการตรวจนับสต็อกประจำวัน
               </p>
             </div>
@@ -1455,7 +1455,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
               <Calendar size={13} className="text-[#5A8A88] shrink-0" />
               <input 
                 type="date" 
-                className="bg-transparent border-none focus:outline-none text-[13px] md:text-[11px] font-medium text-[#2D4A49] cursor-pointer tabular-nums"
+                className="bg-transparent border-none focus:outline-none text-[10px] md:text-[11px] font-medium text-[#2D4A49] cursor-pointer tabular-nums"
                 value={selectedDate}
                 onChange={(e) => handleDateChange(e.target.value)}
               />
@@ -1475,7 +1475,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
             
             {/* Department tabs */}
             <div className="flex items-center gap-1.5">
-              <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">แผนก:</span>
+              <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">แผนก:</span>
               <div className="flex items-center gap-0.5 sm:gap-1 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3]">
                 {(['All', 'Bar', 'Bakery'] as DepartmentFilter[])
                   .filter(dept => dept === 'All' ? allowedDepartments.length === 2 : allowedDepartments.includes(dept as any))
@@ -1489,7 +1489,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                         type="button"
                         onClick={() => setActiveDepartment(dept)}
                         className={cn(
-                          "min-h-[34px] md:min-h-0 flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[12px] md:text-[11px] font-[600] transition-colors cursor-pointer",
+                          "min-h-[34px] md:min-h-0 flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[10px] md:text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap",
                           isActive 
                             ? "bg-[#5A8A88] text-white shadow-xs" 
                             : "text-[#2D4A49] hover:bg-white"
@@ -1506,13 +1506,13 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
             {/* Supplier dropdown */}
             {suppliers.length > 0 && (
               <div className="flex items-center gap-1.5">
-                <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">ผู้จัดจำหน่าย:</span>
+                <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">ผู้จัดจำหน่าย:</span>
                 <div className="relative" ref={supplierDropdownRef}>
                   <button
                     type="button"
                     onClick={() => setIsSupplierDropdownOpen(prev => !prev)}
                     className={cn(
-                      "flex items-center justify-between gap-1.5 bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] text-[12px] md:text-[11px] text-[#2D4A49] min-w-[140px] max-w-[220px] cursor-pointer transition-colors shadow-2xs",
+                      "flex items-center justify-between gap-1.5 bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] text-[10px] md:text-[11px] text-[#2D4A49] min-w-[140px] max-w-[220px] cursor-pointer transition-colors shadow-2xs",
                       isSupplierDropdownOpen ? "border-[#5A8A88] bg-[#E8F3F2]" : "hover:bg-[#F0F5F4]"
                     )}
                     aria-haspopup="listbox"
@@ -1520,7 +1520,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                   >
                     <div className="flex items-center gap-1.5 truncate">
                       <Building2 size={12} className="text-[#5A8A88] shrink-0" />
-                      <span className="truncate font-medium">
+                      <span className="truncate font-medium tabular-nums">
                         {selectedSupplier ? selectedSupplier : 'ทั้งหมด'} ({selectedSupplierCount})
                       </span>
                     </div>
@@ -1529,7 +1529,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
 
                   {/* Dropdown list */}
                   {isSupplierDropdownOpen && (
-                    <div className="absolute left-0 top-[calc(100%+4px)] w-[240px] sm:w-[260px] bg-white border border-[#D4E4E3] rounded-xl shadow-lg max-h-[280px] overflow-y-auto z-50 p-1 animate-in fade-in zoom-in-95 duration-100 custom-scrollbar">
+                    <div className="absolute left-0 top-[calc(100%+4px)] w-[240px] sm:w-[260px] bg-white border border-[#D4E4E3] rounded-xl shadow-lg max-h-[280px] overflow-y-auto z-50 p-1 animate-in fade-in zoom-in-95 duration-100 scrollbar-thin">
                       {/* Option: ทั้งหมด */}
                       <button
                         type="button"
@@ -1538,7 +1538,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                           setIsSupplierDropdownOpen(false);
                         }}
                         className={cn(
-                          "w-full flex items-center justify-between px-2.5 py-2 md:py-1.5 rounded-[6px] text-[12px] md:text-[11px] transition-colors cursor-pointer text-left",
+                          "w-full flex items-center justify-between px-2.5 py-2 md:py-1.5 rounded-[6px] text-[10px] md:text-[11px] transition-colors cursor-pointer text-left",
                           selectedSupplier === null
                             ? "bg-[#E8F3F2] text-[#5A8A88] font-semibold"
                             : "text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88]"
@@ -1549,7 +1549,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                           <span className="truncate">ทั้งหมด</span>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="bg-[#E8F3F2] text-[#5A8A88] text-[10px] md:text-[9px] font-semibold rounded px-1.5 py-0.5">
+                          <span className="bg-[#E8F3F2] text-[#5A8A88] text-[9.5px] md:text-[10px] font-semibold rounded px-1.5 py-0.5 tabular-nums">
                             ({allPurchasesToMake.length})
                           </span>
                           {selectedSupplier === null && (
@@ -1574,7 +1574,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                               setIsSupplierDropdownOpen(false);
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between px-2.5 py-2 md:py-1.5 rounded-[6px] text-[12px] md:text-[11px] transition-colors cursor-pointer text-left",
+                              "w-full flex items-center justify-between px-2.5 py-2 md:py-1.5 rounded-[6px] text-[10px] md:text-[11px] transition-colors cursor-pointer text-left",
                               isSelected
                                 ? "bg-[#E8F3F2] text-[#5A8A88] font-semibold"
                                 : "text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88]"
@@ -1582,7 +1582,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                           >
                             <span className="truncate pr-2">{sup}</span>
                             <div className="flex items-center gap-1 shrink-0">
-                              <span className="bg-[#F0F5F4] text-[#6B8F8E] text-[10px] md:text-[9px] rounded px-1.5 py-0.5">
+                              <span className="bg-[#F0F5F4] text-[#6B8F8E] text-[9.5px] md:text-[10px] rounded px-1.5 py-0.5 tabular-nums">
                                 {count}
                               </span>
                               {isSelected && (
@@ -1606,7 +1606,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
               type="button"
               onClick={() => setIsExportOpen(!isExportOpen)}
               disabled={purchasesToMake.length === 0}
-              className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
               title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
             >
               <Download size={13} className="text-[#5A8A88]" />
@@ -1622,7 +1622,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                     setIsExportOpen(false);
                     exportExcel();
                   }}
-                  className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <Download size={13} className="text-[#5A8A88]" />
                   <span>Excel (.xlsx)</span>
@@ -1637,7 +1637,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                       backgroundColor: '#F0F5F4',
                     });
                   }}
-                  className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <ImageIcon size={13} className="text-[#5A8A88]" />
                   <span>รูปภาพ (.png)</span>
@@ -1648,7 +1648,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                     setIsExportOpen(false);
                     printReport();
                   }}
-                  className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                  className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <Printer size={13} className="text-[#5A8A88]" />
                   <span>PDF / พิมพ์</span>
@@ -1664,12 +1664,12 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           MAIN CONTENT AREA (Table & Groups)
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <div className="flex-1 overflow-auto custom-scrollbar" id="purchasing-report-content">
+      <div className="flex-1 overflow-auto scrollbar-thin" id="purchasing-report-content">
         <div className="space-y-4 sm:space-y-5">
           {/* Printable Header */}
           <div className="hidden print:block text-center mb-6">
             <h1 className="text-xl font-black text-[#2D4A49]">สรุปยอดสั่งซื้อวัตถุดิบ (Purchasing Report)</h1>
-            <p className="text-[#6B8F8E] text-xs mt-1">ประจำวันที่ {format(new Date(selectedDate), 'dd/MM/yyyy')}</p>
+            <p className="text-[#6B8F8E] text-[10px] md:text-[11px] mt-1 tabular-nums">ประจำวันที่ {format(new Date(selectedDate), 'dd/MM/yyyy')}</p>
           </div>
 
 
@@ -1679,8 +1679,8 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
               <div className="w-14 h-14 bg-[#E8F3F2] rounded-full flex items-center justify-center mx-auto mb-3 text-[#5A8A88]">
                 <PackageCheck size={28} />
               </div>
-              <p className="text-[14px] font-bold text-[#2D4A49]">ไม่มีรายการที่ต้องสั่งซื้อ</p>
-              <p className="text-[11px] text-[#6B8F8E] mt-1 max-w-sm mx-auto">
+              <p className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">ไม่มีรายการที่ต้องสั่งซื้อ</p>
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1 max-w-sm mx-auto">
                 ยอดคงเหลือของทุกรายการอยู่ในเกณฑ์ปกติ หรือยังไม่มีการบันทึกตรวจนับสต็อกในวันที่เลือก
               </p>
             </div>
@@ -1697,13 +1697,13 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                   className="bg-white rounded-2xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] border border-[#D4E4E3] overflow-hidden"
                 >
                   {/* Supplier Group Header */}
-                  <div className="bg-[#F0F5F4] border-l-[3px] border-l-[#5A8A88] pl-3 pr-4 py-2.5 border-b border-[#D4E4E3] flex items-center justify-between">
-                    <h4 className="font-bold text-[12px] sm:text-[13px] text-[#2D4A49] flex items-center gap-2">
+                  <div className="bg-[#F0F5F4] border-l-[3px] border-l-[#5A8A88] pl-3 pr-4 py-2.5 border-b border-[#D4E4E3] flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="font-bold text-[12px] md:text-[13px] text-[#2D4A49] flex items-center gap-2">
                       <Building2 size={14} className="text-[#5A8A88]" />
                       <span>ผู้จัดจำหน่าย: {supplier}</span>
                     </h4>
                     
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       {/* Save button per supplier (matches CRENN SaveButton 4-state spec) */}
                       {!isReadOnly && (
                         <button
@@ -1712,7 +1712,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                           disabled={supState === 'idle' || supState === 'saving' || supState === 'saved'}
                           title={supState === 'dirty' ? "คลิกเพื่อบันทึกรายการของผู้จัดจำหน่ายนี้" : undefined}
                           className={cn(
-                            "flex items-center gap-1.5 px-3.5 h-[32px] rounded-[8px] text-[11px] sm:text-[12px] font-[600] transition-all select-none shadow-xs whitespace-nowrap",
+                            "flex items-center gap-1.5 px-3.5 h-[38px] md:h-[32px] rounded-[8px] text-[10px] md:text-[11px] font-[600] transition-all select-none shadow-xs whitespace-nowrap",
                             supState === 'idle' && "bg-[#F0F5F4] border border-[#D4E4E3] text-[#A8BCBB] cursor-not-allowed opacity-80",
                             supState === 'dirty' && "bg-[#1E3A39] hover:bg-[#162D2C] text-white ring-2 ring-amber-400/70 cursor-pointer",
                             supState === 'saving' && "bg-[#2D4A49] text-white opacity-50 cursor-wait",
@@ -1742,34 +1742,21 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                       )}
 
                       {allSupplierItems.filter(item => isPendingDelivery(item.id)).length > 0 && (
-                        <span 
-                          style={{
-                            background: '#FEF3C7',
-                            color: '#92400E',
-                            border: '1px solid #FDE68A',
-                            fontSize: '10px',
-                            fontWeight: 600,
-                            borderRadius: '5px',
-                            padding: '3px 8px',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                          }}
-                        >
-                          <Truck size={10} style={{ color: '#D97706' }} />
+                        <span className="bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[9.5px] md:text-[10.5px] font-semibold rounded-[5px] px-2 py-0.5 inline-flex items-center gap-1 whitespace-nowrap shrink-0 tabular-nums">
+                          <Truck size={10} className="text-[#D97706]" />
                           {allSupplierItems.filter(item => isPendingDelivery(item.id)).length} รอส่งมอบ
                         </span>
                       )}
 
-                      <span className="bg-[#E8F3F2] text-[#5A8A88] text-[10px] font-semibold px-2 py-0.5 rounded-[5px] border border-[#D4E4E3]">
+                      <span className="bg-[#E8F3F2] text-[#5A8A88] text-[9.5px] md:text-[10.5px] font-semibold px-2 py-0.5 rounded-[5px] border border-[#D4E4E3] whitespace-nowrap shrink-0 tabular-nums">
                         {totalItems} รายการ
                       </span>
                     </div>
                   </div>
 
-                  {/* Table without Horizontal Scroll */}
-                  <div className="overflow-x-hidden overflow-y-visible w-full">
-                    <table className="w-full text-left border-collapse table-fixed" style={{ tableLayout: 'fixed', width: '100%' }}>
+                  {/* Table with Responsive Scroll */}
+                  <div className="isolate overflow-x-auto overflow-y-visible w-full scrollbar-thin">
+                    <table className="w-full text-left border-collapse table-fixed min-w-[732px]" style={{ tableLayout: 'fixed', width: '100%' }}>
                       <colgroup>
                         <col style={{ width: '36px' }} />
                         <col style={{ width: '154px' }} />
@@ -1782,15 +1769,15 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                         <col style={{ width: '96px' }} />
                       </colgroup>
                       <thead>
-                        <tr className="bg-[#2D4A49] text-white text-[9.5px] font-semibold border-b border-[#2D4A49] leading-tight">
-                          <th className="p-1 text-center w-[36px] border-r border-[#3d605f] whitespace-nowrap">รูป</th>
-                          <th className="py-2 px-2 text-left w-[154px] border-r border-[#3d605f] whitespace-nowrap">รายการสินค้า</th>
-                          <th className="py-2 px-1 text-left w-[68px] border-r border-[#3d605f] whitespace-nowrap">ขนาด/หน่วย</th>
-                          <th className="py-2 px-1 text-center w-[74px] border-r border-[#3d605f] whitespace-nowrap">คงเหลือขั้นต่ำ</th>
-                          <th className="py-2 px-1 text-center w-[66px] border-r border-[#3d605f] whitespace-nowrap">ยอดตรวจนับ</th>
-                          <th className="py-2 px-1 text-center w-[70px] border-r border-[#3d605f] whitespace-nowrap">ยอดสั่งแนะนำ</th>
-                          <th className="py-2 px-1 text-center w-[100px] border-r border-[#3d605f] whitespace-nowrap">วันที่สั่งซื้อ</th>
-                          <th className="py-2 px-1 text-center w-[68px] border-r border-[#3d605f] whitespace-nowrap">จำนวนที่สั่ง</th>
+                        <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold border-b border-[#1E3A39] leading-tight">
+                          <th className="p-1 text-center w-[36px] border-r border-[#3D6B69]/70 whitespace-nowrap">รูป</th>
+                          <th className="py-2 px-2 text-left w-[154px] border-r border-[#3D6B69]/70 whitespace-nowrap">รายการสินค้า</th>
+                          <th className="py-2 px-1 text-left w-[68px] border-r border-[#3D6B69]/70 whitespace-nowrap">ขนาด/หน่วย</th>
+                          <th className="py-2 px-1 text-center w-[74px] border-r border-[#3D6B69]/70 text-[9.5px] md:text-[10.5px] whitespace-nowrap">คงเหลือขั้นต่ำ</th>
+                          <th className="py-2 px-1 text-center w-[66px] border-r border-[#3D6B69]/70 text-[9.5px] md:text-[10.5px] whitespace-nowrap">ยอดตรวจนับ</th>
+                          <th className="py-2 px-1 text-center w-[70px] border-r border-[#3D6B69]/70 text-[9.5px] md:text-[10.5px] whitespace-nowrap">ยอดสั่งแนะนำ</th>
+                          <th className="py-2 px-1 text-center w-[100px] border-r border-[#3D6B69]/70 whitespace-nowrap">วันที่สั่งซื้อ</th>
+                          <th className="py-2 px-1 text-center w-[68px] border-r border-[#3D6B69]/70 whitespace-nowrap">จำนวนที่สั่ง</th>
                           <th className="py-2 px-1.5 text-left w-[96px] whitespace-nowrap">ผู้สั่งซื้อ</th>
                         </tr>
                       </thead>
@@ -1798,9 +1785,9 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                         {Object.entries(categories).map(([category, items]) => (
                           <React.Fragment key={category}>
                             {/* Category Row */}
-                            <tr className="bg-[#F8FAFA] border-y border-[#F0F5F4]">
+                            <tr className="bg-[#F8FCFC] border-y border-[#E8F3F2]">
                               <td colSpan={9} className="px-2.5 py-1">
-                                <div className="flex items-center gap-1.5 text-[9.5px] font-semibold text-[#5A8A88]">
+                                <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-[#5A8A88]">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88] shrink-0"></span>
                                   <span>{category}</span>
                                 </div>
@@ -1841,7 +1828,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                 <tr 
                                   key={item.id} 
                                   className={cn(
-                                    "relative transition-colors border-b border-[#F0F5F4] text-[9.5px] font-normal",
+                                    "relative transition-colors border-b border-[#E4EFEF] text-[9.5px] md:text-[10.5px] font-normal",
                                     isEditingThisPending
                                       ? "bg-[#FFFBEB] border-l-[3px] border-l-[#F59E0B] shadow-2xs"
                                       : isPending
@@ -1856,7 +1843,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                   )}
                                 >
                                   {/* Item Image */}
-                                  <td className="relative p-1 border-r border-[#F0F5F4] text-center w-[36px]" style={{ width: '36px' }}>
+                                  <td className="relative p-1 border-r border-[#E4EFEF] text-center w-[36px]" style={{ width: '36px' }}>
                                     {isChanged && (
                                       <span 
                                         className="absolute top-[3px] right-[2px] w-[6px] h-[6px] bg-[#F59E0B] rounded-full border-[1px] border-white z-10 pointer-events-none" 
@@ -1894,16 +1881,16 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                   </td>
 
                                   {/* Item Name & Subtitle */}
-                                  <td className="px-2 py-1.5 border-r border-[#F0F5F4] w-[154px] max-w-[154px]" style={{ width: '154px', maxWidth: '154px' }}>
+                                  <td className="px-2 py-1.5 border-r border-[#E4EFEF] w-[154px] max-w-[154px]" style={{ width: '154px', maxWidth: '154px' }}>
                                     <div 
-                                      className="font-[600] text-[#2D4A49] text-[10px] leading-tight truncate overflow-hidden whitespace-nowrap" 
+                                      className="font-[600] text-[#2D4A49] text-[9.5px] md:text-[10.5px] leading-tight truncate overflow-hidden whitespace-nowrap" 
                                       title={item.name}
                                     >
                                       {item.name}
                                     </div>
                                     {item.brand && (
                                       <div 
-                                        className="text-[9px] font-normal text-[#6B8F8E] mt-0.5 truncate overflow-hidden whitespace-nowrap"
+                                        className="text-[9.5px] md:text-[10.5px] font-normal text-[#6B8F8E] mt-0.5 truncate overflow-hidden whitespace-nowrap"
                                         title={`ยี่ห้อ: ${item.brand}`}
                                       >
                                         ยี่ห้อ: {item.brand}
@@ -1912,64 +1899,23 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                     {isPending && (
                                       <div>
                                         {isReadOnly ? (
-                                          <span style={{
-                                            display       : 'inline-flex',
-                                            alignItems    : 'center',
-                                            gap           : '4px',
-                                            background    : '#FEF3C7',
-                                            color         : '#92400E',
-                                            border        : '1px solid #FDE68A',
-                                            fontSize      : '9px',
-                                            fontWeight    : 600,
-                                            borderRadius  : '4px',
-                                            padding       : '2px 6px',
-                                            marginTop     : '3px',
-                                            whiteSpace    : 'nowrap',
-                                          }}>
-                                            <Truck size={9} style={{ color: '#D97706' }} />
+                                          <span className="mt-1 inline-flex items-center gap-1 bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[9.5px] md:text-[10.5px] font-semibold rounded px-1.5 py-0.5 whitespace-nowrap shrink-0">
+                                            <Truck size={9} className="text-[#D97706]" />
                                             <span>รอส่งมอบ</span>
                                           </span>
                                         ) : isEditingThisPending ? (
-                                          <span style={{
-                                            display       : 'inline-flex',
-                                            alignItems    : 'center',
-                                            gap           : '4px',
-                                            background    : '#FFFBEB',
-                                            color         : '#B45309',
-                                            border        : '1px dashed #F59E0B',
-                                            fontSize      : '9px',
-                                            fontWeight    : 700,
-                                            borderRadius  : '4px',
-                                            padding       : '2px 6px',
-                                            marginTop     : '3px',
-                                            whiteSpace    : 'nowrap',
-                                          }}>
-                                            <Pencil size={8} style={{ color: '#D97706' }} />
+                                          <span className="mt-1 inline-flex items-center gap-1 bg-[#FFFBEB] text-[#B45309] border border-dashed border-[#F59E0B] text-[9.5px] md:text-[10.5px] font-bold rounded px-1.5 py-0.5 whitespace-nowrap shrink-0">
+                                            <Pencil size={8} className="text-[#D97706]" />
                                             กำลังแก้ไข
                                           </span>
                                         ) : (
                                           <button
                                             type="button"
                                             onClick={() => handleStartEditPending(item, pendingInfo, supplier)}
-                                            style={{
-                                              display       : 'inline-flex',
-                                              alignItems    : 'center',
-                                              gap           : '4px',
-                                              background    : '#FEF3C7',
-                                              color         : '#92400E',
-                                              border        : '1px solid #FDE68A',
-                                              fontSize      : '9px',
-                                              fontWeight    : 600,
-                                              borderRadius  : '4px',
-                                              padding       : '2px 6px',
-                                              marginTop     : '3px',
-                                              whiteSpace    : 'nowrap',
-                                              cursor        : 'pointer',
-                                            }}
-                                            className="hover:bg-[#FDE68A] transition-all group"
+                                            className="mt-1 inline-flex items-center gap-1 bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[9.5px] md:text-[10.5px] font-semibold rounded px-1.5 py-0.5 whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#FDE68A] transition-all group"
                                             title="คลิกเพื่อแก้ไขรายการนี้"
                                           >
-                                            <Truck size={9} style={{ color: '#D97706' }} />
+                                            <Truck size={9} className="text-[#D97706]" />
                                             <span>รอส่งมอบ</span>
                                             <Pencil size={7} className="opacity-60 group-hover:opacity-100 text-[#D97706]" />
                                           </button>
@@ -1980,7 +1926,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
 
                                   {/* Size / Unit */}
                                   <td 
-                                    className="px-1.5 py-1.5 border-r border-[#F0F5F4] text-[9.5px] font-normal text-[#6B8F8E] w-[68px] max-w-[68px] truncate overflow-hidden whitespace-nowrap"
+                                    className="px-1.5 py-1.5 border-r border-[#E4EFEF] text-[9.5px] md:text-[10.5px] font-normal text-[#6B8F8E] w-[68px] max-w-[68px] truncate overflow-hidden whitespace-nowrap"
                                     title={item.sizePerUnit || '-'}
                                     style={{ width: '68px', maxWidth: '68px' }}
                                   >
@@ -1988,27 +1934,27 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                   </td>
 
                                   {/* Min Stock (คงเหลือขั้นต่ำ) */}
-                                  <td className="px-1 py-1.5 border-r border-[#F0F5F4] text-center w-[74px] max-w-[74px]" style={{ width: '74px', maxWidth: '74px' }}>
+                                  <td className="px-1 py-1.5 border-r border-[#E4EFEF] text-center w-[74px] max-w-[74px]" style={{ width: '74px', maxWidth: '74px' }}>
                                     {isLow ? (
-                                      <span className="inline-block px-1 py-0.5 rounded bg-[#FEE2E2] text-[#EF4444] font-semibold text-[9.5px] tabular-nums leading-tight whitespace-nowrap">
+                                      <span className="inline-block px-1 py-0.5 rounded bg-[#FEE2E2] text-[#EF4444] font-semibold text-[9.5px] md:text-[10.5px] tabular-nums leading-tight whitespace-nowrap shrink-0">
                                         {item.minStock} {item.unit}
                                       </span>
                                     ) : (
-                                      <span className="text-[#2D4A49] tabular-nums text-[9.5px] font-normal leading-tight whitespace-nowrap">
+                                      <span className="text-[#2D4A49] tabular-nums text-[9.5px] md:text-[10.5px] font-normal leading-tight whitespace-nowrap shrink-0">
                                         {item.minStock} {item.unit}
                                       </span>
                                     )}
                                   </td>
 
                                   {/* Current Stock (ยอดตรวจนับ) */}
-                                  <td className="px-1 py-1.5 border-r border-[#F0F5F4] tabular-nums text-[9.5px] font-normal text-center text-[#6B8F8E] w-[66px] max-w-[66px] whitespace-nowrap" style={{ width: '66px', maxWidth: '66px' }}>
+                                  <td className="px-1 py-1.5 border-r border-[#E4EFEF] tabular-nums text-[9.5px] md:text-[10.5px] font-normal text-center text-[#6B8F8E] w-[66px] max-w-[66px] whitespace-nowrap" style={{ width: '66px', maxWidth: '66px' }}>
                                     {item.currentStock} {item.unit}
                                   </td>
 
                                   {/* Suggested Order (ยอดสั่งแนะนำ) */}
-                                  <td className="px-1 py-1.5 tabular-nums text-[9.5px] text-center w-[70px] max-w-[70px] border-r border-[#F0F5F4]" style={{ width: '70px', maxWidth: '70px' }}>
+                                  <td className="px-1 py-1.5 tabular-nums text-[9.5px] md:text-[10.5px] text-center w-[70px] max-w-[70px] border-r border-[#E4EFEF]" style={{ width: '70px', maxWidth: '70px' }}>
                                     <span className={cn(
-                                      "inline-block px-1.5 py-0.5 rounded-[3px] text-[9.5px] leading-tight whitespace-nowrap",
+                                      "inline-block px-1.5 py-0.5 rounded-[3px] text-[9.5px] md:text-[10.5px] leading-tight whitespace-nowrap shrink-0",
                                       isOrdered 
                                         ? "bg-white text-[#5A8A88] font-[700] border border-[#5A8A88]/30 shadow-2xs" 
                                         : "bg-[#E8F3F2] text-[#5A8A88] font-bold"
@@ -2018,7 +1964,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                   </td>
 
                                   {/* COLUMN 1 — วันที่สั่งซื้อ */}
-                                  <td className="px-0.5 py-1 text-center w-[100px] max-w-[100px] border-r border-[#F0F5F4]" style={{ width: '100px', maxWidth: '100px' }}>
+                                  <td className="px-0.5 py-1 text-center w-[100px] max-w-[100px] border-r border-[#E4EFEF]" style={{ width: '100px', maxWidth: '100px' }}>
                                     {isPending && !isEditingThisPending ? (
                                       <div 
                                         className={cn("flex items-center justify-center mx-auto group", !isReadOnly && "cursor-pointer")}
@@ -2026,20 +1972,10 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                         onClick={() => { if (!isReadOnly) handleStartEditPending(item, pendingInfo, supplier); }}
                                       >
                                         <span 
-                                          style={{
-                                            background: '#FEF3C7',
-                                            color: '#92400E',
-                                            border: '1px solid #FDE68A',
-                                            fontSize: '10px',
-                                            fontWeight: 600,
-                                            borderRadius: '5px',
-                                            padding: '3px 7px',
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            gap: '3px',
-                                            whiteSpace: 'nowrap',
-                                          }}
-                                          className={cn(!isReadOnly && "group-hover:bg-[#FDE68A] transition-colors")}
+                                          className={cn(
+                                            "bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[9.5px] md:text-[10.5px] font-semibold rounded-[5px] px-1.5 py-0.5 inline-flex items-center gap-1 whitespace-nowrap shrink-0 tabular-nums",
+                                            !isReadOnly && "group-hover:bg-[#FDE68A] transition-colors"
+                                          )}
                                         >
                                           {!isReadOnly && <Pencil size={8} className="opacity-0 group-hover:opacity-100 transition-opacity text-[#D97706]" />}
                                           {formatDisplayDate(pendingInfo?.order_date) || pendingInfo?.order_date || 'รอส่งมอบ'}
@@ -2053,7 +1989,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                         placeholder="เลือกวันที่"
                                         onChange={(e) => handleOrderFieldChange(item.id, 'order_date', e.target.value, item.unit, supplier)}
                                         className={cn(
-                                          "border rounded-[4px] px-1 py-0.5 h-[26px] w-full max-w-[94px] text-[9.5px] placeholder:text-[9px] text-[#2D4A49] focus:outline-none transition-colors text-center mx-auto block",
+                                          "border rounded-[4px] px-1 py-0.5 h-[34px] md:h-[26px] w-full max-w-[94px] text-[9.5px] md:text-[10.5px] placeholder:text-[9px] text-[#2D4A49] focus:outline-none transition-colors text-center mx-auto block tabular-nums",
                                           isReadOnly ? "bg-slate-50 border-[#D4E4E3] text-[#6B8F8E] cursor-not-allowed" : "cursor-pointer",
                                           !isReadOnly && isEditingThisPending
                                             ? "bg-[#FFFBEB] border-[#F59E0B] focus:border-[#D97706] ring-1 ring-[#F59E0B]/30 font-medium text-[#92400E]"
@@ -2064,7 +2000,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                   </td>
 
                                   {/* COLUMN 2 — จำนวนที่สั่ง */}
-                                  <td className="px-0.5 py-1 text-center w-[68px] max-w-[68px] border-r border-[#F0F5F4]" style={{ width: '68px', maxWidth: '68px' }}>
+                                  <td className="px-0.5 py-1 text-center w-[68px] max-w-[68px] border-r border-[#E4EFEF]" style={{ width: '68px', maxWidth: '68px' }}>
                                     {isPending && !isEditingThisPending ? (
                                       <div 
                                         className={cn("flex items-center justify-center gap-0.5 w-full group", !isReadOnly && "cursor-pointer")}
@@ -2072,20 +2008,10 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                         onClick={() => { if (!isReadOnly) handleStartEditPending(item, pendingInfo, supplier); }}
                                       >
                                         <span
-                                          style={{
-                                            background: '#FEF3C7',
-                                            color: '#92400E',
-                                            border: '1px solid #FDE68A',
-                                            fontSize: '10px',
-                                            fontWeight: 600,
-                                            borderRadius: '5px',
-                                            padding: '3px 6px',
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            gap: '3px',
-                                            whiteSpace: 'nowrap',
-                                          }}
-                                          className={cn(!isReadOnly && "group-hover:bg-[#FDE68A] transition-colors")}
+                                          className={cn(
+                                            "bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[9.5px] md:text-[10.5px] font-semibold rounded-[5px] px-1.5 py-0.5 inline-flex items-center gap-1 whitespace-nowrap shrink-0 tabular-nums",
+                                            !isReadOnly && "group-hover:bg-[#FDE68A] transition-colors"
+                                          )}
                                         >
                                           {!isReadOnly && <Pencil size={8} className="opacity-0 group-hover:opacity-100 transition-opacity text-[#D97706]" />}
                                           {pendingInfo?.order_qty} {pendingInfo?.order_unit || item.unit}
@@ -2101,14 +2027,14 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                           placeholder="0"
                                           onChange={(e) => handleOrderFieldChange(item.id, 'order_qty', e.target.value === '' ? '' : Number(e.target.value), item.unit, supplier)}
                                           className={cn(
-                                            "border rounded-[4px] px-1 py-0.5 h-[26px] w-[40px] text-[9.5px] placeholder:text-[9px] text-[#2D4A49] text-center focus:outline-none transition-colors",
+                                            "border rounded-[4px] px-1 py-0.5 h-[34px] md:h-[26px] w-[40px] text-[9.5px] md:text-[10.5px] placeholder:text-[9px] text-[#2D4A49] text-center focus:outline-none transition-colors tabular-nums",
                                             isReadOnly ? "bg-slate-50 border-[#D4E4E3] text-[#6B8F8E] cursor-not-allowed" : "",
                                             !isReadOnly && isEditingThisPending
                                               ? "bg-[#FFFBEB] border-[#F59E0B] focus:border-[#D97706] ring-1 ring-[#F59E0B]/30 font-semibold text-[#92400E]"
                                               : !isReadOnly ? "bg-[#FFFFFF] border-[#D4E4E3] focus:border-[#5A8A88]" : ""
                                           )}
                                         />
-                                        <span className="text-[9px] text-[#6B8F8E] whitespace-nowrap truncate max-w-[22px]" title={item.unit}>
+                                        <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] whitespace-nowrap truncate max-w-[22px]" title={item.unit}>
                                           {item.unit}
                                         </span>
                                       </div>
@@ -2119,33 +2045,19 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                   <td className="px-1.5 py-1 text-left w-[96px] max-w-[96px]" style={{ width: '96px', maxWidth: '96px' }}>
                                     {isPending ? (
                                       <div className="flex flex-col items-start justify-center gap-0.5 w-full overflow-hidden" title={pendingTooltip}>
-                                        <span className="text-[10px] font-bold text-[#92400E] leading-tight truncate w-full" title={isEditingThisPending ? (orders[item.id]?.ordered_by || currentUser) : (pendingInfo?.ordered_by || "—")}>
+                                        <span className="text-[9.5px] md:text-[10.5px] font-bold text-[#92400E] leading-tight truncate w-full" title={isEditingThisPending ? (orders[item.id]?.ordered_by || currentUser) : (pendingInfo?.ordered_by || "—")}>
                                           {isEditingThisPending ? (orders[item.id]?.ordered_by || currentUser) : (pendingInfo?.ordered_by || '—')}
                                         </span>
                                         {(isEditingThisPending ? (orders[item.id]?.ordered_at || pendingInfo?.ordered_at) : pendingInfo?.ordered_at) && (
-                                          <span className="text-[9px] text-[#D97706] leading-tight truncate w-full" title={formatOrderDateTime(isEditingThisPending ? (orders[item.id]?.ordered_at || pendingInfo?.ordered_at) : pendingInfo?.ordered_at)}>
+                                          <span className="text-[9.5px] md:text-[10.5px] text-[#D97706] leading-tight truncate w-full tabular-nums" title={formatOrderDateTime(isEditingThisPending ? (orders[item.id]?.ordered_at || pendingInfo?.ordered_at) : pendingInfo?.ordered_at)}>
                                             {formatOrderDateTime(isEditingThisPending ? (orders[item.id]?.ordered_at || pendingInfo?.ordered_at) : pendingInfo?.ordered_at)}
                                           </span>
                                         )}
                                         <div className="flex items-center gap-1 mt-0.5 flex-wrap">
                                           {/* Edit / Cancel / Save Toggle Buttons */}
                                           {isReadOnly ? (
-                                            <span
-                                              style={{
-                                                background: '#FEF3C7',
-                                                color: '#92400E',
-                                                border: '1px solid #FDE68A',
-                                                fontSize: '9px',
-                                                fontWeight: 600,
-                                                borderRadius: '3px',
-                                                padding: '2px 5px',
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                gap: '3px',
-                                                whiteSpace: 'nowrap',
-                                              }}
-                                            >
-                                              <Truck size={8} style={{ color: '#D97706' }} />
+                                            <span className="bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[9.5px] md:text-[10.5px] font-semibold rounded px-1.5 py-0.5 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                                              <Truck size={8} className="text-[#D97706]" />
                                               รอรับสินค้า
                                             </span>
                                           ) : isEditingThisPending ? (
@@ -2153,7 +2065,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                               <button
                                                 type="button"
                                                 onClick={() => handleSaveSupplier(supplier, allSupplierItems)}
-                                                className="inline-flex items-center gap-0.5 text-[8.5px] font-bold text-white bg-[#5A8A88] hover:bg-[#436A68] rounded-[3px] px-1.5 py-0.5 transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
+                                                className="inline-flex items-center gap-0.5 text-[9.5px] md:text-[10.5px] font-bold text-white bg-[#5A8A88] hover:bg-[#436A68] rounded px-1.5 py-0.5 transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
                                                 title="บันทึกการแก้ไขรายการนี้ทันที"
                                               >
                                                 <Save size={8} />
@@ -2162,7 +2074,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                               <button
                                                 type="button"
                                                 onClick={() => handleCancelEditPending(item.id, supplier)}
-                                                className="inline-flex items-center gap-0.5 text-[8.5px] font-semibold text-[#6B8F8E] hover:text-[#EF4444] bg-white border border-[#D4E4E3] hover:border-[#FCA5A5] rounded-[3px] px-1 py-0.5 transition-colors cursor-pointer"
+                                                className="inline-flex items-center gap-0.5 text-[9.5px] md:text-[10.5px] font-semibold text-[#6B8F8E] hover:text-[#EF4444] bg-white border border-[#D4E4E3] hover:border-[#FCA5A5] rounded px-1 py-0.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                                                 title="ยกเลิกการแก้ไขรายการนี้"
                                               >
                                                 <Undo2 size={8} />
@@ -2174,30 +2086,16 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                               <button
                                                 type="button"
                                                 onClick={() => handleStartEditPending(item, pendingInfo, supplier)}
-                                                style={{
-                                                  background: '#FEF3C7',
-                                                  color: '#92400E',
-                                                  border: '1px solid #FDE68A',
-                                                  fontSize: '9px',
-                                                  fontWeight: 600,
-                                                  borderRadius: '3px',
-                                                  padding: '2px 5px',
-                                                  display: 'inline-flex',
-                                                  alignItems: 'center',
-                                                  gap: '3px',
-                                                  whiteSpace: 'nowrap',
-                                                  cursor: 'pointer'
-                                                }}
-                                                className="hover:bg-[#FDE68A] transition-colors"
+                                                className="bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A] text-[9.5px] md:text-[10.5px] font-semibold rounded px-1.5 py-0.5 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#FDE68A] transition-colors"
                                                 title="คลิกเพื่อแก้ไขรายการนี้"
                                               >
-                                                <Truck size={8} style={{ color: '#D97706' }} />
+                                                <Truck size={8} className="text-[#D97706]" />
                                                 รอรับสินค้า
                                               </button>
                                               <button
                                                 type="button"
                                                 onClick={() => handleStartEditPending(item, pendingInfo, supplier)}
-                                                className="inline-flex items-center gap-0.5 text-[8.5px] font-bold text-[#D97706] hover:text-white bg-[#FEF3C7] hover:bg-[#F59E0B] border border-[#FCD34D] hover:border-[#F59E0B] rounded-[3px] px-1.5 py-0.5 transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95"
+                                                className="inline-flex items-center gap-0.5 text-[9.5px] md:text-[10.5px] font-bold text-[#D97706] hover:text-white bg-[#FEF3C7] hover:bg-[#F59E0B] border border-[#FCD34D] hover:border-[#F59E0B] rounded px-1.5 py-0.5 transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
                                                 title="คลิกเพื่อแก้ไขวันที่หรือจำนวนสั่งซื้อของรายการนี้"
                                               >
                                                 <Pencil size={8} />
@@ -2209,22 +2107,22 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                       </div>
                                     ) : order?.ordered_by ? (
                                       <div className="flex flex-col items-start justify-center gap-0.5 w-full overflow-hidden">
-                                        <span className="text-[10px] font-bold text-[#2D4A49] leading-tight truncate w-full" title={order.ordered_by}>
+                                        <span className="text-[9.5px] md:text-[10.5px] font-bold text-[#2D4A49] leading-tight truncate w-full" title={order.ordered_by}>
                                           {order.ordered_by}
                                         </span>
                                         {order.ordered_at && (
-                                          <span className="text-[9px] text-[#6B8F8E] leading-tight truncate w-full" title={formatOrderDateTime(order.ordered_at)}>
+                                          <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] leading-tight truncate w-full tabular-nums" title={formatOrderDateTime(order.ordered_at)}>
                                             {formatOrderDateTime(order.ordered_at)}
                                           </span>
                                         )}
                                         {isOrdered && (
-                                          <span className="mt-0.5 inline-block bg-[#22C55E] text-white text-[9px] font-semibold rounded-[3px] px-1 py-0.5 leading-none shadow-2xs whitespace-nowrap">
+                                          <span className="mt-0.5 inline-block bg-[#22C55E] text-white text-[9.5px] md:text-[10.5px] font-semibold rounded px-1.5 py-0.5 leading-none shadow-2xs whitespace-nowrap shrink-0">
                                             ✓ สั่งซื้อแล้ว
                                           </span>
                                         )}
                                       </div>
                                     ) : (
-                                      <span className="text-[#94A3B8] text-[9.5px] font-medium">—</span>
+                                      <span className="text-[#94A3B8] text-[9.5px] md:text-[10.5px] font-medium">—</span>
                                     )}
                                   </td>
                                 </tr>
@@ -2245,18 +2143,18 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
             <div className="bg-white rounded-2xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] border border-[#D4E4E3] p-4 sm:p-5 print:hidden">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div>
-                  <h4 className="text-[13px] font-bold text-[#2D4A49]">สรุปภาพรวมการสั่งซื้อ</h4>
-                  <p className="text-[11px] text-[#6B8F8E] mt-0.5">ประจำวันที่ {format(new Date(selectedDate), 'dd/MM/yyyy')}</p>
+                  <h4 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">สรุปภาพรวมการสั่งซื้อ</h4>
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">ประจำวันที่ {format(new Date(selectedDate), 'dd/MM/yyyy')}</p>
                 </div>
                 <div className="flex items-center gap-6">
                   <div className="text-center sm:text-right">
-                    <div className="text-[10px] font-bold text-[#6B8F8E] uppercase">จำนวนรายการทั้งหมด</div>
-                    <div className="text-[18px] font-black text-[#5A8A88]">{purchasesToMake.length} รายการ</div>
+                    <div className="text-[10px] md:text-[11px] font-bold text-[#6B8F8E] uppercase">จำนวนรายการทั้งหมด</div>
+                    <div className="text-[18px] font-black text-[#5A8A88] tabular-nums">{purchasesToMake.length} รายการ</div>
                   </div>
                   <div className="w-[1px] h-7 bg-[#D4E4E3]" />
                   <div className="text-center sm:text-right">
-                    <div className="text-[10px] font-bold text-[#6B8F8E] uppercase">ผู้จัดจำหน่าย</div>
-                    <div className="text-[18px] font-black text-[#2D4A49]">{Object.keys(groupedPurchases).length} ราย</div>
+                    <div className="text-[10px] md:text-[11px] font-bold text-[#6B8F8E] uppercase">ผู้จัดจำหน่าย</div>
+                    <div className="text-[18px] font-black text-[#2D4A49] tabular-nums">{Object.keys(groupedPurchases).length} ราย</div>
                   </div>
                 </div>
               </div>
@@ -2267,20 +2165,9 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
           {/* Success Toast (Always Centered) */}
           {saveSuccessMsg && (
             <div 
-              className="fixed bottom-[88px] left-1/2 -translate-x-1/2 z-50 bg-[#ECFDF5] border border-[#A7F3D0] rounded-[12px] px-5 py-3 shadow-[0_8px_30px_rgba(0,0,0,0.15)] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200 print:hidden w-[calc(100%-32px)] sm:w-auto max-w-md"
-              style={{
-                position: 'fixed',
-                bottom: '88px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                zIndex: 90,
-                backgroundColor: '#ECFDF5',
-                border: '1px solid #A7F3D0',
-                borderRadius: '12px',
-                boxShadow: '0 8px 30px rgba(0,0,0,0.15)'
-              }}
+              className="fixed bottom-[88px] left-1/2 -translate-x-1/2 z-[90] bg-[#ECFDF5] border border-[#A7F3D0] rounded-[12px] px-5 py-3 shadow-[0_8px_30px_rgba(0,0,0,0.15)] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2 duration-200 print:hidden w-[calc(100%-32px)] sm:w-auto max-w-md"
             >
-              <div className="flex items-center gap-2 text-[#065F46] text-[11px] sm:text-[12px] font-semibold whitespace-nowrap">
+              <div className="flex items-center gap-2 text-[#065F46] text-[10px] md:text-[11px] font-semibold whitespace-nowrap">
                 <Check size={15} className="text-[#059669] shrink-0" />
                 <span>{saveSuccessMsg}</span>
               </div>
@@ -2299,10 +2186,10 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 bg-[#F8FAFA] border-b border-[#D4E4E3]">
               <div className="min-w-0 pr-3">
-                <h3 className="text-[13px] font-bold text-[#2D4A49] truncate" title={previewImage.title}>
+                <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] truncate" title={previewImage.title}>
                   {previewImage.title}
                 </h3>
-                <div className="flex items-center gap-2 mt-0.5 text-[11px] text-[#6B8F8E] flex-wrap">
+                <div className="flex items-center gap-2 mt-0.5 text-[10px] md:text-[11px] text-[#6B8F8E] flex-wrap">
                   {previewImage.brand && <span>ยี่ห้อ: {previewImage.brand}</span>}
                   {previewImage.brand && previewImage.category && <span>•</span>}
                   {previewImage.category && <span>หมวด: {previewImage.category}</span>}
@@ -2334,9 +2221,9 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewImage(null)}
-                className="px-3.5 py-1.5 text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] rounded-lg border border-[#D4E4E3] transition-colors cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#6B8F8E] hover:text-[#2D4A49] text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer"
               >
-                ปิดหน้าต่าง
+                ปิด
               </button>
             </div>
           </div>
@@ -2345,99 +2232,39 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
 
       {/* Unsaved Leave Warning Modal */}
       {showLeaveWarning && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(0,0,0,0.45)',
-          backdropFilter: 'blur(4px)',
-          zIndex: 250,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '16px',
-        }}>
-          <div style={{
-            background: '#FFFFFF',
-            borderRadius: '20px',
-            padding: '28px 24px',
-            maxWidth: '380px',
-            width: '100%',
-            boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
-          }}>
+        <div className="fixed inset-0 bg-black/45 backdrop-blur-xs z-[250] flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-white rounded-[20px] p-6 sm:p-7 max-w-[380px] w-full shadow-2xl border border-[#D4E4E3]">
 
             {/* Icon */}
-            <div style={{
-              width: '56px',
-              height: '56px',
-              borderRadius: '50%',
-              background: '#FEF3C7',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 16px',
-            }}>
-              <AlertTriangle
-                size={26}
-                style={{ color: '#F59E0B' }}
-              />
+            <div className="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-4">
+              <AlertTriangle size={26} className="text-amber-500" />
             </div>
 
             {/* Title */}
-            <h3 style={{
-              fontSize: '16px',
-              fontWeight: 700,
-              color: '#2D4A49',
-              textAlign: 'center',
-              margin: '0 0 8px',
-            }}>
+            <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] text-center mb-2">
               มีข้อมูลที่ยังไม่ได้บันทึก
             </h3>
 
             {/* Body */}
-            <p style={{
-              fontSize: '12px',
-              color: '#6B8F8E',
-              textAlign: 'center',
-              lineHeight: 1.5,
-              margin: '0 0 12px',
-            }}>
-              ผู้จัดจำหน่ายต่อไปนี้มีข้อมูลที่
-              ยังไม่ได้บันทึก:
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] text-center leading-relaxed mb-3">
+              ผู้จัดจำหน่ายต่อไปนี้มีข้อมูลที่ยังไม่ได้บันทึก:
             </p>
 
             {/* Dirty supplier list */}
-            <div style={{
-              background: '#FEF3C7',
-              border: '1px solid #FDE68A',
-              borderRadius: '8px',
-              padding: '10px 14px',
-              marginBottom: '20px',
-            }}>
+            <div className="bg-amber-50 border border-amber-200 rounded-[8px] px-3.5 py-2.5 mb-5 space-y-1">
               {dirtySupplierNames.map(name => (
-                <div key={name} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontSize: '12px',
-                  color: '#92400E',
-                  padding: '2px 0',
-                }}>
-                  <span style={{ color: '#F59E0B' }}>
-                    ●
-                  </span>
-                  {name}
+                <div key={name} className="flex items-center gap-1.5 text-[10px] md:text-[11px] font-medium text-amber-800">
+                  <span className="text-amber-500">●</span>
+                  <span>{name}</span>
                 </div>
               ))}
             </div>
 
             {/* Buttons */}
-            <div style={{
-              display: 'flex',
-              gap: '8px',
-            }}>
-
+            <div className="flex items-center gap-2">
               {/* Leave without saving */}
               <button
+                type="button"
                 onClick={() => {
                   setShowLeaveWarning(false);
                   if (pendingNavigation) {
@@ -2451,42 +2278,22 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                     onBack();
                   }
                 }}
-                style={{
-                  flex: 1,
-                  padding: '11px',
-                  borderRadius: '10px',
-                  border: '1px solid #FCA5A5',
-                  background: '#FEE2E2',
-                  color: '#EF4444',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                }}
+                className="flex-1 h-[38px] md:h-[32px] px-3 rounded-[8px] border border-red-300 bg-red-50 hover:bg-red-100 text-red-600 text-[10px] md:text-[11px] font-semibold transition-colors cursor-pointer"
               >
                 ออกโดยไม่บันทึก
               </button>
 
               {/* Stay on page */}
               <button
+                type="button"
                 onClick={() => {
                   setShowLeaveWarning(false);
                   setPendingNavigation(null);
                 }}
-                style={{
-                  flex: 1,
-                  padding: '11px',
-                  borderRadius: '10px',
-                  border: '1px solid #D4E4E3',
-                  background: '#F0F5F4',
-                  color: '#6B8F8E',
-                  fontSize: '12px',
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                }}
+                className="flex-1 h-[38px] md:h-[32px] px-3 rounded-[8px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#6B8F8E] hover:text-[#2D4A49] text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer"
               >
                 ยังอยู่หน้านี้
               </button>
-
             </div>
 
           </div>
@@ -2498,93 +2305,42 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0, 0, 0, 0.45)",
-            backdropFilter: "blur(3px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            padding: "16px",
-          }}
+          className="fixed inset-0 bg-black/45 backdrop-blur-xs flex items-center justify-center z-[9999] p-4 animate-in fade-in duration-150"
         >
-          <div
-            style={{
-              background: "#FFFFFF",
-              borderRadius: "20px",
-              padding: "24px",
-              maxWidth: "440px",
-              width: "100%",
-              boxShadow: "0 20px 40px rgba(0,0,0,0.2)",
-              border: "1px solid #FED7AA",
-            }}
-          >
+          <div className="bg-white rounded-[20px] p-5 sm:p-6 max-w-[440px] w-full shadow-2xl border border-orange-200">
             {/* Header */}
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" }}>
-              <div
-                style={{
-                  width: "42px",
-                  height: "42px",
-                  borderRadius: "12px",
-                  background: "#FEF3C7",
-                  border: "1px solid #FCD34D",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <AlertTriangle size={22} style={{ color: "#D97706" }} />
+            <div className="flex items-center gap-3 mb-3.5">
+              <div className="w-[42px] h-[42px] rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center shrink-0">
+                <AlertTriangle size={22} className="text-amber-600" />
               </div>
               <div>
-                <h3 style={{ fontSize: "15px", fontWeight: 700, color: "#92400E", margin: 0 }}>
+                <h3 className="text-[14px] md:text-[15px] font-bold text-amber-800 leading-snug">
                   แจ้งเตือน: มีรายการรอส่งมอบอยู่แล้ว
                 </h3>
-                <p style={{ fontSize: "11px", color: "#B45309", margin: 0, marginTop: "2px" }}>
+                <p className="text-[10px] md:text-[11px] text-amber-700 mt-0.5">
                   พบรายการที่เคยสั่งซื้อไปแล้วและยังไม่ได้รับสินค้า
                 </p>
               </div>
             </div>
 
             {/* List of conflicting items */}
-            <div
-              style={{
-                background: "#FFFBEB",
-                border: "1px solid #FDE68A",
-                borderRadius: "12px",
-                padding: "12px",
-                marginBottom: "18px",
-                maxHeight: "200px",
-                overflowY: "auto",
-                display: "flex",
-                flexDirection: "column",
-                gap: "8px",
-              }}
-            >
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-4 max-h-[200px] overflow-y-auto scrollbar-thin flex flex-col gap-2">
               {reorderWarning.items.map((item, idx) => (
                 <div
                   key={item.ingredientId || idx}
-                  style={{
-                    background: "#FFFFFF",
-                    border: "1px solid #FCD34D",
-                    borderRadius: "8px",
-                    padding: "8px 10px",
-                    fontSize: "12px",
-                  }}
+                  className="bg-white border border-amber-300 rounded-[8px] px-2.5 py-2 text-[10px] md:text-[11px]"
                 >
-                  <div style={{ fontWeight: 600, color: "#1F2937", marginBottom: "4px" }}>
+                  <div className="font-semibold text-[#2D4A49] mb-1">
                     {item.name} {item.brand ? `(${item.brand})` : ""}
                   </div>
-                  <div style={{ fontSize: "11px", color: "#6B7280", display: "flex", flexDirection: "column", gap: "2px" }}>
+                  <div className="text-[10px] md:text-[11px] text-[#6B8F8E] flex flex-col gap-0.5 tabular-nums">
                     <div>
-                      📅 สั่งซื้อเมื่อ: <span style={{ fontWeight: 600, color: "#B45309" }}>{item.existingDate}</span>
+                      📅 สั่งซื้อเมื่อ: <span className="font-semibold text-amber-700">{item.existingDate}</span>
                     </div>
                     <div>
-                      📦 จำนวนรอส่งเดิม: <span style={{ fontWeight: 600, color: "#B45309" }}>{item.existingQty} {item.unit}</span>
+                      📦 จำนวนรอส่งเดิม: <span className="font-semibold text-amber-700">{item.existingQty} {item.unit}</span>
                       {item.newQty > 0 && (
-                        <span> → ยอดสั่งใหม่: <span style={{ fontWeight: 600, color: "#059669" }}>{item.newQty} {item.unit}</span></span>
+                        <span> → ยอดสั่งใหม่: <span className="font-semibold text-emerald-600">{item.newQty} {item.unit}</span></span>
                       )}
                     </div>
                   </div>
@@ -2592,17 +2348,17 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
               ))}
             </div>
 
-            <p style={{ fontSize: "12px", color: "#4B5563", marginBottom: "18px", lineHeight: 1.5 }}>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mb-4 leading-relaxed">
               ต้องการสั่งซ้ำเพื่อแทนที่คำสั่งซื้อเดิม หรือยกเลิกเพื่อไม่ให้เกิดการสั่งซื้อซ้ำซ้อน?
             </p>
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-2.5">
+            <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={handleCancelReorder}
                 disabled={isSavingReorder}
-                className="h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-[#F0F5F4] hover:bg-[#E8F3F2] text-[#2D4A49] text-[11px] sm:text-[12px] font-medium transition-colors cursor-pointer disabled:opacity-50"
+                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#6B8F8E] hover:text-[#2D4A49] text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50"
               >
                 ปิด
               </button>
