@@ -595,14 +595,14 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
         } · รัศมี ${geofenceConfig.radiusMeters} ม.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] border border-[#D4E4E3] flex items-center gap-1.5 text-[12px] md:text-[11px] font-bold text-[#2D4A49] tabular-nums">
+            <div className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] border border-[#D4E4E3] flex items-center gap-1.5 text-[10px] md:text-[11px] font-bold text-[#2D4A49] tabular-nums">
               <Clock size={13} className="text-[#5A8A88]" />
               <span>{formatThaiNumericDate(todayStr)}</span>
               <span className="text-[#5A8A88]">·</span>
               <span className="tabular-nums">{timeString}</span>
               {timeSyncMeta.timeSource === 'server' && (
                 <span
-                  className="ml-0.5 px-1.5 py-0.5 rounded bg-white text-[#5A8A88] border border-[#D4E4E3] text-[10px] font-semibold"
+                  className="ml-0.5 px-1.5 py-0.5 rounded bg-white text-[#5A8A88] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap shrink-0"
                   title="ซิงค์เวลากับเซิร์ฟเวอร์แล้ว"
                 >
                   Server
@@ -613,7 +613,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenCorrectionsTab('corrections')}
-                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 title="ยื่นคำขอแก้ไขเวลาย้อนหลังกรณีลืมสแกน"
               >
                 <FileClock size={13} className="text-[#5A8A88]" />
@@ -623,7 +623,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
             <button
               type="button"
               onClick={requestManualRefresh}
-              className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
               title="รีเฟรชพิกัด GPS ปัจจุบัน"
             >
               <RefreshCw size={13} className={gps.status === 'locating' ? 'animate-spin text-[#5A8A88]' : 'text-[#5A8A88]'} />
@@ -633,11 +633,11 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
         }
         toolbar={
           <div className="flex flex-wrap items-center justify-between gap-3 w-full">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#2D4A49]">
+            <div className="flex flex-wrap items-center gap-2 text-[10px] md:text-[11px] text-[#2D4A49]">
               <Radio size={14} className={autoModeActive && !employeeShift.requireSelfie ? 'text-emerald-600' : 'text-[#6B8F8E]'} />
               <span className="font-semibold">โหมด Auto Check-in:</span>
               {employeeShift.requireSelfie ? (
-                <span className="min-h-[36px] md:min-h-0 md:h-[26px] py-1 md:py-0 px-2.5 rounded-[7px] text-[12px] md:text-[11px] font-semibold border bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3] inline-flex items-center gap-1.5">
+                <span className="min-h-[34px] md:min-h-0 md:h-[28px] py-1 md:py-0 px-2.5 rounded-[7px] text-[10px] md:text-[11px] font-semibold border bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3] inline-flex items-center gap-1.5">
                   <Camera size={12} className="text-[#5A8A88]" />
                   <span>บังคับถ่าย Live Selfie ก่อนลงเวลา</span>
                 </span>
@@ -646,7 +646,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                   type="button"
                   disabled={isReadOnly}
                   onClick={() => setAutoModeActive((prev) => !prev)}
-                  className={`min-h-[36px] md:min-h-0 md:h-[26px] py-1 md:py-0 px-2.5 rounded-[7px] text-[12px] md:text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
+                  className={`min-h-[34px] md:min-h-0 md:h-[28px] py-1 md:py-0 px-2.5 rounded-[7px] text-[10px] md:text-[11px] font-semibold border transition-colors cursor-pointer disabled:opacity-50 ${
                     autoModeActive
                       ? 'bg-[#5A8A88] text-white border-[#5A8A88]'
                       : 'bg-[#F0F5F4] text-[#6B8F8E] border-[#D4E4E3]'
@@ -655,20 +655,20 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                   {autoModeActive ? 'เปิดใช้งานอยู่' : 'ปิดไว้ (สแกนด้วยตนเอง)'}
                 </button>
               )}
-              <span className="text-[10.5px] text-[#6B8F8E] tabular-nums">
+              <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                 · อุปกรณ์: <strong className="text-[#2D4A49]">{getOrCreateDeviceIdentity().deviceShortId}</strong> ({getOrCreateDeviceIdentity().deviceLabel})
               </span>
             </div>
 
             {employeeShift.ignored && (
-              <div className="flex items-center gap-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
+              <div className="flex items-center gap-2 text-[10px] md:text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
                 <AlertTriangle size={13} className="shrink-0" />
                 <span>บัญชีนี้ถูกตั้งค่าเป็น Ignore (ปิด Auto GPS และไม่ต้อง Monitor เวลาเข้า-ออกงาน)</span>
               </div>
             )}
 
             {!geofenceConfig.isConfigured && (
-              <div className="flex items-center gap-2 text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
+              <div className="flex items-center gap-2 text-[10px] md:text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">
                 <AlertTriangle size={13} className="shrink-0" />
                 <span>กำลังใช้พิกัดอ้างอิงเริ่มต้นของสาขา</span>
                 {canEditGeofence && onOpenGeofenceSettings && (
@@ -691,11 +691,11 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-start gap-2.5">
               <Smartphone size={17} className="text-rose-600 shrink-0 mt-0.5" />
-              <div className="text-xs leading-relaxed">
+              <div className="text-[11px] md:text-[12px] leading-relaxed">
                 <p className="font-bold text-rose-800">
                   อุปกรณ์นี้ไม่ได้รับอนุญาตให้ลงเวลาในชื่อ {currentUser.name}
                 </p>
-                <p className="text-[11px] text-rose-700 mt-0.5 tabular-nums">
+                <p className="text-[10px] md:text-[11px] text-rose-700 mt-0.5 tabular-nums">
                   {deviceVerification.reason}
                 </p>
               </div>
@@ -705,7 +705,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowDeviceRequestForm((prev) => !prev)}
-                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-rose-700 hover:bg-rose-800 text-white text-[12px] md:text-[11px] font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="min-h-[44px] md:min-h-0 md:h-[32px] px-3 rounded-[8px] bg-rose-700 hover:bg-rose-800 text-white text-[12px] md:text-[11px] font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
                   <Send size={12} />
                   <span>ขอเปลี่ยนอุปกรณ์เป็นเครื่องนี้</span>
@@ -715,7 +715,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenCorrectionsTab('devices')}
-                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-rose-100 border border-rose-200 text-rose-800 text-[12px] md:text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                  className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-rose-100 border border-rose-200 text-rose-800 text-[10px] md:text-[11px] font-semibold cursor-pointer whitespace-nowrap"
                 >
                   จัดการอุปกรณ์
                 </button>
@@ -734,12 +734,12 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 value={deviceChangeReason}
                 onChange={(e) => setDeviceChangeReason(e.target.value)}
                 placeholder="ระบุเหตุผล เช่น เปลี่ยนโทรศัพท์เครื่องใหม่ / เครื่องเดิมซ่อม หรือแบตหมด..."
-                className="flex-1 h-[38px] md:h-[34px] px-3 rounded-[8px] bg-white border border-rose-200 text-[#2D4A49] text-[13px] md:text-xs outline-none focus:border-rose-400"
+                className="flex-1 h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white border border-rose-200 text-[#2D4A49] text-[10px] md:text-[11px] outline-none focus:border-rose-400"
               />
               <button
                 type="submit"
                 disabled={submittingDeviceRequest || !deviceChangeReason.trim()}
-                className="min-h-[44px] md:min-h-0 md:h-[34px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-bold cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 {submittingDeviceRequest ? 'กำลังส่งคำขอ...' : 'ส่งคำขออนุมัติ'}
               </button>
@@ -754,7 +754,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
         gps.withinGeofence &&
         gps.accuracyAcceptable &&
         (!todayCheckIn || (todayCheckIn && !todayCheckOut && geofenceConfig.autoCheckoutEnabled)) && (
-          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-[#D4E4E3] bg-[#E8F3F2] text-[#2D4A49] text-xs font-semibold">
+          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-[#D4E4E3] bg-[#E8F3F2] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold">
             <Camera size={15} className="text-[#5A8A88] shrink-0" />
             <span>
               คุณอยู่ในพื้นที่สาขาแล้ว — บัญชีนี้บังคับยืนยันตัวตนด้วยกล้องหน้า กรุณากดปุ่ม{' '}
@@ -767,7 +767,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
         )}
 
       {timeSyncMeta.hasClockDrift && (
-        <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs font-medium">
+        <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-[10px] md:text-[11px] font-medium">
           <AlertTriangle size={15} className="text-amber-600 shrink-0" />
           <span className="tabular-nums">
             ตรวจพบเวลาในเครื่องของคุณคลาดเคลื่อนจากเซิร์ฟเวอร์ประมาณ{' '}
@@ -778,7 +778,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
 
       {feedbackBanner && (
         <div
-          className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-xs font-medium ${
+          className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-[10px] md:text-[11px] font-medium ${
             feedbackBanner.type === 'success'
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
               : feedbackBanner.type === 'error'
@@ -797,7 +797,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
           <button
             type="button"
             onClick={() => setFeedbackBanner(null)}
-            className="min-h-[34px] md:min-h-0 px-2 text-[12px] md:text-[11px] underline opacity-80 hover:opacity-100 cursor-pointer shrink-0"
+            className="min-h-[34px] md:min-h-0 px-2 text-[10px] md:text-[11px] underline opacity-80 hover:opacity-100 cursor-pointer shrink-0"
           >
             ปิด
           </button>
@@ -859,7 +859,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                   </>
                 )}
               </svg>
-              <span className="text-[10px] text-[#6B8F8E] mt-2 tabular-nums">
+              <span className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-2 tabular-nums">
                 รัศมีอนุญาต: {geofenceConfig.radiusMeters} ม.
               </span>
             </div>
@@ -867,43 +867,43 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
             {/* Live GPS Metrics */}
             <div className="flex-1 w-full space-y-3">
               <div>
-                <p className="text-[11px] font-semibold text-[#6B8F8E]">สถานะสัญญาณ GPS ปัจจุบัน</p>
+                <p className="text-[10px] md:text-[11px] font-semibold text-[#6B8F8E]">สถานะสัญญาณ GPS ปัจจุบัน</p>
                 <div className="mt-1 flex items-center gap-2">
                   {gps.status === 'locating' && (
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] md:text-[13px] font-bold text-amber-700">
                       <RefreshCw size={15} className="animate-spin" /> กำลังค้นหาพิกัด GPS...
                     </span>
                   )}
                   {gps.status === 'ready' && gps.withinGeofence && gps.accuracyAcceptable && (
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] md:text-[13px] font-bold text-emerald-700">
                       <CheckCircle2 size={16} /> อยู่ในพื้นที่สาขา พร้อมลงเวลา
                     </span>
                   )}
                   {gps.status === 'ready' && gps.withinGeofence && !gps.accuracyAcceptable && (
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] md:text-[13px] font-bold text-amber-700 tabular-nums">
                       <AlertTriangle size={16} /> ความแม่นยำ GPS ต่ำเกินไป (±{gps.accuracyMeters} ม.)
                     </span>
                   )}
                   {gps.status === 'ready' && !gps.withinGeofence && (
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-rose-700">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] md:text-[13px] font-bold text-rose-700">
                       <AlertTriangle size={16} /> อยู่นอกพื้นที่ที่กำหนด
                     </span>
                   )}
                   {(gps.status === 'denied' || gps.status === 'unavailable' || gps.status === 'error') && (
-                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-rose-700">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] md:text-[13px] font-bold text-rose-700">
                       <AlertTriangle size={16} /> ไม่สามารถรับพิกัด GPS
                     </span>
                   )}
                 </div>
                 {gps.errorMessage && (
-                  <p className="text-[11px] text-rose-600 mt-1">{gps.errorMessage}</p>
+                  <p className="text-[10px] md:text-[11px] text-rose-600 mt-1">{gps.errorMessage}</p>
                 )}
               </div>
 
               {/* Clean Metric Grid (No nested bordered card stack — hairline divider grid) */}
-              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-3 border-t border-[#E8F3F2] text-xs">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-3 border-t border-[#E8F3F2] text-[11px] md:text-[12px]">
                 <div>
-                  <span className="text-[10.5px] text-[#6B8F8E] block">ระยะห่างจากสาขา</span>
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block">ระยะห่างจากสาขา</span>
                   <span
                     className={`font-bold text-base tabular-nums ${
                       gps.distanceMeters === null
@@ -917,22 +917,22 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10.5px] text-[#6B8F8E] block">ความคลาดเคลื่อน GPS</span>
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block">ความคลาดเคลื่อน GPS</span>
                   <span className="font-bold text-base text-[#2D4A49] tabular-nums">
                     {gps.accuracyMeters !== null ? `±${gps.accuracyMeters} ม.` : '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10.5px] text-[#6B8F8E] block">พิกัดของคุณ</span>
-                  <span className="text-[11px] font-medium text-[#2D4A49] tabular-nums">
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block">พิกัดของคุณ</span>
+                  <span className="text-[11px] md:text-[12px] font-medium text-[#2D4A49] tabular-nums">
                     {gps.latitude !== null && gps.longitude !== null
                       ? `${gps.latitude.toFixed(5)}, ${gps.longitude.toFixed(5)}`
                       : '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10.5px] text-[#6B8F8E] block">อัปเดตล่าสุด</span>
-                  <span className="text-[11px] font-medium text-[#2D4A49] tabular-nums">
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block">อัปเดตล่าสุด</span>
+                  <span className="text-[11px] md:text-[12px] font-medium text-[#2D4A49] tabular-nums">
                     {gps.lastUpdatedAt || '—'}
                   </span>
                 </div>
@@ -943,7 +943,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
           {/* Note & Action Buttons */}
           <div className="pt-4 border-t border-[#E8F3F2] space-y-3">
             <div>
-              <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+              <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                 หมายเหตุเพิ่มเติม (ถ้ามี)
               </label>
               <input
@@ -952,7 +952,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder="เช่น เข้ากะเช้าช่วยเตรียมเบเกอรี่ / ออกตรวจสาขา..."
-                className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs outline-none focus:border-[#5A8A88] disabled:opacity-60"
+                className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] outline-none focus:border-[#5A8A88] disabled:opacity-60"
               />
             </div>
 
@@ -961,7 +961,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 type="button"
                 disabled={!canCheckIn}
                 onClick={() => handleManualAction('check_in')}
-                className="min-h-[44px] md:min-h-0 md:h-[42px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                className="min-h-[44px] md:min-h-0 md:h-[42px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap tabular-nums"
               >
                 {employeeShift.requireSelfie && !todayCheckIn ? (
                   <Camera size={15} />
@@ -981,7 +981,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 type="button"
                 disabled={!canCheckOut}
                 onClick={() => handleManualAction('check_out')}
-                className="min-h-[44px] md:min-h-0 md:h-[42px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-[13px] md:text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap"
+                className="min-h-[44px] md:min-h-0 md:h-[42px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-[12px] md:text-[11px] font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap tabular-nums"
               >
                 {employeeShift.requireSelfie && todayCheckIn && !todayCheckOut ? (
                   <Camera size={15} />
@@ -1005,8 +1005,8 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between border-b border-[#E8F3F2] pb-3">
               <div>
-                <h2 className="text-[14px] font-bold text-[#2D4A49]">สรุปเวลาทำงานวันนี้ของคุณ</h2>
-                <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+                <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">สรุปเวลาทำงานวันนี้ของคุณ</h2>
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                   {currentUser.name} · {currentUser.role}
                 </p>
               </div>
@@ -1016,7 +1016,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between py-2 border-b border-[#F0F5F4]">
                 <div>
-                  <p className="text-[11px] text-[#6B8F8E]">เวลาเข้างาน (Check-in)</p>
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">เวลาเข้างาน (Check-in)</p>
                   <p className="text-lg font-bold text-[#2D4A49] tabular-nums mt-0.5">
                     {todayCheckIn ? todayCheckIn.timeDisplay : '— : — : —'}
                   </p>
@@ -1025,25 +1025,25 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                   {todayCheckIn ? (
                     <>
                       <span
-                        className={`text-xs font-bold ${
+                        className={`text-[11px] md:text-[12px] font-bold ${
                           todayCheckIn.status === 'late' ? 'text-amber-700' : 'text-emerald-700'
                         }`}
                       >
                         {getStatusLabelTH(todayCheckIn.status)}
                       </span>
-                      <p className="text-[10.5px] text-[#6B8F8E] mt-0.5 tabular-nums">
+                      <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
                         {todayCheckIn.mode === 'auto' ? 'Auto GPS' : 'Manual'} · {formatDistanceMeters(todayCheckIn.distanceMeters)}
                       </p>
                     </>
                   ) : (
-                    <span className="text-xs text-slate-400 font-medium">ยังไม่สแกนเข้างาน</span>
+                    <span className="text-[11px] md:text-[12px] text-slate-400 font-medium">ยังไม่สแกนเข้างาน</span>
                   )}
                 </div>
               </div>
 
               <div className="flex items-center justify-between py-2 border-b border-[#F0F5F4]">
                 <div>
-                  <p className="text-[11px] text-[#6B8F8E]">เวลาออกงาน (Check-out)</p>
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">เวลาออกงาน (Check-out)</p>
                   <p className="text-lg font-bold text-[#2D4A49] tabular-nums mt-0.5">
                     {todayCheckOut ? todayCheckOut.timeDisplay : '— : — : —'}
                   </p>
@@ -1052,18 +1052,18 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                   {todayCheckOut ? (
                     <>
                       <span
-                        className={`text-xs font-bold ${
+                        className={`text-[11px] md:text-[12px] font-bold ${
                           todayCheckOut.status === 'early_out' ? 'text-amber-700' : 'text-emerald-700'
                         }`}
                       >
                         {getStatusLabelTH(todayCheckOut.status)}
                       </span>
-                      <p className="text-[10.5px] text-[#6B8F8E] mt-0.5 tabular-nums">
+                      <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
                         {todayCheckOut.mode === 'auto' ? 'Auto GPS' : 'Manual'} · {formatDistanceMeters(todayCheckOut.distanceMeters)}
                       </p>
                     </>
                   ) : (
-                    <span className="text-xs text-slate-400 font-medium">
+                    <span className="text-[11px] md:text-[12px] text-slate-400 font-medium">
                       {todayCheckIn ? 'กำลังปฏิบัติงาน' : 'รอเข้างาน'}
                     </span>
                   )}
@@ -1072,22 +1072,22 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
 
               <div className="flex items-center justify-between pt-1 pb-2 border-b border-[#F0F5F4]">
                 <div>
-                  <span className="text-xs font-semibold text-[#6B8F8E] block">ระยะเวลาทำงานรวมวันนี้</span>
+                  <span className="text-[11px] md:text-[12px] font-semibold text-[#6B8F8E] block">ระยะเวลาทำงานรวมวันนี้</span>
                   {todayCheckIn && !todayCheckOut && (
-                    <span className="text-[10px] text-[#6B8F8E]">กำลังนับเวลาทำงานแบบ Real-time</span>
+                    <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">กำลังนับเวลาทำงานแบบ Real-time</span>
                   )}
                 </div>
-                <span className="text-sm font-bold text-[#2D4A49] tabular-nums">
+                <span className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] tabular-nums">
                   {workDurationText}
                 </span>
               </div>
 
               <div className="flex items-center justify-between pt-1">
                 <div>
-                  <span className="text-xs font-semibold text-[#5A8A88] block">
+                  <span className="text-[11px] md:text-[12px] font-semibold text-[#5A8A88] block">
                     โอที (OT) · {getOtTypeLabel(activeOtMultiplier)}
                   </span>
-                  <span className="text-[10.5px] text-[#6B8F8E]">
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                     {isOtEnabled
                       ? `${employeeShift.shiftName} · ${
                           employeeShift.isOvertimeSchedule || employeeShift.isDayOff
@@ -1103,25 +1103,25 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 </div>
                 <div className="text-right">
                   {!todayCheckIn ? (
-                    <span className="text-sm font-bold text-slate-400 tabular-nums">—</span>
+                    <span className="text-[12px] md:text-[13px] font-bold text-slate-400 tabular-nums">—</span>
                   ) : !isOtEnabled ? (
-                    <span className="text-xs font-medium text-slate-400">ไม่คิดโอที</span>
+                    <span className="text-[11px] md:text-[12px] font-medium text-slate-400">ไม่คิดโอที</span>
                   ) : computedOtMinutes > 0 ? (
                     <>
-                      <span className="text-sm font-bold text-emerald-700 tabular-nums block">
+                      <span className="text-[12px] md:text-[13px] font-bold text-emerald-700 tabular-nums block">
                         +{formatOtHours(computedOtMinutes)}
                       </span>
-                      <span className="text-[10px] text-[#6B8F8E] tabular-nums">
+                      <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                         {formatOtDuration(computedOtMinutes)} ·{' '}
                         {isLiveOtAccruing ? 'สะสมขณะปฏิบัติงาน' : getOtTypeLabel(activeOtMultiplier)}
                       </span>
                     </>
                   ) : (
                     <>
-                      <span className="text-sm font-bold text-[#6B8F8E] tabular-nums block">
+                      <span className="text-[12px] md:text-[13px] font-bold text-[#6B8F8E] tabular-nums block">
                         0.00 ชม.
                       </span>
-                      <span className="text-[10px] text-[#6B8F8E]">
+                      <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                         {isLiveOtAccruing
                           ? employeeShift.isOvertimeSchedule || employeeShift.isDayOff
                             ? 'กำลังสะสม OT'
@@ -1135,7 +1135,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
             </div>
           </div>
 
-          <p className="text-[10.5px] text-[#6B8F8E] pt-3 border-t border-[#E8F3F2] mt-4 leading-relaxed">
+          <p className="text-[10px] md:text-[11px] text-[#6B8F8E] pt-3 border-t border-[#E8F3F2] mt-4 leading-relaxed">
             หมายเหตุ: การสแกนอัตโนมัติ (Auto GPS) จะทำงานทันทีเมื่อเปิดหน้านี้และอยู่ในรัศมีสาขาที่กำหนด พร้อมอัปเดตประวัติไปยังระบบหลักแบบ Real-time
           </p>
         </section>
@@ -1144,10 +1144,10 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
       {/* Today's Personal Check-in Log Table (Strictly filtered to currentUser) */}
       <div className="space-y-2">
         <div className="flex items-center justify-between px-1">
-          <h3 className="text-xs font-bold text-[#2D4A49]">
+          <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">
             ประวัติการสแกนเวลาของคุณวันนี้ — {currentUser.name}
           </h3>
-          <span className="text-[11px] text-[#6B8F8E] tabular-nums">
+          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
             ทั้งหมด {myTodayRecords.length} รายการ
           </span>
         </div>
@@ -1205,20 +1205,20 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                             <button
                               type="button"
                               onClick={() => setPreviewSelfieRec(rec)}
-                              className="px-1.5 py-0.5 rounded bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                              className="h-[32px] md:h-[28px] px-2 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                             >
                               <Camera size={10} />
                               <span>ดูรูป</span>
                             </button>
                           )}
                           {rec.correctedBy && (
-                            <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold">
+                            <span className="px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap shrink-0">
                               แก้เวลาโดย {rec.correctedBy}
                             </span>
                           )}
                         </div>
                         {rec.deviceShortId && (
-                          <div className="text-[10px] text-[#6B8F8E] tabular-nums mt-0.5">
+                          <div className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums mt-0.5">
                             {rec.deviceShortId}
                           </div>
                         )}
@@ -1301,7 +1301,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
             className="bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl max-w-md w-full overflow-hidden"
           >
             <div className="bg-[#2D4A49] text-white px-4 py-3 flex items-center justify-between">
-              <div className="text-xs font-bold tabular-nums">
+              <div className="text-[14px] md:text-[15px] font-bold tabular-nums">
                 หลักฐาน Live Selfie · {previewSelfieRec.userName} ({previewSelfieRec.timeDisplay})
               </div>
               <button
@@ -1309,6 +1309,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 onClick={() => setPreviewSelfieRec(null)}
                 className="w-[36px] h-[36px] md:w-auto md:h-auto md:p-1 flex items-center justify-center rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer shrink-0"
                 aria-label="ปิดรูปภาพ"
+                title="ปิด"
               >
                 <X size={16} />
               </button>
