@@ -498,10 +498,10 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
               🏖️
             </div>
             <div className="min-w-0">
-              <h2 className="text-base font-bold truncate leading-tight">
+              <h2 className="text-[14px] md:text-[15px] font-bold truncate leading-tight">
                 ทำรายการลา (Leave Request)
               </h2>
-              <p className="text-[11px] text-[#A8BCBB] truncate mt-0.5 font-medium">
+              <p className="text-[10px] md:text-[11px] text-[#A8BCBB] truncate mt-0.5 font-medium">
                 ยื่นคำขอลาหยุดสำหรับพนักงาน • สาขา {userBranch === 'Rayong' ? 'ระยอง' : 'กรุงเทพฯ'}
               </p>
             </div>
@@ -512,8 +512,8 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
               setIsDirty(false);
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer shrink-0 ml-2"
-            title="ปิดหน้าต่าง"
+            className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer shrink-0 ml-2"
+            title="ปิด"
           >
             <X size={18} />
           </button>
@@ -524,28 +524,28 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('form')}
-            className={`min-h-[40px] md:min-h-0 px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[34px] md:min-h-0 px-3.5 py-1.5 text-[10px] md:text-[11px] font-bold rounded-t-xl transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'form'
                 ? 'bg-white text-[#2D4A49] border-t-2 border-[#5A8A88] shadow-xs'
                 : 'text-[#6B8F8E] hover:text-[#2D4A49]'
             }`}
           >
-            <Send size={14} />
+            <Send size={13} />
             ยื่นคำขอลา
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('history')}
-            className={`min-h-[40px] md:min-h-0 px-3.5 py-2 text-xs font-bold rounded-t-xl transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+            className={`min-h-[34px] md:min-h-0 px-3.5 py-1.5 text-[10px] md:text-[11px] font-bold rounded-t-xl transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               activeTab === 'history'
                 ? 'bg-white text-[#2D4A49] border-t-2 border-[#5A8A88] shadow-xs'
                 : 'text-[#6B8F8E] hover:text-[#2D4A49]'
             }`}
           >
-            <History size={14} />
+            <History size={13} />
             ประวัติการลา
             {personalHistoryList.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-[#5A8A88] text-white font-bold tabular-nums">
+              <span className="ml-1 px-1.5 py-0.2 rounded-full text-[9.5px] md:text-[10.5px] bg-[#5A8A88] text-white font-bold tabular-nums">
                 {personalHistoryList.length}
               </span>
             )}
@@ -555,7 +555,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
         {/* Modal Scrollable Body */}
         <div className="p-5 overflow-y-auto space-y-5 flex-1">
           {showSuccessToast && (
-            <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center justify-between shadow-xs animate-in fade-in duration-200">
+            <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-[10px] md:text-[11px] font-semibold flex items-center justify-between shadow-xs animate-in fade-in duration-200">
               <div className="flex items-center gap-2.5">
                 <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
                 <span>ยื่นคำขอลาเรียบร้อยแล้ว! ระบบได้บันทึกข้อมูลเข้าสู่ระบบเรียบร้อย</span>
@@ -563,7 +563,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
               <button 
                 type="button" 
                 onClick={() => setShowSuccessToast(false)}
-                className="text-emerald-600 hover:text-emerald-900 cursor-pointer text-xs"
+                className="text-emerald-600 hover:text-emerald-900 cursor-pointer text-[10px] md:text-[11px] font-semibold"
               >
                 ปิด
               </button>
@@ -571,7 +571,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
           )}
 
           {formError && (
-            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-[10px] md:text-[11px] font-semibold flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <AlertCircle size={15} className="text-rose-500 shrink-0" />
                 <span>{formError}</span>
@@ -579,7 +579,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
               <button
                 type="button"
                 onClick={() => setFormError(null)}
-                className="text-rose-500 hover:text-rose-800 cursor-pointer text-xs"
+                className="text-rose-500 hover:text-rose-800 cursor-pointer text-[10px] md:text-[11px] font-semibold"
               >
                 ปิด
               </button>
@@ -591,7 +591,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
               
               {/* 1. Leave Type Selection (เลือกชนิดการลา) */}
               <div>
-                <label className="block text-xs font-bold text-[#2D4A49] mb-1.5">
+                <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1.5">
                   Leave Type <span className="text-slate-500 font-normal">(เลือกชนิดการลา)</span> <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
@@ -601,7 +601,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                       setLeaveType(e.target.value);
                       markDirty();
                     }}
-                    className="w-full h-[38px] md:h-auto bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3.5 md:py-2.5 text-[13px] md:text-xs text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 appearance-none cursor-pointer pr-10"
+                    className="w-full h-[38px] md:h-[32px] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] px-3 text-[10px] md:text-[11px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 appearance-none cursor-pointer pr-10"
                   >
                     {Object.values(DEFAULT_QUOTAS).map((quota) => (
                       <option key={quota.id} value={quota.id}>
@@ -618,27 +618,27 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <span className="text-lg leading-none">{currentQuota.emoji}</span>
-                    <span className="text-xs font-bold text-[#2D4A49]">
+                    <span className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">
                       หัวข้อวันลาคงเหลือ <span className={`font-medium ${activeLeaveStyle.quotaTextClass}`}>({currentQuota.nameEn})</span>
                     </span>
                   </div>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black shadow-2xs tabular-nums ${activeLeaveStyle.quotaPillClass}`}>
+                  <span className={`px-2.5 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-black shadow-2xs tabular-nums ${activeLeaveStyle.quotaPillClass}`}>
                     คงเหลือ {currentQuota.remaining} {currentQuota.unit}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center bg-white/85 backdrop-blur-xs rounded-xl p-2.5 border border-white/80">
                   <div>
-                    <p className="text-[10px] text-slate-500 font-medium">สิทธิ์ทั้งหมด</p>
-                    <p className="text-sm font-bold text-slate-800 tabular-nums">{currentQuota.total} <span className="text-[10px] font-normal text-slate-500">วัน</span></p>
+                    <p className="text-[10px] md:text-[11px] text-slate-500 font-medium">สิทธิ์ทั้งหมด</p>
+                    <p className="text-sm font-bold text-slate-800 tabular-nums">{currentQuota.total} <span className="text-[10px] md:text-[11px] font-normal text-slate-500">วัน</span></p>
                   </div>
                   <div className="border-x border-[#D4E4E3]/60">
-                    <p className="text-[10px] text-slate-500 font-medium">ใช้ไปแล้ว</p>
-                    <p className="text-sm font-bold text-rose-600 tabular-nums">{currentQuota.used} <span className="text-[10px] font-normal text-slate-500">วัน</span></p>
+                    <p className="text-[10px] md:text-[11px] text-slate-500 font-medium">ใช้ไปแล้ว</p>
+                    <p className="text-sm font-bold text-rose-600 tabular-nums">{currentQuota.used} <span className="text-[10px] md:text-[11px] font-normal text-slate-500">วัน</span></p>
                   </div>
                   <div>
-                    <p className={`text-[10px] font-semibold ${activeLeaveStyle.quotaTextClass}`}>คงเหลือใช้งาน</p>
-                    <p className={`text-sm font-black tabular-nums ${activeLeaveStyle.quotaTextClass}`}>{currentQuota.remaining} <span className={`text-[10px] font-semibold ${activeLeaveStyle.quotaTextClass}`}>วัน</span></p>
+                    <p className={`text-[10px] md:text-[11px] font-semibold ${activeLeaveStyle.quotaTextClass}`}>คงเหลือใช้งาน</p>
+                    <p className={`text-sm font-black tabular-nums ${activeLeaveStyle.quotaTextClass}`}>{currentQuota.remaining} <span className={`text-[10px] md:text-[11px] font-semibold ${activeLeaveStyle.quotaTextClass}`}>วัน</span></p>
                   </div>
                 </div>
 
@@ -656,16 +656,16 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
               {/* 3. Date Range (From - To) */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-[#2D4A49]">
+                  <label className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">
                     From - To <span className="text-slate-500 font-normal">(ช่วงวันที่ลา)</span> <span className="text-rose-500">*</span>
                   </label>
-                  <span className="text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2 py-0.5 rounded-md tabular-nums">
+                  <span className="text-[10px] md:text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2 py-0.5 rounded-md tabular-nums">
                     รวม {totalRequestedDays} วัน
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <p className="text-[10px] font-semibold text-slate-500 mb-1">ตั้งแต่วันที่ (From)</p>
+                    <p className="text-[10px] md:text-[11px] font-semibold text-slate-500 mb-1">ตั้งแต่วันที่ (From)</p>
                     <div className="relative">
                       <input
                         type="date"
@@ -676,13 +676,13 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                           if (toDate && nextFrom > toDate) setToDate(nextFrom);
                           markDirty();
                         }}
-                        className="w-full h-[38px] md:h-auto bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3 md:py-2 text-[13px] md:text-xs tabular-nums text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                        className="w-full h-[38px] md:h-[32px] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] px-3 text-[10px] md:text-[11px] tabular-nums text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
                         required
                       />
                     </div>
                   </div>
                   <div>
-                    <p className="text-[10px] font-semibold text-slate-500 mb-1">ถึงวันที่ (To)</p>
+                    <p className="text-[10px] md:text-[11px] font-semibold text-slate-500 mb-1">ถึงวันที่ (To)</p>
                     <div className="relative">
                       <input
                         type="date"
@@ -692,7 +692,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                           setToDate(e.target.value);
                           markDirty();
                         }}
-                        className="w-full h-[38px] md:h-auto bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3 md:py-2 text-[13px] md:text-xs tabular-nums text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                        className="w-full h-[38px] md:h-[32px] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] px-3 text-[10px] md:text-[11px] tabular-nums text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
                         required
                       />
                     </div>
@@ -702,7 +702,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
 
               {/* 4. Reporting Manager (ผู้บังคับบัญชา) */}
               <div>
-                <label className="block text-xs font-bold text-[#2D4A49] mb-1.5">
+                <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1.5">
                   Reporting Manager <span className="text-slate-500 font-normal">(ผู้บังคับบัญชา / ผู้รับแจ้ง)</span>
                 </label>
                 <div className="relative">
@@ -712,7 +712,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                       setManager(e.target.value);
                       markDirty();
                     }}
-                    className="w-full h-[38px] md:h-auto bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl px-3.5 md:py-2.5 text-[13px] md:text-xs text-slate-800 font-medium focus:outline-none focus:border-[#5A8A88] appearance-none cursor-pointer pr-10"
+                    className="w-full h-[38px] md:h-[32px] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] px-3 text-[10px] md:text-[11px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] appearance-none cursor-pointer pr-10"
                   >
                     {MANAGERS.map((m, idx) => (
                       <option key={idx} value={m}>{m}</option>
@@ -724,18 +724,18 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
 
               {/* 5. Status (สถานะ) */}
               <div>
-                <label className="block text-xs font-bold text-[#2D4A49] mb-1.5">
+                <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1.5">
                   Status <span className="text-slate-500 font-normal">(สถานะคำขอ)</span>
                 </label>
-                <div className="flex items-center gap-2.5 px-3.5 py-2 bg-amber-50/80 border border-amber-200 rounded-xl text-amber-800 text-xs font-semibold">
-                  <Clock size={16} className="text-amber-600 shrink-0" />
+                <div className="flex items-center gap-2.5 px-3 py-2 bg-amber-50/80 border border-amber-200 rounded-[8px] text-amber-800 text-[10px] md:text-[11px] font-semibold">
+                  <Clock size={15} className="text-amber-600 shrink-0" />
                   <span>Pending (รอการอนุมัติจากผู้จัดการ)</span>
                 </div>
               </div>
 
               {/* 6. Description (เหตุผลการลา / รายละเอียด) */}
               <div>
-                <label className="block text-xs font-bold text-[#2D4A49] mb-1.5">
+                <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1.5">
                   Description <span className="text-slate-500 font-normal">(เหตุผลการลาประกอบ)</span> <span className="text-rose-500">*</span>
                 </label>
                 <textarea
@@ -747,7 +747,7 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                     markDirty();
                   }}
                   placeholder="Enter description (ระบุเหตุผลการลา เช่น มีไข้สูงหมอนัดตรวจ, ติดภารกิจทางครอบครัว)..."
-                  className="w-full bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl p-3 text-[13px] md:text-xs text-slate-800 font-normal focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 placeholder:text-slate-400 resize-none"
+                  className="w-full bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] p-3 text-[10px] md:text-[11px] text-[#2D4A49] font-normal focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 placeholder:text-slate-400 resize-none"
                   required
                 />
               </div>
@@ -760,9 +760,9 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                     setIsDirty(false);
                     onClose();
                   }}
-                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[12px] font-medium text-[#6B8F8E] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] transition-colors cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] transition-colors cursor-pointer"
                 >
-                  ยกเลิก (Cancel)
+                  ปิด
                 </button>
                 <SaveButton
                   onClick={() => {
@@ -787,8 +787,8 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                   <div className="w-12 h-12 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center mx-auto mb-2">
                     <History size={20} />
                   </div>
-                  <p className="text-xs font-bold text-slate-700">ยังไม่มีประวัติการยื่นคำขอลาของ {userName}</p>
-                  <p className="text-[11px] text-slate-400 mt-1">คุณสามารถยื่นคำขอลาใหม่ได้ที่แท็บ "ยื่นคำขอลา"</p>
+                  <p className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">ยังไม่มีประวัติการยื่นคำขอลาของ {userName}</p>
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1">คุณสามารถยื่นคำขอลาใหม่ได้ที่แท็บ "ยื่นคำขอลา"</p>
                 </div>
               ) : (
                 personalHistoryList.map((record) => {
@@ -797,15 +797,15 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                   <div key={record.id} className={`bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-2xs hover:shadow-xs transition-shadow space-y-2 ${recStyle.cardAccentBorderClass}`}>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${recStyle.badgeClass}`}>
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 ${recStyle.badgeClass}`}>
                           <span>{recStyle.emoji}</span>
                           <span>{record.leaveTypeName}</span>
                         </span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] md:text-[11px] text-slate-400 tabular-nums">
                           {record.submittedAt}
                         </span>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded-md text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 ${
                         record.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
                         record.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
                         record.status === 'Cancelled' ? 'bg-slate-100 text-slate-600 border border-slate-300' :
@@ -821,25 +821,25 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-800 bg-[#F8FCFC] p-2 rounded-xl border border-[#D4E4E3]/50">
+                    <div className="flex items-center justify-between text-[11px] md:text-[12px] font-semibold text-slate-800 bg-[#F8FCFC] p-2 rounded-xl border border-[#D4E4E3]/50">
                       <div className="flex items-center gap-1.5">
                         <Calendar size={13} className="text-[#5A8A88]" />
-                        <span>{record.fromDate} ถึง {record.toDate}</span>
+                        <span className="tabular-nums">{record.fromDate} ถึง {record.toDate}</span>
                       </div>
-                      <span className="text-[11px] font-bold text-[#5A8A88] tabular-nums">
+                      <span className="text-[10px] md:text-[11px] font-bold text-[#5A8A88] tabular-nums">
                         ({record.totalDays} วัน)
                       </span>
                     </div>
 
                     {record.description && (
-                      <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                      <p className="text-[11px] md:text-[12px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                         <span className="font-semibold text-slate-700">เหตุผล: </span> {record.description}
                       </p>
                     )}
 
                     {record.status === 'Cancelled' && (
-                      <div className="text-[11px] text-slate-600 bg-slate-100/80 p-2.5 rounded-xl border border-slate-200 space-y-0.5">
-                        <p className="font-bold text-slate-700">
+                      <div className="text-[10px] md:text-[11px] text-slate-600 bg-slate-100/80 p-2.5 rounded-xl border border-slate-200 space-y-0.5">
+                        <p className="font-bold text-slate-700 tabular-nums">
                           🚫 ยกเลิกโดย: {record.cancelledBy || 'Admin'}
                           {record.cancelledAt ? ` (${record.cancelledAt})` : ''}
                         </p>
@@ -848,13 +848,13 @@ export const LeaveRequestModal: React.FC<LeaveRequestModalProps> = ({
                             <span className="font-semibold">เหตุผลที่ยกเลิก:</span> {record.cancelReason}
                           </p>
                         )}
-                        <p className="text-[10px] font-semibold text-emerald-700">
+                        <p className="text-[10px] md:text-[11px] font-semibold text-emerald-700 tabular-nums">
                           ✓ คืนสิทธิ์วันลา {record.totalDays} วันเรียบร้อยแล้ว
                         </p>
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1">
+                    <div className="flex items-center justify-between text-[10px] md:text-[11px] text-slate-400 pt-1">
                       <span>ผู้รับแจ้ง: {record.manager}</span>
                       <span>{record.userBranch}</span>
                     </div>
