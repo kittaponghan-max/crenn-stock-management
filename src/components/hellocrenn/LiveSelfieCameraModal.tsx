@@ -225,10 +225,10 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
               <Camera size={16} />
             </div>
             <div>
-              <h3 className="text-xs sm:text-sm font-bold leading-tight">
+              <h3 className="text-[14px] md:text-[15px] font-bold leading-tight">
                 ยืนยันตัวตนด้วย Live Selfie ({isCheckIn ? 'เข้างาน' : 'ออกงาน'})
               </h3>
-              <p className="text-[10.5px] text-[#D4E4E3] mt-0.5">
+              <p className="text-[10px] md:text-[11px] text-[#D4E4E3] mt-0.5">
                 {userName} · {branchLabel}
               </p>
             </div>
@@ -241,14 +241,15 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
               onClose();
             }}
             className="w-9 h-9 md:w-auto md:h-auto md:p-1.5 flex items-center justify-center rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer disabled:opacity-40 shrink-0"
-            aria-label="ปิดหน้าต่างกล้อง"
+            title="ปิด"
+            aria-label="ปิด"
           >
             <X size={16} />
           </button>
         </div>
 
         <div className="p-5 space-y-4">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#E8F3F2] border border-[#D4E4E3] text-[11px] text-[#2D4A49] font-medium">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#E8F3F2] border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#2D4A49] font-medium">
             <ShieldCheck size={14} className="text-[#5A8A88] shrink-0" />
             <span>ถ่ายภาพสดจากกล้องหน้าเท่านั้น (ไม่รองรับการอัปโหลดภาพจากคลัง)</span>
           </div>
@@ -279,17 +280,17 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
                 {cameraStatus === 'starting' && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-2 p-4 text-center">
                     <RefreshCw size={22} className="animate-spin text-[#D4E4E3]" />
-                    <span className="text-xs font-medium">กำลังเปิดกล้องหน้า...</span>
+                    <span className="text-[11px] md:text-[12px] font-medium">กำลังเปิดกล้องหน้า...</span>
                   </div>
                 )}
                 {cameraStatus === 'error' && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-white gap-3 p-5 text-center bg-slate-900/95">
                     <AlertTriangle size={26} className="text-amber-400" />
-                    <p className="text-xs leading-relaxed text-slate-200">{errorMsg}</p>
+                    <p className="text-[11px] md:text-[12px] leading-relaxed text-slate-200">{errorMsg}</p>
                     <button
                       type="button"
                       onClick={startCamera}
-                      className="h-[38px] md:h-[32px] px-3 rounded-lg bg-[#5A8A88] hover:bg-[#497573] text-white text-[13px] md:text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                      className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer"
                     >
                       <RefreshCw size={12} />
                       <span>ลองเปิดกล้องอีกครั้ง</span>
@@ -309,15 +310,15 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
                     stopStream();
                     onClose();
                   }}
-                  className="min-h-[44px] sm:min-h-0 sm:h-[38px] px-4 rounded-xl border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] md:text-xs font-semibold cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#6B8F8E] text-[10px] md:text-[11px] font-medium cursor-pointer"
                 >
-                  ยกเลิก
+                  ปิด
                 </button>
                 <button
                   type="button"
                   disabled={cameraStatus !== 'ready'}
                   onClick={handleCapture}
-                  className="flex-1 min-h-[44px] md:min-h-0 md:h-[38px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="flex-1 min-h-[44px] md:min-h-0 md:h-[38px] px-4 rounded-xl bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <Camera size={15} />
                   <span>ถ่ายภาพ Live Selfie</span>
@@ -329,7 +330,7 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
                   type="button"
                   disabled={submitting}
                   onClick={startCamera}
-                  className="min-h-[44px] sm:min-h-0 sm:h-[38px] px-3.5 rounded-xl border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] md:text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#6B8F8E] text-[10px] md:text-[11px] font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
                 >
                   <RotateCcw size={13} />
                   <span>ถ่ายใหม่</span>
@@ -338,7 +339,7 @@ export const LiveSelfieCameraModal: React.FC<LiveSelfieCameraModalProps> = ({
                   type="button"
                   disabled={submitting}
                   onClick={handleConfirmSubmit}
-                  className="flex-1 min-h-[44px] md:min-h-0 md:h-[38px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-[13px] md:text-xs font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45"
+                  className="flex-1 min-h-[44px] md:min-h-0 md:h-[38px] px-4 rounded-xl bg-[#5A8A88] hover:bg-[#497573] text-white text-[12px] md:text-[11px] font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45"
                 >
                   <CheckCircle2 size={15} />
                   <span>
