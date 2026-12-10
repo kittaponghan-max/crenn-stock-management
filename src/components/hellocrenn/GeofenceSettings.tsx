@@ -105,7 +105,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               <button
                 type="button"
                 onClick={onOpenShiftSettings}
-                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <CalendarClock size={13} className="text-[#5A8A88]" />
                 <span>ตั้งค่ากะงาน & โอที</span>
@@ -122,7 +122,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
                 label="บันทึกพิกัดสาขา"
               />
             ) : (
-              <div className="min-h-[38px] md:min-h-0 md:h-[32px] py-1 md:py-0 px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5">
+              <div className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5">
                 <Shield size={13} className="shrink-0" />
                 <span>โหมดดูอย่างเดียว (เฉพาะ Admin / ผู้จัดการสาขา)</span>
               </div>
@@ -132,7 +132,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
       />
 
       {locationNotice && (
-        <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] text-xs font-medium">
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={15} className="text-[#5A8A88] shrink-0" />
             <span>{locationNotice}</span>
@@ -140,7 +140,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
           <button
             type="button"
             onClick={() => setLocationNotice(null)}
-            className="text-[11px] underline cursor-pointer"
+            className="text-[10px] md:text-[11px] underline cursor-pointer shrink-0"
           >
             ปิด
           </button>
@@ -151,8 +151,8 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
       <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8F3F2] pb-3">
           <div>
-            <h2 className="text-[14px] font-bold text-[#2D4A49]">พิกัด GPS สาขา (Geofence Anchor)</h2>
-            <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">พิกัด GPS สาขา (Geofence Anchor)</h2>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
               ใช้เทียบระยะห่างจากตำแหน่งพนักงานด้วยสูตร Haversine
             </p>
           </div>
@@ -161,7 +161,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               type="button"
               onClick={handleUseCurrentGps}
               disabled={isLocating}
-              className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[12px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+              className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
             >
               <Crosshair size={13} className={isLocating ? 'animate-spin text-[#5A8A88]' : 'text-[#5A8A88]'} />
               <span>{isLocating ? 'กำลังดึงพิกัด...' : 'ใช้พิกัดปัจจุบันของฉัน'}</span>
@@ -171,7 +171,7 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+            <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
               ละติจูด (Latitude)
             </label>
             <input
@@ -180,12 +180,12 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               disabled={!canEdit}
               value={draft.latitude}
               onChange={(e) => updateField('latitude', parseFloat(e.target.value) || 0)}
-              className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+              className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+            <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
               ลองจิจูด (Longitude)
             </label>
             <input
@@ -194,12 +194,12 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               disabled={!canEdit}
               value={draft.longitude}
               onChange={(e) => updateField('longitude', parseFloat(e.target.value) || 0)}
-              className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+              className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+            <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
               รัศมีอนุญาตให้สแกน (เมตร)
             </label>
             <input
@@ -210,13 +210,13 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               disabled={!canEdit}
               value={draft.radiusMeters}
               onChange={(e) => updateField('radiusMeters', Math.max(10, parseInt(e.target.value, 10) || 100))}
-              className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+              className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
             />
-            <p className="text-[10px] text-[#6B8F8E] mt-1">แนะนำ 50 – 150 เมตรสำหรับคาเฟ่ในเมือง</p>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1">แนะนำ 50 – 150 เมตรสำหรับคาเฟ่ในเมือง</p>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+            <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
               ความคลาดเคลื่อน GPS สูงสุดที่ยอมรับ (เมตร)
             </label>
             <input
@@ -227,14 +227,14 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               disabled={!canEdit}
               value={draft.maxAccuracyMeters}
               onChange={(e) => updateField('maxAccuracyMeters', Math.max(20, parseInt(e.target.value, 10) || 200))}
-              className="w-full h-[38px] md:h-[36px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
+              className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-60"
             />
-            <p className="text-[10px] text-[#6B8F8E] mt-1">ป้องกันการสแกนเมื่อสัญญาณ GPS ยังไม่นิ่ง</p>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1">ป้องกันการสแกนเมื่อสัญญาณ GPS ยังไม่นิ่ง</p>
           </div>
         </div>
 
         {!draft.isConfigured && (
-          <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
+          <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[10px] md:text-[11px]">
             <AlertTriangle size={15} className="shrink-0 mt-0.5" />
             <span>
               พิกัดนี้เป็นค่าเริ่มต้นของระบบ กรุณาเปิดหน้านี้ขณะที่อยู่ที่หน้าร้าน แล้วกด &quot;ใช้พิกัดปัจจุบันของฉัน&quot; เพื่อบันทึกตำแหน่งจริงของสาขา
@@ -247,8 +247,8 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
       <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
         <div className="flex items-center justify-between border-b border-[#E8F3F2] pb-3">
           <div>
-            <h2 className="text-[14px] font-bold text-[#2D4A49]">เงื่อนไขการลงเวลาอัตโนมัติ (Auto GPS Rules)</h2>
-            <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">เงื่อนไขการลงเวลาอัตโนมัติ (Auto GPS Rules)</h2>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
               ตั้งค่าการเช็กอิน / เช็กเอาท์อัตโนมัติเมื่ออุปกรณ์ของพนักงานอยู่ในรัศมีที่กำหนด
             </p>
           </div>
@@ -265,10 +265,10 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               className="mt-0.5 rounded w-4 h-4 accent-[#5A8A88]"
             />
             <div>
-              <div className="text-xs font-bold text-[#2D4A49]">
+              <div className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">
                 เปิดใช้งาน Auto Check-in ทันทีเมื่อเข้าพื้นที่สาขา
               </div>
-              <div className="text-[10.5px] text-[#6B8F8E] mt-0.5 leading-relaxed">
+              <div className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 เมื่อพนักงานเปิดแอป Hello, Crenn และพิกัดอยู่ในรัศมีที่กำหนด ระบบจะลงเวลาเข้างานให้อัตโนมัติ (สำหรับผู้ที่ไม่ได้บังคับ Live Selfie)
               </div>
             </div>
@@ -283,10 +283,10 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               className="mt-0.5 rounded w-4 h-4 accent-[#5A8A88]"
             />
             <div>
-              <div className="text-xs font-bold text-[#2D4A49]">
+              <div className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">
                 เปิดใช้งาน Auto Check-out หลังถึงเวลาเลิกงาน
               </div>
-              <div className="text-[10.5px] text-[#6B8F8E] mt-0.5 leading-relaxed">
+              <div className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 หากพนักงานเปิดหน้าแอปหลังเวลาเลิกงานตามกะของตนเอง และยังอยู่ในพื้นที่สาขา ระบบจะสแกนออกงานให้อัตโนมัติ
               </div>
             </div>
@@ -298,10 +298,10 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
       <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
         <div className="flex items-center justify-between border-b border-[#E8F3F2] pb-3">
           <div>
-            <h2 className="text-[14px] font-bold text-[#2D4A49]">
+            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">
               ความปลอดภัยและการยืนยันตัวตน (Live Selfie &amp; Device Binding)
             </h2>
-            <p className="text-[11px] text-[#6B8F8E] mt-0.5">
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
               ตั้งค่าเริ่มต้นสำหรับสาขา — สามารถกำหนดข้อยกเว้นแยกพนักงานแต่ละคนเพิ่มเติมได้ในหน้า &quot;กะงาน &amp; โอที&quot;
             </p>
           </div>
@@ -318,11 +318,11 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               className="mt-0.5 rounded w-4 h-4 accent-[#5A8A88]"
             />
             <div>
-              <div className="text-xs font-bold text-[#2D4A49] flex items-center gap-1.5">
+              <div className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                 <Camera size={13} className="text-[#5A8A88]" />
                 <span>บังคับถ่าย Live Selfie กล้องหน้าเป็นค่าเริ่มต้นสาขา</span>
               </div>
-              <div className="text-[10.5px] text-[#6B8F8E] mt-0.5 leading-relaxed">
+              <div className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 เปิดกล้องหน้าสดตอนสแกนเข้า-ออกงาน (ห้ามอัปโหลดภาพจากคลัง) พร้อมเก็บภาพลง Supabase Storage และส่งเข้า Discord (สามารถเปิด/ปิดแยกพนักงานได้รายบุคคล)
               </div>
             </div>
@@ -337,11 +337,11 @@ export const GeofenceSettings: React.FC<GeofenceSettingsProps> = ({
               className="mt-0.5 rounded w-4 h-4 accent-[#5A8A88]"
             />
             <div>
-              <div className="text-xs font-bold text-[#2D4A49] flex items-center gap-1.5">
+              <div className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                 <Smartphone size={13} className="text-[#5A8A88]" />
                 <span>เปิดใช้งานระบบผูกเครื่องพนักงาน (Device Binding)</span>
               </div>
-              <div className="text-[10.5px] text-[#6B8F8E] mt-0.5 leading-relaxed">
+              <div className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 ผูกบัญชีกับอุปกรณ์ที่สแกนครั้งแรก ป้องกันการนำรหัสเพื่อนมาล็อกอินลงเวลาแทนกัน หากเปลี่ยนมือถือต้องส่งคำขอให้ Admin อนุมัติ
               </div>
             </div>
