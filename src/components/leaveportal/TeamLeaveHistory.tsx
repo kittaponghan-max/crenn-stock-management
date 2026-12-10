@@ -535,7 +535,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                 type="button"
                 data-export-ignore="true"
                 onClick={onOpenLeaveModal}
-                className="w-full sm:w-auto min-h-[44px] md:min-h-0 md:h-[36px] px-4 md:px-3.5 py-2 md:py-1.5 rounded-full bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold shadow-xs hover:shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
+                className="w-full sm:w-auto min-h-[44px] md:min-h-0 md:h-[32px] px-4 md:px-3.5 py-2 md:py-1.5 rounded-full bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold shadow-xs hover:shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
               >
                 <Plus size={14} className="shrink-0" />
                 <span>ทำรายการลาหยุด (Leave Request)</span>
@@ -548,7 +548,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
       {cancelSuccessMsg && (
         <div
           data-export-ignore="true"
-          className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-xs font-semibold flex items-center justify-between gap-3 shadow-xs animate-in fade-in duration-200"
+          className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl text-[10px] md:text-[11px] font-semibold flex items-center justify-between gap-3 shadow-xs animate-in fade-in duration-200"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <CheckCircle2 size={17} className="text-emerald-600 shrink-0" />
@@ -557,7 +557,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
           <button
             type="button"
             onClick={() => setCancelSuccessMsg(null)}
-            className="text-emerald-700 hover:text-emerald-950 text-xs font-bold shrink-0 cursor-pointer"
+            className="text-emerald-700 hover:text-emerald-950 text-[10px] md:text-[11px] font-bold shrink-0 cursor-pointer"
           >
             ปิด
           </button>
@@ -568,76 +568,76 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 md:gap-3">
         <div className="bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-bold text-[#2D4A49]">คำขอลาทั้งหมด</span>
+            <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">คำขอลาทั้งหมด</span>
             <ClipboardList size={15} className="text-[#5A8A88] shrink-0" />
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums leading-none">
               {summary.totalCount}
             </span>
-            <span className="text-[10px] sm:text-[11px] font-medium text-[#6B8F8E]">รายการ</span>
+            <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">รายการ</span>
           </div>
-          <p className="text-[10px] text-[#6B8F8E] mt-1.5 tabular-nums">
+          <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1.5 tabular-nums">
             รวมระยะเวลาที่ขอทั้งหมด {summary.totalDays} วัน
           </p>
         </div>
 
         <div className="bg-white border border-emerald-200/80 rounded-2xl p-3.5 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-bold text-emerald-800">อนุมัติแล้ว (Approved)</span>
+            <span className="text-[11px] md:text-[12px] font-bold text-emerald-800">อนุมัติแล้ว (Approved)</span>
             <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="text-xl sm:text-2xl font-extrabold text-emerald-700 tabular-nums leading-none">
               {summary.approvedCount}
             </span>
-            <span className="text-[10px] sm:text-[11px] font-medium text-[#6B8F8E]">รายการ</span>
+            <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">รายการ</span>
           </div>
-          <p className="text-[10px] text-emerald-700/80 mt-1.5 tabular-nums">
+          <p className="text-[10px] md:text-[11px] text-emerald-700/80 mt-1.5 tabular-nums">
             รวมวันลาที่อนุมัติแล้ว {summary.approvedDays} วัน
           </p>
         </div>
 
         <div className="bg-white border border-amber-200/80 rounded-2xl p-3.5 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-bold text-amber-800">รออนุมัติ (Pending)</span>
+            <span className="text-[11px] md:text-[12px] font-bold text-amber-800">รออนุมัติ (Pending)</span>
             <Clock size={15} className="text-amber-600 shrink-0" />
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="text-xl sm:text-2xl font-extrabold text-amber-700 tabular-nums leading-none">
               {summary.pendingCount}
             </span>
-            <span className="text-[10px] sm:text-[11px] font-medium text-[#6B8F8E]">รายการ</span>
+            <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">รายการ</span>
           </div>
-          <p className="text-[10px] text-amber-700/80 mt-1.5">คำขอที่รอผู้ดูแลตรวจสอบ</p>
+          <p className="text-[10px] md:text-[11px] text-amber-700/80 mt-1.5">คำขอที่รอผู้ดูแลตรวจสอบ</p>
         </div>
 
         <div className="bg-white border border-rose-200/80 rounded-2xl p-3.5 shadow-2xs flex flex-col justify-between">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-bold text-rose-800">ไม่อนุมัติ (Rejected)</span>
+            <span className="text-[11px] md:text-[12px] font-bold text-rose-800">ไม่อนุมัติ (Rejected)</span>
             <XCircle size={15} className="text-rose-600 shrink-0" />
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="text-xl sm:text-2xl font-extrabold text-rose-700 tabular-nums leading-none">
               {summary.rejectedCount}
             </span>
-            <span className="text-[10px] sm:text-[11px] font-medium text-[#6B8F8E]">รายการ</span>
+            <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">รายการ</span>
           </div>
-          <p className="text-[10px] text-rose-700/80 mt-1.5">คำขอที่ไม่ได้รับการอนุมัติ</p>
+          <p className="text-[10px] md:text-[11px] text-rose-700/80 mt-1.5">คำขอที่ไม่ได้รับการอนุมัติ</p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-2xs flex flex-col justify-between col-span-2 md:col-span-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-bold text-slate-700">ยกเลิกแล้ว (Cancelled)</span>
+            <span className="text-[11px] md:text-[12px] font-bold text-slate-700">ยกเลิกแล้ว (Cancelled)</span>
             <Ban size={15} className="text-slate-500 shrink-0" />
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
             <span className="text-xl sm:text-2xl font-extrabold text-slate-700 tabular-nums leading-none">
               {summary.cancelledCount}
             </span>
-            <span className="text-[10px] sm:text-[11px] font-medium text-[#6B8F8E]">รายการ</span>
+            <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">รายการ</span>
           </div>
-          <p className="text-[10px] text-emerald-700/90 font-medium mt-1.5 tabular-nums">
+          <p className="text-[10px] md:text-[11px] text-emerald-700/90 font-medium mt-1.5 tabular-nums">
             คืนสิทธิ์วันลาแล้ว {summary.cancelledDays} วัน
           </p>
         </div>
@@ -647,13 +647,13 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
       <div className="bg-white rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
           <div>
-            <h2 className="text-[13px] sm:text-[14px] font-bold text-slate-800 tracking-tight">
+            <h2 className="text-[12px] md:text-[13px] font-bold text-slate-800 tracking-tight">
               ประวัติการลาทั้งหมดของทีม{' '}
-              <span className="text-[11px] sm:text-[12px] text-slate-400 font-medium">
+              <span className="text-[11px] md:text-[12px] text-slate-400 font-medium">
                 (All Team Leave Requests History)
               </span>
             </h2>
-            <p className="text-[10px] sm:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
               แสดงผล {filteredRecords.length} รายการ จากทั้งหมด {branchRecords.length} รายการใน{currentBranchLabel}
             </p>
           </div>
@@ -667,14 +667,14 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ค้นหาชื่อพนักงาน, ชนิดการลา, เหตุผล..."
-                className="h-[38px] md:h-[32px] pl-8 pr-3 bg-white border border-[#D4E4E3] rounded-[8px] text-[13px] md:text-[11px] font-medium text-[#2D4A49] placeholder:text-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 w-full sm:w-60 shadow-2xs transition-all"
+                className="h-[38px] md:h-[32px] pl-8 pr-3 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#2D4A49] placeholder:text-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 w-full sm:w-60 shadow-2xs transition-all"
               />
             </div>
 
             <select
               value={selectedEmployee}
               onChange={(e) => setSelectedEmployee(e.target.value)}
-              className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[13px] md:text-[11px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 cursor-pointer shadow-2xs transition-all"
+              className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 cursor-pointer shadow-2xs transition-all"
               title="กรองตามชื่อพนักงาน"
             >
               <option value="all">พนักงานทุกคน</option>
@@ -688,7 +688,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
             <select
               value={selectedLeaveType}
               onChange={(e) => setSelectedLeaveType(e.target.value)}
-              className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[13px] md:text-[11px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 cursor-pointer shadow-2xs transition-all"
+              className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 cursor-pointer shadow-2xs transition-all"
               title="กรองตามประเภทการลา"
             >
               <option value="all">ทุกประเภทการลา</option>
@@ -702,7 +702,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[13px] md:text-[11px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 cursor-pointer shadow-2xs transition-all"
+              className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 cursor-pointer shadow-2xs transition-all"
               title="กรองตามสถานะ"
             >
               <option value="all">ทุกสถานะ</option>
@@ -716,7 +716,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="h-[38px] md:h-[32px] px-3 md:px-2.5 bg-[#F0F5F4] hover:bg-[#E8F3F2] border border-[#D4E4E3] rounded-[8px] text-[12px] md:text-[11px] font-medium text-[#2D4A49] flex items-center gap-1 cursor-pointer whitespace-nowrap transition-colors"
+                className="h-[38px] md:h-[32px] px-3 md:px-2.5 bg-[#F0F5F4] hover:bg-[#E8F3F2] border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#2D4A49] flex items-center gap-1 cursor-pointer whitespace-nowrap transition-colors"
                 title="ล้างตัวกรองทั้งหมด"
               >
                 <RotateCcw size={12} className="text-[#5A8A88]" />
@@ -773,7 +773,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                       <button
                         type="button"
                         onClick={handleResetFilters}
-                        className="px-3 py-1.5 rounded-lg bg-[#E8F3F2] hover:bg-[#D8EAE8] text-[#2D4A49] text-[11px] font-semibold cursor-pointer transition-colors"
+                        className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] hover:bg-[#D8EAE8] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold cursor-pointer transition-colors"
                       >
                         ล้างตัวกรองทั้งหมด
                       </button>
@@ -792,12 +792,12 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                       {item.userName}
                     </StandardTd>
                     <StandardTd className="text-slate-600 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded-md bg-[#E8F3F2] text-[#5A8A88] text-[10px] font-semibold">
+                      <span className="px-2 py-0.5 rounded-md bg-[#E8F3F2] text-[#5A8A88] text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap shrink-0">
                         {item.userBranch}
                       </span>
                     </StandardTd>
                     <StandardTd className="whitespace-nowrap font-medium text-slate-700">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${leaveStyle.badgeClass}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap shrink-0 ${leaveStyle.badgeClass}`}>
                         <span>{leaveStyle.emoji}</span>
                         <span>{item.leaveTypeName}</span>
                       </span>
@@ -811,11 +811,11 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                     <StandardTd className="text-slate-600 max-w-xs" title={item.description}>
                       <div className="truncate">{item.description || '-'}</div>
                       {item.status === 'Cancelled' && (
-                        <div className="mt-1 p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px] space-y-0.5 whitespace-normal">
+                        <div className="mt-1 p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px] md:text-[11px] space-y-0.5 whitespace-normal">
                           <div className="font-semibold text-rose-700 break-words">
                             เหตุผลที่ยกเลิก: {item.cancelReason || '-'}
                           </div>
-                          <div className="text-slate-500">
+                          <div className="text-slate-500 tabular-nums">
                             Cancel โดย: <span className="font-bold text-slate-700">{item.cancelledBy || 'Admin'}</span>
                             {item.cancelledAt ? ` · ${item.cancelledAt}` : ''}
                           </div>
@@ -828,7 +828,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                     <StandardTd align="center" className="whitespace-nowrap">
                       <div className="flex flex-col items-center gap-1">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-2xs ${
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold shadow-2xs whitespace-nowrap shrink-0 ${
                             item.status === 'Approved'
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : item.status === 'Rejected'
@@ -861,7 +861,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                           )}
                         </span>
                         {item.status === 'Cancelled' && (
-                          <span className="text-[10px] text-slate-500 font-medium tabular-nums">
+                          <span className="text-[10px] md:text-[11px] text-slate-500 font-medium tabular-nums">
                             โดย {item.cancelledBy || 'Admin'} · คืนสิทธิ์ {item.totalDays} วัน
                           </span>
                         )}
@@ -872,18 +872,18 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                         <button
                           type="button"
                           onClick={() => handleOpenCancelModal(item)}
-                          className="inline-flex items-center gap-1 h-[34px] md:h-[28px] px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 h-[32px] md:h-[28px] px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] md:text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                           title="ยกเลิกคำขอลาที่อนุมัติแล้วและคืนสิทธิ์วันลา"
                         >
                           <Ban size={12} />
                           <span>Cancel</span>
                         </button>
                       ) : item.status === 'Cancelled' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap shrink-0">
                           คืนสิทธิ์แล้ว
                         </span>
                       ) : (
-                        <span className="text-slate-300 text-[11px]">-</span>
+                        <span className="text-slate-300 text-[10px] md:text-[11px]">-</span>
                       )}
                     </StandardTd>
                   </StandardTr>
@@ -909,10 +909,10 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                   <Ban size={18} />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-bold leading-tight truncate">
+                  <h3 className="text-[14px] md:text-[15px] font-bold leading-snug truncate">
                     ยกเลิกคำขอลา (Cancel Leave)
                   </h3>
-                  <p className="text-[11px] text-[#A8BCBB] truncate mt-0.5">
+                  <p className="text-[10px] md:text-[11px] text-[#A8BCBB] truncate mt-0.5">
                     ยกเลิกรายการที่อนุมัติแล้วและคืนสิทธิ์วันลาให้พนักงาน
                   </p>
                 </div>
@@ -921,24 +921,24 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                 type="button"
                 onClick={handleCloseCancelModal}
                 disabled={isCancelling}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
-                title="ปิดหน้าต่าง"
+                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                title="ปิด"
               >
                 <X size={17} />
               </button>
             </div>
 
             <form onSubmit={handleConfirmCancel} className="p-5 space-y-4">
-              <div className="bg-[#F8FCFC] border border-[#D4E4E3] rounded-2xl p-3.5 space-y-2 text-xs">
+              <div className="bg-[#F8FCFC] border border-[#D4E4E3] rounded-2xl p-3.5 space-y-2 text-[11px] md:text-[12px]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-[#2D4A49]">{cancelTarget.userName}</span>
-                  <span className="px-2 py-0.5 rounded-md bg-[#E8F3F2] text-[#5A8A88] text-[10px] font-semibold">
+                  <span className="px-2 py-0.5 rounded-md bg-[#E8F3F2] text-[#5A8A88] text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap shrink-0">
                     {cancelTarget.userBranch}
                   </span>
                 </div>
                 <div className="text-slate-700 font-medium">{cancelTarget.leaveTypeName}</div>
-                <div className="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-[#D4E4E3]/60">
-                  <span>
+                <div className="flex items-center justify-between text-[10px] md:text-[11px] text-slate-600 pt-1 border-t border-[#D4E4E3]/60">
+                  <span className="tabular-nums">
                     📅 {cancelTarget.fromDate} ถึง {cancelTarget.toDate}
                   </span>
                   <span className="font-bold text-[#5A8A88] tabular-nums">
@@ -947,7 +947,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium leading-relaxed">
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] md:text-[11px] font-medium leading-relaxed">
                 เมื่อยืนยันการ Cancel ระบบจะเปลี่ยนสถานะรายการนี้เป็น{' '}
                 <span className="font-bold">ยกเลิกแล้ว (Cancelled)</span> และ{' '}
                 <span className="font-bold">
@@ -957,14 +957,14 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
               </div>
 
               {cancelError && (
-                <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold flex items-center gap-2">
+                <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-[10px] md:text-[11px] font-semibold flex items-center gap-2">
                   <AlertCircle size={15} className="text-rose-500 shrink-0" />
                   <span>{cancelError}</span>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-bold text-[#2D4A49] mb-1.5">
+                <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1.5">
                   เหตุผลในการยกเลิก (Cancel Reason) <span className="text-rose-500">*</span>
                 </label>
                 <textarea
@@ -975,11 +975,11 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                     if (cancelError) setCancelError(null);
                   }}
                   placeholder="ระบุเหตุผลในการ Cancel เช่น พนักงานกลับมาทำงานตามปกติ, เลื่อนวันลา, ลงวันลาผิด..."
-                  className="w-full bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl p-3 text-[13px] md:text-xs text-slate-800 focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 placeholder:text-slate-400 resize-none"
+                  className="w-full bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] p-3 text-[10px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 placeholder:text-slate-400 resize-none"
                   required
                   autoFocus
                 />
-                <p className="text-[10px] text-[#6B8F8E] mt-1.5">
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1.5">
                   ผู้ดำเนินการยกเลิก: <span className="font-bold text-[#2D4A49]">{user?.name || 'Admin'}</span>
                 </p>
               </div>
@@ -989,14 +989,14 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                   type="button"
                   onClick={handleCloseCancelModal}
                   disabled={isCancelling}
-                  className="h-[38px] md:h-[34px] px-3.5 rounded-[8px] text-[12px] font-medium text-[#6B8F8E] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] transition-colors cursor-pointer disabled:opacity-50"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   ปิด
                 </button>
                 <button
                   type="submit"
                   disabled={isCancelling}
-                  className="min-h-[44px] md:min-h-0 md:h-[34px] px-4 rounded-[8px] text-[12px] font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-60"
+                  className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] text-[12px] md:text-[11px] font-bold text-white bg-rose-600 hover:bg-rose-700 shadow-xs transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-60"
                 >
                   <Ban size={13} />
                   <span>{isCancelling ? 'กำลังยกเลิก...' : 'ยืนยัน Cancel และคืนสิทธิ์'}</span>
