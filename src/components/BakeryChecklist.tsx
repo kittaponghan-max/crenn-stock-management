@@ -396,14 +396,14 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
               </div>
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                  <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-snug">
                     Kitchen Check-in & Check-out
                   </h1>
-                  <span className="text-[10.5px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                  <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                     สาขา {branch}
                   </span>
                 </div>
-                <p className="text-[#6B8F8E] text-[12px] md:text-[11px] max-w-[500px] leading-[1.5] mt-0.5">
+                <p className="text-[#6B8F8E] text-[10px] md:text-[11px] max-w-[500px] leading-relaxed mt-0.5">
                   {type === 'Check-in' 
                     ? 'การเตรียมตัวก่อนเปิดครัวในช่วงเช้าเป็นขั้นตอนที่สำคัญมาก เพื่อเตรียมความพร้อมสำหรับการทำขนมและเบเกอรี่ตลอดทั้งวัน'
                     : 'การทำ Checklist ช่วงปิดครัวที่ดีจะช่วยให้คนมาเปิดครัวในวันถัดไปทำงานได้ง่ายขึ้น และรักษามาตรฐานความสะอาดของส่วนครัว'}
@@ -418,7 +418,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                   e.stopPropagation();
                   setIsExportDropdownOpen(!isExportDropdownOpen);
                 }}
-                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                 title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
               >
                 <Download size={13} className="text-[#5A8A88]" />
@@ -435,7 +435,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                       exportExcel();
                       setIsExportDropdownOpen(false);
                     }}
-                    className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <Download size={13} className="text-[#5A8A88]" />
                     <span>Excel (.xlsx)</span>
@@ -451,7 +451,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                         backgroundColor: '#F0F5F4',
                       });
                     }}
-                    className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <ImageIcon size={13} className="text-[#5A8A88]" />
                     <span>รูปภาพ (.png)</span>
@@ -463,7 +463,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                       exportPDF();
                       setIsExportDropdownOpen(false);
                     }}
-                    className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <Printer size={13} className="text-[#5A8A88]" />
                     <span>PDF / พิมพ์</span>
@@ -479,7 +479,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
               type="button"
               onClick={() => setType('Check-in')}
               className={cn(
-                "flex-1 min-h-[40px] md:min-h-[34px] py-1.5 px-2.5 rounded-lg text-[12px] md:text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer",
+                "flex-1 min-h-[34px] md:min-h-0 py-1.5 px-2.5 rounded-lg text-[10px] md:text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer",
                 type === 'Check-in'
                   ? "bg-[#5A8A88] text-white font-bold shadow-sm"
                   : "bg-transparent text-[#6B8F8E] font-medium hover:text-[#2D4A49] hover:bg-white/50"
@@ -492,7 +492,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
               type="button"
               onClick={() => setType('Check-out')}
               className={cn(
-                "flex-1 min-h-[40px] md:min-h-[34px] py-1.5 px-2.5 rounded-lg text-[12px] md:text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer",
+                "flex-1 min-h-[34px] md:min-h-0 py-1.5 px-2.5 rounded-lg text-[10px] md:text-[11px] transition-all flex items-center justify-center gap-1.5 cursor-pointer",
                 type === 'Check-out'
                   ? "bg-[#5A8A88] text-white font-bold shadow-sm"
                   : "bg-transparent text-[#6B8F8E] font-medium hover:text-[#2D4A49] hover:bg-white/50"
@@ -505,22 +505,22 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
 
           {/* Meta Info Row */}
           <div className="mt-3.5 flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[11px] font-medium text-[#2D4A49] tabular-nums">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[10px] md:text-[11px] font-medium text-[#2D4A49] tabular-nums">
               <Calendar size={13} className="text-[#5A8A88]" />
               <span>วันที่: {format(new Date(reportDate), 'dd/MM/yyyy')}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[11px] font-medium text-[#2D4A49]">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[10px] md:text-[11px] font-medium text-[#2D4A49]">
               <MapPin size={13} className="text-[#5A8A88]" />
               <span>สาขา: {branch}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[11px] font-medium text-[#2D4A49]">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[10px] md:text-[11px] font-medium text-[#2D4A49]">
               <User size={13} className="text-[#5A8A88]" />
               <span>ผู้บันทึก: {reporterName}</span>
             </div>
             
             <div className="ml-auto flex items-center gap-2.5">
-              <span className="text-[11px] font-medium text-[#6B8F8E] tabular-nums">
-                ความคืบหน้า <strong className="text-[#2D4A49]">{checkedItems}/{totalItems}</strong>
+              <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] tabular-nums">
+                ความคืบหน้า <strong className="text-[#2D4A49] tabular-nums">{checkedItems}/{totalItems}</strong>
               </span>
               <div className="w-20 sm:w-28 h-1.5 bg-[#D4E4E3] rounded-full overflow-hidden">
                 <div 
@@ -550,11 +550,11 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                       <div className="w-7 h-7 rounded-lg bg-[#E8F3F2] flex items-center justify-center shrink-0 text-[#5A8A88]">
                         {category.icon}
                       </div>
-                      <h3 className="text-[13px] font-bold text-[#2D4A49]">{category.title}</h3>
+                      <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">{category.title}</h3>
                     </div>
                     
                     <div className={cn(
-                      "px-2 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap tabular-nums",
+                      "px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold flex items-center gap-1 shrink-0 whitespace-nowrap tabular-nums",
                       catChecked === catTotal && catTotal > 0
                         ? "bg-[#E8F3F2] text-[#5A8A88]"
                         : "bg-[#F0F5F4] text-[#6B8F8E]"
@@ -587,7 +587,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                           )}
                         </div>
                         <span className={cn(
-                          "text-[12px] md:text-[11px] leading-relaxed select-none",
+                          "text-[11px] md:text-[12px] leading-relaxed select-none",
                           item.checked ? "line-through text-[#6B8F8E]" : "text-[#2D4A49] font-medium"
                         )}>
                           {item.label}
@@ -606,7 +606,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="w-full sm:w-auto min-h-[44px] md:min-h-0 md:h-[36px] px-5 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] text-[13px] md:text-[12px] font-[600] transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                className="w-full sm:w-auto min-h-[44px] md:min-h-0 md:h-[32px] px-5 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] text-[12px] md:text-[11px] font-[600] transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
               >
                 <CheckCircle2 size={14} />
                 <span>บันทึกรายการตรวจสอบ ({type})</span>
@@ -628,8 +628,8 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
               <div className="w-14 h-14 bg-[#E8F3F2] text-[#5A8A88] rounded-full flex items-center justify-center mx-auto mb-3">
                 <CheckCircle2 size={28} />
               </div>
-              <h3 className="text-[15px] font-bold text-[#2D4A49] mb-1.5">ยืนยันการบันทึกรายการ?</h3>
-              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mb-5">
+              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-1.5">ยืนยันการบันทึกรายการ?</h3>
+              <p className="text-[11px] md:text-[12px] text-[#6B8F8E] mb-5">
                 คุณต้องการบันทึก {type} Checklist ของครัวใช่หรือไม่? ข้อมูลจะถูกบันทึกและไม่สามารถย้อนกลับได้
               </p>
               
@@ -638,7 +638,7 @@ export function BakeryChecklist({ onSave, user, checklistRecords = [], isReadOnl
                   type="button"
                   onClick={() => setShowConfirm(false)}
                   disabled={isSavingConfirm}
-                  className="px-3.5 h-[38px] md:h-[32px] bg-[#F0F5F4] text-[#2D4A49] rounded-[8px] border border-[#D4E4E3] text-[12px] md:text-[11px] font-[600] hover:bg-[#E8F3F2] transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-3.5 h-[38px] md:h-[32px] bg-[#F0F5F4] text-[#2D4A49] rounded-[8px] border border-[#D4E4E3] text-[10px] md:text-[11px] font-[600] hover:bg-[#E8F3F2] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   ปิด
                 </button>
