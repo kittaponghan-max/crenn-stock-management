@@ -306,7 +306,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="ค้นหาชื่อพนักงาน, ตำแหน่ง หรือกะ..."
-                  className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] outline-none focus:border-[#5A8A88]"
                 />
               </div>
               <StandardDropdown
@@ -325,25 +325,25 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
       {/* Compact Summary Strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 md:gap-3">
         <div className="bg-white rounded-xl border border-[#D4E4E3] p-3.5">
-          <span className="text-[11px] text-[#6B8F8E] block">รายการในช่วงที่เลือก</span>
+          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block">รายการในช่วงที่เลือก</span>
           <span className="text-xl font-bold text-[#2D4A49] tabular-nums mt-1 block">
             {summary.total}
           </span>
         </div>
         <div className="bg-white rounded-xl border border-[#D4E4E3] p-3.5">
-          <span className="text-[11px] text-[#6B8F8E] block">เข้างานตรงเวลา</span>
+          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block">เข้างานตรงเวลา</span>
           <span className="text-xl font-bold text-emerald-700 tabular-nums mt-1 block">
             {summary.onTime}
           </span>
         </div>
         <div className="bg-white rounded-xl border border-[#D4E4E3] p-3.5">
-          <span className="text-[11px] text-[#6B8F8E] block">มาสาย</span>
+          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block">มาสาย</span>
           <span className="text-xl font-bold text-amber-700 tabular-nums mt-1 block">
             {summary.late}
           </span>
         </div>
         <div className="bg-white rounded-xl border border-[#D4E4E3] p-3.5">
-          <span className="text-[11px] text-[#6B8F8E] block">สแกนแบบ Auto GPS</span>
+          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block">สแกนแบบ Auto GPS</span>
           <span className="text-xl font-bold text-[#5A8A88] tabular-nums mt-1 block">
             {summary.autoCount}
           </span>
@@ -355,10 +355,10 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Timer size={15} className="text-[#5A8A88]" />
-            <h3 className="text-xs font-bold text-[#2D4A49]">
+            <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">
               สรุปชั่วโมงโอทีแยกตามชนิด (Overtime Summary)
             </h3>
-            <span className="text-[11px] text-[#6B8F8E] tabular-nums">
+            <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
               · รวมทั้งหมด{' '}
               <strong className="text-[#2D4A49] tabular-nums">
                 {formatOtHours(otSummary.totalMinutes)}
@@ -371,7 +371,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
             <button
               type="button"
               onClick={() => setShowStaffOtBreakdown((prev) => !prev)}
-              className="h-[36px] md:h-[28px] px-2.5 rounded-lg bg-[#F0F5F4] hover:bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors"
+              className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F0F5F4] hover:bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
             >
               <Users size={12} className="text-[#5A8A88]" />
               <span>สรุปรายพนักงาน ({employeeOtBreakdown.length} คน)</span>
@@ -389,8 +389,8 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
               )}`}
             >
               <div>
-                <div className="text-xs font-bold">{bucket.label}</div>
-                <div className="text-[10.5px] opacity-80 tabular-nums mt-0.5">
+                <div className="text-[11px] md:text-[12px] font-bold">{bucket.label}</div>
+                <div className="text-[10px] md:text-[11px] opacity-80 tabular-nums mt-0.5">
                   {bucket.count > 0
                     ? `${bucket.count} รายการ · ${formatOtDuration(bucket.minutes)}`
                     : 'ยังไม่มีรายการในช่วงนี้'}
@@ -425,7 +425,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                       <StandardTd>
                         <span className="font-bold text-[#2D4A49]">{item.userName}</span>
                         {item.userRole && (
-                          <span className="text-[10.5px] text-[#6B8F8E] ml-1.5">
+                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] ml-1.5">
                             ({item.userRole})
                           </span>
                         )}
@@ -510,7 +510,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                     </StandardTd>
                     <StandardTd>
                       <div className="font-semibold text-[#2D4A49]">{rec.userName}</div>
-                      <div className="text-[10px] text-[#6B8F8E]">
+                      <div className="text-[10px] md:text-[11px] text-[#6B8F8E]">
                         {rec.userRole}
                         {rec.shiftName ? ` · ${rec.shiftName}` : ''}
                       </div>
@@ -529,12 +529,12 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                     <StandardTd className="text-[#6B8F8E]">
                       <div>{rec.mode === 'auto' ? 'Auto GPS' : 'Manual'}</div>
                       {(rec.deviceId || rec.selfieUrl || rec.correctedBy || rec.suspiciousFlags?.includes('clock_drift')) && (
-                        <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] tabular-nums">
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[9.5px] md:text-[10.5px] tabular-nums">
                           {rec.selfieUrl && (
                             <button
                               type="button"
                               onClick={() => setPreviewSelfieRec(rec)}
-                              className="px-1.5 py-0.5 rounded border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                              className="h-[32px] md:h-[28px] px-2 rounded-[6px] border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                             >
                               <Camera size={10} />
                               <span>ดูรูป</span>
@@ -574,7 +574,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                     <StandardTd align="right" className="tabular-nums">
                       {formatDistanceMeters(rec.distanceMeters)}
                     </StandardTd>
-                    <StandardTd className="tabular-nums text-[10.5px] text-[#6B8F8E]">
+                    <StandardTd className="tabular-nums text-[10px] md:text-[11px] text-[#6B8F8E]">
                       {rec.latitude.toFixed(5)}, {rec.longitude.toFixed(5)}
                     </StandardTd>
                     <StandardTd nowrap>
@@ -598,7 +598,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                         <div className="flex flex-col items-end gap-0.5">
                           <div className="flex items-center justify-end gap-1.5">
                             <span
-                              className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10.5px] font-bold whitespace-nowrap shrink-0 ${getOtBadgeClass(
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 ${getOtBadgeClass(
                                 otMult
                               )}`}
                             >
@@ -608,7 +608,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                               +{formatOtHours(rec.otMinutes)}
                             </span>
                           </div>
-                          <span className="text-[10.5px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
+                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
                             {formatOtDuration(rec.otMinutes)}
                           </span>
                         </div>
@@ -638,7 +638,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
             className="bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl max-w-md w-full overflow-hidden"
           >
             <div className="bg-[#2D4A49] text-white px-4 py-3 flex items-center justify-between">
-              <div className="text-xs font-bold tabular-nums">
+              <div className="text-[14px] md:text-[15px] font-bold tabular-nums">
                 หลักฐาน Live Selfie · {previewSelfieRec.userName} ({formatThaiNumericDate(previewSelfieRec.date)} {previewSelfieRec.timeDisplay})
               </div>
               <button
@@ -646,6 +646,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                 onClick={() => setPreviewSelfieRec(null)}
                 className="w-[36px] h-[36px] md:w-auto md:h-auto md:p-1 flex items-center justify-center rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer shrink-0"
                 aria-label="ปิดรูปภาพ"
+                title="ปิด"
               >
                 <X size={16} />
               </button>
@@ -657,7 +658,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                 className="w-full rounded-xl border border-[#D4E4E3] object-contain max-h-[65vh]"
               />
               {previewSelfieRec.deviceShortId && (
-                <p className="text-[10.5px] text-[#6B8F8E] text-center tabular-nums">
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] text-center tabular-nums">
                   อุปกรณ์: {previewSelfieRec.deviceShortId} ({previewSelfieRec.deviceLabel}) · ระยะห่าง {formatDistanceMeters(previewSelfieRec.distanceMeters)}
                 </p>
               )}
