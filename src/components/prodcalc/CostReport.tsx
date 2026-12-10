@@ -143,20 +143,20 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {/* Metric 1 */}
         <div className="bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-          <div className="flex items-center justify-between text-[11px] md:text-[10.5px] text-[#6B8F8E]">
+          <div className="flex items-center justify-between text-[10px] md:text-[11px] text-[#6B8F8E]">
             <span>จำนวนสูตรทั้งหมด</span>
             <span className="p-1.5 rounded-lg bg-[#E8F3F2] text-[#5A8A88]">
               <Package size={13} />
             </span>
           </div>
           <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums mt-1.5">
-            {summary.totalRecipes} <span className="text-[10px] font-normal text-[#6B8F8E]">รายการ</span>
+            {summary.totalRecipes} <span className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E]">รายการ</span>
           </div>
         </div>
 
         {/* Metric 2 */}
         <div className="bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-          <div className="flex items-center justify-between text-[11px] md:text-[10.5px] text-[#6B8F8E]">
+          <div className="flex items-center justify-between text-[10px] md:text-[11px] text-[#6B8F8E]">
             <span>กำไรเฉลี่ยภาพรวม</span>
             <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
               <TrendingUp size={13} />
@@ -169,7 +169,7 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
 
         {/* Metric 3 */}
         <div className="bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-          <div className="flex items-center justify-between text-[11px] md:text-[10.5px] text-[#6B8F8E]">
+          <div className="flex items-center justify-between text-[10px] md:text-[11px] text-[#6B8F8E]">
             <span>ต้นทุนเฉลี่ย/ชิ้น</span>
             <span className="p-1.5 rounded-lg bg-[#E8F3F2] text-[#2D4A49]">
               <DollarSign size={13} />
@@ -182,17 +182,17 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
 
         {/* Metric 4 */}
         <div className="bg-white border border-[#D4E4E3] rounded-2xl p-3.5 shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-          <div className="flex items-center justify-between text-[11px] md:text-[10.5px] text-[#6B8F8E]">
+          <div className="flex items-center justify-between text-[10px] md:text-[11px] text-[#6B8F8E]">
             <span>กำไรสูงสุดในร้าน</span>
             <span className="p-1.5 rounded-lg bg-amber-50 text-amber-500">
               <Award size={13} />
             </span>
           </div>
-          <div className="text-[12px] font-bold text-[#2D4A49] truncate mt-1.5">
+          <div className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] truncate mt-1.5">
             {summary.topProfitRecipe?.name || '-'}
           </div>
           {summary.topProfitRecipe && (
-            <span className="text-[10px] font-bold text-emerald-600 tabular-nums block mt-0.5">
+            <span className="text-[10px] md:text-[11px] font-bold text-emerald-600 tabular-nums block mt-0.5">
               กำไร {summary.topProfitRecipe.profit_pct.toFixed(1)}% (฿{summary.topProfitRecipe.profit_per_piece.toFixed(2)})
             </span>
           )}
@@ -206,11 +206,11 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-1.5">
             <BarChart3 size={15} className="text-[#5A8A88]" />
-            <h3 className="font-bold text-[13px] text-[#2D4A49]">
+            <h3 className="font-bold text-[12px] md:text-[13px] text-[#2D4A49]">
               เปรียบเทียบ ต้นทุน (Cost) vs ราคาขาย (Price)
             </h3>
           </div>
-          <div className="flex items-center gap-3 text-[10px]">
+          <div className="flex items-center gap-3 text-[10px] md:text-[11px]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#F87171]" />
               <span className="text-[#6B8F8E]">ต้นทุน/ชิ้น</span>
@@ -223,7 +223,7 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
         </div>
 
         {recipes.length === 0 ? (
-          <div className="py-6 text-center text-[11px] text-[#6B8F8E]">
+          <div className="py-6 text-center text-[10px] md:text-[11px] text-[#6B8F8E]">
             ยังไม่มีข้อมูลสูตรสำหรับแสดงกราฟเปรียบเทียบ
           </div>
         ) : (
@@ -235,11 +235,11 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
 
               return (
                 <div key={recipe.id} className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex items-center justify-between text-[10px] md:text-[11px]">
                     <span className="font-semibold text-[#2D4A49] truncate max-w-[220px]">
                       {recipe.name}
                     </span>
-                    <span className="text-[10px] tabular-nums text-[#6B8F8E]">
+                    <span className="text-[10px] md:text-[11px] tabular-nums text-[#6B8F8E]">
                       กำไร ฿{recipe.profit_per_piece.toFixed(2)} ({recipe.profit_pct.toFixed(1)}%)
                     </span>
                   </div>
@@ -275,7 +275,7 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
               placeholder="ค้นหารายการสูตร..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-[38px] md:h-[32px] pl-8 pr-2.5 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] outline-none focus:border-[#5A8A88]"
+              className="w-full h-[38px] md:h-[32px] pl-8 pr-2.5 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] outline-none focus:border-[#5A8A88]"
             />
           </div>
 
@@ -340,12 +340,12 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
                         {idx + 1}
                       </StandardTd>
                       <StandardTd compact>
-                        <div className="font-semibold text-[#2D4A49] text-[11.5px] sm:text-[12px] leading-[1.35] break-words">
+                        <div className="font-semibold text-[#2D4A49] text-[9.5px] md:text-[10.5px] leading-[1.35] break-words">
                           {r.name}
                         </div>
-                        <span className="block text-[10px] text-[#6B8F8E] tabular-nums mt-0.5">{r.code}</span>
+                        <span className="block text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums mt-0.5">{r.code}</span>
                       </StandardTd>
-                      <StandardTd compact className="text-[#6B8F8E] text-[10.5px] leading-[1.35] break-words">
+                      <StandardTd compact className="text-[#6B8F8E] text-[9.5px] md:text-[10.5px] leading-[1.35] break-words">
                         {r.category}
                       </StandardTd>
                       <StandardTd compact align="center" numeric nowrap className="font-medium text-[#2D4A49]">
@@ -365,7 +365,7 @@ export function CostReport({ recipes, currentBranch }: CostReportProps) {
                       </StandardTd>
                       <StandardTd compact align="center" nowrap>
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-[6px] font-bold text-[10.5px] tabular-nums whitespace-nowrap shrink-0 border ${
+                          className={`inline-flex items-center px-2 py-0.5 rounded-[6px] font-bold text-[9.5px] md:text-[10.5px] tabular-nums whitespace-nowrap shrink-0 border ${
                             r.profit_pct >= 50
                               ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                               : r.profit_pct >= 30
