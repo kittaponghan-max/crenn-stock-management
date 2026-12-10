@@ -952,7 +952,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                 <button
                   type="button"
                   onClick={handleDownloadTemplate}
-                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                   title="ดาวน์โหลดไฟล์เทมเพลต Excel สำหรับกรอกข้อมูลวัตถุดิบ"
                 >
                   <Download size={13} className="text-[#5A8A88]" />
@@ -961,7 +961,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                 <button
                   type="button"
                   onClick={() => excelInputRef.current?.click()}
-                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                   title="นำเข้ารายการวัตถุดิบจากไฟล์ Excel (.xlsx, .xls, .csv)"
                 >
                   <Upload size={13} className="text-[#5A8A88]" />
@@ -996,7 +996,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                   placeholder="ค้นหาชื่อวัตถุดิบ หรือยี่ห้อ..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full h-[38px] md:h-[32px] pl-8 pr-2.5 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] outline-none focus:border-[#5A8A88] transition-colors"
+                  className="w-full h-[38px] md:h-[32px] pl-8 pr-2.5 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] outline-none focus:border-[#5A8A88] transition-colors"
                 />
               </div>
 
@@ -1020,7 +1020,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
               )}
             </div>
 
-            <label className="flex items-center gap-2 cursor-pointer select-none min-h-[36px] md:min-h-0 text-[12px] md:text-[11px] text-[#2D4A49] font-medium">
+            <label className="flex items-center gap-2 cursor-pointer select-none min-h-[36px] md:min-h-0 text-[10px] md:text-[11px] text-[#2D4A49] font-medium">
               <input
                 type="checkbox"
                 checked={showPricedOnly}
@@ -1036,7 +1036,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
       {/* Status Toast Notification */}
       {statusMessage && (
         <div
-          className={`p-2.5 rounded-xl text-[11px] font-medium flex items-center justify-between animate-in fade-in duration-200 border ${
+          className={`p-2.5 rounded-xl text-[10px] md:text-[11px] font-medium flex items-center justify-between animate-in fade-in duration-200 border ${
             statusMessage.type === 'error'
               ? 'bg-rose-50 border-rose-200 text-rose-800'
               : 'bg-[#E8F3F2] border-[#5A8A88]/60 text-[#2D4A49]'
@@ -1094,7 +1094,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                 <td colSpan={isReadOnly ? 9 : 10} className="py-10 text-center text-[#6B8F8E]">
                   <div className="flex flex-col items-center gap-2">
                     <RefreshCw size={20} className="animate-spin text-[#5A8A88]" />
-                    <span className="text-[11px]">กำลังโหลดข้อมูลวัตถุดิบ...</span>
+                    <span className="text-[10px] md:text-[11px]">กำลังโหลดข้อมูลวัตถุดิบ...</span>
                   </div>
                 </td>
               </tr>
@@ -1132,7 +1132,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
 
                       {/* Name */}
                       <StandardTd compact>
-                        <div className="font-semibold text-[#2D4A49] text-[11.5px] sm:text-[12px] leading-[1.35] break-words">
+                        <div className="font-semibold text-[#2D4A49] text-[9.5px] md:text-[10.5px] leading-[1.35] break-words">
                           {item.ingredient_name}
                         </div>
                       </StandardTd>
@@ -1140,11 +1140,11 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                       {/* Category */}
                       <StandardTd compact>
                         {item.category ? (
-                          <span className="inline-block text-[10px] font-medium text-[#6B8F8E] bg-[#F0F5F4] px-1.5 py-0.5 rounded-[5px] border border-[#D4E4E3] leading-snug break-words">
+                          <span className="inline-block text-[9.5px] md:text-[10.5px] font-medium text-[#6B8F8E] bg-[#F0F5F4] px-1.5 py-0.5 rounded-[5px] border border-[#D4E4E3] leading-snug break-words">
                             {item.category}
                           </span>
                         ) : (
-                          <span className="text-[#A8BCBB] text-[11px]">-</span>
+                          <span className="text-[#A8BCBB] text-[9.5px] md:text-[10.5px]">-</span>
                         )}
                       </StandardTd>
 
@@ -1152,7 +1152,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                       <StandardTd compact align="center" nowrap>
                         {item.department ? (
                           <span
-                            className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-[5px] border whitespace-nowrap ${
+                            className={`inline-block text-[9.5px] md:text-[10.5px] font-bold px-2 py-0.5 rounded-[5px] border whitespace-nowrap ${
                               item.department === 'Bar'
                                 ? 'bg-sky-50 text-sky-700 border-sky-200'
                                 : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -1161,17 +1161,17 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                             {item.department === 'Bar' ? 'บาร์' : 'ครัว'}
                           </span>
                         ) : (
-                          <span className="text-[#A8BCBB] text-[11px]">-</span>
+                          <span className="text-[#A8BCBB] text-[9.5px] md:text-[10.5px]">-</span>
                         )}
                       </StandardTd>
 
                       {/* Brand */}
-                      <StandardTd compact className="text-[#6B8F8E] text-[11px] break-words">
+                      <StandardTd compact className="text-[#6B8F8E] text-[9.5px] md:text-[10.5px] break-words">
                         {item.ingredient_brand || '-'}
                       </StandardTd>
 
                       {/* Size Per Unit */}
-                      <StandardTd compact numeric className="text-[#2D4A49] font-medium text-[11px] leading-[1.35] break-words">
+                      <StandardTd compact numeric className="text-[#2D4A49] font-medium text-[9.5px] md:text-[10.5px] leading-[1.35] break-words">
                         {item.size_per_unit || item.ingredient_unit}
                       </StandardTd>
 
@@ -1180,25 +1180,25 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                         <div className="flex items-center justify-between gap-1.5">
                           {defaultSource && defaultSource.price > 0 ? (
                             <div className="min-w-0 leading-tight">
-                              <div className="text-[10.5px] font-semibold text-[#2D4A49] truncate">
+                              <div className="text-[9.5px] md:text-[10.5px] font-semibold text-[#2D4A49] truncate">
                                 {defaultSource.source_name}
                               </div>
                               <div className="flex items-center gap-1 mt-0.5 whitespace-nowrap">
-                                <span className="font-bold text-[#2D4A49] tabular-nums text-[11px]">
+                                <span className="font-bold text-[#2D4A49] tabular-nums text-[9.5px] md:text-[10.5px]">
                                   ฿{defaultSource.price.toLocaleString()}
                                 </span>
-                                <span className="text-[10px] text-[#6B8F8E] tabular-nums">
+                                <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums">
                                   /{defaultSource.qty} {defaultSource.unit}
                                 </span>
                                 {item.sourcing.length > 1 && (
-                                  <span className="text-[10px] bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] px-1 py-0.2 rounded-[5px] font-bold tabular-nums shrink-0">
+                                  <span className="text-[9.5px] md:text-[10.5px] bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] px-1 py-0.2 rounded-[5px] font-bold tabular-nums shrink-0">
                                     +{item.sourcing.length - 1}
                                   </span>
                                 )}
                               </div>
                             </div>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[6px] text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap shrink-0">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[6px] text-[9.5px] md:text-[10.5px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap shrink-0">
                               <AlertTriangle size={10} className="shrink-0" />
                               ยังไม่ตั้งราคา
                             </span>
@@ -1235,11 +1235,11 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                               const val = Math.min(100, Math.max(1, Number(e.target.value) || 100));
                               handleUpdateItem({ ...item, yield_pct: val });
                             }}
-                            className={`w-11 h-[34px] md:h-[28px] text-center rounded-[6px] border border-[#D4E4E3] text-[12px] md:text-[11px] font-bold tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed ${
+                            className={`w-11 h-[34px] md:h-[28px] text-center rounded-[6px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] font-bold tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed ${
                               item.yield_pct === 100 ? 'text-emerald-600' : item.yield_pct >= 70 ? 'text-[#2D4A49]' : 'text-amber-600'
                             }`}
                           />
-                          <span className="text-[10px] text-[#6B8F8E] font-semibold">%</span>
+                          <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-semibold">%</span>
                         </div>
                       </StandardTd>
 
@@ -1247,15 +1247,15 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                       <StandardTd compact align="right" numeric nowrap>
                         {hasPrice ? (
                           <div className="inline-flex flex-col items-end">
-                            <span className="px-2 py-0.5 rounded-[6px] bg-[#E8F3F2] border border-[#D4E4E3] font-bold text-[11.5px] text-[#2D4A49] tabular-nums whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded-[6px] bg-[#E8F3F2] border border-[#D4E4E3] font-bold text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums whitespace-nowrap">
                               ฿{item.effective_cost_per_unit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                             </span>
-                            <span className="text-[10px] text-[#6B8F8E] mt-0.5 whitespace-nowrap">
+                            <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] mt-0.5 whitespace-nowrap">
                               ต่อ {defaultSource?.unit || item.ingredient_unit}
                             </span>
                           </div>
                         ) : (
-                          <span className="text-[#A8BCBB] tabular-nums text-[11px]">—</span>
+                          <span className="text-[#A8BCBB] tabular-nums text-[9.5px] md:text-[10.5px]">—</span>
                         )}
                       </StandardTd>
 
@@ -1294,16 +1294,16 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                               <div className="bg-[#F4F9F8] px-3.5 py-2.5 border-b border-[#D4E4E3] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                 <div className="min-w-0 flex-1 space-y-1">
                                   <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="inline-flex items-center gap-1.5 font-bold text-[#2D4A49] text-[13px] md:text-[12.5px] leading-snug">
+                                    <span className="inline-flex items-center gap-1.5 font-bold text-[#2D4A49] text-[12px] md:text-[13px] leading-snug">
                                       <Package size={14} className="text-[#5A8A88] shrink-0" />
                                       <span>แหล่งจัดซื้อ (Sourcing Options)</span>
                                     </span>
-                                    <span className="text-[11px] font-semibold text-[#5A8A88] bg-white px-2 py-0.5 rounded-[5px] border border-[#D4E4E3]">
+                                    <span className="text-[10px] md:text-[11px] font-semibold text-[#5A8A88] bg-white px-2 py-0.5 rounded-[5px] border border-[#D4E4E3]">
                                       {item.ingredient_name}
                                     </span>
                                   </div>
                                   {!isReadOnly && (
-                                    <p className="text-[11px] md:text-[10.5px] text-[#6B8F8E] leading-relaxed">
+                                    <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed">
                                       คลิก ⭐ เพื่อเลือกเป็นราคาหลัก (ระบบจะเลือกรายการราคาสูงสุดให้อัตโนมัติ)
                                     </p>
                                   )}
@@ -1328,7 +1328,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                           sourcing: [...item.sourcing, newSource]
                                         });
                                       }}
-                                      className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white text-[#2D4A49] border border-[#5A8A88] hover:bg-[#5A8A88] hover:text-white text-[12px] md:text-[11px] font-[600] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors shadow-2xs cursor-pointer"
+                                      className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white text-[#2D4A49] border border-[#5A8A88] hover:bg-[#5A8A88] hover:text-white text-[10px] md:text-[11px] font-[600] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors shadow-2xs cursor-pointer"
                                     >
                                       <Plus size={13} className="shrink-0" />
                                       <span>เพิ่มแหล่งซื้อ</span>
@@ -1350,7 +1350,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                         );
                                         setExpandedId(null);
                                       }}
-                                      className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] font-[600] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95 transition-all shadow-xs cursor-pointer"
+                                      className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[10px] md:text-[11px] font-[600] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 active:scale-95 transition-all shadow-xs cursor-pointer"
                                       title="บันทึกข้อมูลแหล่งจัดซื้อ"
                                     >
                                       <Save size={13} className="shrink-0" />
@@ -1364,7 +1364,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                 <StandardTableCard className="border-[#D4E4E3] shadow-none">
                                   <StandardTable minWidthClassName="min-w-[640px]">
                                     <StandardThead sticky={false}>
-                                      <tr className="bg-[#E8F3F2] text-[#2D4A49] text-[11px] md:text-[10.5px] font-semibold tracking-wide border-b border-[#D4E4E3]">
+                                      <tr className="bg-[#E8F3F2] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold tracking-wide border-b border-[#D4E4E3]">
                                         <StandardTh compact align="center" className="w-[72px] !border-r !border-[#D4E4E3]/80">ราคาหลัก</StandardTh>
                                         <StandardTh compact className="!border-r !border-[#D4E4E3]/80">ชื่อแหล่งซื้อ (Vendor/Store)</StandardTh>
                                         <StandardTh compact className="w-32 !border-r !border-[#D4E4E3]/80">ราคา (บาท)</StandardTh>
@@ -1422,14 +1422,14 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                                   updatedSourcing[sIdx].source_name = e.target.value;
                                                   handleUpdateItem({ ...item, sourcing: updatedSourcing });
                                                 }}
-                                                className="w-full h-[34px] md:h-[30px] px-2.5 rounded-[7px] border border-[#D4E4E3] text-[12px] md:text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                                className="w-full h-[34px] md:h-[30px] px-2.5 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                                               />
                                             </StandardTd>
 
                                             {/* Price */}
                                             <StandardTd compact>
                                               <div className="relative">
-                                                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B8F8E] text-[11px]">฿</span>
+                                                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B8F8E] text-[9.5px] md:text-[10.5px]">฿</span>
                                                 <input
                                                   type="number"
                                                   disabled={isReadOnly}
@@ -1443,7 +1443,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                                     updatedSourcing[sIdx].price = Number(e.target.value) || 0;
                                                     handleUpdateItem({ ...item, sourcing: updatedSourcing });
                                                   }}
-                                                  className="w-full h-[34px] md:h-[30px] pl-6 pr-2 rounded-[7px] border border-[#D4E4E3] text-[12px] md:text-[11px] text-[#2D4A49] tabular-nums font-bold outline-none focus:border-[#5A8A88] bg-white text-right disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                                  className="w-full h-[34px] md:h-[30px] pl-6 pr-2 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums font-bold outline-none focus:border-[#5A8A88] bg-white text-right disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                                                 />
                                               </div>
                                             </StandardTd>
@@ -1462,7 +1462,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                                   updatedSourcing[sIdx].qty = Number(e.target.value) || 1;
                                                   handleUpdateItem({ ...item, sourcing: updatedSourcing });
                                                 }}
-                                                className="w-full h-[34px] md:h-[30px] px-2 rounded-[7px] border border-[#D4E4E3] text-[12px] md:text-[11px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white text-center disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                                className="w-full h-[34px] md:h-[30px] px-2 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white text-center disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                                               />
                                             </StandardTd>
 
@@ -1478,13 +1478,13 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                                   updatedSourcing[sIdx].unit = e.target.value;
                                                   handleUpdateItem({ ...item, sourcing: updatedSourcing });
                                                 }}
-                                                className="w-full h-[34px] md:h-[30px] px-2 rounded-[7px] border border-[#D4E4E3] text-[12px] md:text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white text-center disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                                className="w-full h-[34px] md:h-[30px] px-2 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white text-center disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                                               />
                                             </StandardTd>
 
                                             {/* Raw Cost */}
                                             <StandardTd compact align="right" numeric nowrap>
-                                              <span className={`text-[12px] tabular-nums ${source.is_default ? 'font-bold text-[#2D4A49]' : 'font-semibold text-[#6B8F8E]'}`}>
+                                              <span className={`text-[9.5px] md:text-[10.5px] tabular-nums ${source.is_default ? 'font-bold text-[#2D4A49]' : 'font-semibold text-[#6B8F8E]'}`}>
                                                 ฿{rawCost.toFixed(2)}
                                               </span>
                                             </StandardTd>
@@ -1539,7 +1539,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                 <div className="w-7 h-7 rounded-[8px] bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center">
                   <Edit3 size={14} />
                 </div>
-                <h3 className="font-bold text-[#2D4A49] text-[13px]">
+                <h3 className="font-bold text-[#2D4A49] text-[14px] md:text-[15px] leading-snug">
                   แก้ไขราคาวัตถุดิบ: {editingItem.ingredient_name}
                 </h3>
               </div>
@@ -1547,6 +1547,8 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                 type="button"
                 onClick={() => setEditingItem(null)}
                 className="w-[36px] h-[36px] md:w-[28px] md:h-[28px] flex items-center justify-center text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                title="ปิด"
+                aria-label="ปิด"
               >
                 <X size={15} />
               </button>
@@ -1554,9 +1556,9 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
 
             {/* Yield Input */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-[#2D4A49] flex items-center justify-between">
+              <label className="text-[10px] md:text-[11px] font-semibold text-[#2D4A49] flex items-center justify-between">
                 <span>Yield % (เปอร์เซ็นต์ที่ใช้งานได้จริงหลังเตรียม)</span>
-                <span className="text-[11px] font-bold tabular-nums text-[#5A8A88]">
+                <span className="text-[10px] md:text-[11px] font-bold tabular-nums text-[#5A8A88]">
                   {editingItem.yield_pct}%
                 </span>
               </label>
@@ -1575,23 +1577,23 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                   max="100"
                   value={editingItem.yield_pct}
                   onChange={(e) => { setEditingItem({ ...editingItem, yield_pct: Math.min(100, Math.max(1, Number(e.target.value) || 100)) }); markEditDirty(); }}
-                  className="w-16 h-[38px] md:w-14 md:h-[30px] text-center rounded-[8px] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-[11px] font-bold tabular-nums outline-none focus:border-[#5A8A88]"
+                  className="w-16 h-[38px] md:w-14 md:h-[32px] text-center rounded-[8px] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-bold tabular-nums outline-none focus:border-[#5A8A88]"
                 />
               </div>
-              <p className="text-[10px] text-[#6B8F8E]">
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">
                 เช่น มะม่วง 1 กก. หลังปอกเหลือ 800 กรัม = Yield 80% (ระบบจะปรับต้นทุนขึ้นให้สอดคล้องกับส่วนที่สูญเสีย)
               </p>
             </div>
 
             {/* Calculation Preview */}
             <div className="bg-[#E8F3F2] border border-[#5A8A88]/60 p-3 rounded-xl space-y-1">
-              <div className="text-[11px] font-bold text-[#2D4A49] flex items-center gap-1.5">
+              <div className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                 <Sparkles size={13} className="text-[#5A8A88]" />
                 <span>สรุปต้นทุนจริงหลังคำนวณ Yield</span>
               </div>
-              <div className="text-[14px] font-black text-[#2D4A49] tabular-nums">
+              <div className="text-[14px] md:text-[15px] font-black text-[#2D4A49] tabular-nums">
                 ฿ {calculateEffectiveCost(editingItem.sourcing, editingItem.yield_pct).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                <span className="text-[10.5px] font-normal text-[#6B8F8E] ml-1.5">
+                <span className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E] ml-1.5">
                   / {editingItem.sourcing.find(s => s.is_default)?.unit || editingItem.ingredient_unit}
                 </span>
               </div>
@@ -1603,7 +1605,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                 type="button"
                 onClick={() => setEditingItem(null)}
                 disabled={isEditSaving}
-                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white text-[#2D4A49] text-[12px] md:text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
+                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white text-[#6B8F8E] hover:text-[#2D4A49] text-[10px] md:text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
               >
                 ปิด
               </button>
@@ -1707,10 +1709,10 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                 <div className="flex items-center gap-2.5 min-w-0">
                   <FileSpreadsheet size={18} className="text-[#A8BCBB] shrink-0" />
                   <div className="min-w-0">
-                    <h3 className="text-[14px] font-bold leading-tight truncate">
+                    <h3 className="text-[14px] md:text-[15px] font-bold leading-snug truncate">
                       ตรวจสอบและยืนยันการนำเข้าวัตถุดิบจาก Excel
                     </h3>
-                    <p className="text-[10.5px] text-white/75 truncate mt-0.5">
+                    <p className="text-[10px] md:text-[11px] text-white/75 truncate mt-0.5 tabular-nums">
                       ไฟล์: {importPreview.fileName} · เทียบกับรายการเดิมในระบบ ({items.length} รายการ)
                     </p>
                   </div>
@@ -1735,28 +1737,28 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                 {/* Summary Comparison Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <div className="bg-white border border-[#D4E4E3] rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] font-medium text-[#6B8F8E]">พบในไฟล์ทั้งหมด</div>
+                    <div className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">พบในไฟล์ทั้งหมด</div>
                     <div className="text-[16px] font-bold text-[#2D4A49] tabular-nums mt-0.5">{totalRows}</div>
                   </div>
                   <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] font-semibold text-emerald-700">รายการใหม่ (เพิ่ม)</div>
+                    <div className="text-[10px] md:text-[11px] font-semibold text-emerald-700">รายการใหม่ (เพิ่ม)</div>
                     <div className="text-[16px] font-bold text-emerald-700 tabular-nums mt-0.5">
-                      {selectedAddCount} <span className="text-[11px] font-medium">/ {newRows.length}</span>
+                      {selectedAddCount} <span className="text-[10px] md:text-[11px] font-medium">/ {newRows.length}</span>
                     </div>
                   </div>
                   <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] font-semibold text-amber-700">ซ้ำกับรายการเดิม</div>
+                    <div className="text-[10px] md:text-[11px] font-semibold text-amber-700">ซ้ำกับรายการเดิม</div>
                     <div className="text-[16px] font-bold text-amber-700 tabular-nums mt-0.5">
                       {dupExistingRows.length}
                       {selectedUpdateCount > 0 && (
-                        <span className="text-[10px] font-semibold ml-1 text-[#2D4A49]">
+                        <span className="text-[10px] md:text-[11px] font-semibold ml-1 text-[#2D4A49]">
                           (อัปเดต {selectedUpdateCount})
                         </span>
                       )}
                     </div>
                   </div>
                   <div className="bg-slate-100/80 border border-slate-200 rounded-xl p-2.5 text-center">
-                    <div className="text-[10px] font-semibold text-slate-600">ซ้ำในไฟล์ (ข้าม)</div>
+                    <div className="text-[10px] md:text-[11px] font-semibold text-slate-600">ซ้ำในไฟล์ (ข้าม)</div>
                     <div className="text-[16px] font-bold text-slate-600 tabular-nums mt-0.5">{dupFileRows.length}</div>
                   </div>
                 </div>
@@ -1765,7 +1767,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                 <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                   <div className="flex flex-wrap items-center gap-3">
                     {newRows.length > 0 && (
-                      <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-[#2D4A49] cursor-pointer select-none min-h-[32px] md:min-h-0">
+                      <label className="inline-flex items-center gap-2 text-[10px] md:text-[11px] font-semibold text-[#2D4A49] cursor-pointer select-none min-h-[32px] md:min-h-0">
                         <input
                           type="checkbox"
                           checked={allNewSelected}
@@ -1777,7 +1779,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                     )}
 
                     {dupExistingRows.length > 0 && (
-                      <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-amber-800 cursor-pointer select-none min-h-[32px] md:min-h-0">
+                      <label className="inline-flex items-center gap-2 text-[10px] md:text-[11px] font-semibold text-amber-800 cursor-pointer select-none min-h-[32px] md:min-h-0">
                         <input
                           type="checkbox"
                           checked={allDupUpdateSelected}
@@ -1790,7 +1792,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                   </div>
 
                   {newRows.length === 0 && dupExistingRows.length > 0 && selectedUpdateCount === 0 && (
-                    <div className="w-full p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-medium flex items-center gap-2">
+                    <div className="w-full p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[10px] md:text-[11px] font-medium flex items-center gap-2">
                       <Info size={14} className="shrink-0 text-amber-600" />
                       <span>ทุกรายการในไฟล์ตรงกับวัตถุดิบที่มีอยู่แล้ว ค่าเริ่มต้นจะข้ามรายการซ้ำทั้งหมด หรือติ๊กเลือก "อัปเดตทับ" หากต้องการอัปเดตราคา/Yield จากไฟล์</span>
                     </div>
@@ -1799,9 +1801,9 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
 
                 {/* Comparison Table */}
                 <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
-                  <div className="max-h-[320px] overflow-auto">
-                    <table className="w-full text-[11px] text-left min-w-[700px]">
-                      <thead className="bg-[#2D4A49] text-white text-[10.5px] font-semibold sticky top-0 z-10 whitespace-nowrap">
+                  <div className="max-h-[320px] overflow-auto scrollbar-thin isolate">
+                    <table className="w-full text-[11px] md:text-[12px] text-left min-w-[700px]">
+                      <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold sticky top-0 z-10 whitespace-nowrap">
                         <tr>
                           <th className="py-2 px-2.5 w-[52px] text-center border-r border-[#3D6B69]/70">เลือก</th>
                           <th className="py-2 px-2 w-[48px] text-center border-r border-[#3D6B69]/70">แถว</th>
@@ -1846,12 +1848,12 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                               <td className="py-2 px-2.5 font-semibold text-[#2D4A49]">
                                 <div>{row.ingredient_name}</div>
                                 {row.category && (
-                                  <span className="text-[9.5px] font-normal text-[#6B8F8E]">{row.category}</span>
+                                  <span className="text-[9.5px] md:text-[10.5px] font-normal text-[#6B8F8E]">{row.category}</span>
                                 )}
                               </td>
                               <td className="py-2 px-2 text-center">
                                 <span
-                                  className={`inline-block px-1.5 py-0.5 rounded-[5px] text-[10px] font-bold border whitespace-nowrap ${
+                                  className={`inline-block px-1.5 py-0.5 rounded-[5px] text-[9.5px] md:text-[10.5px] font-bold border whitespace-nowrap ${
                                     row.department === 'Bar'
                                       ? 'bg-sky-50 text-sky-700 border-sky-200'
                                       : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -1862,11 +1864,11 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                               </td>
                               <td className="py-2 px-2.5 text-[#6B8F8E]">
                                 <div className="text-[#2D4A49]">{row.ingredient_brand}</div>
-                                <div className="text-[10px]">{row.size_per_unit || row.ingredient_unit}</div>
+                                <div className="text-[10px] md:text-[11px]">{row.size_per_unit || row.ingredient_unit}</div>
                               </td>
                               <td className="py-2 px-2.5 tabular-nums">
                                 <div className="font-semibold text-[#2D4A49]">{row.source_name}</div>
-                                <div className="text-[10px] text-[#6B8F8E]">
+                                <div className="text-[10px] md:text-[11px] text-[#6B8F8E]">
                                   ฿{row.price.toLocaleString()} / {row.qty} {row.source_unit}
                                 </div>
                               </td>
@@ -1876,7 +1878,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                               <td className="py-2 px-2.5">
                                 {row.status === 'new' ? (
                                   <span
-                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ${
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold border whitespace-nowrap ${
                                       row.action === 'add'
                                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                         : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -1888,7 +1890,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                 ) : row.status === 'duplicate_existing' ? (
                                   <div className="space-y-0.5">
                                     <span
-                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ${
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold border whitespace-nowrap ${
                                         row.action === 'update'
                                           ? 'bg-sky-50 text-sky-700 border-sky-200'
                                           : 'bg-amber-50 text-amber-800 border-amber-200'
@@ -1897,7 +1899,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                       {row.action === 'update' ? 'ซ้ำเดิม (อัปเดตทับ)' : 'ซ้ำกับรายการเดิม (ข้าม)'}
                                     </span>
                                     {row.matchedItem && (
-                                      <div className="text-[9.5px] text-[#6B8F8E] tabular-nums">
+                                      <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums">
                                         เดิม: {matchedDefaultSource && matchedDefaultSource.price > 0
                                           ? `฿${matchedDefaultSource.price.toLocaleString()} / ${matchedDefaultSource.qty} ${matchedDefaultSource.unit}`
                                           : 'ยังไม่ตั้งราคา'} · Yield {row.matchedItem.yield_pct}%
@@ -1905,7 +1907,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                                     )}
                                   </div>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">
                                     ซ้ำในไฟล์ Excel (ข้าม)
                                   </span>
                                 )}
@@ -1920,7 +1922,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
               </div>
 
               {importError && (
-                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
+                <div className="px-4 py-2 bg-rose-50 text-rose-700 text-[10px] md:text-[11px] font-semibold border-t border-rose-200 flex items-center gap-1.5 shrink-0">
                   <AlertCircle size={14} className="shrink-0" />
                   <span>{importError}</span>
                 </div>
@@ -1928,7 +1930,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
 
               {/* Footer */}
               <div className="p-3.5 border-t border-[#D4E4E3] bg-[#F8FAF9] flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
-                <span className="text-[11px] text-[#6B8F8E] tabular-nums">
+                <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                   {hasPendingImportAction
                     ? `ยืนยันนำเข้า: เพิ่มใหม่ ${selectedAddCount} รายการ${selectedUpdateCount > 0 ? `, อัปเดตทับ ${selectedUpdateCount} รายการ` : ''}`
                     : 'ยังไม่มีรายการที่เลือกให้นำเข้าหรืออัปเดต'}
@@ -1942,7 +1944,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
                       setImportError(null);
                     }}
                     disabled={importSave.isSaving}
-                    className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white text-[#6B8F8E] hover:text-[#2D4A49] text-[12px] md:text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
+                    className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white text-[#6B8F8E] hover:text-[#2D4A49] text-[10px] md:text-[11px] font-medium hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     ปิด
                   </button>
