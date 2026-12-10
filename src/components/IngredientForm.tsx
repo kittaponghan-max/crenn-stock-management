@@ -514,8 +514,8 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
         {/* Header */}
         <div className="bg-[#2D4A49] px-4 py-3 flex justify-between items-center shrink-0">
           <div className="text-white">
-            <h2 className="text-[12px] font-bold tracking-tight">{initialData ? 'แก้ไขรายการวัตถุดิบ' : 'เพิ่มรายการวัตถุดิบใหม่'}</h2>
-            <p className="text-[#D4E4E3] text-[10px] mt-0.5">กรอกข้อมูลรายละเอียดสินค้าให้ครบถ้วน</p>
+            <h2 className="text-[14px] md:text-[15px] font-bold tracking-tight">{initialData ? 'แก้ไขรายการวัตถุดิบ' : 'เพิ่มรายการวัตถุดิบใหม่'}</h2>
+            <p className="text-[#D4E4E3] text-[10px] md:text-[11px] mt-0.5">กรอกข้อมูลรายละเอียดสินค้าให้ครบถ้วน</p>
           </div>
           <button 
             onClick={onClose} 
@@ -538,18 +538,18 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
             
             {/* Section 1: Basic Info */}
             <div className="bg-white p-3 rounded-lg border border-[#D4E4E3] shadow-2xs space-y-2.5">
-              <h3 className="text-[11px] font-semibold text-[#2D4A49] flex items-center gap-1.5">
+              <h3 className="text-[12px] md:text-[13px] font-semibold text-[#2D4A49] flex items-center gap-1.5">
                 <Package className="text-[#3B82F6]" size={14} />
                 ข้อมูลพื้นฐาน
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="col-span-1 sm:col-span-2">
-                  <label className="block text-[10.5px] font-medium text-[#4A6B6A] mb-1">รูปภาพสินค้า (Image URL)</label>
+                  <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A] mb-1">รูปภาพสินค้า (Image URL)</label>
                   <div className="flex gap-2 items-center">
                     <div className="flex-1">
                       <input
                         type="url"
-                        className="w-full border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[32px]"
+                        className="w-full border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[10px] md:text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[38px] md:h-[32px]"
                         placeholder="ระบุ URL ของรูปภาพ (เช่น https://...)"
                         value={formData.image || ''}
                         onChange={(e) => setFormData({ ...formData, image: e.target.value })}
@@ -569,25 +569,25 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   </div>
                 </div>
                 <div className="col-span-1 sm:col-span-2">
-                  <label className="block text-[10.5px] font-medium text-[#4A6B6A] mb-1">ชื่อสินค้า (Item Name)</label>
+                  <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A] mb-1">ชื่อสินค้า (Item Name)</label>
                   <input
                     required
                     type="text"
-                    className="w-full border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[32px]"
+                    className="w-full border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[10px] md:text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[38px] md:h-[32px]"
                     placeholder="เช่น เมล็ดกาแฟ House Blend"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   />
                 </div>
                 <div>
-                  <label className="block text-[10.5px] font-medium text-[#4A6B6A] mb-1">ยี่ห้อ (Brand)</label>
+                  <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A] mb-1">ยี่ห้อ (Brand)</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
                       <Tag className="text-[#5A8A88]" size={13} />
                     </div>
                     <input
                       type="text"
-                      className="w-full border border-[#D4E4E3] rounded-md pl-7 pr-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[32px]"
+                      className="w-full border border-[#D4E4E3] rounded-md pl-7 pr-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[10px] md:text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[38px] md:h-[32px]"
                       placeholder="ระบุยี่ห้อ"
                       value={formData.brand}
                       onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
@@ -595,13 +595,13 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10.5px] font-medium text-[#4A6B6A] mb-1">แผนก (Department)</label>
+                  <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A] mb-1">แผนก (Department)</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
                       <Layers className="text-[#5A8A88]" size={13} />
                     </div>
                     <select
-                      className="w-full border border-[#D4E4E3] rounded-md pl-7 pr-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all bg-white appearance-none text-[11px] text-[#2D4A49] h-[32px]"
+                      className="w-full border border-[#D4E4E3] rounded-md pl-7 pr-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all bg-white appearance-none text-[10px] md:text-[11px] text-[#2D4A49] h-[38px] md:h-[32px]"
                       value={formData.department}
                       onChange={(e) => {
                         const newDept = e.target.value as 'Bar' | 'Bakery';
@@ -615,13 +615,13 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   </div>
                 </div>
                 <div className="col-span-1 sm:col-span-2">
-                  <label className="block text-[10.5px] font-medium text-[#4A6B6A] mb-1">หมวดหมู่ (Category)</label>
+                  <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A] mb-1">หมวดหมู่ (Category)</label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none">
                       <Layers className="text-[#5A8A88]" size={13} />
                     </div>
                     <select
-                      className="w-full border border-[#D4E4E3] rounded-md pl-7 pr-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all bg-white appearance-none text-[11px] text-[#2D4A49] h-[32px]"
+                      className="w-full border border-[#D4E4E3] rounded-md pl-7 pr-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all bg-white appearance-none text-[10px] md:text-[11px] text-[#2D4A49] h-[38px] md:h-[32px]"
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
                     >
@@ -637,14 +637,14 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
             {/* Section 2: Unit & Size (ขนาดและหน่วยนับ) */}
             <div className="bg-white p-3 rounded-lg border border-[#D4E4E3] shadow-2xs space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-[11px] font-semibold text-[#2D4A49] flex items-center gap-1.5">
+                <h3 className="text-[12px] md:text-[13px] font-semibold text-[#2D4A49] flex items-center gap-1.5">
                   <Scale className="text-[#EA580C]" size={14} />
                   ขนาดและหน่วยนับ
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowUnitManager(true)}
-                  className="text-[10px] text-[#5A8A88] hover:text-[#2D4A49] hover:bg-[#E8F3F2] px-2 py-0.5 rounded transition-colors flex items-center gap-1 font-semibold cursor-pointer border border-[#D4E4E3]"
+                  className="text-[10px] md:text-[11px] text-[#5A8A88] hover:text-[#2D4A49] hover:bg-[#E8F3F2] px-2 py-0.5 rounded-[6px] transition-colors flex items-center gap-1 font-semibold cursor-pointer border border-[#D4E4E3]"
                   title="จัดการ เพิ่ม/แก้ไข รายชื่อหน่วยนับในระบบ"
                 >
                   <Plus size={11} />
@@ -654,11 +654,11 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
 
               {/* ข้อ 1: ขนาดบรรจุ (Size/Unit) แยกเป็น: จำนวน, หน่วย / จำนวน, หน่วย เช่น 1 kg / 1 ถุง */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-[10.5px] font-medium text-[#4A6B6A]">
-                    ขนาดบรรจุ (Size/Unit) <span className="text-[9.5px] text-[#6B8F8E] font-normal">(จำนวน, หน่วย / จำนวน, หน่วย)</span>
+                <div className="flex items-center justify-between flex-wrap gap-1">
+                  <label className="text-[10px] md:text-[11px] font-medium text-[#4A6B6A]">
+                    ขนาดบรรจุ (Size/Unit) <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-normal">(จำนวน, หน่วย / จำนวน, หน่วย)</span>
                   </label>
-                  <span className="text-[9.5px] tabular-nums text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3]">
+                  <span className="text-[9.5px] md:text-[10.5px] tabular-nums text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3]">
                     ตัวอย่าง: 1 kg / 1 ถุง
                   </span>
                 </div>
@@ -670,7 +670,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                       type="number"
                       step="any"
                       min="0"
-                      className="w-full border border-[#D4E4E3] rounded-md px-2 py-1 text-center tabular-nums text-[11px] text-[#2D4A49] bg-white h-[32px] focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none"
+                      className="w-full border border-[#D4E4E3] rounded-md px-2 py-1 text-center tabular-nums text-[10px] md:text-[11px] text-[#2D4A49] bg-white h-[38px] md:h-[32px] focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none"
                       placeholder="จำนวน (1)"
                       value={packQty1}
                       onChange={(e) => setPackQty1(e.target.value)}
@@ -680,7 +680,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   {/* หน่วย 1 (Dropdown) */}
                   <div className="flex-1 min-w-[100px]">
                     <select
-                      className="w-full border border-[#D4E4E3] rounded-md px-2 py-1 text-[11px] text-[#2D4A49] bg-white h-[32px] focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none cursor-pointer"
+                      className="w-full border border-[#D4E4E3] rounded-md px-2 py-1 text-[10px] md:text-[11px] text-[#2D4A49] bg-white h-[38px] md:h-[32px] focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none cursor-pointer"
                       value={packUnit1}
                       onChange={(e) => {
                         if (e.target.value === '__manage__') {
@@ -699,7 +699,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   </div>
 
                   {/* เครื่องหมายคั่น / */}
-                  <span className="text-slate-400 font-bold text-sm px-0.5 select-none">/</span>
+                  <span className="text-slate-400 font-bold text-[12px] md:text-[13px] px-0.5 select-none">/</span>
 
                   {/* จำนวน 2 */}
                   <div className="w-14 sm:w-16 shrink-0">
@@ -707,7 +707,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                       type="number"
                       step="any"
                       min="0"
-                      className="w-full border border-[#D4E4E3] rounded-md px-2 py-1 text-center tabular-nums text-[11px] text-[#2D4A49] bg-white h-[32px] focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none"
+                      className="w-full border border-[#D4E4E3] rounded-md px-2 py-1 text-center tabular-nums text-[10px] md:text-[11px] text-[#2D4A49] bg-white h-[38px] md:h-[32px] focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none"
                       placeholder="1"
                       value={packQty2}
                       onChange={(e) => setPackQty2(e.target.value)}
@@ -717,7 +717,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   {/* หน่วย 2 (Dropdown) */}
                   <div className="flex-1 min-w-[100px]">
                     <select
-                      className="w-full border border-[#D4E4E3] rounded-md px-2 py-1 text-[11px] text-[#2D4A49] bg-white h-[32px] focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none cursor-pointer"
+                      className="w-full border border-[#D4E4E3] rounded-md px-2 py-1 text-[10px] md:text-[11px] text-[#2D4A49] bg-white h-[38px] md:h-[32px] focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none cursor-pointer"
                       value={packUnit2}
                       onChange={(e) => {
                         if (e.target.value === '__manage__') {
@@ -745,7 +745,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                 </div>
 
                 {/* Live Preview Display */}
-                <div className="flex items-center justify-between text-[10px] text-[#6B8F8E] pt-0.5 px-0.5">
+                <div className="flex items-center justify-between text-[10px] md:text-[11px] text-[#6B8F8E] pt-0.5 px-0.5">
                   <span>
                     ข้อมูลที่จะบันทึก:{' '}
                     <strong className="text-[#2D4A49] tabular-nums font-bold bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3]">
@@ -757,7 +757,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
 
               {/* ข้อ 2: หน่วยนับ (Unit) สำหรับการนับสต็อก เป็น Dropdown List */}
               <div>
-                <label className="block text-[10.5px] font-medium text-[#4A6B6A] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A] mb-1">
                   หน่วยนับ (Unit) ในการนับสต็อก *
                 </label>
                 <div className="relative">
@@ -766,7 +766,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   </div>
                   <select
                     required
-                    className="w-full border border-[#D4E4E3] rounded-md pl-7 pr-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[11px] text-[#2D4A49] bg-white h-[32px] cursor-pointer"
+                    className="w-full border border-[#D4E4E3] rounded-md pl-7 pr-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[10px] md:text-[11px] text-[#2D4A49] bg-white h-[38px] md:h-[32px] cursor-pointer"
                     value={formData.unit}
                     onChange={(e) => {
                       if (e.target.value === '__manage__') {
@@ -792,11 +792,11 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
               {/* ข้อ 3: รูปแบบการซื้อ (ปลีก / เหมา) และหน่วยนับการซื้อ */}
               <div className="pt-2 border-t border-[#D4E4E3]/70 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-[10.5px] font-medium text-[#4A6B6A] flex items-center gap-1">
+                  <label className="text-[10px] md:text-[11px] font-medium text-[#4A6B6A] flex items-center gap-1">
                     <ShoppingCart size={12} className="text-[#5A8A88]" />
                     <span>รูปแบบการซื้อและหน่วยการซื้อ (Purchase Unit) *</span>
                   </label>
-                  <span className="text-[9.5px] text-[#6B8F8E]">ปลีก หรือ เหมา</span>
+                  <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">ปลีก หรือ เหมา</span>
                 </div>
 
                 {/* Purchase Mode Toggle: ปลีก vs เหมา */}
@@ -812,15 +812,15 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                         setMinOrderUnit(nextUnit);
                       }
                     }}
-                    className={`px-2.5 py-1.5 rounded-lg border text-left transition-all cursor-pointer flex items-center justify-between ${
+                    className={`px-2.5 py-1.5 rounded-[8px] border text-left transition-all cursor-pointer flex items-center justify-between ${
                       purchaseMode === 'retail'
                         ? 'bg-[#2D4A49] text-white border-[#2D4A49] shadow-2xs'
                         : 'bg-[#F8FAF9] text-[#2D4A49] border-[#D4E4E3] hover:bg-[#E8F3F2]'
                     }`}
                   >
                     <div>
-                      <div className="text-[11px] font-bold">ซื้อแบบปลีก (Retail)</div>
-                      <div className={`text-[9px] ${purchaseMode === 'retail' ? 'text-[#D4E4E3]' : 'text-[#6B8F8E]'}`}>
+                      <div className="text-[10px] md:text-[11px] font-bold">ซื้อแบบปลีก (Retail)</div>
+                      <div className={`text-[9.5px] md:text-[10.5px] ${purchaseMode === 'retail' ? 'text-[#D4E4E3]' : 'text-[#6B8F8E]'}`}>
                         ซื้อรายชิ้น / รายหน่วย
                       </div>
                     </div>
@@ -837,15 +837,15 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                         setMinOrderUnit(nextUnit);
                       }
                     }}
-                    className={`px-2.5 py-1.5 rounded-lg border text-left transition-all cursor-pointer flex items-center justify-between ${
+                    className={`px-2.5 py-1.5 rounded-[8px] border text-left transition-all cursor-pointer flex items-center justify-between ${
                       purchaseMode === 'bulk'
                         ? 'bg-[#2D4A49] text-white border-[#2D4A49] shadow-2xs'
                         : 'bg-[#F8FAF9] text-[#2D4A49] border-[#D4E4E3] hover:bg-[#E8F3F2]'
                     }`}
                   >
                     <div>
-                      <div className="text-[11px] font-bold">ซื้อแบบเหมา (Bulk)</div>
-                      <div className={`text-[9px] ${purchaseMode === 'bulk' ? 'text-[#D4E4E3]' : 'text-[#6B8F8E]'}`}>
+                      <div className="text-[10px] md:text-[11px] font-bold">ซื้อแบบเหมา (Bulk)</div>
+                      <div className={`text-[9.5px] md:text-[10.5px] ${purchaseMode === 'bulk' ? 'text-[#D4E4E3]' : 'text-[#6B8F8E]'}`}>
                         ซื้อยกแพ็ค / ยกลัง / ยกกล่อง
                       </div>
                     </div>
@@ -856,12 +856,12 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                 {/* Purchase Unit + Bulk Quantity Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[10px] font-medium text-[#4A6B6A] mb-1">
+                    <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A] mb-1">
                       หน่วยนับการซื้อ ({purchaseMode === 'bulk' ? 'แบบเหมา' : 'แบบปลีก'}) *
                     </label>
                     <select
                       required
-                      className="w-full border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[11px] text-[#2D4A49] bg-white h-[32px] cursor-pointer"
+                      className="w-full border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[10px] md:text-[11px] text-[#2D4A49] bg-white h-[38px] md:h-[32px] cursor-pointer"
                       value={purchaseUnit}
                       onChange={(e) => {
                         if (e.target.value === '__manage__') {
@@ -884,7 +884,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-medium text-[#4A6B6A] mb-1">
+                    <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A] mb-1">
                       {purchaseMode === 'bulk'
                         ? `ซื้อแบบเหมา 1 ${purchaseUnit || 'หน่วย'} ได้จำนวน *`
                         : `จำนวนต่อ 1 ${purchaseUnit || 'หน่วย'} (แบบปลีก)`}
@@ -896,14 +896,14 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                         min="0.01"
                         required
                         disabled={purchaseMode === 'retail'}
-                        className={`w-full border border-[#D4E4E3] rounded-md px-2.5 py-1.5 tabular-nums text-[11px] text-[#2D4A49] h-[32px] focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none ${
+                        className={`w-full border border-[#D4E4E3] rounded-[8px] px-2.5 py-1.5 tabular-nums text-[10px] md:text-[11px] text-[#2D4A49] h-[38px] md:h-[32px] focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none ${
                           purchaseMode === 'retail' ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-white'
                         }`}
                         placeholder="เช่น 12"
                         value={purchaseMode === 'retail' ? '1' : bulkPackQty}
                         onChange={(e) => setBulkPackQty(e.target.value)}
                       />
-                      <span className="px-2 h-[32px] flex items-center rounded-md bg-[#E8F3F2] border border-[#D4E4E3] text-[10.5px] font-bold text-[#2D4A49] shrink-0 whitespace-nowrap">
+                      <span className="px-2 h-[38px] md:h-[32px] flex items-center rounded-[8px] bg-[#E8F3F2] border border-[#D4E4E3] text-[10px] md:text-[11px] font-bold text-[#2D4A49] shrink-0 whitespace-nowrap">
                         {innerPackUnitLabel}
                       </span>
                     </div>
@@ -913,44 +913,44 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                 {/* ข้อ 4: สรุปการคำนวณเป็นหน่วยบรรจุ (สำหรับใช้ต่อยอดใน ProdCalc) */}
                 <div className="bg-[#F0F7F6] border border-[#BFD8D6] rounded-lg p-2.5 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10.5px] font-bold text-[#2D4A49] flex items-center gap-1.5">
+                    <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                       <Calculator size={13} className="text-[#5A8A88]" />
                       <span>คำนวณเป็นหน่วยบรรจุ (สำหรับต่อยอด ProdCalc)</span>
                     </span>
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white text-[#5A8A88] border border-[#D4E4E3]">
+                    <span className="text-[9.5px] md:text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-white text-[#5A8A88] border border-[#D4E4E3] shrink-0 whitespace-nowrap">
                       {purchaseMode === 'bulk' ? 'แบบเหมา (Bulk)' : 'แบบปลีก (Retail)'}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 pt-0.5">
                     <div className="bg-white rounded-md px-2.5 py-1.5 border border-[#D4E4E3]">
-                      <div className="text-[9.5px] text-[#6B8F8E]">
+                      <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
                         จำนวนหน่วยย่อย / 1 {purchaseUnit || 'หน่วยซื้อ'}
                       </div>
-                      <div className="text-[12px] font-bold text-[#2D4A49] tabular-nums">
+                      <div className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] tabular-nums">
                         {formatCleanNumber(effectiveBulkPackCount)} {innerPackUnitLabel}
                       </div>
                     </div>
 
                     <div className="bg-white rounded-md px-2.5 py-1.5 border border-[#D4E4E3]">
-                      <div className="text-[9.5px] text-[#6B8F8E]">
+                      <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
                         รวมทั้งหมดในหน่วยบรรจุ
                       </div>
-                      <div className="text-[12px] font-bold text-emerald-700 tabular-nums">
+                      <div className="text-[11px] md:text-[12px] font-bold text-emerald-700 tabular-nums">
                         {formatCleanNumber(calculatedTotalPackQty)} {packContentUnitLabel}
                       </div>
                     </div>
                   </div>
 
-                  <div className="text-[10px] text-[#4A6B6A] bg-white/75 rounded px-2 py-1 border border-[#D4E4E3]/80 flex flex-wrap items-center justify-between gap-1">
+                  <div className="text-[10px] md:text-[11px] text-[#4A6B6A] bg-white/75 rounded px-2 py-1 border border-[#D4E4E3]/80 flex flex-wrap items-center justify-between gap-1">
                     <span>
                       สูตรต่อยอดต้นทุน:{' '}
-                      <strong className="text-[#2D4A49]">
+                      <strong className="text-[#2D4A49] tabular-nums">
                         1 {purchaseUnit || 'หน่วยซื้อ'} = {formatCleanNumber(effectiveBulkPackCount)} {innerPackUnitLabel} = {formatCleanNumber(calculatedTotalPackQty)} {packContentUnitLabel}
                       </strong>
                     </span>
                     {baseUnitEquivalent && (
-                      <span className="text-[9.5px] tabular-nums font-bold text-[#5A8A88]">
+                      <span className="text-[9.5px] md:text-[10.5px] tabular-nums font-bold text-[#5A8A88]">
                         (≈ {formatCleanNumber(baseUnitEquivalent.qty)} {baseUnitEquivalent.unit})
                       </span>
                     )}
@@ -961,26 +961,26 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
 
             {/* Section 3: Stock Control */}
             <div className="bg-white p-3 rounded-lg border border-[#D4E4E3] shadow-2xs space-y-2.5">
-              <h3 className="text-[11px] font-semibold text-[#2D4A49] flex items-center gap-1.5">
+              <h3 className="text-[12px] md:text-[13px] font-semibold text-[#2D4A49] flex items-center gap-1.5">
                 <AlertTriangle className="text-[#16A34A]" size={14} />
                 การควบคุมสต็อก
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[10.5px] font-medium text-[#4A6B6A] mb-1">จำนวนคงเหลือขั้นต่ำ (หน่วยนับ)</label>
+                  <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A] mb-1">จำนวนคงเหลือขั้นต่ำ (หน่วยนับ)</label>
                   <div className="flex items-center gap-1.5">
                     <input
                       required
                       type="number"
                       step="any"
                       min="0"
-                      className="flex-1 min-w-0 border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all tabular-nums text-[11px] text-[#2D4A49] bg-white h-[32px]"
+                      className="flex-1 min-w-0 border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all tabular-nums text-[10px] md:text-[11px] text-[#2D4A49] bg-white h-[38px] md:h-[32px]"
                       value={formData.minStock}
                       onChange={(e) => setFormData({ ...formData, minStock: Number(e.target.value) })}
                     />
                     <select
                       required
-                      className="w-24 shrink-0 border border-[#D4E4E3] rounded-md px-2 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[11px] font-semibold text-[#2D4A49] bg-[#F8FAF9] h-[32px] cursor-pointer"
+                      className="w-24 shrink-0 border border-[#D4E4E3] rounded-md px-2 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[10px] md:text-[11px] font-semibold text-[#2D4A49] bg-[#F8FAF9] h-[38px] md:h-[32px] cursor-pointer"
                       value={minStockUnit}
                       onChange={(e) => {
                         if (e.target.value === '__manage__') {
@@ -1000,20 +1000,20 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10.5px] font-medium text-[#4A6B6A] mb-1">จำนวนสั่งซื้อขั้นต่ำ (หน่วยนับ)</label>
+                  <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A] mb-1">จำนวนสั่งซื้อขั้นต่ำ (หน่วยนับ)</label>
                   <div className="flex items-center gap-1.5">
                     <input
                       required
                       type="number"
                       step="any"
                       min="0"
-                      className="flex-1 min-w-0 border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all tabular-nums text-[11px] text-[#2D4A49] bg-white h-[32px]"
+                      className="flex-1 min-w-0 border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all tabular-nums text-[10px] md:text-[11px] text-[#2D4A49] bg-white h-[38px] md:h-[32px]"
                       value={formData.minOrder}
                       onChange={(e) => setFormData({ ...formData, minOrder: Number(e.target.value) })}
                     />
                     <select
                       required
-                      className="w-24 shrink-0 border border-[#D4E4E3] rounded-md px-2 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[11px] font-semibold text-[#2D4A49] bg-[#F8FAF9] h-[32px] cursor-pointer"
+                      className="w-24 shrink-0 border border-[#D4E4E3] rounded-md px-2 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[10px] md:text-[11px] font-semibold text-[#2D4A49] bg-[#F8FAF9] h-[38px] md:h-[32px] cursor-pointer"
                       value={minOrderUnit}
                       onChange={(e) => {
                         if (e.target.value === '__manage__') {
@@ -1034,7 +1034,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                 </div>
               </div>
               {purchaseMode === 'bulk' && formData.minOrder > 0 && minOrderUnit === purchaseUnit && (
-                <p className="text-[10px] text-[#5A8A88] bg-[#F0F7F6] px-2.5 py-1 rounded border border-[#D4E4E3]">
+                <p className="text-[10px] md:text-[11px] text-[#5A8A88] bg-[#F0F7F6] px-2.5 py-1 rounded border border-[#D4E4E3] tabular-nums">
                   💡 สั่งซื้อขั้นต่ำ <strong>{formatCleanNumber(formData.minOrder)} {minOrderUnit}</strong> (คิดเป็น {formatCleanNumber(formData.minOrder * effectiveBulkPackCount)} {innerPackUnitLabel} / {formatCleanNumber(formData.minOrder * calculatedTotalPackQty)} {packContentUnitLabel})
                 </p>
               )}
@@ -1042,18 +1042,18 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
 
             {/* Section 4: Supplier */}
             <div className="bg-white p-3 rounded-lg border border-[#D4E4E3] shadow-2xs space-y-2.5">
-              <h3 className="text-[11px] font-semibold text-[#2D4A49] flex items-center gap-1.5">
+              <h3 className="text-[12px] md:text-[13px] font-semibold text-[#2D4A49] flex items-center gap-1.5">
                 <Truck className="text-[#9333EA]" size={14} />
                 ผู้จัดจำหน่าย
               </h3>
               <div className="space-y-2">
-                <label className="block text-[10.5px] font-medium text-[#4A6B6A]">ชื่อผู้จัดจำหน่าย (Supplier)</label>
+                <label className="block text-[10px] md:text-[11px] font-medium text-[#4A6B6A]">ชื่อผู้จัดจำหน่าย (Supplier)</label>
                 {suppliers.map((sup, index) => (
                   <div key={index} className="flex gap-1.5 items-center">
                     <input
                       required={index === 0}
                       type="text"
-                      className="flex-1 w-full border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[32px]"
+                      className="flex-1 w-full border border-[#D4E4E3] rounded-md px-2.5 py-1.5 focus:ring-1 focus:ring-[#2D4A49] focus:border-[#2D4A49] outline-none transition-all text-[10px] md:text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[38px] md:h-[32px]"
                       placeholder="ระบุชื่อร้านค้า หรือ บริษัทคู่ค้า"
                       value={sup}
                       onChange={(e) => {
@@ -1066,7 +1066,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                       type="button"
                       title="ตั้งเป็นผู้จัดจำหน่ายหลัก (Primary)"
                       onClick={() => setPrimaryIndex(index)}
-                      className={`h-[32px] w-[32px] flex items-center justify-center rounded-md transition-colors border shrink-0 cursor-pointer ${
+                      className={`h-[38px] md:h-[32px] w-[32px] flex items-center justify-center rounded-md transition-colors border shrink-0 cursor-pointer ${
                         primaryIndex === index
                           ? 'bg-amber-50 text-amber-500 border-amber-200 shadow-2xs'
                           : 'text-[#9BB5B4] hover:bg-[#F0F5F4] border-[#D4E4E3] hover:text-amber-500'
@@ -1083,7 +1083,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                           if (primaryIndex === index) setPrimaryIndex(0);
                           else if (primaryIndex > index) setPrimaryIndex(primaryIndex - 1);
                         }}
-                        className="h-[32px] w-[32px] flex items-center justify-center text-red-500 hover:bg-red-50 rounded-md transition-colors border border-transparent hover:border-red-200 shrink-0 cursor-pointer"
+                        className="h-[38px] md:h-[32px] w-[32px] flex items-center justify-center text-red-500 hover:bg-red-50 rounded-md transition-colors border border-transparent hover:border-red-200 shrink-0 cursor-pointer"
                         title="ลบผู้จัดจำหน่าย"
                       >
                         <X size={14} />
@@ -1094,7 +1094,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                 <button
                   type="button"
                   onClick={() => setSuppliers([...suppliers, ''])}
-                  className="flex items-center gap-1.5 text-[10.5px] font-medium text-[#2D4A49] hover:text-[#162D2C] hover:bg-[#E8F3F2] px-2 py-1 rounded-md transition-colors cursor-pointer w-fit"
+                  className="flex items-center gap-1.5 text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:text-[#162D2C] hover:bg-[#E8F3F2] px-2 py-1 rounded-md transition-colors cursor-pointer w-fit"
                 >
                   <Plus size={13} />
                   เพิ่มช่องทางผู้จัดจำหน่าย
@@ -1111,7 +1111,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="px-3.5 py-1.5 text-[#5A8A88] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] font-medium transition-colors text-[11px] h-[32px] cursor-pointer shadow-2xs disabled:opacity-50"
+            className="px-3.5 text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] font-medium transition-colors text-[10px] md:text-[11px] h-[38px] md:h-[32px] cursor-pointer shadow-2xs disabled:opacity-50"
           >
             ปิด
           </button>
@@ -1137,8 +1137,8 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
               <div className="flex items-center gap-2">
                 <Scale size={16} className="text-[#8FB3B1]" />
                 <div>
-                  <h3 className="font-bold text-[12px]">จัดการรายชื่อหน่วยนับ (Unit Master)</h3>
-                  <p className="text-[9.5px] text-[#D4E4E3]">เพิ่ม แก้ไข หรือลบ หน่วยนับสำหรับขนาดบรรจุและสต็อก</p>
+                  <h3 className="font-bold text-[14px] md:text-[15px]">จัดการรายชื่อหน่วยนับ (Unit Master)</h3>
+                  <p className="text-[10px] md:text-[11px] text-[#D4E4E3]">เพิ่ม แก้ไข หรือลบ หน่วยนับสำหรับขนาดบรรจุและสต็อก</p>
                 </div>
               </div>
               <button
@@ -1156,10 +1156,10 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
             </div>
 
             {/* Modal Body */}
-            <div className="p-3.5 sm:p-4 overflow-y-auto space-y-3.5 bg-[#F8FAFA]">
+            <div className="p-3.5 sm:p-4 overflow-y-auto space-y-3.5 bg-[#F8FAFA] scrollbar-thin">
               {/* Add New Unit Form */}
               <div className="bg-white p-3 rounded-xl border border-[#D4E4E3] shadow-2xs space-y-2">
-                <label className="block text-[10.5px] font-bold text-[#2D4A49]">
+                <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49]">
                   + เพิ่มหน่วยนับใหม่
                 </label>
                 <div className="flex gap-1.5">
@@ -1174,13 +1174,13 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                         handleAddUnit();
                       }
                     }}
-                    className="flex-1 border border-[#D4E4E3] rounded-lg px-2.5 py-1.5 text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[32px] focus:outline-none focus:border-[#5A8A88]"
+                    className="flex-1 border border-[#D4E4E3] rounded-[8px] px-2.5 py-1.5 text-[10px] md:text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[38px] md:h-[32px] focus:outline-none focus:border-[#5A8A88]"
                   />
                   <button
                     type="button"
                     onClick={handleAddUnit}
                     disabled={!newUnitInput.trim()}
-                    className="px-3 py-1.5 bg-[#5A8A88] hover:bg-[#476E6C] text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer disabled:opacity-40 shadow-2xs shrink-0 flex items-center gap-1"
+                    className="h-[38px] md:h-[32px] px-3 bg-[#5A8A88] hover:bg-[#476E6C] text-white text-[10px] md:text-[11px] font-bold rounded-[8px] transition-colors cursor-pointer disabled:opacity-40 shadow-2xs shrink-0 flex items-center gap-1 whitespace-nowrap"
                   >
                     <Plus size={13} />
                     <span>เพิ่มหน่วย</span>
@@ -1191,13 +1191,13 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
               {/* Units List Header & Search */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#2D4A49]">
+                  <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] tabular-nums">
                     หน่วยนับที่มีในระบบ ({availableUnits.length} หน่วย)
                   </span>
                   <button
                     type="button"
                     onClick={handleResetUnits}
-                    className="text-[9.5px] text-[#5A8A88] hover:text-[#2D4A49] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[9.5px] md:text-[10.5px] text-[#5A8A88] hover:text-[#2D4A49] hover:underline flex items-center gap-1 cursor-pointer"
                     title="คืนค่าเป็น 21 หน่วยมาตรฐานเริ่มต้น"
                   >
                     <RotateCcw size={10} />
@@ -1210,11 +1210,11 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   placeholder="ค้นหาชื่อหน่วย..."
                   value={unitSearch}
                   onChange={(e) => setUnitSearch(e.target.value)}
-                  className="w-full border border-[#D4E4E3] rounded-lg px-2.5 py-1 text-[10.5px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[28px] focus:outline-none focus:border-[#5A8A88]"
+                  className="w-full border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 text-[10px] md:text-[11px] text-[#2D4A49] placeholder:text-[#9BB5B4] bg-white h-[38px] md:h-[32px] focus:outline-none focus:border-[#5A8A88]"
                 />
 
                 {/* Unit List Container */}
-                <div className="bg-white rounded-xl border border-[#D4E4E3] p-2 max-h-[220px] overflow-y-auto space-y-1 divide-y divide-slate-100">
+                <div className="bg-white rounded-xl border border-[#D4E4E3] p-2 max-h-[220px] overflow-y-auto space-y-1 divide-y divide-[#E4EFEF] scrollbar-thin">
                   {availableUnits
                     .map((unit, originalIdx) => ({ unit, originalIdx }))
                     .filter(item => !unitSearch.trim() || item.unit.toLowerCase().includes(unitSearch.toLowerCase()))
@@ -1234,19 +1234,19 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                                   if (e.key === 'Enter') handleSaveEditUnit(originalIdx);
                                   if (e.key === 'Escape') setEditingUnitIndex(null);
                                 }}
-                                className="flex-1 border border-[#5A8A88] rounded px-2 py-0.5 text-[11px] text-[#2D4A49] bg-white h-[26px] outline-none"
+                                className="flex-1 border border-[#5A8A88] rounded px-2 py-0.5 text-[10px] md:text-[11px] text-[#2D4A49] bg-white h-[30px] outline-none"
                               />
                               <button
                                 type="button"
                                 onClick={() => handleSaveEditUnit(originalIdx)}
-                                className="px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] font-bold transition-colors cursor-pointer"
+                                className="px-2 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[10px] md:text-[11px] font-bold transition-colors cursor-pointer"
                               >
                                 บันทึก
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditingUnitIndex(null)}
-                                className="px-1.5 py-0.5 text-slate-500 hover:text-slate-700 text-[10px] cursor-pointer"
+                                className="px-1.5 py-1 text-slate-500 hover:text-slate-700 text-[10px] md:text-[11px] cursor-pointer"
                               >
                                 ยกเลิก
                               </button>
@@ -1254,7 +1254,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                           ) : (
                             <>
                               <div className="flex items-center gap-1.5">
-                                <span className="text-[11px] font-medium text-[#2D4A49] bg-[#E8F3F2] px-2 py-0.5 rounded border border-[#D4E4E3]">
+                                <span className="text-[10px] md:text-[11px] font-medium text-[#2D4A49] bg-[#E8F3F2] px-2 py-0.5 rounded border border-[#D4E4E3]">
                                   {unit}
                                 </span>
                               </div>
@@ -1297,7 +1297,7 @@ export function IngredientForm({ initialData, defaultDepartment = 'Bar', onSubmi
                   setEditingUnitIndex(null);
                   setEditingUnitName('');
                 }}
-                className="h-[32px] px-4 bg-[#2D4A49] hover:bg-[#1E3635] text-white text-[11px] font-semibold rounded-[8px] transition-colors cursor-pointer shadow-xs"
+                className="h-[38px] md:h-[32px] px-4 bg-white hover:bg-[#F0F5F4] text-[#6B8F8E] hover:text-[#2D4A49] border border-[#D4E4E3] text-[10px] md:text-[11px] font-medium rounded-[8px] transition-colors cursor-pointer shadow-2xs"
               >
                 ปิด
               </button>
