@@ -360,15 +360,15 @@ function BirthDayMonthPicker({
   if (compact) {
     return (
       <div
-        className="inline-flex items-center gap-0.5 bg-[#F8FCFC] border border-[#D4E4E3] rounded px-1 py-0.5 text-[9.5px] text-[#2D4A49]"
+        className="inline-flex items-center gap-0.5 bg-[#F8FCFC] border border-[#D4E4E3] rounded px-1 py-0.5 text-[9.5px] md:text-[10.5px] text-[#2D4A49]"
         title="ระบุวันเกิด (วันที่และเดือน) เพื่อคำนวณวันลาพักประจำวันเกิดทุกปี"
       >
-        <span className="text-[9px]">🎂</span>
+        <span className="text-[9.5px] md:text-[10.5px]">🎂</span>
         <select
           value={dayVal}
           disabled={disabled}
           onChange={(e) => handleDayChange(e.target.value)}
-          className="bg-transparent text-[9.5px] font-semibold text-[#2D4A49] outline-none cursor-pointer disabled:cursor-not-allowed"
+          className="bg-transparent text-[9.5px] md:text-[10.5px] font-semibold text-[#2D4A49] outline-none cursor-pointer disabled:cursor-not-allowed tabular-nums"
           aria-label="วันที่เกิด"
         >
           <option value="">วัน</option>
@@ -383,7 +383,7 @@ function BirthDayMonthPicker({
           value={monthVal}
           disabled={disabled}
           onChange={(e) => handleMonthChange(e.target.value)}
-          className="bg-transparent text-[9.5px] font-semibold text-[#2D4A49] outline-none cursor-pointer disabled:cursor-not-allowed"
+          className="bg-transparent text-[9.5px] md:text-[10.5px] font-semibold text-[#2D4A49] outline-none cursor-pointer disabled:cursor-not-allowed"
           aria-label="เดือนเกิด"
         >
           <option value="">เดือน</option>
@@ -406,7 +406,7 @@ function BirthDayMonthPicker({
         value={dayVal}
         disabled={disabled}
         onChange={(e) => handleDayChange(e.target.value)}
-        className="w-28 h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none text-[11px] text-[#2D4A49] bg-white transition-all font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-28 h-[38px] md:h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none text-[10px] md:text-[11px] text-[#2D4A49] bg-white transition-all font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed tabular-nums"
         aria-label="วันที่เกิด"
       >
         <option value="">-- วันที่ --</option>
@@ -420,7 +420,7 @@ function BirthDayMonthPicker({
         value={monthVal}
         disabled={disabled}
         onChange={(e) => handleMonthChange(e.target.value)}
-        className="flex-1 min-w-[120px] h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none text-[11px] text-[#2D4A49] bg-white transition-all font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        className="flex-1 min-w-[120px] h-[38px] md:h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none text-[10px] md:text-[11px] text-[#2D4A49] bg-white transition-all font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         aria-label="เดือนเกิด"
       >
         <option value="">-- เดือน --</option>
@@ -456,60 +456,22 @@ export function UserSettings(props: UserSettingsProps) {
 
   if (!isAuthorized()) {
     return (
-      <div style={{
-        padding: '48px 24px',
-        textAlign: 'center',
-        background: '#FAF8F5',
-        minHeight: '60vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}>
-        <div style={{
-          width: 56,
-          height: 56,
-          borderRadius: '50%',
-          background: '#FEE2E2',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: 16,
-          fontSize: 24,
-        }}>
+      <div className="py-12 px-6 text-center bg-[#F0F5F4] min-h-[60vh] flex flex-col items-center justify-center rounded-2xl border border-[#D4E4E3]">
+        <div className="w-14 h-14 rounded-full bg-rose-100 flex items-center justify-center mb-4 text-2xl">
           🔒
         </div>
-        <div style={{
-          fontSize: 18,
-          fontWeight: 700,
-          color: '#2D4A49',
-          marginBottom: 8,
-        }}>
+        <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-2">
           ไม่มีสิทธิ์เข้าถึงหน้านี้
-        </div>
-        <div style={{
-          fontSize: 13,
-          color: '#6B8F8E',
-          maxWidth: 360,
-          lineHeight: 1.6,
-          marginBottom: 24,
-        }}>
+        </h2>
+        <p className="text-[10px] md:text-[11px] text-[#6B8F8E] max-w-sm leading-relaxed mb-6">
           หน้านี้สำหรับผู้ดูแลระบบเท่านั้น
           กรุณาติดต่อ Admin หรือ Co-founder
           หากต้องการเข้าถึง
-        </div>
+        </p>
         <button
+          type="button"
           onClick={() => props.onNavigate?.('home')}
-          style={{
-            background: '#5A8A88',
-            color: 'white',
-            border: 'none',
-            borderRadius: 8,
-            padding: '10px 24px',
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
+          className="min-h-[44px] md:min-h-0 md:h-[32px] bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] px-5 text-[12px] md:text-[11px] font-semibold cursor-pointer transition-colors"
         >
           กลับหน้าหลัก
         </button>
@@ -2260,7 +2222,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
   // Helper for role badge styling with single-line whitespace discipline
   const renderRoleBadge = (role: string) => {
     const r = (role || '').toUpperCase();
-    const badgeStyle = "whitespace-nowrap max-w-full truncate inline-flex items-center justify-center font-bold tracking-[0.04em] uppercase px-1.5 py-0.5 rounded-[5px] text-[9px] sm:text-[9.5px] leading-tight";
+    const badgeStyle = "whitespace-nowrap max-w-full truncate inline-flex items-center justify-center font-bold tracking-[0.04em] uppercase px-1.5 py-0.5 rounded-[5px] text-[9.5px] md:text-[10.5px] leading-tight";
     
     if (r === 'ADMIN' || r === 'OWNER' || r === 'CO-FOUNDER' || r === 'COFOUNDER') {
       return (
@@ -2306,19 +2268,19 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             {/* Title & Subtitle */}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-[0.01em] leading-tight">
+                <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-snug">
                   User Security Settings
                 </h1>
-                <span className="text-[10.5px] md:text-[10px] font-[600] px-[7px] py-[2px] rounded-[5px] bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3]">
+                <span className="text-[10px] md:text-[11px] font-[600] px-[7px] py-[2px] rounded-[5px] bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] whitespace-nowrap">
                   สาขา {branch}
                 </span>
                 {effectiveReadOnly && (
-                  <span className="text-[10.5px] md:text-[10px] font-[600] px-[7px] py-[2px] rounded-[5px] bg-amber-50 border border-amber-200 text-amber-700 whitespace-nowrap">
+                  <span className="text-[10px] md:text-[11px] font-[600] px-[7px] py-[2px] rounded-[5px] bg-amber-50 border border-amber-200 text-amber-700 whitespace-nowrap">
                     Read-Only (ดูอย่างเดียว)
                   </span>
                 )}
               </div>
-              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] leading-relaxed mt-0.5">
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed mt-0.5">
                 จัดการบัญชีผู้ใช้งาน เพิ่ม แก้ไข หรือลบบัญชี รวมถึงกำหนดสิทธิ์การใช้งานแอปพลิเคชัน
               </p>
             </div>
@@ -2330,7 +2292,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               <button
                 type="button"
                 onClick={handleOpenLeaveQuotaModal}
-                className="flex items-center justify-center gap-1.5 h-[38px] md:h-[32px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-medium px-3 rounded-[8px] transition-all cursor-pointer shadow-2xs whitespace-nowrap"
+                className="flex items-center justify-center gap-1.5 h-[38px] md:h-[32px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium px-3 rounded-[8px] transition-all cursor-pointer shadow-2xs whitespace-nowrap"
                 title="ตั้งค่าจำนวนวันลาประจำปีของพนักงานแต่ละคน"
               >
                 <Calendar size={13} className="text-[#5A8A88] shrink-0" />
@@ -2348,7 +2310,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   templateSave.setIsDirty(false);
                   setIsTemplateModalOpen(true);
                 }}
-                className="flex items-center justify-center gap-1.5 h-[38px] md:h-[32px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-medium px-3 rounded-[8px] transition-all cursor-pointer shadow-2xs whitespace-nowrap"
+                className="flex items-center justify-center gap-1.5 h-[38px] md:h-[32px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium px-3 rounded-[8px] transition-all cursor-pointer shadow-2xs whitespace-nowrap"
                 title="ตั้งค่า Default ของ Authority ตามตำแหน่ง"
               >
                 <Settings size={13} className="text-[#5A8A88] shrink-0" />
@@ -2380,7 +2342,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   setActiveModalTab('general');
                   setIsFormOpen(true);
                 }}
-                className="flex items-center justify-center gap-1.5 h-[40px] md:h-[32px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-[12px] font-[600] px-3.5 rounded-[8px] transition-all cursor-pointer shadow-xs whitespace-nowrap"
+                className="flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 md:h-[32px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-[600] px-3.5 rounded-[8px] transition-all cursor-pointer shadow-xs whitespace-nowrap"
               >
                 <Plus size={14} className="text-white shrink-0" />
                 <span>เพิ่มผู้ใช้งานใหม่</span>
@@ -2398,6 +2360,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             <button 
               type="button" 
               onClick={() => setIsFormOpen(false)} 
+              title="ปิด"
+              aria-label="ปิด"
               className="absolute top-0 right-0 w-8 h-8 rounded-full text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center justify-center transition-colors cursor-pointer"
             >
               <X size={18} />
@@ -2456,18 +2420,18 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             </h3>
             <div className="flex items-center gap-2 mt-1.5 flex-wrap justify-center">
               {renderRoleBadge(formData.role)}
-              <span className="text-[11px] text-[#6B8F8E] font-medium">
+              <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium">
                 {formData.name ? `${formData.name.toLowerCase().replace(/\s+/g, '')}@crenn.cafe` : 'member@crenn.cafe'}
               </span>
             </div>
           </div>
 
           {/* Tab Navigation inside Edit Modal */}
-          <div className="flex items-center gap-1.5 mb-4 p-1 bg-[#F0F5F4] rounded-xl border border-[#D4E4E3] w-fit flex-wrap">
+          <div className="flex items-center gap-1 mb-4 p-0.5 bg-[#F0F5F4] rounded-[8px] border border-[#D4E4E3] w-fit flex-wrap">
             <button
               type="button"
               onClick={() => setActiveModalTab('general')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 min-h-[34px] md:min-h-0 px-3 py-1.5 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeModalTab === 'general'
                   ? 'bg-[#5A8A88] text-white shadow-xs'
                   : 'text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2]'
@@ -2479,7 +2443,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             <button
               type="button"
               onClick={() => setActiveModalTab('permissions')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 min-h-[34px] md:min-h-0 px-3 py-1.5 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeModalTab === 'permissions'
                   ? 'bg-[#5A8A88] text-white shadow-xs'
                   : 'text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2]'
@@ -2491,7 +2455,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             <button
               type="button"
               onClick={() => setActiveModalTab('leaveQuota')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 min-h-[34px] md:min-h-0 px-3 py-1.5 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 activeModalTab === 'leaveQuota'
                   ? 'bg-[#5A8A88] text-white shadow-xs'
                   : 'text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2]'
@@ -2507,11 +2471,11 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             <div className="space-y-3.5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-[12px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">Username</label>
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">Username</label>
                   <input
                     type="text"
                     required
-                    className="w-full h-[38px] md:h-[32px] px-3 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88] focus:border-[#5A8A88] outline-none text-[13px] md:text-[11px] text-[#2D4A49] bg-white transition-all font-medium"
+                    className="w-full h-[38px] md:h-[32px] px-3 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88] focus:border-[#5A8A88] outline-none text-[10px] md:text-[11px] text-[#2D4A49] bg-white transition-all font-medium"
                     value={formData.name}
                     onChange={(e) => {
                       setIsUserFormDirty(true);
@@ -2520,9 +2484,9 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">Role</label>
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">Role</label>
                   <select
-                    className="w-full h-[38px] md:h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none bg-white text-[13px] md:text-[11px] font-medium text-[#2D4A49] transition-all cursor-pointer"
+                    className="w-full h-[38px] md:h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none bg-white text-[10px] md:text-[11px] font-medium text-[#2D4A49] transition-all cursor-pointer"
                     value={formData.role}
                     onChange={(e) => {
                       setIsUserFormDirty(true);
@@ -2541,9 +2505,9 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[12px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">สาขา (Branch)</label>
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">สาขา (Branch)</label>
                   <select
-                    className="w-full h-[38px] md:h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none bg-white text-[13px] md:text-[11px] font-medium text-[#2D4A49] transition-all cursor-pointer"
+                    className="w-full h-[38px] md:h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none bg-white text-[10px] md:text-[11px] font-medium text-[#2D4A49] transition-all cursor-pointer"
                     value={formData.branch}
                     onChange={(e) => {
                       setIsUserFormDirty(true);
@@ -2555,12 +2519,12 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[12px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">URL รูปภาพโปรไฟล์ (Avatar)</label>
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">URL รูปภาพโปรไฟล์ (Avatar)</label>
                   <input
                     id="user-avatar-input"
                     type="url"
                     placeholder="https://example.com/avatar.png (ใส่ URL รูปภาพโปรไฟล์)"
-                    className="w-full h-[38px] md:h-[32px] px-3 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88] focus:border-[#5A8A88] outline-none text-[13px] md:text-[11px] text-[#2D4A49] bg-white transition-all"
+                    className="w-full h-[38px] md:h-[32px] px-3 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88] focus:border-[#5A8A88] outline-none text-[10px] md:text-[11px] text-[#2D4A49] bg-white transition-all"
                     value={formData.avatar}
                     onChange={(e) => {
                       setIsUserFormDirty(true);
@@ -2569,7 +2533,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                     🎂 วันเกิดพนักงาน (วันที่ / เดือน)
                   </label>
                   <BirthDayMonthPicker
@@ -2599,18 +2563,18 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     }}
                   />
                   {formData.birthDate && isBirthdayPassedInYear(formData.birthDate, currentCalendarYear) && (
-                    <p className="text-[10px] text-amber-600 font-medium mt-1">
+                    <p className="text-[10px] md:text-[11px] text-amber-600 font-medium mt-1">
                       เลยวันเกิดปี {currentCalendarYear} แล้ว — สิทธิ์ลาพักประจำวันเกิดจะถูกปรับเป็น 0 อัตโนมัติ
                     </p>
                   )}
                 </div>
                 {!editingUser && (
                   <div className="md:col-span-2">
-                    <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">Password</label>
+                    <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">Password</label>
                     <input
                       type="text"
                       required
-                      className="w-full px-3 py-2 border border-[#D4E4E3] rounded-lg focus:ring-2 focus:ring-[#5A8A88] focus:border-[#5A8A88] outline-none text-[11px] text-[#2D4A49] bg-white transition-all"
+                      className="w-full h-[38px] md:h-[32px] px-3 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88] focus:border-[#5A8A88] outline-none text-[10px] md:text-[11px] text-[#2D4A49] bg-white transition-all"
                       value={formData.password}
                       onChange={(e) => {
                         setIsUserFormDirty(true);
@@ -2629,26 +2593,26 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               {/* Quick Preset Buttons */}
               <div className="p-3 bg-[#F0F5F4] rounded-xl border border-[#D4E4E3] space-y-2">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <span className="text-[11px] font-bold text-[#2D4A49]">เลือกทั้งหมด:</span>
+                  <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">เลือกทั้งหมด:</span>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <button
                       type="button"
                       onClick={() => handlePresetAll('read')}
-                      className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                      className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 h-[32px] md:h-[28px] hover:bg-[#E8F3F2] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       Read ทั้งหมด
                     </button>
                     <button
                       type="button"
                       onClick={() => handlePresetAll('edit')}
-                      className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                      className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 h-[32px] md:h-[28px] hover:bg-[#E8F3F2] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       Edit ทั้งหมด
                     </button>
                     <button
                       type="button"
                       onClick={handlePresetReset}
-                      className="bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                      className="bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 h-[32px] md:h-[28px] hover:bg-[#E8F3F2] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       Reset
                     </button>
@@ -2659,28 +2623,28 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   <button
                     type="button"
                     onClick={handlePresetBarFull}
-                    className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                    className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 h-[32px] md:h-[28px] hover:bg-[#E8F3F2] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     🍹 บาร์ Full
                   </button>
                   <button
                     type="button"
                     onClick={handlePresetKitchenFull}
-                    className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                    className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 h-[32px] md:h-[28px] hover:bg-[#E8F3F2] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     🍳 ครัว Full
                   </button>
                   <button
                     type="button"
                     onClick={handlePresetBarOnly}
-                    className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                    className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 h-[32px] md:h-[28px] hover:bg-[#E8F3F2] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     บาร์ Only
                   </button>
                   <button
                     type="button"
                     onClick={handlePresetKitchenOnly}
-                    className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                    className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 h-[32px] md:h-[28px] hover:bg-[#E8F3F2] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     ครัว Only
                   </button>
@@ -2688,10 +2652,10 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               </div>
 
               {/* Permission List Container */}
-              <div className="max-h-[70vh] overflow-y-auto p-1 space-y-3.5 rounded-xl custom-scrollbar">
+              <div className="max-h-[70vh] overflow-y-auto p-1 space-y-3.5 rounded-xl scrollbar-thin">
                 {PERMISSION_GROUPS.map((group) => (
                   <div key={group.id} className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-2xs">
-                    <div className="bg-[#F0F5F4] px-3.5 py-1.5 text-[10px] font-bold text-[#5A8A88] uppercase tracking-[0.08em] border-b border-[#D4E4E3]">
+                    <div className="bg-[#F0F5F4] px-3.5 py-1.5 text-[10px] md:text-[11px] font-bold text-[#5A8A88] uppercase tracking-[0.08em] border-b border-[#D4E4E3]">
                       {group.name}
                     </div>
                     <div className="divide-y divide-[#F0F5F4]">
@@ -2709,11 +2673,11 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                           >
                             <div
                               className={`flex items-center gap-2 font-medium text-[#2D4A49] ${
-                                item.isSubItem ? 'text-[11.5px] sm:text-[10.5px]' : 'text-[12px] sm:text-[11px]'
+                                item.isSubItem ? 'text-[10px] md:text-[11px]' : 'text-[11px] md:text-[12px]'
                               }`}
                             >
                               {item.isSubItem && (
-                                <span className="text-[11px] font-bold text-[#5A8A88] shrink-0" aria-hidden="true">
+                                <span className="text-[10px] md:text-[11px] font-bold text-[#5A8A88] shrink-0" aria-hidden="true">
                                   ↳
                                 </span>
                               )}
@@ -2731,7 +2695,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                     permissions: { ...prev.permissions, [item.key]: 'read' }
                                   }));
                                 }}
-                                className={`text-[11px] rounded-[6px] px-2.5 min-h-[32px] md:min-h-0 md:py-1 transition-all cursor-pointer ${
+                                className={`text-[10px] md:text-[11px] rounded-[6px] px-2.5 h-[32px] md:h-[28px] transition-all cursor-pointer whitespace-nowrap ${
                                   currentVal === 'read'
                                     ? 'bg-[#E8F3F2] border border-[#5A8A88] text-[#5A8A88] font-bold shadow-2xs'
                                     : 'bg-white border border-[#D4E4E3] text-[#6B8F8E] font-medium hover:bg-[#F0F5F4]'
@@ -2749,7 +2713,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                     permissions: { ...prev.permissions, [item.key]: 'edit' }
                                   }));
                                 }}
-                                className={`text-[11px] rounded-[6px] px-2.5 min-h-[32px] md:min-h-0 md:py-1 transition-all cursor-pointer ${
+                                className={`text-[10px] md:text-[11px] rounded-[6px] px-2.5 h-[32px] md:h-[28px] transition-all cursor-pointer whitespace-nowrap ${
                                   currentVal === 'edit'
                                     ? 'bg-[#5A8A88] border border-[#5A8A88] text-white font-bold shadow-2xs'
                                     : 'bg-white border border-[#D4E4E3] text-[#6B8F8E] font-medium hover:bg-[#F0F5F4]'
@@ -2767,7 +2731,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                     permissions: { ...prev.permissions, [item.key]: 'hidden' }
                                   }));
                                 }}
-                                className={`text-[11px] rounded-[6px] px-2.5 min-h-[32px] md:min-h-0 md:py-1 transition-all cursor-pointer ${
+                                className={`text-[10px] md:text-[11px] rounded-[6px] px-2.5 h-[32px] md:h-[28px] transition-all cursor-pointer whitespace-nowrap ${
                                   currentVal === 'hidden'
                                     ? 'bg-[#2D4A49] border border-[#2D4A49] text-white font-bold shadow-2xs'
                                     : 'bg-white border border-[#D4E4E3] text-[#6B8F8E] font-medium hover:bg-[#F0F5F4]'
@@ -2783,11 +2747,11 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                       {/* Extra item for Group 6 (Admin): กำหนดช่วงวันที่ยอดขายเอง */}
                       {group.id === 'admin' && (
                         <div className="flex items-center justify-between px-3.5 py-2 min-h-[40px] hover:bg-[#FAFDFD] transition-colors gap-2 bg-[#FBFDFD]">
-                          <div className="flex items-center gap-2 text-[11px] font-medium text-[#2D4A49]">
+                          <div className="flex items-center gap-2 text-[11px] md:text-[12px] font-medium text-[#2D4A49]">
                             <span className="text-[13px] shrink-0">📅</span>
                             <div>
                               <span>กำหนดช่วงวันที่ยอดขายเอง</span>
-                              <p className="text-[10px] text-[#6B8F8E]">อนุญาตให้ผู้ใช้กำหนดวันเริ่ม-สิ้นสุด ในหน้าบันทึกยอดขายประจำวัน</p>
+                              <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">อนุญาตให้ผู้ใช้กำหนดวันเริ่ม-สิ้นสุด ในหน้าบันทึกยอดขายประจำวัน</p>
                             </div>
                           </div>
                           <label className="relative inline-flex items-center cursor-pointer shrink-0">
@@ -2822,20 +2786,20 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             <div className="space-y-4">
               <div className="p-3.5 bg-[#F0F5F4] rounded-xl border border-[#D4E4E3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-[12px] font-bold text-[#2D4A49] flex items-center gap-1.5">
+                  <h4 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                     <Calendar size={14} className="text-[#5A8A88]" />
                     <span>กำหนดสิทธิ์วันลาประจำปีของ {formData.name || 'พนักงาน'}</span>
                   </h4>
-                  <p className="text-[10px] text-[#6B8F8E] mt-0.5">
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                     ข้อมูลนี้จะถูกนำไปใช้ประมวลผลสิทธิ์วันลาคงเหลือในหน้า Leave Dashboard และ Personnel Leave
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <label className="text-[11px] font-bold text-[#2D4A49]">เลือกปี:</label>
+                  <label className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">เลือกปี:</label>
                   <select
                     value={userQuotaYear}
                     onChange={(e) => setUserQuotaYear(e.target.value)}
-                    className="h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] font-medium text-[#2D4A49] outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 cursor-pointer"
+                    className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#2D4A49] outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 cursor-pointer tabular-nums"
                   >
                     {leaveQuotaYearOptions.map((yr) => (
                       <option key={yr} value={yr}>
@@ -2885,10 +2849,10 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <div className="p-3 rounded-xl border border-[#D4E4E3] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div className="min-w-0">
-                          <span className="text-[11px] font-bold text-[#2D4A49] block">
+                          <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] block">
                             🎂 วันเกิดพนักงาน (วันที่ / เดือน)
                           </span>
-                          <span className="text-[10px] text-[#6B8F8E] block mt-0.5">
+                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block mt-0.5">
                             {isTabBirthdayPassed
                               ? `เลยวันเกิดปี ${userQuotaYear} แล้ว (วันลาวันเกิด = 0)`
                               : 'หากเลยวันเกิดแล้ว ระบบจะปรับวันลาวันเกิดเป็น 0 อัตโนมัติ'}
@@ -2928,11 +2892,11 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                           : 'bg-white border-[#D4E4E3]'
                       }`}>
                         <div>
-                          <span className="text-[11px] font-bold text-[#2D4A49] flex items-center gap-1.5">
+                          <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                             <EyeOff size={13} className={activeQ.ignored ? 'text-amber-600' : 'text-[#5A8A88]'} />
                             <span>ไม่ติดตามวันลา (Ignore)</span>
                           </span>
-                          <span className="text-[10px] text-[#6B8F8E] block mt-0.5">
+                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block mt-0.5">
                             ซ่อนจาก Leave Dashboard และ Personnel Leave
                           </span>
                         </div>
@@ -2949,7 +2913,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                               },
                             }));
                           }}
-                          className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                          className={`min-h-[34px] md:min-h-0 md:h-[30px] px-3 rounded-[8px] text-[10px] md:text-[11px] font-bold border transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 ${
                             activeQ.ignored
                               ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-2xs'
                               : 'bg-[#F8FCFC] hover:bg-amber-50 text-[#6B8F8E] hover:text-amber-700 border-[#D4E4E3] hover:border-amber-200'
@@ -2964,8 +2928,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     <div className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${activeQ.ignored ? 'opacity-50' : ''}`}>
                       <div className="p-3.5 bg-white rounded-xl border border-[#D4E4E3] flex items-center justify-between gap-3">
                         <div>
-                          <span className="text-[11px] font-bold text-[#2D4A49] block">🏖️ ลาพักร้อน (Vacation Leave)</span>
-                          <span className="text-[10px] text-[#6B8F8E]">จำนวนวันลาพักร้อนต่อปี</span>
+                          <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] block">🏖️ ลาพักร้อน (Vacation Leave)</span>
+                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">จำนวนวันลาพักร้อนต่อปี</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <input
@@ -2976,16 +2940,16 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                             disabled={!!activeQ.ignored}
                             value={activeQ.vacation}
                             onChange={(e) => updateUserQuotaField('vacation', e.target.value)}
-                            className="w-20 px-2.5 py-1.5 border border-[#D4E4E3] rounded-lg text-center text-[12px] font-bold text-emerald-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] disabled:cursor-not-allowed"
+                            className="w-20 h-[34px] md:h-[30px] px-2 border border-[#D4E4E3] rounded-[7px] text-center text-[10px] md:text-[11px] font-bold text-emerald-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] disabled:cursor-not-allowed tabular-nums"
                           />
-                          <span className="text-[11px] text-slate-500 font-medium">วัน</span>
+                          <span className="text-[10px] md:text-[11px] text-slate-500 font-medium">วัน</span>
                         </div>
                       </div>
 
                       <div className="p-3.5 bg-white rounded-xl border border-[#D4E4E3] flex items-center justify-between gap-3">
                         <div>
-                          <span className="text-[11px] font-bold text-[#2D4A49] block">🎂 ลาพักประจำวันเกิด (Birthday Leave)</span>
-                          <span className={`text-[10px] ${isTabBirthdayPassed ? 'text-amber-600 font-semibold' : 'text-[#6B8F8E]'}`}>
+                          <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] block">🎂 ลาพักประจำวันเกิด (Birthday Leave)</span>
+                          <span className={`text-[10px] md:text-[11px] ${isTabBirthdayPassed ? 'text-amber-600 font-semibold' : 'text-[#6B8F8E]'}`}>
                             {isTabBirthdayPassed ? 'เลยวันเกิดแล้ว (ปรับเป็น 0 อัตโนมัติ)' : 'จำนวนวันลาวันเกิดต่อปี'}
                           </span>
                         </div>
@@ -2998,16 +2962,16 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                             disabled={!!activeQ.ignored || isTabBirthdayPassed}
                             value={isTabBirthdayPassed ? 0 : activeQ.birthday}
                             onChange={(e) => updateUserQuotaField('birthday', e.target.value)}
-                            className="w-20 px-2.5 py-1.5 border border-[#D4E4E3] rounded-lg text-center text-[12px] font-bold text-amber-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] disabled:opacity-50 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                            className="w-20 h-[34px] md:h-[30px] px-2 border border-[#D4E4E3] rounded-[7px] text-center text-[10px] md:text-[11px] font-bold text-amber-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] disabled:opacity-50 disabled:bg-slate-100 disabled:cursor-not-allowed tabular-nums"
                           />
-                          <span className="text-[11px] text-slate-500 font-medium">วัน</span>
+                          <span className="text-[10px] md:text-[11px] text-slate-500 font-medium">วัน</span>
                         </div>
                       </div>
 
                       <div className="p-3.5 bg-white rounded-xl border border-[#D4E4E3] flex items-center justify-between gap-3">
                         <div>
-                          <span className="text-[11px] font-bold text-[#2D4A49] block">💼 ลากิจ (Personal Leave)</span>
-                          <span className="text-[10px] text-[#6B8F8E]">จำนวนวันลากิจต่อปี</span>
+                          <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] block">💼 ลากิจ (Personal Leave)</span>
+                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">จำนวนวันลากิจต่อปี</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <input
@@ -3018,16 +2982,16 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                             disabled={!!activeQ.ignored}
                             value={activeQ.personal}
                             onChange={(e) => updateUserQuotaField('personal', e.target.value)}
-                            className="w-20 px-2.5 py-1.5 border border-[#D4E4E3] rounded-lg text-center text-[12px] font-bold text-purple-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] disabled:cursor-not-allowed"
+                            className="w-20 h-[34px] md:h-[30px] px-2 border border-[#D4E4E3] rounded-[7px] text-center text-[10px] md:text-[11px] font-bold text-purple-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] disabled:cursor-not-allowed tabular-nums"
                           />
-                          <span className="text-[11px] text-slate-500 font-medium">วัน</span>
+                          <span className="text-[10px] md:text-[11px] text-slate-500 font-medium">วัน</span>
                         </div>
                       </div>
 
                       <div className="p-3.5 bg-white rounded-xl border border-[#D4E4E3] flex items-center justify-between gap-3">
                         <div>
-                          <span className="text-[11px] font-bold text-[#2D4A49] block">🤒 ลาป่วย (Sick Leave)</span>
-                          <span className="text-[10px] text-[#6B8F8E]">จำนวนวันลาป่วยต่อปี</span>
+                          <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] block">🤒 ลาป่วย (Sick Leave)</span>
+                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">จำนวนวันลาป่วยต่อปี</span>
                         </div>
                         <div className="flex items-center gap-1.5">
                           <input
@@ -3038,9 +3002,9 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                             disabled={!!activeQ.ignored}
                             value={activeQ.sick}
                             onChange={(e) => updateUserQuotaField('sick', e.target.value)}
-                            className="w-20 px-2.5 py-1.5 border border-[#D4E4E3] rounded-lg text-center text-[12px] font-bold text-rose-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] disabled:cursor-not-allowed"
+                            className="w-20 h-[34px] md:h-[30px] px-2 border border-[#D4E4E3] rounded-[7px] text-center text-[10px] md:text-[11px] font-bold text-rose-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] disabled:cursor-not-allowed tabular-nums"
                           />
-                          <span className="text-[11px] text-slate-500 font-medium">วัน</span>
+                          <span className="text-[10px] md:text-[11px] text-slate-500 font-medium">วัน</span>
                         </div>
                       </div>
                     </div>
@@ -3054,7 +3018,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
           <div className="sticky bottom-0 bg-white/95 backdrop-blur-xs pt-3 mt-4 border-t border-[#D4E4E3] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 z-10">
             <div className="flex-1 min-h-[20px]">
               {userSaveStatus && (
-                <div className={`text-[11px] font-medium flex items-center gap-1.5 animate-in fade-in duration-200 ${
+                <div className={`text-[10px] md:text-[11px] font-medium flex items-center gap-1.5 animate-in fade-in duration-200 ${
                   userSaveStatus.type === 'success' ? 'text-emerald-700' : 'text-amber-700'
                 }`}>
                   {userSaveStatus.type === 'success' ? (
@@ -3076,14 +3040,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   setIsUserFormDirty(false);
                   setUserSaveStatus(null);
                 }} 
-                className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
+                className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer disabled:opacity-50"
               >
-                ยกเลิก
+                ปิด
               </button>
               <button 
                 type="submit" 
                 disabled={isSavingUser}
-                className={`flex items-center justify-center gap-1.5 text-white text-[13px] md:text-[12px] font-[600] rounded-[8px] px-3.5 min-h-[42px] md:min-h-0 md:h-[32px] min-w-[160px] transition-all shadow-xs cursor-pointer disabled:opacity-50 ${
+                className={`flex items-center justify-center gap-1.5 text-white text-[12px] md:text-[11px] font-[600] rounded-[8px] px-3.5 min-h-[44px] md:min-h-0 md:h-[32px] min-w-[160px] transition-all shadow-xs cursor-pointer disabled:opacity-50 ${
                   isSavingUser
                     ? 'bg-[#2D4A49] cursor-wait opacity-50'
                     : justSavedUser
@@ -3129,16 +3093,16 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
         <div className="flex items-center justify-between mb-3 px-1 flex-wrap gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             <Users size={16} className="text-[#5A8A88]" />
-            <h3 className="text-[13px] font-bold text-[#2D4A49]">
+            <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">
               รายชื่อผู้ใช้งาน
             </h3>
 
             {/* Interactive Branch Filter Tabs */}
-            <div className="flex items-center gap-1 bg-[#E8F3F2] p-1 rounded-lg border border-[#D4E4E3] ml-1">
+            <div className="flex items-center gap-1 bg-[#E8F3F2] p-1 rounded-[8px] border border-[#D4E4E3] ml-1">
               <button
                 type="button"
                 onClick={() => setSelectedBranchFilter('Rayong')}
-                className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[6px] text-[10px] md:text-[11px] font-bold transition-all cursor-pointer ${
                   selectedBranchFilter === 'Rayong'
                     ? 'bg-[#2D4A49] text-white shadow-2xs'
                     : 'text-[#5A8A88] hover:bg-[#D4E4E3]/50'
@@ -3149,7 +3113,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               <button
                 type="button"
                 onClick={() => setSelectedBranchFilter('Bangkok')}
-                className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[6px] text-[10px] md:text-[11px] font-bold transition-all cursor-pointer ${
                   selectedBranchFilter === 'Bangkok'
                     ? 'bg-[#2D4A49] text-white shadow-2xs'
                     : 'text-[#5A8A88] hover:bg-[#D4E4E3]/50'
@@ -3160,7 +3124,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               <button
                 type="button"
                 onClick={() => setSelectedBranchFilter('ALL')}
-                className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[6px] text-[10px] md:text-[11px] font-bold transition-all cursor-pointer ${
                   selectedBranchFilter === 'ALL'
                     ? 'bg-[#2D4A49] text-white shadow-2xs'
                     : 'text-[#5A8A88] hover:bg-[#D4E4E3]/50'
@@ -3171,7 +3135,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             </div>
           </div>
 
-          <span className="bg-[#E8F3F2] text-[#5A8A88] text-[10px] font-semibold px-2 py-0.5 rounded-md border border-[#D4E4E3]">
+          <span className="bg-[#E8F3F2] text-[#5A8A88] text-[10px] md:text-[11px] font-semibold px-2 py-0.5 rounded-md border border-[#D4E4E3] tabular-nums">
             {users.length} ผู้ใช้งาน {selectedBranchFilter !== 'ALL' ? `(สาขา ${selectedBranchFilter === 'Rayong' ? 'ระยอง' : selectedBranchFilter})` : '(ทุกสาขา)'}
           </span>
         </div>
@@ -3179,11 +3143,11 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
         {/* User cards grid matching image_fc94ed14.png */}
         <div>
           {isLoading ? (
-            <div className="text-center py-12 text-[11px] text-[#6B8F8E] bg-white rounded-2xl border border-[#D4E4E3] animate-pulse">
+            <div className="text-center py-12 text-[10px] md:text-[11px] text-[#6B8F8E] bg-white rounded-2xl border border-[#D4E4E3] animate-pulse">
               กำลังโหลดข้อมูล...
             </div>
           ) : users.length === 0 ? (
-            <div className="text-center py-12 text-[11px] text-[#6B8F8E] bg-white rounded-2xl border border-[#D4E4E3] border-dashed">
+            <div className="text-center py-12 text-[10px] md:text-[11px] text-[#6B8F8E] bg-white rounded-2xl border border-[#D4E4E3] border-dashed">
               ยังไม่มีข้อมูลผู้ใช้งาน
             </div>
           ) : (
@@ -3224,12 +3188,12 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   </div>
 
                   {/* 1. Account Name */}
-                  <h4 className="font-extrabold text-[13px] sm:text-[14px] text-[#2D4A49] leading-tight tracking-tight mb-0.5 truncate max-w-full">
+                  <h4 className="font-extrabold text-[12px] md:text-[13px] text-[#2D4A49] leading-tight tracking-tight mb-0.5 truncate max-w-full">
                     {user.name}
                   </h4>
 
                   {user.branch && (
-                    <span className="text-[9px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3] mb-1.5">
+                    <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3] mb-1.5 whitespace-nowrap">
                       📍 สาขา {user.branch === 'Rayong' ? 'ระยอง' : user.branch}
                     </span>
                   )}
@@ -3246,8 +3210,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     {revealedPasswordIds[user.id] && (
                       <div className="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] animate-in fade-in duration-150">
                         <div className="min-w-0 flex-1 text-left">
-                          <span className="block text-[9px] text-[#5A8A88] font-medium leading-none mb-0.5">รหัสผ่านปัจจุบัน</span>
-                          <span className="block text-[11px] font-bold truncate select-all" title={user.password || ''}>
+                          <span className="block text-[9.5px] md:text-[10.5px] text-[#5A8A88] font-medium leading-none mb-0.5">รหัสผ่านปัจจุบัน</span>
+                          <span className="block text-[11px] md:text-[12px] font-bold truncate select-all" title={user.password || ''}>
                             {user.password ? user.password : <span className="text-[#6B8F8E] font-normal italic">ไม่มีข้อมูล</span>}
                           </span>
                         </div>
@@ -3283,14 +3247,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                           placeholder="รหัสผ่านใหม่"
                           required
                           autoFocus
-                          className="w-full px-2 py-1 border border-[#D4E4E3] rounded-md focus:ring-2 focus:ring-[#5A8A88] outline-none text-[10px] text-[#2D4A49] bg-white text-center"
+                          className="w-full h-[32px] md:h-[28px] px-2 border border-[#D4E4E3] rounded-md focus:ring-2 focus:ring-[#5A8A88] outline-none text-[10px] md:text-[11px] text-[#2D4A49] bg-white text-center"
                           value={passwordForm.password}
                           onChange={(e) => setPasswordForm({ password: e.target.value })}
                         />
                         <div className="flex items-center justify-center gap-1">
                           <button 
                             type="submit" 
-                            className="flex-1 py-1 bg-[#5A8A88] hover:bg-[#4d7775] text-white rounded-md transition-colors cursor-pointer text-[10px] font-bold flex items-center justify-center gap-1"
+                            className="flex-1 h-[32px] md:h-[28px] bg-[#5A8A88] hover:bg-[#4d7775] text-white rounded-md transition-colors cursor-pointer text-[10px] md:text-[11px] font-bold flex items-center justify-center gap-1"
                           >
                             <Save size={11} />
                             <span>บันทึก</span>
@@ -3298,7 +3262,9 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                           <button 
                             type="button" 
                             onClick={() => setIsChangingPassword(null)} 
-                            className="px-2 py-1 text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-md transition-colors cursor-pointer text-[10px]" 
+                            title="ปิด"
+                            aria-label="ปิด"
+                            className="px-2 h-[32px] md:h-[28px] text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-md transition-colors cursor-pointer text-[10px] md:text-[11px]" 
                           >
                             <X size={12} />
                           </button>
@@ -3362,19 +3328,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
           DISCORD INTEGRATION CARD
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       <div className="bg-white rounded-2xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] border border-[#D4E4E3] overflow-hidden mt-6">
-        <div 
-          style={{
-            background: 'linear-gradient(135deg, #2D4A49 0%, #3D6B69 100%)'
-          }}
-          className="p-4 sm:p-5 text-white"
-        >
+        <div className="p-4 sm:p-5 text-white bg-gradient-to-br from-[#2D4A49] to-[#3D6B69]">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 bg-white/15 border border-white/20 rounded-xl flex items-center justify-center text-[#E8F3F2]">
               <Bell size={18} />
             </div>
             <div>
-              <h3 className="text-[14px] font-bold text-white">Discord Webhook Integration Settings</h3>
-              <p className="text-white/70 text-[11px] max-w-2xl mt-0.5">
+              <h3 className="text-[14px] md:text-[15px] font-bold text-white leading-snug">Discord Webhook Integration Settings</h3>
+              <p className="text-white/75 text-[10px] md:text-[11px] max-w-2xl mt-0.5 leading-relaxed">
                 ตั้งค่าระบบการแจ้งเตือนรายงานจากทุกเครื่องมือบน Top Navigation Bar และ Sub-app (ProdCalc, Hello, Crenn, Leave Portal) ไปยังเซิร์ฟเวอร์ Discord
               </p>
             </div>
@@ -3385,13 +3346,13 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2 space-y-3.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1 flex items-center justify-between">
+                <label className="text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1 flex items-center justify-between">
                   <span>Discord Webhook URL</span>
                   <a 
                     href="https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks" 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-[#5A8A88] hover:text-[#2D4A49] font-medium text-[10px] underline"
+                    className="text-[#5A8A88] hover:text-[#2D4A49] font-medium text-[10px] md:text-[11px] underline"
                   >
                     วิธีการสร้าง Webhook ↗
                   </a>
@@ -3400,7 +3361,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   type="password"
                   disabled={effectiveReadOnly}
                   placeholder="กรอก Discord Webhook URL (https://discord.com/api/webhooks/...)"
-                  className="w-full px-3 py-1.5 border border-[#D4E4E3] rounded-lg focus:ring-2 focus:ring-[#5A8A88] focus:border-[#5A8A88] outline-none text-[11px] text-[#2D4A49] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                  className="w-full h-[38px] md:h-[32px] px-3 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88] focus:border-[#5A8A88] outline-none text-[10px] md:text-[11px] text-[#2D4A49] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                   value={discordSettings.webhookUrl}
                   onChange={(e) => setDiscordSettings({ ...discordSettings, webhookUrl: e.target.value })}
                 />
@@ -3409,8 +3370,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               {/* Toggle Enable Notification Systems */}
               <div className="flex items-center justify-between p-3 bg-[#F0F5F4] rounded-xl border border-[#D4E4E3]">
                 <div>
-                  <h4 className="font-bold text-[11px] text-[#2D4A49]">เปิดใช้งาน Discord Notify</h4>
-                  <p className="text-[#6B8F8E] text-[10px] mt-0.5">เปิดหรือปิดการแจ้งเตือนทั้งหมดของแอปพลิเคชัน</p>
+                  <h4 className="font-bold text-[11px] md:text-[12px] text-[#2D4A49]">เปิดใช้งาน Discord Notify</h4>
+                  <p className="text-[#6B8F8E] text-[10px] md:text-[11px] mt-0.5">เปิดหรือปิดการแจ้งเตือนทั้งหมดของแอปพลิเคชัน</p>
                 </div>
                 <label className={`relative inline-flex items-center ${effectiveReadOnly ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
                   <input 
@@ -3426,11 +3387,11 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             </div>
 
             {/* Guide Info */}
-            <div className="bg-[#E8F3F2] text-[#2D4A49] p-3.5 rounded-xl border border-[#D4E4E3] text-[11px] space-y-1.5 self-start">
-              <h5 className="font-bold flex items-center gap-1 text-[#2D4A49] text-[11px]">
+            <div className="bg-[#E8F3F2] text-[#2D4A49] p-3.5 rounded-xl border border-[#D4E4E3] text-[11px] md:text-[12px] space-y-1.5 self-start">
+              <h5 className="font-bold flex items-center gap-1 text-[#2D4A49] text-[11px] md:text-[12px]">
                 <AlertCircle size={13} className="text-[#5A8A88]" /> วิธีการเชื่อมต่อ Discord Webhook
               </h5>
-              <ol className="list-decimal list-inside space-y-0.5 text-[#476E6C] leading-relaxed text-[10px]">
+              <ol className="list-decimal list-inside space-y-0.5 text-[#476E6C] leading-relaxed text-[10px] md:text-[11px]">
                 <li>ไปที่เซิร์ฟเวอร์ Discord ของคุณ (ต้องมีสิทธิ์จัดการเซิร์ฟเวอร์)</li>
                 <li>คลิกขวาที่ช่องแชต เลือก <b>แก้ไขช่อง (Edit Channel)</b></li>
                 <li>ไปที่ <b>Integrations</b> แล้วคลิกที่ <b>Webhooks</b></li>
@@ -3442,11 +3403,11 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
 
           <div className="border-t border-[#E2EAE9] pt-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-semibold text-[11px] text-[#2D4A49] flex items-center gap-1.5">
+              <h4 className="font-semibold text-[11px] md:text-[12px] text-[#2D4A49] flex items-center gap-1.5">
                 <Bell size={14} className="text-[#5A8A88]" />
                 หัวข้อรายงานที่ต้องการส่งไป Discord แยกตามเครื่องมือและหน้าบน Top Navigation Bar (1:1 Mapping)
               </h4>
-              <span className="text-[10px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2 py-0.5 rounded-[5px] border border-[#D4E4E3] tabular-nums">
+              <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2 py-0.5 rounded-[5px] border border-[#D4E4E3] tabular-nums whitespace-nowrap">
                 24 รายการ (18 ระบบหลัก + 6 Sub-app)
               </span>
             </div>
@@ -3535,7 +3496,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             ].map((group) => (
               <div key={group.groupTitle} className="space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10.5px] font-bold text-[#2D4A49] tracking-tight">{group.groupTitle}</span>
+                  <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] tracking-tight">{group.groupTitle}</span>
                   <div className="h-[1px] flex-1 bg-[#E8F3F2]" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -3560,8 +3521,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                         onChange={(e) => setDiscordSettings({ ...discordSettings, [sub.id]: e.target.checked })}
                       />
                       <div>
-                        <h5 className="font-bold text-[#2D4A49] text-[11px]">{sub.title}</h5>
-                        <p className="text-[#6B8F8E] text-[10px] mt-0.5 leading-tight">{sub.desc}</p>
+                        <h5 className="font-bold text-[#2D4A49] text-[11px] md:text-[12px]">{sub.title}</h5>
+                        <p className="text-[#6B8F8E] text-[10px] md:text-[11px] mt-0.5 leading-tight">{sub.desc}</p>
                       </div>
                     </label>
                   ))}
@@ -3577,14 +3538,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 type="button"
                 onClick={handleTestDiscordNotify}
                 disabled={isTestingDiscord || !discordSettings.webhookUrl}
-                className="flex items-center justify-center gap-1.5 h-[38px] md:h-[32px] w-full sm:w-auto border border-[#D4E4E3] hover:bg-[#F0F5F4] bg-white text-[#2D4A49] px-3 rounded-[8px] text-[12px] md:text-[11px] font-medium transition-all disabled:opacity-50 cursor-pointer shadow-2xs"
+                className="flex items-center justify-center gap-1.5 h-[38px] md:h-[32px] w-full sm:w-auto border border-[#D4E4E3] hover:bg-[#F0F5F4] bg-white text-[#2D4A49] px-3 rounded-[8px] text-[10px] md:text-[11px] font-medium transition-all disabled:opacity-50 cursor-pointer shadow-2xs"
               >
                 <Send size={12} className="text-[#5A8A88]" />
                 <span>{isTestingDiscord ? 'กำลังส่งทดสอบ...' : 'ส่งข้อความทดสอบ'}</span>
               </button>
               
               {discordTestResult && (
-                <span className={`text-[11px] font-semibold ${discordTestResult.status === 'success' ? 'text-emerald-600' : 'text-[#EF4444]'}`}>
+                <span className={`text-[10px] md:text-[11px] font-semibold ${discordTestResult.status === 'success' ? 'text-emerald-600' : 'text-[#EF4444]'}`}>
                   {discordTestResult.message}
                 </span>
               )}
@@ -3594,7 +3555,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               type="button"
               onClick={handleSaveDiscordSettings}
               disabled={isSavingDiscord}
-              className="flex items-center justify-center gap-1.5 min-h-[42px] md:min-h-0 md:h-[32px] w-full sm:w-auto bg-[#2D4A49] hover:bg-[#203635] text-white px-3.5 rounded-[8px] text-[13px] md:text-[12px] font-[600] transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+              className="flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 md:h-[32px] w-full sm:w-auto bg-[#2D4A49] hover:bg-[#203635] text-white px-3.5 rounded-[8px] text-[12px] md:text-[11px] font-[600] transition-all shadow-xs disabled:opacity-50 cursor-pointer"
             >
               <Save size={13} />
               <span>{isSavingDiscord ? 'กำลังบันทึก...' : 'บันทึกการตั้งค่า Discord Notify'}</span>
@@ -3608,20 +3569,22 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       {userToDelete && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-2xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 border border-[#D4E4E3]">
-            <h3 className="text-[13px] font-bold text-[#2D4A49] mb-1.5">ยืนยันการลบผู้ใช้งาน</h3>
-            <p className="text-[11px] text-[#6B8F8E] mb-4 leading-relaxed">
+            <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-1.5 leading-snug">ยืนยันการลบผู้ใช้งาน</h3>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mb-4 leading-relaxed">
               คุณแน่ใจหรือไม่ที่จะลบผู้ใช้งาน <span className="font-bold text-[#2D4A49]">"{userToDelete.name}"</span> ออกจากระบบ?
             </p>
             <div className="flex justify-end gap-2">
               <button
+                type="button"
                 onClick={() => setUserToDelete(null)}
-                className="px-3 py-1.5 text-[11px] font-medium text-[#6B8F8E] hover:bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg transition-colors cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] rounded-[8px] transition-colors cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
+                type="button"
                 onClick={confirmDeleteUser}
-                className="px-3 py-1.5 bg-[#EF4444] hover:bg-red-600 text-white rounded-lg transition-colors text-[11px] font-semibold cursor-pointer shadow-xs"
+                className="min-h-[44px] md:min-h-0 md:h-[32px] px-3.5 bg-[#EF4444] hover:bg-red-600 text-white rounded-[8px] transition-colors text-[12px] md:text-[11px] font-semibold cursor-pointer shadow-xs"
               >
                 ลบผู้ใช้งาน
               </button>
@@ -3635,13 +3598,16 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
         <div className="fixed inset-0 bg-black/40 backdrop-blur-2xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-[#D4E4E3] overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-[#E2EAE9]">
-              <h3 className="text-[14px] font-bold text-[#2D4A49] flex items-center gap-2">
-                <Settings className="text-[#5A8A88]" size={16} />
+              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] flex items-center gap-2 leading-snug">
+                <Settings className="text-[#5A8A88] shrink-0" size={16} />
                 ตั้งค่า Default ของ Authority ตามตำแหน่ง (Role Template)
               </h3>
               <button 
+                type="button"
                 onClick={() => setIsTemplateModalOpen(false)}
-                className="w-7 h-7 rounded-lg text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center justify-center transition-colors cursor-pointer"
+                title="ปิด"
+                aria-label="ปิด"
+                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 <X size={16} />
               </button>
@@ -3651,11 +3617,11 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               {/* Row 1: Role select and Global Presets */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <label className="text-[11px] font-bold text-[#2D4A49] shrink-0">
+                  <label className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] shrink-0">
                     เลือกตำแหน่ง (Role):
                   </label>
                   <select
-                    className="h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none bg-white text-[11px] font-medium text-[#2D4A49] shadow-2xs cursor-pointer min-w-[140px]"
+                    className="h-[38px] md:h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none bg-white text-[10px] md:text-[11px] font-medium text-[#2D4A49] shadow-2xs cursor-pointer min-w-[140px]"
                     value={selectedTemplateRole}
                     onChange={(e) => {
                       const role = e.target.value;
@@ -3674,7 +3640,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   <button
                     type="button"
                     onClick={handleOpenRenameRole}
-                    className="px-2 py-1 bg-white border border-[#D4E4E3] text-[#2D4A49] hover:bg-[#E8F3F2] rounded-lg text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+                    className="h-[32px] md:h-[28px] px-2.5 bg-white border border-[#D4E4E3] text-[#2D4A49] hover:bg-[#E8F3F2] rounded-[8px] text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
                     title={`แก้ไขชื่อตำแหน่ง "${selectedTemplateRole}"`}
                   >
                     <Pencil size={11} className="text-[#5A8A88]" />
@@ -3685,7 +3651,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   <button
                     type="button"
                     onClick={handleOpenCreateRole}
-                    className="px-2 py-1 bg-[#E8F3F2] border border-[#B8D4D2] text-[#2D4A49] hover:bg-[#D4E4E3] rounded-lg text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+                    className="h-[32px] md:h-[28px] px-2.5 bg-[#E8F3F2] border border-[#B8D4D2] text-[#2D4A49] hover:bg-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
                     title="สร้างตำแหน่งใหม่"
                   >
                     <Plus size={11} className="text-[#5A8A88]" />
@@ -3696,7 +3662,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   <button
                     type="button"
                     onClick={handleDeleteTemplateRole}
-                    className="px-2 py-1 bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 rounded-lg text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+                    className="h-[32px] md:h-[28px] px-2.5 bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 rounded-[8px] text-[10px] md:text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
                     title={`ลบตำแหน่ง "${selectedTemplateRole}"`}
                   >
                     <Trash2 size={11} className="text-rose-600" />
@@ -3705,25 +3671,25 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 </div>
 
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] font-bold text-[#2D4A49]">เลือกทั้งหมด:</span>
+                  <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">เลือกทั้งหมด:</span>
                   <button
                     type="button"
                     onClick={() => handleTemplatePresetAll('read')}
-                    className="bg-white border border-[#D4E4E3] text-[#10B981] hover:text-emerald-700 text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                    className="bg-white border border-[#D4E4E3] text-[#10B981] hover:text-emerald-700 text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
                   >
                     Read ทั้งหมด
                   </button>
                   <button
                     type="button"
                     onClick={() => handleTemplatePresetAll('edit')}
-                    className="bg-white border border-[#D4E4E3] text-[#5A8A88] hover:text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                    className="bg-white border border-[#D4E4E3] text-[#5A8A88] hover:text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
                   >
                     Edit ทั้งหมด
                   </button>
                   <button
                     type="button"
                     onClick={() => handleTemplatePresetAll('hidden')}
-                    className="bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                    className="bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
                   >
                     Hidden ทั้งหมด
                   </button>
@@ -3734,7 +3700,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                       setTemplateForm({ ...def });
                       templateSave.markDirty();
                     }}
-                    className="flex items-center gap-1 bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                    className="flex items-center gap-1 bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer"
                     title="รีเซ็ตเป็นค่ามาตรฐานระบบ"
                   >
                     <RotateCcw size={11} />
@@ -3747,9 +3713,9 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 bg-[#E8F3F2] rounded-lg border border-[#B8D4D2]">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <Globe size={13} className="text-[#5A8A88]" />
-                  <span className="text-[11px] font-bold text-[#2D4A49]">ดึง Authority ข้ามสาขา:</span>
+                  <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">ดึง Authority ข้ามสาขา:</span>
                   <select
-                    className="h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] text-[#2D4A49] font-medium outline-none focus:border-[#5A8A88] cursor-pointer"
+                    className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] text-[#2D4A49] font-medium outline-none focus:border-[#5A8A88] cursor-pointer"
                     defaultValue=""
                     onChange={(e) => {
                       const sourceBranch = e.target.value;
@@ -3782,7 +3748,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <label className="flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-[#2D4A49] cursor-pointer" title="บันทึกการตั้งค่านี้ไปยังทุกสาขาพร้อมกัน">
+                  <label className="flex items-center gap-1 text-[10px] md:text-[11px] font-semibold text-[#2D4A49] cursor-pointer" title="บันทึกการตั้งค่านี้ไปยังทุกสาขาพร้อมกัน">
                     <input
                       type="checkbox"
                       checked={syncAcrossAllBranches}
@@ -3794,7 +3760,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   <button
                     type="button"
                     onClick={fetchRoleTemplates}
-                    className="flex items-center gap-1 px-2 py-1 bg-white border border-[#B8D4D2] text-[#5A8A88] hover:text-[#2D4A49] rounded text-[10px] sm:text-[11px] font-medium hover:bg-[#FAFDFD] transition-colors cursor-pointer"
+                    className="flex items-center gap-1 px-2 py-1 bg-white border border-[#B8D4D2] text-[#5A8A88] hover:text-[#2D4A49] rounded text-[10px] md:text-[11px] font-medium hover:bg-[#FAFDFD] transition-colors cursor-pointer"
                     title="รีเฟรชข้อมูล Authority จากทุกสาขา"
                   >
                     <RotateCcw size={10} />
@@ -3805,43 +3771,44 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
 
               {/* Row 2: Quick Presets (บาร์ full, ครัว full, บาร์ only, ครัว only) */}
               <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-[#D4E4E3]/70">
-                <span className="text-[11px] font-bold text-[#2D4A49]">ปรับสิทธิ์ด่วน:</span>
+                <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">ปรับสิทธิ์ด่วน:</span>
                 <button
                   type="button"
                   onClick={handleTemplatePresetBarFull}
-                  className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer shadow-2xs"
+                  className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer shadow-2xs"
                 >
                   🍹 บาร์ Full
                 </button>
                 <button
                   type="button"
                   onClick={handleTemplatePresetKitchenFull}
-                  className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer shadow-2xs"
+                  className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer shadow-2xs"
                 >
                   🍳 ครัว Full
                 </button>
                 <button
                   type="button"
                   onClick={handleTemplatePresetBarOnly}
-                  className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer shadow-2xs"
+                  className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer shadow-2xs"
                 >
                   บาร์ Only
                 </button>
                 <button
                   type="button"
                   onClick={handleTemplatePresetKitchenOnly}
-                  className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer shadow-2xs"
+                  className="bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[6px] px-2.5 py-1 hover:bg-[#E8F3F2] transition-colors cursor-pointer shadow-2xs"
                 >
                   ครัว Only
                 </button>
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3.5 custom-scrollbar" onChangeCapture={() => templateSave.markDirty()}>
+            <div className="flex-1 overflow-y-auto p-3.5 scrollbar-thin" onChangeCapture={() => templateSave.markDirty()}>
               <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-xs">
-                <table className="w-full text-left bg-white text-[11px]">
+                <div className="overflow-x-auto scrollbar-thin isolate">
+                <table className="w-full text-left bg-white text-[10px] md:text-[11px]">
                   <thead>
-                    <tr className="bg-[#2D4A49] border-b border-[#1E3A39] text-white text-[10px] sm:text-[11px] font-semibold divide-x divide-[#3D6B69]">
+                    <tr className="bg-[#2D4A49] border-b border-[#1E3A39] text-white text-[10px] md:text-[11px] font-semibold divide-x divide-[#3D6B69]">
                       <th className="p-2.5 w-full">ฟังก์ชันระบบ</th>
                       <th className="p-2.5 text-center w-20">Read</th>
                       <th className="p-2.5 text-center w-20">Edit</th>
@@ -3852,7 +3819,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     {PERMISSION_GROUPS.map(group => (
                       <React.Fragment key={group.id}>
                         <tr className="bg-[#F8FAF9] border-y border-[#E2EAE9]">
-                          <td colSpan={4} className="px-3 py-1 font-bold text-[10px] text-[#2D4A49] uppercase tracking-[0.05em]">
+                          <td colSpan={4} className="px-3 py-1 font-bold text-[10.5px] text-[#2D4A49] uppercase tracking-[0.05em]">
                             {group.name}
                           </td>
                         </tr>
@@ -3866,12 +3833,12 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                             <td
                               className={`py-2 pr-2 font-medium text-[#2D4A49] flex items-center gap-2 ${
                                 func.isSubItem
-                                  ? 'pl-8 border-l-[3px] border-l-[#5A8A88]/45 text-[10.5px]'
-                                  : 'pl-4 text-[11px]'
+                                  ? 'pl-8 border-l-[3px] border-l-[#5A8A88]/45 text-[10px] md:text-[11px]'
+                                  : 'pl-4 text-[10px] md:text-[11px]'
                               }`}
                             >
                               {func.isSubItem && (
-                                <span className="text-[11px] font-bold text-[#5A8A88] shrink-0" aria-hidden="true">
+                                <span className="text-[10px] md:text-[11px] font-bold text-[#5A8A88] shrink-0" aria-hidden="true">
                                   ↳
                                 </span>
                               )}
@@ -3919,7 +3886,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     {/* Special Option: canEditDateRange */}
                     <tr className="bg-[#F8FAF9] border-t border-[#E2EAE9]">
                       <td colSpan={4} className="p-2.5">
-                        <label className="flex items-center gap-2 text-[11px] font-semibold text-[#2D4A49] cursor-pointer">
+                        <label className="flex items-center gap-2 text-[10px] md:text-[11px] font-semibold text-[#2D4A49] cursor-pointer">
                           <input 
                             type="checkbox" 
                             checked={!!templateForm.canEditDateRange}
@@ -3932,18 +3899,19 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     </tr>
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
 
             <div className="p-3.5 border-t border-[#E2EAE9] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
-              <span className="text-[10px] sm:text-[11px] text-[#6B8F8E]">
+              <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                 * สิทธิ์จะถูกบันทึกเป็นค่า Default และอัปเดตไปยังทุกบัญชีตำแหน่ง "{selectedTemplateRole}" ในระบบทันที ({users.filter(u => (u.role || '').toLowerCase().trim() === (selectedTemplateRole || '').toLowerCase().trim()).length} บัญชี)
               </span>
               <div className="flex gap-2 self-end sm:self-auto">
                 <button 
                   type="button" 
                   onClick={() => setIsTemplateModalOpen(false)} 
-                  className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -3965,21 +3933,23 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
         <div className="fixed inset-0 bg-black/50 backdrop-blur-2xs flex items-center justify-center z-[60] p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 border border-[#D4E4E3] space-y-4">
             <div className="flex items-center justify-between border-b border-[#E2EAE9] pb-3">
-              <h4 className="text-sm font-bold text-[#2D4A49] flex items-center gap-2">
+              <h4 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] flex items-center gap-2 leading-snug">
                 {roleActionModal.mode === 'create' ? <Plus size={16} className="text-[#5A8A88]" /> : <Pencil size={16} className="text-[#5A8A88]" />}
                 <span>{roleActionModal.mode === 'create' ? 'สร้างตำแหน่งใหม่' : `แก้ไขชื่อตำแหน่ง "${roleActionModal.initialName}"`}</span>
               </h4>
               <button 
                 type="button"
                 onClick={() => setRoleActionModal({ mode: null, initialName: '' })}
-                className="w-6 h-6 rounded text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                title="ปิด"
+                aria-label="ปิด"
+                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] text-slate-400 hover:text-slate-700 hover:bg-[#E8F3F2] flex items-center justify-center cursor-pointer transition-colors shrink-0"
               >
                 <X size={14} />
               </button>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#2D4A49]">
+              <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49]">
                 {roleActionModal.mode === 'create' ? 'ระบุชื่อตำแหน่งใหม่:' : 'ระบุชื่อตำแหน่งใหม่ที่คุณต้องการ:'}
               </label>
               <input
@@ -3990,7 +3960,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   roleActionSave.markDirty();
                 }}
                 placeholder="เช่น Assistant Manager, Bar Supervisor..."
-                className="w-full h-[38px] md:h-[34px] px-3 py-2 border border-[#D4E4E3] rounded-xl text-[13px] md:text-xs font-bold text-[#2D4A49] outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20"
+                className="w-full h-[38px] md:h-[32px] px-3 border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] font-bold text-[#2D4A49] outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20"
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -4005,7 +3975,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               <button
                 type="button"
                 onClick={() => setRoleActionModal({ mode: null, initialName: '' })}
-                className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] transition-colors cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] transition-colors cursor-pointer"
               >
                 ปิด
               </button>
@@ -4033,10 +4003,10 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   <Calendar size={16} className="text-white" />
                 </div>
                 <div>
-                  <h3 className="text-[14px] font-bold leading-tight">
+                  <h3 className="text-[14px] md:text-[15px] font-bold leading-snug">
                     ตั้งค่าจำนวนวันลาประจำปีของพนักงาน (Annual Leave Quotas)
                   </h3>
-                  <p className="text-[10px] text-white/75 mt-0.5">
+                  <p className="text-[10px] md:text-[11px] text-white/75 mt-0.5 leading-relaxed">
                     กำหนดโควต้าวันลาประจำปีแยกรายคน (ลาพักร้อน, ลาพักประจำวันเกิด, ลากิจ, ลาป่วย) เพื่อใช้ประมวลผลใน Leave Dashboard และ Personnel Leave
                   </p>
                 </div>
@@ -4044,7 +4014,9 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               <button
                 type="button"
                 onClick={() => setIsLeaveQuotaModalOpen(false)}
-                className="w-7 h-7 rounded-lg text-white/80 hover:text-white hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
+                title="ปิด"
+                aria-label="ปิด"
+                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] text-white/80 hover:text-white hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
                 <X size={16} />
               </button>
@@ -4057,14 +4029,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   {/* Year Filter */}
                   <div className="flex items-center gap-1.5 h-[38px] md:h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 shadow-2xs">
                     <Calendar size={13} className="text-[#5A8A88]" />
-                    <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E]">ปี:</span>
+                    <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">ปี:</span>
                     <select
                       value={leaveQuotaYear}
                       onChange={(e) => {
                         setLeaveQuotaYear(e.target.value);
                         setLeaveQuotaSaveStatus(null);
                       }}
-                      className="text-[13px] md:text-[11px] font-medium text-[#2D4A49] bg-transparent outline-none cursor-pointer"
+                      className="text-[10px] md:text-[11px] font-medium text-[#2D4A49] bg-transparent outline-none cursor-pointer tabular-nums"
                     >
                       {leaveQuotaYearOptions.map((yr) => (
                         <option key={yr} value={yr}>
@@ -4083,7 +4055,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                         setLeaveQuotaBranchFilter(e.target.value);
                         setLeaveQuotaSaveStatus(null);
                       }}
-                      className="text-[13px] md:text-[11px] font-medium text-[#2D4A49] bg-transparent outline-none cursor-pointer"
+                      className="text-[10px] md:text-[11px] font-medium text-[#2D4A49] bg-transparent outline-none cursor-pointer"
                     >
                       <option value="ALL">ทุกสาขา (ทั้งหมด)</option>
                       {leaveQuotaBranchOptions.map((b) => (
@@ -4106,7 +4078,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                       value={leaveQuotaSearch}
                       onChange={(e) => setLeaveQuotaSearch(e.target.value)}
                       placeholder="ค้นหาชื่อหรือตำแหน่ง..."
-                      className="h-[38px] md:h-[32px] pl-7 pr-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[13px] md:text-[11px] text-[#2D4A49] placeholder:text-[#6B8F8E]/70 outline-none focus:border-[#5A8A88] w-full sm:w-44"
+                      className="h-[38px] md:h-[32px] pl-7 pr-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] text-[#2D4A49] placeholder:text-[#6B8F8E]/70 outline-none focus:border-[#5A8A88] w-full sm:w-44"
                     />
                   </div>
                 </div>
@@ -4116,7 +4088,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   <button
                     type="button"
                     onClick={handleCopyQuotasFromPrevYear}
-                    className="flex items-center gap-1 h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] text-[#2D4A49] hover:bg-[#E8F3F2] rounded-[8px] text-[12px] md:text-[11px] font-medium transition-colors cursor-pointer shadow-2xs"
+                    className="flex items-center gap-1 h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] text-[#2D4A49] hover:bg-[#E8F3F2] rounded-[8px] text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer shadow-2xs"
                     title={`คัดลอกโควต้าจากปี ${parseInt(leaveQuotaYear, 10) - 1} มายังปี ${leaveQuotaYear}`}
                   >
                     <span>คัดลอกจากปี {parseInt(leaveQuotaYear, 10) - 1}</span>
@@ -4124,7 +4096,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   <button
                     type="button"
                     onClick={handleResetYearQuotasToDefault}
-                    className="flex items-center gap-1 h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-[8px] text-[12px] md:text-[11px] font-medium transition-colors cursor-pointer shadow-2xs"
+                    className="flex items-center gap-1 h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-[8px] text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer shadow-2xs"
                     title="รีเซ็ตเป็นค่ามาตรฐาน (พักร้อน 10, วันเกิด 1, กิจ 6, ป่วย 30)"
                   >
                     <RotateCcw size={11} />
@@ -4135,48 +4107,48 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             </div>
 
             {/* Table Body */}
-            <div className="flex-1 overflow-y-auto p-3.5 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto p-3.5 scrollbar-thin">
               {filteredQuotaUsers.length === 0 ? (
                 <div className="text-center py-12 bg-[#F8FCFC] rounded-xl border border-dashed border-[#D4E4E3]">
-                  <p className="text-[12px] font-bold text-[#2D4A49]">ไม่พบรายชื่อพนักงานใน{leaveQuotaBranchLabel}</p>
-                  <p className="text-[11px] text-[#6B8F8E] mt-1">ลองล้างคำค้นหาหรือตรวจสอบรายชื่อผู้ใช้ในสาขานี้</p>
+                  <p className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">ไม่พบรายชื่อพนักงานใน{leaveQuotaBranchLabel}</p>
+                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1">ลองล้างคำค้นหาหรือตรวจสอบรายชื่อผู้ใช้ในสาขานี้</p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-[#D4E4E3] overflow-x-auto scrollbar-thin">
+                <div className="rounded-xl border border-[#D4E4E3] overflow-x-auto scrollbar-thin isolate">
                   <table className="w-full min-w-[680px] table-fixed text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#2D4A49] border-b border-[#1E3A39] text-white text-[10px] sm:text-[11px] font-semibold divide-x divide-[#3D6B69]">
+                      <tr className="bg-[#2D4A49] border-b border-[#1E3A39] text-white text-[10px] md:text-[11px] font-semibold divide-x divide-[#3D6B69]">
                         <th className="w-[32%] px-2.5 py-2">
                           พนักงาน (Employee)
                         </th>
                         <th className="w-[13%] px-1 py-2 text-center">
                           <div className="flex flex-col items-center leading-tight">
                             <span>🏖️ ลาพักร้อน</span>
-                            <span className="text-[9px] font-normal text-white/75 mt-0.5">(วัน/ปี)</span>
+                            <span className="text-[9.5px] md:text-[10.5px] font-normal text-white/75 mt-0.5">(วัน/ปี)</span>
                           </div>
                         </th>
                         <th className="w-[16%] px-1 py-2 text-center">
                           <div className="flex flex-col items-center leading-tight">
                             <span>🎂 ลาพักประจำวันเกิด</span>
-                            <span className="text-[9px] font-normal text-white/75 mt-0.5">(วัน/ปี)</span>
+                            <span className="text-[9.5px] md:text-[10.5px] font-normal text-white/75 mt-0.5">(วัน/ปี)</span>
                           </div>
                         </th>
                         <th className="w-[12%] px-1 py-2 text-center">
                           <div className="flex flex-col items-center leading-tight">
                             <span>💼 ลากิจ</span>
-                            <span className="text-[9px] font-normal text-white/75 mt-0.5">(วัน/ปี)</span>
+                            <span className="text-[9.5px] md:text-[10.5px] font-normal text-white/75 mt-0.5">(วัน/ปี)</span>
                           </div>
                         </th>
                         <th className="w-[12%] px-1 py-2 text-center">
                           <div className="flex flex-col items-center leading-tight">
                             <span>🤒 ลาป่วย</span>
-                            <span className="text-[9px] font-normal text-white/75 mt-0.5">(วัน/ปี)</span>
+                            <span className="text-[9.5px] md:text-[10.5px] font-normal text-white/75 mt-0.5">(วัน/ปี)</span>
                           </div>
                         </th>
                         <th className="w-[15%] px-1.5 py-2 text-center">
                           <div className="flex flex-col items-center leading-tight">
                             <span>ไม่ติดตามวันลา</span>
-                            <span className="text-[9px] font-normal text-white/75 mt-0.5">(Ignore)</span>
+                            <span className="text-[9.5px] md:text-[10.5px] font-normal text-white/75 mt-0.5">(Ignore)</span>
                           </div>
                         </th>
                       </tr>
@@ -4197,29 +4169,29 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                         return (
                           <tr
                             key={emp.id || `${emp.name}-${idx}`}
-                            className={`transition-colors ${isIgnored ? 'bg-slate-50/90' : 'hover:bg-[#F8FAFA]'}`}
+                            className={`transition-colors ${isIgnored ? 'bg-slate-50/90' : 'hover:bg-[#F4F9F8]'}`}
                           >
                             <td className="px-2.5 py-2">
                               <div className={`flex items-center gap-2 min-w-0 ${isIgnored ? 'opacity-65' : ''}`}>
                                 <div
-                                  className="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-[11px] shrink-0 shadow-2xs"
+                                  className="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-[11px] md:text-[12px] shrink-0 shadow-2xs"
                                   style={{ background: getAvatarGradient(emp.name, idx) }}
                                 >
                                   {(emp.name || 'U').charAt(0).toUpperCase()}
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-1 min-w-0">
-                                    <span className="text-[11px] sm:text-[12px] font-bold text-[#2D4A49] truncate">
+                                    <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] truncate">
                                       {emp.name}
                                     </span>
                                     {isIgnored && (
-                                      <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+                                      <span className="text-[9.5px] md:text-[10.5px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
                                         Ignored
                                       </span>
                                     )}
                                   </div>
                                   <div className="mt-0.5 flex items-center gap-1 flex-wrap">
-                                    <span className="inline-block text-[9.5px] font-semibold px-1.5 py-0.2 rounded bg-[#F0F5F4] text-[#5A8A88] border border-[#D4E4E3] truncate max-w-full">
+                                    <span className="inline-block text-[9.5px] md:text-[10.5px] font-semibold px-1.5 py-0.2 rounded bg-[#F0F5F4] text-[#5A8A88] border border-[#D4E4E3] truncate max-w-full">
                                       {emp.role}
                                     </span>
                                     <BirthDayMonthPicker
@@ -4241,7 +4213,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                 disabled={isIgnored}
                                 value={q.vacation}
                                 onChange={(e) => handleDraftQuotaChange(emp, leaveQuotaYear, 'vacation', e.target.value)}
-                                className="w-full max-w-[56px] px-1.5 py-1 border border-[#D4E4E3] rounded-lg text-center text-[11px] sm:text-[12px] font-bold text-emerald-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                className="w-full max-w-[56px] h-[34px] md:h-[30px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-emerald-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
                               />
                             </td>
                             <td className="px-1 py-2 text-center">
@@ -4255,10 +4227,10 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                   value={isBirthdayPassed ? 0 : q.birthday}
                                   onChange={(e) => handleDraftQuotaChange(emp, leaveQuotaYear, 'birthday', e.target.value)}
                                   title={isBirthdayPassed ? 'เลยวันเกิดประจำปีนี้แล้ว ระบบปรับเป็น 0 อัตโนมัติ' : undefined}
-                                  className="w-full max-w-[56px] px-1.5 py-1 border border-[#D4E4E3] rounded-lg text-center text-[11px] sm:text-[12px] font-bold text-amber-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-45 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                  className="w-full max-w-[56px] h-[34px] md:h-[30px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-amber-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-45 disabled:bg-slate-100 disabled:cursor-not-allowed"
                                 />
                                 {!isIgnored && isBirthdayPassed && (
-                                  <span className="text-[9px] text-amber-600 font-medium leading-tight mt-0.5">
+                                  <span className="text-[9.5px] md:text-[10.5px] text-amber-600 font-medium leading-tight mt-0.5">
                                     เลยวันเกิดแล้ว
                                   </span>
                                 )}
@@ -4273,7 +4245,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                 disabled={isIgnored}
                                 value={q.personal}
                                 onChange={(e) => handleDraftQuotaChange(emp, leaveQuotaYear, 'personal', e.target.value)}
-                                className="w-full max-w-[56px] px-1.5 py-1 border border-[#D4E4E3] rounded-lg text-center text-[11px] sm:text-[12px] font-bold text-purple-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                className="w-full max-w-[56px] h-[34px] md:h-[30px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-purple-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
                               />
                             </td>
                             <td className="px-1 py-2 text-center">
@@ -4285,14 +4257,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                 disabled={isIgnored}
                                 value={q.sick}
                                 onChange={(e) => handleDraftQuotaChange(emp, leaveQuotaYear, 'sick', e.target.value)}
-                                className="w-full max-w-[56px] px-1.5 py-1 border border-[#D4E4E3] rounded-lg text-center text-[11px] sm:text-[12px] font-bold text-rose-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                className="w-full max-w-[56px] h-[34px] md:h-[30px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-rose-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
                               />
                             </td>
                             <td className="px-1.5 py-2 text-center">
                               <button
                                 type="button"
                                 onClick={() => handleToggleIgnoreQuota(emp, leaveQuotaYear)}
-                                className={`inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer whitespace-nowrap ${
+                                className={`inline-flex items-center justify-center gap-1 h-[32px] md:h-[28px] px-2 rounded-[7px] text-[10px] md:text-[11px] font-bold border transition-all cursor-pointer whitespace-nowrap ${
                                   isIgnored
                                     ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-2xs'
                                     : 'bg-white hover:bg-amber-50 text-[#6B8F8E] hover:text-amber-700 border-[#D4E4E3] hover:border-amber-200'
@@ -4317,7 +4289,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               <div className="flex-1 min-h-[20px]">
                 {leaveQuotaSaveStatus ? (
                   <div
-                    className={`text-[11px] font-semibold flex items-center gap-1.5 animate-in fade-in duration-200 ${
+                    className={`text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 animate-in fade-in duration-200 ${
                       leaveQuotaSaveStatus.type === 'success' ? 'text-emerald-700' : 'text-amber-700'
                     }`}
                   >
@@ -4329,7 +4301,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     <span>{leaveQuotaSaveStatus.message}</span>
                   </div>
                 ) : (
-                  <span className="text-[10px] sm:text-[11px] text-[#6B8F8E]">
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                     แสดง {filteredQuotaUsers.length} พนักงาน • {leaveQuotaBranchLabel} • ข้อมูลประจำปี {leaveQuotaYear} (พ.ศ. {parseInt(leaveQuotaYear, 10) + 543})
                   </span>
                 )}
@@ -4339,7 +4311,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 <button
                   type="button"
                   onClick={() => setIsLeaveQuotaModalOpen(false)}
-                  className="px-3.5 py-[6px] h-[38px] md:h-[32px] text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                  className="px-3.5 h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] rounded-[8px] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
                   ปิด
                 </button>
