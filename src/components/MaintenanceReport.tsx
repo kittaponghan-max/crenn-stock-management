@@ -1860,14 +1860,14 @@ WITH CHECK (true);`;
 
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center flex-wrap gap-1.5">
-                  <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                  <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-snug">
                     รายงานการบำรุงรักษาเครื่องมือและอุปกรณ์
                   </h1>
-                  <span className="text-[10.5px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                  <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                     สาขา {selectedBranch === 'All' ? 'ทุกสาขา' : selectedBranch}
                   </span>
                 </div>
-                <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-snug">
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                   บันทึกประวัติการตรวจเช็ค, ซ่อมแซม, PM และเปลี่ยนอะไหล่เครื่องมือในร้าน
                 </p>
               </div>
@@ -1892,7 +1892,7 @@ WITH CHECK (true);`;
                   type="button"
                   onClick={() => setIsExportOpen(!isExportOpen)}
                   disabled={filteredRecords.length === 0}
-                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                   title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF / พิมพ์)"
                 >
                   <Download size={13} className="text-[#5A8A88]" />
@@ -1908,7 +1908,7 @@ WITH CHECK (true);`;
                         setIsExportOpen(false);
                         handleExportExcel();
                       }}
-                      className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <Download size={13} className="text-[#5A8A88]" />
                       <span>Excel (.xlsx)</span>
@@ -1923,7 +1923,7 @@ WITH CHECK (true);`;
                           backgroundColor: '#F4F8F7',
                         });
                       }}
-                      className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <ImageIcon size={13} className="text-[#5A8A88]" />
                       <span>รูปภาพ (.png)</span>
@@ -1934,7 +1934,7 @@ WITH CHECK (true);`;
                         setIsExportOpen(false);
                         window.print();
                       }}
-                      className="w-full px-3 py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <Printer size={13} className="text-[#5A8A88]" />
                       <span>PDF / พิมพ์</span>
@@ -1948,7 +1948,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={openNewForm}
-                  className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 text-white text-[13px] md:text-[12px] font-[600] rounded-[8px] px-3.5 py-[6px] h-[40px] md:h-[32px] bg-[#2D4A49] hover:bg-[#203635] transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+                  className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 text-white text-[12px] md:text-[11px] font-[600] rounded-[8px] px-3.5 min-h-[44px] md:min-h-0 md:h-[32px] bg-[#2D4A49] hover:bg-[#203635] transition-colors shadow-xs cursor-pointer whitespace-nowrap"
                 >
                   <Plus size={14} />
                   <span>บันทึกซ่อมบำรุง</span>
@@ -1967,10 +1967,10 @@ WITH CHECK (true);`;
                 <AlertTriangle size={18} />
               </span>
               <div>
-                <p className="text-xs font-bold text-[#2D4A49]">
+                <p className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">
                   การแจ้งเตือนรอบการบำรุงรักษาอุปกรณ์ (Maintenance Schedule)
                 </p>
-                <p className="text-[11px] text-[#6B8F8E]">
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                   {stats.overdueCount > 0 && (
                     <span className="text-rose-600 font-semibold mr-2">
                       ⚠️ เกินกำหนดซ่อมบำรุง {stats.overdueCount} รายการ
@@ -1992,7 +1992,7 @@ WITH CHECK (true);`;
                   setStatusFilter('Pending');
                   setDateFilter('All');
                 }}
-                className="text-[11px] font-bold text-[#5A8A88] hover:text-[#2D4A49] underline cursor-pointer"
+                className="text-[10px] md:text-[11px] font-bold text-[#5A8A88] hover:text-[#2D4A49] underline cursor-pointer whitespace-nowrap"
               >
                 ดูรายการค้าง
               </button>
@@ -2001,60 +2001,60 @@ WITH CHECK (true);`;
         )}
 
         {/* ── 3. KPI OVERVIEW CARDS ── */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
           {/* Card 1: Total */}
           <div className="bg-white rounded-xl p-3.5 border border-[#D4E4E3] shadow-2xs">
             <div className="flex items-center justify-between text-[#6B8F8E]">
-              <span className="text-[11px] font-semibold">งานซ่อมบำรุงทั้งหมด</span>
+              <span className="text-[10px] md:text-[11px] font-semibold">งานซ่อมบำรุงทั้งหมด</span>
               <Wrench size={15} className="text-[#5A8A88]" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl sm:text-2xl font-black text-[#2D4A49] leading-none">
+              <span className="text-xl sm:text-2xl font-black text-[#2D4A49] leading-none tabular-nums">
                 {stats.totalCount}
               </span>
-              <span className="text-[10px] text-slate-400">ครั้ง</span>
+              <span className="text-[9.5px] md:text-[10.5px] text-slate-400">ครั้ง</span>
             </div>
           </div>
 
           {/* Card 2: Completed */}
           <div className="bg-white rounded-xl p-3.5 border border-[#D4E4E3] shadow-2xs">
             <div className="flex items-center justify-between text-[#6B8F8E]">
-              <span className="text-[11px] font-semibold">เสร็จสิ้นเรียบร้อย</span>
+              <span className="text-[10px] md:text-[11px] font-semibold">เสร็จสิ้นเรียบร้อย</span>
               <CheckCircle2 size={15} className="text-emerald-500" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl sm:text-2xl font-black text-emerald-600 leading-none">
+              <span className="text-xl sm:text-2xl font-black text-emerald-600 leading-none tabular-nums">
                 {stats.completedCount}
               </span>
-              <span className="text-[10px] text-slate-400">รายการ</span>
+              <span className="text-[9.5px] md:text-[10.5px] text-slate-400">รายการ</span>
             </div>
           </div>
 
           {/* Card 3: Pending */}
           <div className="bg-white rounded-xl p-3.5 border border-[#D4E4E3] shadow-2xs">
             <div className="flex items-center justify-between text-[#6B8F8E]">
-              <span className="text-[11px] font-semibold">รอดำเนินการ / อะไหล่</span>
+              <span className="text-[10px] md:text-[11px] font-semibold">รอดำเนินการ / อะไหล่</span>
               <Clock size={15} className="text-amber-500" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl sm:text-2xl font-black text-amber-600 leading-none">
+              <span className="text-xl sm:text-2xl font-black text-amber-600 leading-none tabular-nums">
                 {stats.pendingCount}
               </span>
-              <span className="text-[10px] text-slate-400">รายการ</span>
+              <span className="text-[9.5px] md:text-[10.5px] text-slate-400">รายการ</span>
             </div>
           </div>
 
           {/* Card 4: Total Expense */}
           <div className="bg-white rounded-xl p-3.5 border border-[#D4E4E3] shadow-2xs">
             <div className="flex items-center justify-between text-[#6B8F8E]">
-              <span className="text-[11px] font-semibold">รวมค่าใช้จ่ายรอบนี้</span>
+              <span className="text-[10px] md:text-[11px] font-semibold">รวมค่าใช้จ่ายรอบนี้</span>
               <DollarSign size={15} className="text-[#5A8A88]" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl sm:text-2xl font-black text-[#2D4A49] leading-none">
+              <span className="text-xl sm:text-2xl font-black text-[#2D4A49] leading-none tabular-nums">
                 ฿{stats.totalCost.toLocaleString('th-TH')}
               </span>
-              <span className="text-[10px] text-slate-400">บาท</span>
+              <span className="text-[9.5px] md:text-[10.5px] text-slate-400">บาท</span>
             </div>
           </div>
         </div>
@@ -2073,7 +2073,7 @@ WITH CHECK (true);`;
                 placeholder="ค้นหาชื่ออุปกรณ์, รหัส, ช่าง, รายละเอียด..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full h-[38px] md:h-[32px] pl-9 pr-8 py-1 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] transition-colors"
+                className="w-full h-[38px] md:h-[32px] pl-9 pr-8 py-1 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] transition-colors"
               />
               {searchQuery && (
                 <button
@@ -2091,7 +2091,7 @@ WITH CHECK (true);`;
               <select
                 value={selectedBranch}
                 onChange={e => setSelectedBranch(e.target.value as any)}
-                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
               >
                 <option value="All">ทุกสาขา (All Branches)</option>
                 <option value="Rayong">สาขา Rayong</option>
@@ -2104,7 +2104,7 @@ WITH CHECK (true);`;
               <select
                 value={departmentFilter}
                 onChange={e => setDepartmentFilter(e.target.value as any)}
-                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
               >
                 <option value="All">ทุกแผนก (All Depts)</option>
                 <option value="Bar">☕ บาร์ (Bar)</option>
@@ -2118,7 +2118,7 @@ WITH CHECK (true);`;
               <select
                 value={typeFilter}
                 onChange={e => setTypeFilter(e.target.value as any)}
-                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
               >
                 <option value="All">ทุกประเภทงาน (All Types)</option>
                 <option value="Preventive">PM บำรุงรักษาเชิงป้องกัน</option>
@@ -2134,7 +2134,7 @@ WITH CHECK (true);`;
               <select
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value as any)}
-                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] cursor-pointer"
               >
                 <option value="All">ทุกสถานะ (All Status)</option>
                 <option value="Completed">เสร็จสิ้นเรียบร้อย</option>
@@ -2146,8 +2146,8 @@ WITH CHECK (true);`;
           </div>
 
           {/* Quick Date Range Buttons */}
-          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#F0F5F4] text-[12px] md:text-[11px]">
-            <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E]">ช่วงเวลา:</span>
+          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#F0F5F4] text-[10px] md:text-[11px]">
+            <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">ช่วงเวลา:</span>
             <div className="inline-flex flex-wrap items-center gap-0.5 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3] max-w-full">
               {[
                 { id: 'All', label: 'ทั้งหมด' },
@@ -2160,7 +2160,7 @@ WITH CHECK (true);`;
                   key={tab.id}
                   type="button"
                   onClick={() => setDateFilter(tab.id as any)}
-                  className={`px-2.5 min-h-[34px] md:min-h-0 md:py-1 rounded-[6px] text-[12px] md:text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2.5 min-h-[34px] md:min-h-0 md:py-1 rounded-[6px] text-[10px] md:text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap ${
                     dateFilter === tab.id
                       ? 'bg-[#5A8A88] text-white shadow-xs'
                       : 'text-[#2D4A49] hover:bg-white'
@@ -2182,9 +2182,9 @@ WITH CHECK (true);`;
                     setCustomStartDate(next.startDate);
                     setCustomEndDate(next.endDate);
                   }}
-                  className="flex-1 sm:flex-initial h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                  className="flex-1 sm:flex-initial h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
                 />
-                <span className="text-[11px] text-[#6B8F8E]">-</span>
+                <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">-</span>
                 <input
                   type="date"
                   value={customEndDate}
@@ -2194,7 +2194,7 @@ WITH CHECK (true);`;
                     setCustomStartDate(next.startDate);
                     setCustomEndDate(next.endDate);
                   }}
-                  className="flex-1 sm:flex-initial h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                  className="flex-1 sm:flex-initial h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
                 />
               </div>
             )}
@@ -2212,7 +2212,7 @@ WITH CHECK (true);`;
                   setCustomStartDate('');
                   setCustomEndDate('');
                 }}
-                className="text-[11px] font-semibold text-rose-500 hover:text-rose-700 ml-auto cursor-pointer"
+                className="text-[10px] md:text-[11px] font-semibold text-rose-500 hover:text-rose-700 ml-auto cursor-pointer"
               >
                 ล้างตัวกรองทั้งหมด
               </button>
@@ -2225,22 +2225,24 @@ WITH CHECK (true);`;
         <div className="bg-white rounded-xl border border-[#D4E4E3] shadow-2xs overflow-hidden">
           
           {loading ? (
-            <div className="py-16 flex flex-col items-center justify-center text-slate-400 gap-2">
+            <div className="py-16 flex flex-col items-center justify-center text-[#6B8F8E] gap-2">
               <Loader2 size={28} className="animate-spin text-[#5A8A88]" />
-              <p className="text-xs">กำลังโหลดข้อมูลการบำรุงรักษา...</p>
+              <p className="text-[10px] md:text-[11px]">กำลังโหลดข้อมูลการบำรุงรักษา...</p>
             </div>
           ) : filteredRecords.length === 0 ? (
-            <div className="py-16 text-center text-slate-400 space-y-2">
-              <Wrench size={32} className="mx-auto text-slate-300" />
-              <p className="text-sm font-semibold text-slate-600">ไม่พบบันทึกการซ่อมบำรุงตามเงื่อนไขที่เลือก</p>
-              <p className="text-xs text-slate-400">
+            <div className="py-16 text-center space-y-2 px-4">
+              <div className="w-12 h-12 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center mx-auto">
+                <Wrench size={24} />
+              </div>
+              <p className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">ไม่พบบันทึกการซ่อมบำรุงตามเงื่อนไขที่เลือก</p>
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">
                 กดปุ่ม "+ บันทึกซ่อมบำรุง" เพื่อเริ่มต้นบันทึกข้อมูลเครื่องมือหรืออุปกรณ์
               </p>
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={openNewForm}
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] px-3.5 py-1.5 rounded-lg shadow-xs cursor-pointer"
+                  className="mt-3 inline-flex items-center gap-1.5 text-[12px] md:text-[11px] font-[600] text-white bg-[#2D4A49] hover:bg-[#203635] px-3.5 min-h-[44px] md:min-h-0 md:h-[32px] rounded-[8px] shadow-xs cursor-pointer"
                 >
                   <Plus size={14} />
                   <span>เพิ่มรายการแรก</span>
@@ -2248,27 +2250,27 @@ WITH CHECK (true);`;
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+            <div className="overflow-x-auto scrollbar-thin">
+              <table className="w-full min-w-[920px] text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#2D4A49] text-white text-[10px] sm:text-[11px] font-semibold tracking-wide border-b border-[#1E3A39]">
-                    <th className="py-2 px-3 w-28 whitespace-nowrap border-r border-[#3D6B69]">
+                  <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold tracking-wide border-b border-[#1E3A39]">
+                    <th className="py-2.5 px-3 w-28 whitespace-nowrap border-r border-[#3D6B69]/70">
                       <div className="flex items-center gap-1">
                         <span>วันที่ / เวลา</span>
-                        <span className="text-[9px] text-[#B8D4D2] font-bold" title="เรียงลำดับจากล่าสุดไปหาเก่าที่สุดอัตโนมัติ">↓</span>
+                        <span className="text-[9.5px] md:text-[10.5px] text-[#B8D4D2] font-bold" title="เรียงลำดับจากล่าสุดไปหาเก่าที่สุดอัตโนมัติ">↓</span>
                       </div>
                     </th>
-                    <th className="py-2 px-3 w-24 whitespace-nowrap border-r border-[#3D6B69]">สาขา / แผนก</th>
-                    <th className="py-2 px-3 min-w-[200px] border-r border-[#3D6B69]">อุปกรณ์ / รหัสเครื่อง</th>
-                    <th className="py-2 px-3 w-36 border-r border-[#3D6B69]">ประเภทงาน</th>
-                    <th className="py-2 px-3 min-w-[220px] border-r border-[#3D6B69]">รายละเอียดการซ่อมบำรุง</th>
-                    <th className="py-2 px-3 w-28 text-right border-r border-[#3D6B69]">ค่าใช้จ่าย</th>
-                    <th className="py-2 px-3 w-32 border-r border-[#3D6B69]">ผู้ดูแล / ช่าง</th>
-                    <th className="py-2 px-3 w-28 text-center border-r border-[#3D6B69]">สถานะ</th>
-                    <th className="py-2 px-3 w-24 text-center">จัดการ</th>
+                    <th className="py-2.5 px-3 w-24 whitespace-nowrap border-r border-[#3D6B69]/70">สาขา / แผนก</th>
+                    <th className="py-2.5 px-3 min-w-[200px] whitespace-nowrap border-r border-[#3D6B69]/70">อุปกรณ์ / รหัสเครื่อง</th>
+                    <th className="py-2.5 px-3 w-36 whitespace-nowrap border-r border-[#3D6B69]/70">ประเภทงาน</th>
+                    <th className="py-2.5 px-3 min-w-[220px] whitespace-nowrap border-r border-[#3D6B69]/70">รายละเอียดการซ่อมบำรุง</th>
+                    <th className="py-2.5 px-3 w-28 text-right whitespace-nowrap border-r border-[#3D6B69]/70">ค่าใช้จ่าย</th>
+                    <th className="py-2.5 px-3 w-32 whitespace-nowrap border-r border-[#3D6B69]/70">ผู้ดูแล / ช่าง</th>
+                    <th className="py-2.5 px-3 w-28 text-center whitespace-nowrap border-r border-[#3D6B69]/70">สถานะ</th>
+                    <th className="py-2.5 px-3 w-24 text-right whitespace-nowrap">จัดการ</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D4E4E3] text-[11px] sm:text-[12px] text-[#2D4A49]">
+                <tbody className="divide-y divide-[#E4EFEF] text-[11px] md:text-[12px] text-[#2D4A49]">
                   {filteredRecords.map(rec => {
                     const typeCfg = MAINTENANCE_TYPE_CONFIG[rec.maintenanceType] || MAINTENANCE_TYPE_CONFIG.Preventive;
                     const statusCfg = STATUS_CONFIG[rec.status] || STATUS_CONFIG.Completed;
@@ -2277,14 +2279,14 @@ WITH CHECK (true);`;
                     return (
                       <tr 
                         key={rec.id}
-                        className="hover:bg-[#F0F5F4]/60 transition-colors"
+                        className="hover:bg-[#F4F9F8] transition-colors"
                       >
                         {/* Date & Time */}
-                        <td className="py-2.5 px-3.5 align-top whitespace-nowrap">
-                          <p className="font-bold text-[#2D4A49] text-[11px] leading-tight">{rec.date}</p>
-                          <p className="text-[10px] text-[#6B8F8E] mt-0.5">{rec.time || 'ไม่ระบุเวลา'}</p>
+                        <td className="py-2.5 px-3 align-middle whitespace-nowrap">
+                          <p className="font-bold text-[#2D4A49] text-[11px] md:text-[12px] leading-tight tabular-nums">{rec.date}</p>
+                          <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">{rec.time || 'ไม่ระบุเวลา'}</p>
                           {rec.nextServiceDate && (
-                            <div className="mt-1 flex items-center gap-1 text-[9px] text-[#5A8A88] font-medium" title="รอบถัดไป">
+                            <div className="mt-1 flex items-center gap-1 text-[9.5px] md:text-[10.5px] text-[#5A8A88] font-medium tabular-nums" title="รอบถัดไป">
                               <Calendar size={10} />
                               <span>ถัดไป: {rec.nextServiceDate}</span>
                             </div>
@@ -2292,103 +2294,103 @@ WITH CHECK (true);`;
                         </td>
 
                         {/* Branch / Department */}
-                        <td className="py-2.5 px-3 align-top whitespace-nowrap">
-                          <span className="inline-block text-[10px] font-bold text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3]">
+                        <td className="py-2.5 px-3 align-middle whitespace-nowrap">
+                          <span className="inline-block text-[9.5px] md:text-[10.5px] font-bold text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3]">
                             {rec.branch}
                           </span>
-                          <p className="text-[10px] font-semibold text-slate-600 mt-1 flex items-center gap-1">
+                          <p className="text-[10px] md:text-[11px] font-semibold text-slate-600 mt-1 flex items-center gap-1">
                             {rec.department === 'Bar' ? <Coffee size={11} className="text-amber-700" /> : rec.department === 'Bakery' ? <Cake size={11} className="text-rose-600" /> : <Building size={11} className="text-slate-600" />}
                             <span>{rec.department === 'Bar' ? 'บาร์' : rec.department === 'Bakery' ? 'ครัว' : 'ส่วนกลาง'}</span>
                           </p>
                         </td>
 
                         {/* Equipment Name & Code */}
-                        <td className="py-2.5 px-3 align-top">
-                          <p className="font-bold text-[#2D4A49] leading-snug text-[11px]">
+                        <td className="py-2.5 px-3 align-middle">
+                          <p className="font-bold text-[#2D4A49] leading-snug text-[11px] md:text-[12px]">
                             {rec.equipmentName}
                           </p>
-                          <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-[#6B8F8E] flex-wrap">
+                          <div className="flex items-center gap-1.5 mt-0.5 text-[10px] md:text-[11px] text-[#6B8F8E] flex-wrap">
                             {rec.equipmentCode && (
-                              <span className="tabular-nums bg-slate-100 text-slate-700 px-1 py-0.2 rounded text-[9px]">
+                              <span className="tabular-nums bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[9.5px] md:text-[10.5px]">
                                 {rec.equipmentCode}
                               </span>
                             )}
-                            <span className="text-[10px]">{rec.category}</span>
+                            <span className="text-[10px] md:text-[11px]">{rec.category}</span>
                           </div>
                         </td>
 
                         {/* Type of Maintenance */}
-                        <td className="py-2.5 px-3 align-top">
-                          <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${typeCfg.bg} ${typeCfg.text} ${typeCfg.border}`}>
+                        <td className="py-2.5 px-3 align-middle">
+                          <span className={`inline-flex items-center gap-1 text-[9.5px] md:text-[10.5px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 ${typeCfg.bg} ${typeCfg.text} ${typeCfg.border}`}>
                             <span>{typeCfg.label}</span>
                           </span>
                         </td>
 
                         {/* Details & Parts */}
-                        <td className="py-2.5 px-3 align-top">
-                          <p className="text-slate-800 line-clamp-2 leading-relaxed text-[10px]">
+                        <td className="py-2.5 px-3 align-middle">
+                          <p className="text-[#2D4A49] line-clamp-2 leading-relaxed text-[10px] md:text-[11px]">
                             {rec.details}
                           </p>
                           {rec.partsReplaced && (
-                            <p className="text-[10px] text-amber-700 mt-0.5 flex items-center gap-1">
+                            <p className="text-[10px] md:text-[11px] text-amber-700 mt-0.5 flex items-center gap-1">
                               <Tag size={10} />
-                              <span className="font-semibold text-[10px]">อะไหล่:</span> {rec.partsReplaced}
+                              <span className="font-semibold">อะไหล่:</span> {rec.partsReplaced}
                             </p>
                           )}
                           {hasPhotos && (
                             <button
                               type="button"
                               onClick={() => setViewingRecord(rec)}
-                              className="mt-1 inline-flex items-center gap-1 text-[10px] text-[#5A8A88] font-bold hover:underline cursor-pointer"
+                              className="mt-1 inline-flex items-center gap-1 text-[10px] md:text-[11px] text-[#5A8A88] font-bold hover:underline cursor-pointer"
                             >
                               <Camera size={11} />
-                              <span>ดูรูปถ่าย ({rec.imageUrls?.length})</span>
+                              <span className="tabular-nums">ดูรูปถ่าย ({rec.imageUrls?.length})</span>
                             </button>
                           )}
                         </td>
 
                         {/* Cost */}
-                        <td className="py-2.5 px-3 align-top text-right whitespace-nowrap">
+                        <td className="py-2.5 px-3 align-middle text-right whitespace-nowrap tabular-nums">
                           {rec.cost && rec.cost > 0 ? (
-                            <span className="font-bold text-[#2D4A49] text-[11px]">
+                            <span className="font-bold text-[#2D4A49] text-[11px] md:text-[12px]">
                               ฿{rec.cost.toLocaleString('th-TH')}
                             </span>
                           ) : (
-                            <span className="text-[10px] text-slate-400">-</span>
+                            <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">-</span>
                           )}
                         </td>
 
                         {/* Technician */}
-                        <td className="py-2.5 px-3 align-top">
-                          <p className="font-semibold text-slate-700 truncate text-[11px]">
+                        <td className="py-2.5 px-3 align-middle">
+                          <p className="font-semibold text-[#2D4A49] truncate text-[11px] md:text-[12px]">
                             {rec.technicianName || (rec.performedBy === 'Internal' ? 'ทีมงานภายใน' : 'ช่างบริการ')}
                           </p>
                           {rec.contactNumber && (
-                            <p className="text-[10px] text-[#6B8F8E] flex items-center gap-1 mt-0.5">
+                            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] flex items-center gap-1 mt-0.5 tabular-nums">
                               <Phone size={10} />
                               <span>{rec.contactNumber}</span>
                             </p>
                           )}
-                          <p className="text-[9px] text-slate-400 mt-0.5">
+                          <p className="text-[9.5px] md:text-[10.5px] text-slate-400 mt-0.5">
                             บันทึกโดย: {rec.recorderName}
                           </p>
                         </td>
 
                         {/* Status */}
-                        <td className="py-2.5 px-3 align-top text-center whitespace-nowrap">
-                          <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusCfg.badgeClass}`}>
+                        <td className="py-2.5 px-3 align-middle text-center whitespace-nowrap">
+                          <span className={`inline-flex items-center gap-1 text-[9.5px] md:text-[10.5px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 ${statusCfg.badgeClass}`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${statusCfg.dotColor}`} />
                             <span>{statusCfg.label}</span>
                           </span>
                         </td>
 
                         {/* Actions */}
-                        <td className="py-2.5 px-3 align-top text-center whitespace-nowrap">
-                          <div className="flex items-center justify-center gap-1">
+                        <td className="py-2.5 px-3 align-middle text-right whitespace-nowrap">
+                          <div className="flex items-center justify-end gap-1">
                             <button
                               type="button"
                               onClick={() => setViewingRecord(rec)}
-                              className="p-1 text-slate-500 hover:text-[#2D4A49] hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+                              className="p-1.5 text-slate-500 hover:text-[#2D4A49] hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
                               title="ดูรายละเอียดฉบับเต็ม"
                             >
                               <Eye size={13} />
@@ -2399,7 +2401,7 @@ WITH CHECK (true);`;
                                 <button
                                   type="button"
                                   onClick={() => openEditForm(rec)}
-                                  className="p-1 text-[#5A8A88] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-md transition-colors cursor-pointer"
+                                  className="p-1.5 text-[#5A8A88] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-md transition-colors cursor-pointer"
                                   title="แก้ไขข้อมูล"
                                 >
                                   <Edit3 size={13} />
@@ -2407,7 +2409,7 @@ WITH CHECK (true);`;
                                 <button
                                   type="button"
                                   onClick={() => setRecordToDelete(rec)}
-                                  className="p-1 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                                  className="p-1.5 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
                                   title="ลบรายการ"
                                 >
                                   <Trash2 size={13} />
@@ -2425,7 +2427,7 @@ WITH CHECK (true);`;
           )}
 
           {/* Table Footer info */}
-          <div className="bg-[#F8FAF9] px-4 py-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-[#6B8F8E] flex-wrap gap-2">
+          <div className="bg-[#F8FAF9] px-4 py-2 border-t border-slate-100 flex items-center justify-between text-[10px] md:text-[11px] text-[#6B8F8E] flex-wrap gap-2 tabular-nums">
             <span>แสดง {filteredRecords.length} จากทั้งหมด {records.length} รายการ</span>
             <span>อัปเดตล่าสุด: {format(lastRefreshed, 'd MMM yyyy HH:mm น.', { locale: th })}</span>
           </div>
@@ -2443,14 +2445,14 @@ WITH CHECK (true);`;
             <div className="bg-[#2D4A49] text-white px-5 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Wrench size={18} className="text-[#8FB3B1]" />
-                <h3 className="font-bold text-sm sm:text-base">
+                <h3 className="font-bold text-[14px] md:text-[15px]">
                   {editingRecord ? 'แก้ไขบันทึกการบำรุงรักษา' : 'บันทึกการซ่อมบำรุงรักษาเครื่องมือ / อุปกรณ์'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsFormOpen(false)}
-                className="text-slate-300 hover:text-white p-1 rounded-md"
+                className="text-slate-300 hover:text-white p-1 rounded-md cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -2460,7 +2462,7 @@ WITH CHECK (true);`;
             <form ref={mainFormRef} onSubmit={handleSave} onChangeCapture={() => mainFormSave.markDirty()} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
               
               {formError && (
-                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[10px] md:text-[11px] flex items-center gap-2">
                   <AlertCircle size={15} className="shrink-0" />
                   <span>{formError}</span>
                 </div>
@@ -2470,7 +2472,7 @@ WITH CHECK (true);`;
               {!editingRecord && (
                 <div className="bg-[#F4F8F7] border border-[#D4E4E3] rounded-xl p-3">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] font-bold text-[#2D4A49] flex items-center gap-1">
+                    <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] flex items-center gap-1">
                       <Sparkles size={12} className="text-amber-500" />
                       เลือกอุปกรณ์ด่วน (Quick Preset) หรือพิมพ์เองด้านล่าง:
                     </span>
@@ -2481,7 +2483,7 @@ WITH CHECK (true);`;
                         key={idx}
                         type="button"
                         onClick={() => handleSelectPreset(preset)}
-                        className={`text-[10px] px-2 py-1 rounded-md border text-left transition-colors cursor-pointer ${
+                        className={`text-[9.5px] md:text-[10.5px] px-2 py-1 rounded-md border text-left transition-colors cursor-pointer ${
                           formData.equipments.some(e => e.equipmentName === preset.name)
                             ? 'bg-[#2D4A49] text-white border-[#2D4A49] font-bold'
                             : 'bg-white hover:bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
@@ -2497,41 +2499,41 @@ WITH CHECK (true);`;
               {/* Row 1: Date, Time, Branch, Dept */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div>
-                  <label className="block text-[12px] md:text-[11px] font-bold text-[#2D4A49] mb-1">วันที่ทำรายการ *</label>
+                  <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">วันที่ทำรายการ *</label>
                   <input
                     type="date"
                     required
                     value={formData.date}
                     onChange={e => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] md:text-[11px] font-bold text-[#2D4A49] mb-1">เวลา</label>
+                  <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">เวลา</label>
                   <input
                     type="time"
                     value={formData.time}
                     onChange={e => setFormData({ ...formData, time: e.target.value })}
-                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] md:text-[11px] font-bold text-[#2D4A49] mb-1">สาขา *</label>
+                  <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">สาขา *</label>
                   <select
                     value={formData.branch}
                     onChange={e => setFormData({ ...formData, branch: e.target.value as any })}
-                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] font-medium border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] font-medium border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] cursor-pointer"
                   >
                     <option value="Rayong">Rayong</option>
                     <option value="Bangkok">Bangkok</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[12px] md:text-[11px] font-bold text-[#2D4A49] mb-1">แผนก *</label>
+                  <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">แผนก *</label>
                   <select
                     value={formData.department}
                     onChange={e => setFormData({ ...formData, department: e.target.value as any })}
-                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[13px] md:text-[11px] font-medium border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                    className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] font-medium border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] cursor-pointer"
                   >
                     <option value="Bar">☕ บาร์ (Bar)</option>
                     <option value="Bakery">🍳 ครัว (Bakery)</option>
@@ -2544,11 +2546,11 @@ WITH CHECK (true);`;
               <div className="space-y-4 pt-1">
                 <div className="flex items-center justify-between border-b border-[#D4E4E3] pb-2">
                   <div>
-                    <span className="text-[12px] font-bold text-[#2D4A49] flex items-center gap-1.5">
+                    <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                       <Wrench size={15} className="text-[#5A8A88]" />
                       <span>รายการเครื่องมือ / อุปกรณ์ ที่ทำการบำรุงรักษา (กรอกข้อมูลแยกแต่ละเครื่อง)</span>
                     </span>
-                    <p className="text-[10px] text-[#6B8F8E] mt-0.5">
+                    <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
                       สามารถเพิ่มหลายเครื่องมือในรายงานเดียว โดยข้อมูลการซ่อม ช่าง และค่าใช้จ่ายจะถูกแยกบันทึกอิสระ
                     </p>
                   </div>
@@ -2559,11 +2561,11 @@ WITH CHECK (true);`;
                     {/* Card Header */}
                     <div className="flex items-center justify-between pb-2 border-b border-[#E2ECEB]">
                       <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-[#E8F3F2] text-[#2D4A49] font-black text-xs flex items-center justify-center border border-[#D4E4E3]">
+                        <span className="w-6 h-6 rounded-lg bg-[#E8F3F2] text-[#2D4A49] font-black text-[10px] md:text-[11px] flex items-center justify-center border border-[#D4E4E3] tabular-nums">
                           {eqIdx + 1}
                         </span>
-                        <span className="text-xs font-bold text-[#2D4A49]">
-                          อุปกรณ์เครื่องที่ {eqIdx + 1}
+                        <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">
+                          อุปกรณ์เครื่องที่ <span className="tabular-nums">{eqIdx + 1}</span>
                           {eqItem.equipmentName ? `: ${eqItem.equipmentName}` : ''}
                         </span>
                       </div>
@@ -2573,7 +2575,7 @@ WITH CHECK (true);`;
                           <button
                             type="button"
                             onClick={() => handleCopyFromFirstEquipment(eqIdx)}
-                            className="px-2 py-0.5 text-[10px] font-bold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#D4E4E3] rounded flex items-center gap-1 transition-colors cursor-pointer"
+                            className="px-2 py-0.5 text-[9.5px] md:text-[10.5px] font-bold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#D4E4E3] rounded flex items-center gap-1 transition-colors cursor-pointer"
                             title="คัดลอกข้อมูลช่าง ผู้ดำเนินงาน และกำหนดรอบจากเครื่องที่ 1"
                           >
                             <Copy size={11} className="text-[#5A8A88]" />
@@ -2584,7 +2586,7 @@ WITH CHECK (true);`;
                           <button
                             type="button"
                             onClick={() => handleRemoveEquipmentRow(eqIdx)}
-                            className="text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors border border-rose-200"
+                            className="text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded text-[9.5px] md:text-[10.5px] font-bold flex items-center gap-1 cursor-pointer transition-colors border border-rose-200"
                             title="ลบเครื่องนี้"
                           >
                             <Trash2 size={12} />
@@ -2598,7 +2600,7 @@ WITH CHECK (true);`;
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                       <div className="sm:col-span-6">
                         <div className="flex items-center justify-between mb-1">
-                          <label className="text-[11px] font-bold text-[#2D4A49]">
+                          <label className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">
                             ชื่อเครื่องมือ / อุปกรณ์ *
                           </label>
                           <div className="flex items-center gap-1">
@@ -2610,7 +2612,7 @@ WITH CHECK (true);`;
                                   setEditingEquipmentMaster(null);
                                   setShowManageEquipmentModal(true);
                                 }}
-                                className="px-1.5 py-0.5 text-[10px] font-bold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#D4E4E3] rounded flex items-center gap-0.5 transition-colors cursor-pointer"
+                                className="px-1.5 py-0.5 text-[9.5px] md:text-[10.5px] font-bold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#D4E4E3] rounded flex items-center gap-0.5 transition-colors cursor-pointer"
                                 title="แก้ไขชื่อเดิม"
                               >
                                 <Edit3 size={10} className="text-[#5A8A88]" />
@@ -2623,7 +2625,7 @@ WITH CHECK (true);`;
                                   setNewEquipment({ name: '', code: '', category: eqItem.category || 'Coffee Machine', department: eqItem.department || formData.department || 'Bar' });
                                   setShowAddEquipmentModal(true);
                                 }}
-                                className="px-1.5 py-0.5 text-[10px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded flex items-center gap-0.5 transition-colors cursor-pointer"
+                                className="px-1.5 py-0.5 text-[9.5px] md:text-[10.5px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded flex items-center gap-0.5 transition-colors cursor-pointer"
                                 title="สร้างชื่อใหม่"
                               >
                                 <Plus size={10} />
@@ -2644,7 +2646,7 @@ WITH CHECK (true);`;
                               }
                               handleEquipmentChange(eqIdx, 'equipmentName', val);
                             }}
-                            className="w-full py-1.5 px-2 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white text-[#2D4A49] font-medium"
+                            className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] focus:outline-none focus:border-[#5A8A88] bg-white text-[#2D4A49] font-medium cursor-pointer"
                           >
                             <option value="">-- เลือกชื่อเครื่องมือ / อุปกรณ์ --</option>
                             {eqItem.equipmentName && 
@@ -2733,7 +2735,7 @@ WITH CHECK (true);`;
                       </div>
 
                       <div className="sm:col-span-3">
-                        <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">
                           รหัสเครื่อง / Serial
                         </label>
                         <input
@@ -2741,13 +2743,13 @@ WITH CHECK (true);`;
                           placeholder="เช่น BAR-ESP-01"
                           value={eqItem.equipmentCode}
                           onChange={e => handleEquipmentChange(eqIdx, 'equipmentCode', e.target.value)}
-                          className="w-full py-1.5 px-2.5 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white"
+                          className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] bg-white tabular-nums"
                         />
                       </div>
 
                       <div className="sm:col-span-3">
                         <div className="flex items-center justify-between mb-1">
-                          <label className="text-[11px] font-bold text-[#2D4A49]">
+                          <label className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">
                             หมวดหมู่
                           </label>
                           <button
@@ -2757,7 +2759,7 @@ WITH CHECK (true);`;
                               setNewCategoryName('');
                               setShowAddCategoryModal(true);
                             }}
-                            className="px-1.5 py-0.5 text-[10px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded cursor-pointer"
+                            className="px-1.5 py-0.5 text-[9.5px] md:text-[10.5px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded cursor-pointer"
                             title="สร้างหมวดหมู่ใหม่"
                           >
                             + หมวดหมู่
@@ -2775,7 +2777,7 @@ WITH CHECK (true);`;
                             }
                             handleEquipmentChange(eqIdx, 'category', val);
                           }}
-                          className="w-full py-1.5 px-2 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white text-[#2D4A49] font-medium"
+                          className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] focus:outline-none focus:border-[#5A8A88] bg-white text-[#2D4A49] font-medium cursor-pointer"
                         >
                           <option value="">-- เลือกหมวดหมู่ --</option>
                           {eqItem.category &&
@@ -2805,13 +2807,13 @@ WITH CHECK (true);`;
                     {/* Maintenance Type & Status */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">
                           ประเภทการบำรุงรักษา *
                         </label>
                         <select
                           value={eqItem.maintenanceType || 'Preventive'}
                           onChange={e => handleEquipmentChange(eqIdx, 'maintenanceType', e.target.value)}
-                          className="w-full py-1.5 px-2.5 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white"
+                          className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] bg-white cursor-pointer"
                         >
                           <option value="Preventive">PM บำรุงรักษาเชิงป้องกัน (Preventive)</option>
                           <option value="Repair">ซ่อมแซมแก้ไขเมื่อชำรุด (Corrective Repair)</option>
@@ -2821,13 +2823,13 @@ WITH CHECK (true);`;
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">
                           สถานะการทำงาน *
                         </label>
                         <select
                           value={eqItem.status || 'Completed'}
                           onChange={e => handleEquipmentChange(eqIdx, 'status', e.target.value)}
-                          className="w-full py-1.5 px-2.5 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white"
+                          className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] bg-white cursor-pointer"
                         >
                           <option value="Completed">เสร็จสิ้นเรียบร้อย (Completed)</option>
                           <option value="Pending">รอดำเนินการ / รออะไหล่ (Pending)</option>
@@ -2838,7 +2840,7 @@ WITH CHECK (true);`;
 
                     {/* Work Details */}
                     <div>
-                      <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">
                         รายละเอียดการบำรุงรักษา / อาการที่พบและวิธีแก้ไข (เครื่องนี้) *
                       </label>
                       <textarea
@@ -2847,21 +2849,21 @@ WITH CHECK (true);`;
                         placeholder="เช่น ล้างแอร์ เช็คแรงดันน้ำยา, ล้างฟิลเตอร์คอยล์เย็น, ตรวจสอบกระแสไฟฟ้า..."
                         value={eqItem.details || ''}
                         onChange={e => handleEquipmentChange(eqIdx, 'details', e.target.value)}
-                        className="w-full py-1.5 px-2.5 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white"
+                        className="w-full py-2 px-2.5 text-[11px] md:text-[12px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] bg-white"
                       />
                     </div>
 
                     {/* Services / Parts Replaced & Dynamic Costs */}
                     <div className="space-y-2 bg-[#F9FBFA] p-2.5 rounded-xl border border-[#D4E4E3]">
                       <div className="flex items-center justify-between border-b border-[#E2ECEB] pb-1">
-                        <span className="text-[11px] font-bold text-[#2D4A49] flex items-center gap-1">
+                        <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] flex items-center gap-1">
                           <Tag size={13} className="text-[#5A8A88]" />
                           <span>การบริการ/อะไหล่ หรือชิ้นส่วนที่เปลี่ยน (และค่าใช้จ่ายของเครื่องนี้)</span>
                         </span>
                         <button
                           type="button"
                           onClick={() => handleAddPartRow(eqIdx)}
-                          className="px-2 py-0.5 text-[10px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded flex items-center gap-1 transition-colors shadow-2xs cursor-pointer"
+                          className="px-2 py-0.5 text-[9.5px] md:text-[10.5px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded flex items-center gap-1 transition-colors shadow-2xs cursor-pointer shrink-0"
                         >
                           <Plus size={11} />
                           <span>+ เพิ่มรายการ</span>
@@ -2871,7 +2873,7 @@ WITH CHECK (true);`;
                       {(eqItem.partsItems || []).map((partItem, partIdx) => (
                         <div key={partItem.id || partIdx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                           <div className="sm:col-span-7">
-                            <label className="block text-[10px] font-semibold text-[#6B8F8E] mb-0.5">
+                            <label className="block text-[9.5px] md:text-[10.5px] font-semibold text-[#6B8F8E] mb-0.5 tabular-nums">
                               รายการที่ {partIdx + 1}: รายละเอียดบริการ / อะไหล่
                             </label>
                             <input
@@ -2879,12 +2881,12 @@ WITH CHECK (true);`;
                               placeholder="เช่น ค่าซ่อมเชื่อมแผงรังผึ้งรั่ว, เติมน้ำยาแอร์..."
                               value={partItem.name}
                               onChange={e => handlePartChange(eqIdx, partIdx, 'name', e.target.value)}
-                              className="w-full py-1 px-2.5 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white"
+                              className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] bg-white"
                             />
                           </div>
 
                           <div className="sm:col-span-4">
-                            <label className="block text-[10px] font-semibold text-[#6B8F8E] mb-0.5">
+                            <label className="block text-[9.5px] md:text-[10.5px] font-semibold text-[#6B8F8E] mb-0.5">
                               ค่าใช้จ่าย (บาท)
                             </label>
                             <input
@@ -2894,7 +2896,7 @@ WITH CHECK (true);`;
                               placeholder="0.00"
                               value={partItem.cost}
                               onChange={e => handlePartChange(eqIdx, partIdx, 'cost', e.target.value === '' ? '' : parseFloat(e.target.value))}
-                              className="w-full py-1 px-2.5 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white"
+                              className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] bg-white tabular-nums"
                             />
                           </div>
 
@@ -2903,7 +2905,7 @@ WITH CHECK (true);`;
                               <button
                                 type="button"
                                 onClick={() => handleRemovePartRow(eqIdx, partIdx)}
-                                className="p-1 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                                className="p-1.5 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                                 title="ลบรายการนี้"
                               >
                                 <Trash2 size={14} />
@@ -2913,11 +2915,11 @@ WITH CHECK (true);`;
                         </div>
                       ))}
 
-                      <div className="flex items-center justify-between text-xs pt-1 border-t border-[#E2ECEB]">
-                        <span className="font-semibold text-[#5A8A88] text-[11px]">
+                      <div className="flex items-center justify-between pt-1 border-t border-[#E2ECEB]">
+                        <span className="font-semibold text-[#5A8A88] text-[10px] md:text-[11px]">
                           รวมค่าใช้จ่ายเครื่องนี้:
                         </span>
-                        <span className="text-xs font-black text-[#2D4A49]">
+                        <span className="text-[11px] md:text-[12px] font-black text-[#2D4A49] tabular-nums">
                           ฿ {computeEquipmentCost(eqItem).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท
                         </span>
                       </div>
@@ -2926,11 +2928,11 @@ WITH CHECK (true);`;
                     {/* Performed By, Tech Name, Contact */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div>
-                        <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">ผู้ดำเนินงาน</label>
+                        <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">ผู้ดำเนินงาน</label>
                         <select
                           value={eqItem.performedBy || 'Internal'}
                           onChange={e => handleEquipmentChange(eqIdx, 'performedBy', e.target.value)}
-                          className="w-full py-1.5 px-2 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white"
+                          className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] bg-white cursor-pointer"
                         >
                           <option value="Internal">ทีมงานภายในร้าน (Internal)</option>
                           <option value="Vendor">ช่างผู้ให้บริการภายนอก (Vendor)</option>
@@ -2939,7 +2941,7 @@ WITH CHECK (true);`;
 
                       <div>
                         <div className="flex items-center justify-between mb-1">
-                          <label className="text-[11px] font-bold text-[#2D4A49]">
+                          <label className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">
                             ชื่อช่าง / บริษัทบริการ
                           </label>
                           <button
@@ -2949,7 +2951,7 @@ WITH CHECK (true);`;
                               setNewVendor({ name: '', serviceDetails: '', phone: '' });
                               setShowAddVendorModal(true);
                             }}
-                            className="px-1.5 py-0.5 text-[10px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded flex items-center gap-0.5 transition-colors shadow-2xs cursor-pointer"
+                            className="px-1.5 py-0.5 text-[9.5px] md:text-[10.5px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded flex items-center gap-0.5 transition-colors shadow-2xs cursor-pointer"
                             title="สร้างชื่อช่าง / บริษัทบริการใหม่ของสาขานี้"
                           >
                             <Plus size={10} />
@@ -2979,7 +2981,7 @@ WITH CHECK (true);`;
                               handleEquipmentChange(eqIdx, 'contactNumber', '-');
                             }
                           }}
-                          className="w-full py-1.5 px-2 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white text-[#2D4A49] font-medium"
+                          className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] focus:outline-none focus:border-[#5A8A88] bg-white text-[#2D4A49] font-medium cursor-pointer"
                         >
                           <option value="">-- เลือกชื่อช่าง / บริษัทบริการ --</option>
                           {eqItem.technicianName &&
@@ -3003,14 +3005,14 @@ WITH CHECK (true);`;
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">
                           เบอร์ติดต่อช่าง
                         </label>
                         <input
                           type="text"
                           readOnly
                           value={eqItem.contactNumber || '-'}
-                          className="w-full py-1.5 px-2.5 text-xs bg-[#F4F8F7] border border-[#D4E4E3] rounded-lg text-slate-700 font-semibold focus:outline-none cursor-not-allowed select-none"
+                          className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] bg-[#F4F8F7] border border-[#D4E4E3] rounded-[8px] text-slate-700 font-semibold focus:outline-none cursor-not-allowed select-none tabular-nums"
                           title="ข้อมูลเบอร์ติดต่อจะขึ้นให้อัตโนมัติตามช่างที่เลือก"
                         />
                       </div>
@@ -3019,31 +3021,31 @@ WITH CHECK (true);`;
                     {/* Next Due Date & Notes */}
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                       <div className="sm:col-span-5">
-                        <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">
+                        <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">
                           วันที่กำหนดบำรุงรักษาครั้งถัดไป (เครื่องนี้)
                         </label>
                         <input
                           type="date"
                           value={eqItem.nextServiceDate || ''}
                           onChange={e => handleEquipmentChange(eqIdx, 'nextServiceDate', e.target.value)}
-                          className="w-full h-[32px] py-1 px-2.5 text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] bg-white tabular-nums"
+                          className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] bg-white tabular-nums"
                         />
                       </div>
                       <div className="sm:col-span-7">
-                        <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">หมายเหตุเพิ่มเติม</label>
+                        <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">หมายเหตุเพิ่มเติม</label>
                         <input
                           type="text"
                           placeholder="เช่น นัดตรวจเช็ครอบถัดไปอีก 3 เดือน"
                           value={eqItem.notes || ''}
                           onChange={e => handleEquipmentChange(eqIdx, 'notes', e.target.value)}
-                          className="w-full py-1.5 px-2.5 text-xs border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88] bg-white"
+                          className="w-full h-[38px] md:h-[32px] py-1 px-2.5 text-[10px] md:text-[11px] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] bg-white"
                         />
                       </div>
                     </div>
 
                     {/* Photos for this Equipment */}
                     <div>
-                      <label className="block text-[11px] font-bold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">
                         รูปถ่ายก่อน-หลังการซ่อม / ใบเสร็จ (เครื่องนี้)
                       </label>
                       <div className="flex items-center gap-2 flex-wrap mb-1.5">
@@ -3057,12 +3059,12 @@ WITH CHECK (true);`;
                         />
                         <label
                           htmlFor={`equip-file-input-${eqIdx}`}
-                          className="text-xs font-bold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] px-3 py-1.5 rounded-lg border border-[#D4E4E3] flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                          className="h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-bold text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] px-3 rounded-[8px] border border-[#D4E4E3] flex items-center gap-1.5 cursor-pointer shadow-2xs"
                         >
                           <Camera size={14} className="text-[#5A8A88]" />
                           <span>แนบรูปภาพ / ถ่ายภาพ</span>
                         </label>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[9.5px] md:text-[10.5px] text-slate-400">
                           แนบได้หลายภาพสำหรับเครื่องนี้
                         </span>
                       </div>
@@ -3075,7 +3077,7 @@ WITH CHECK (true);`;
                               <button
                                 type="button"
                                 onClick={() => removeEquipmentImage(eqIdx, imgIdx)}
-                                className="absolute top-0.5 right-0.5 w-4 h-4 bg-rose-500 text-white rounded-full flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity"
+                                className="absolute top-0.5 right-0.5 w-4 h-4 bg-rose-500 text-white rounded-full flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
                               >
                                 <X size={10} />
                               </button>
@@ -3091,26 +3093,26 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={handleAddEquipmentRow}
-                  className="w-full py-2.5 border-2 border-dashed border-[#5A8A88] hover:border-[#476E6C] bg-[#F4F8F7] hover:bg-[#E8F3F2] text-[#2D4A49] font-bold text-xs rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
+                  className="w-full py-2.5 border-2 border-dashed border-[#5A8A88] hover:border-[#476E6C] bg-[#F4F8F7] hover:bg-[#E8F3F2] text-[#2D4A49] font-bold text-[10px] md:text-[11px] rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
                 >
-                  <Plus size={16} className="text-[#5A8A88]" />
+                  <Plus size={15} className="text-[#5A8A88]" />
                   <span>+ เพิ่มเครื่องมือ / อุปกรณ์ อีก 1 เครื่อง (กรอกข้อมูลและบันทึกแยกรายการในรายงานเดียว)</span>
                 </button>
 
                 {/* Summary Footer */}
-                <div className="bg-[#E8F3F2] p-3 rounded-2xl border border-[#D4E4E3] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2">
+                <div className="bg-[#E8F3F2] p-3 rounded-2xl border border-[#D4E4E3] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] md:text-[11px]">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-[#2D4A49]">สรุปรายงานรอบนี้:</span>
-                    <span className="bg-white px-2 py-0.5 rounded-md font-extrabold text-[#5A8A88] border border-[#D4E4E3]">
+                    <span className="bg-white px-2 py-0.5 rounded-md font-extrabold text-[#5A8A88] border border-[#D4E4E3] tabular-nums">
                       {formData.equipments.length} เครื่องมือ/อุปกรณ์
                     </span>
-                    <span className="text-[11px] text-[#6B8F8E]">
+                    <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                       (ระบบจะแยกบันทึกเป็น {formData.equipments.length} รายการอิสระในฐานข้อมูลและหน้า Dashboard)
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 self-end sm:self-auto">
                     <span className="font-bold text-[#2D4A49]">รวมค่าใช้จ่ายทั้งหมด:</span>
-                    <span className="text-base font-black text-[#2D4A49]">
+                    <span className="text-[14px] md:text-[15px] font-black text-[#2D4A49] tabular-nums">
                       ฿ {computedTotalCost.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท
                     </span>
                   </div>
@@ -3122,7 +3124,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={() => setIsFormOpen(false)}
-                  className="px-3.5 h-[38px] md:h-[32px] text-[12px] md:text-[11px] font-medium text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] rounded-[8px] border border-[#D4E4E3] cursor-pointer"
+                  className="px-3.5 h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white hover:bg-[#F0F5F4] rounded-[8px] border border-[#D4E4E3] cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -3149,39 +3151,39 @@ WITH CHECK (true);`;
             <div className="bg-[#2D4A49] text-white px-5 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Wrench size={17} className="text-[#8FB3B1]" />
-                <h3 className="font-bold text-sm">รายละเอียดการบำรุงรักษา</h3>
+                <h3 className="font-bold text-[14px] md:text-[15px]">รายละเอียดการบำรุงรักษา</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setViewingRecord(null)}
-                className="text-slate-300 hover:text-white p-1 rounded-md"
+                className="text-slate-300 hover:text-white p-1 rounded-md cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
+            <div className="p-5 space-y-4 max-h-[80vh] overflow-y-auto text-[11px] md:text-[12px]">
               
               {/* Header Box */}
               <div className="bg-[#F4F8F7] rounded-xl p-3.5 border border-[#D4E4E3]">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-bold text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3] mr-1.5">
+                    <span className="text-[9.5px] md:text-[10.5px] font-bold text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3] mr-1.5">
                       สาขา {viewingRecord.branch}
                     </span>
-                    <span className="text-[10px] font-semibold text-slate-500">
+                    <span className="text-[10px] md:text-[11px] font-semibold text-[#6B8F8E]">
                       แผนก: {viewingRecord.department === 'Bar' ? 'บาร์' : viewingRecord.department === 'Bakery' ? 'ครัว' : 'ส่วนกลาง'}
                     </span>
-                    <h2 className="text-base font-bold text-[#2D4A49] mt-1">
+                    <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mt-1">
                       {viewingRecord.equipmentName}
                     </h2>
                     {viewingRecord.equipmentCode && (
-                      <p className="text-[11px] text-slate-500 tabular-nums">
+                      <p className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                         รหัสเครื่อง: {viewingRecord.equipmentCode}
                       </p>
                     )}
                   </div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_CONFIG[viewingRecord.status]?.badgeClass}`}>
+                  <span className={`text-[9.5px] md:text-[10.5px] font-semibold px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 ${STATUS_CONFIG[viewingRecord.status]?.badgeClass}`}>
                     {STATUS_CONFIG[viewingRecord.status]?.label}
                   </span>
                 </div>
@@ -3190,25 +3192,25 @@ WITH CHECK (true);`;
               {/* Grid detail */}
               <div className="grid grid-cols-2 gap-3 bg-white">
                 <div>
-                  <span className="text-[10px] text-[#6B8F8E] font-semibold block">วันที่ดำเนินการ:</span>
-                  <p className="font-bold text-[#2D4A49]">{viewingRecord.date} {viewingRecord.time && `(${viewingRecord.time} น.)`}</p>
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-semibold block">วันที่ดำเนินการ:</span>
+                  <p className="font-bold text-[#2D4A49] tabular-nums">{viewingRecord.date} {viewingRecord.time && `(${viewingRecord.time} น.)`}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#6B8F8E] font-semibold block">ประเภทงาน:</span>
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-semibold block">ประเภทงาน:</span>
                   <p className="font-bold text-[#2D4A49]">{MAINTENANCE_TYPE_CONFIG[viewingRecord.maintenanceType]?.label}</p>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#6B8F8E] font-semibold block">ผู้ปฏิบัติงาน / ช่าง:</span>
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-semibold block">ผู้ปฏิบัติงาน / ช่าง:</span>
                   <p className="font-bold text-[#2D4A49]">
                     {viewingRecord.technicianName || (viewingRecord.performedBy === 'Internal' ? 'ทีมงานภายใน' : 'ช่างภายนอก')}
                   </p>
                   {viewingRecord.contactNumber && (
-                    <p className="text-[10px] text-[#5A8A88] font-medium">โทร: {viewingRecord.contactNumber}</p>
+                    <p className="text-[10px] md:text-[11px] text-[#5A8A88] font-medium tabular-nums">โทร: {viewingRecord.contactNumber}</p>
                   )}
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#6B8F8E] font-semibold block">ค่าใช้จ่ายรวม:</span>
-                  <p className="font-bold text-emerald-700 text-sm">
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-semibold block">ค่าใช้จ่ายรวม:</span>
+                  <p className="font-bold text-emerald-700 text-[12px] md:text-[13px] tabular-nums">
                     {viewingRecord.cost && viewingRecord.cost > 0 ? `฿${viewingRecord.cost.toLocaleString('th-TH')} บาท` : 'ไม่มีค่าใช้จ่าย'}
                   </p>
                 </div>
@@ -3216,8 +3218,8 @@ WITH CHECK (true);`;
 
               {/* Details Content */}
               <div>
-                <span className="text-[10px] text-[#6B8F8E] font-semibold block mb-1">รายละเอียดงานบำรุงรักษา:</span>
-                <div className="bg-[#F8FAF9] p-3 rounded-lg border border-slate-100 text-slate-800 leading-relaxed whitespace-pre-wrap">
+                <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-semibold block mb-1">รายละเอียดงานบำรุงรักษา:</span>
+                <div className="bg-[#F8FAF9] p-3 rounded-lg border border-slate-100 text-[#2D4A49] leading-relaxed whitespace-pre-wrap">
                   {viewingRecord.details}
                 </div>
               </div>
@@ -3225,7 +3227,7 @@ WITH CHECK (true);`;
               {/* Parts Replaced */}
               {viewingRecord.partsReplaced && (
                 <div>
-                  <span className="text-[10px] text-[#6B8F8E] font-semibold block mb-1">อะไหล่ที่เปลี่ยน:</span>
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-semibold block mb-1">อะไหล่ที่เปลี่ยน:</span>
                   <p className="text-amber-800 font-medium bg-amber-50 p-2.5 rounded-lg border border-amber-200">
                     {viewingRecord.partsReplaced}
                   </p>
@@ -3237,13 +3239,13 @@ WITH CHECK (true);`;
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {viewingRecord.nextServiceDate && (
                     <div className="bg-[#E8F3F2] p-2.5 rounded-lg border border-[#D4E4E3]">
-                      <span className="text-[10px] text-[#5A8A88] font-semibold block">กำหนดรอบถัดไป:</span>
-                      <p className="font-bold text-[#2D4A49]">{viewingRecord.nextServiceDate}</p>
+                      <span className="text-[10px] md:text-[11px] text-[#5A8A88] font-semibold block">กำหนดรอบถัดไป:</span>
+                      <p className="font-bold text-[#2D4A49] tabular-nums">{viewingRecord.nextServiceDate}</p>
                     </div>
                   )}
                   {viewingRecord.notes && (
                     <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                      <span className="text-[10px] text-slate-500 font-semibold block">หมายเหตุ:</span>
+                      <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-semibold block">หมายเหตุ:</span>
                       <p className="text-slate-700">{viewingRecord.notes}</p>
                     </div>
                   )}
@@ -3253,7 +3255,7 @@ WITH CHECK (true);`;
               {/* Images */}
               {viewingRecord.imageUrls && viewingRecord.imageUrls.length > 0 && (
                 <div>
-                  <span className="text-[10px] text-[#6B8F8E] font-semibold block mb-1.5">รูปภาพประกอบ:</span>
+                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-semibold block mb-1.5">รูปภาพประกอบ:</span>
                   <div className="grid grid-cols-3 gap-2">
                     {viewingRecord.imageUrls.map((url, i) => (
                       <img
@@ -3268,7 +3270,7 @@ WITH CHECK (true);`;
                 </div>
               )}
 
-              <p className="text-[10px] text-slate-400 text-right pt-2 border-t border-slate-100">
+              <p className="text-[10px] md:text-[11px] text-slate-400 text-right pt-2 border-t border-slate-100">
                 ผู้บันทึก: {viewingRecord.recorderName}
               </p>
 
@@ -3277,7 +3279,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="px-3 h-[38px] md:h-[32px] text-[12px] font-semibold text-[#2D4A49] bg-slate-100 hover:bg-slate-200 rounded-lg flex items-center gap-1 cursor-pointer"
+                  className="px-3 h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-semibold text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] flex items-center gap-1 cursor-pointer"
                 >
                   <Printer size={13} />
                   <span>พิมพ์ใบงานนี้</span>
@@ -3292,7 +3294,7 @@ WITH CHECK (true);`;
                         setViewingRecord(null);
                         openEditForm(rec);
                       }}
-                      className="px-3.5 h-[38px] md:h-[32px] text-[12px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded-lg flex items-center gap-1 cursor-pointer shadow-2xs"
+                      className="px-3.5 h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded-[8px] flex items-center gap-1 cursor-pointer shadow-2xs"
                     >
                       <Edit3 size={13} />
                       <span>แก้ไข</span>
@@ -3301,7 +3303,7 @@ WITH CHECK (true);`;
                   <button
                     type="button"
                     onClick={() => setViewingRecord(null)}
-                    className="px-4 h-[38px] md:h-[32px] text-[12px] font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                    className="px-3.5 h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                   >
                     ปิด
                   </button>
@@ -3344,8 +3346,8 @@ WITH CHECK (true);`;
               <Trash2 size={20} />
             </div>
             <div className="text-center">
-              <h4 className="font-bold text-slate-800 text-sm">ยืนยันการลบรายการซ่อมบำรุงนี้?</h4>
-              <p className="text-xs text-slate-500 mt-1">
+              <h4 className="font-bold text-[#2D4A49] text-[14px] md:text-[15px]">ยืนยันการลบรายการซ่อมบำรุงนี้?</h4>
+              <p className="text-[11px] md:text-[12px] text-[#6B8F8E] mt-1 tabular-nums">
                 {recordToDelete.equipmentName} ({recordToDelete.date})
               </p>
             </div>
@@ -3353,14 +3355,14 @@ WITH CHECK (true);`;
               <button
                 type="button"
                 onClick={() => setRecordToDelete(null)}
-                className="px-4 h-[38px] md:h-[32px] text-[12px] font-semibold text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                className="px-3.5 h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
               >
                 ยกเลิก
               </button>
               <button
                 type="button"
                 onClick={confirmDelete}
-                className="px-4 min-h-[42px] md:min-h-0 md:h-[32px] text-[12px] font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-2xs cursor-pointer"
+                className="px-4 min-h-[44px] md:min-h-0 md:h-[32px] text-[12px] md:text-[11px] font-[600] text-white bg-rose-600 hover:bg-rose-700 rounded-[8px] shadow-2xs cursor-pointer"
               >
                 ลบรายการ
               </button>
@@ -3377,33 +3379,33 @@ WITH CHECK (true);`;
             <div className="bg-[#2D4A49] text-white px-5 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Database size={17} className="text-[#8FB3B1]" />
-                <h3 className="font-bold text-sm">การตั้งค่าฐานข้อมูล Supabase (Cloud Sync)</h3>
+                <h3 className="font-bold text-[14px] md:text-[15px]">การตั้งค่าฐานข้อมูล Supabase (Cloud Sync)</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowSqlModal(false)}
-                className="text-slate-300 hover:text-white p-1 rounded-md"
+                className="text-slate-300 hover:text-white p-1 rounded-md cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="p-5 space-y-3.5 text-xs">
+            <div className="p-5 space-y-3.5 text-[11px] md:text-[12px]">
               <div className="bg-[#E8F3F2] p-3 rounded-xl border border-[#D4E4E3] text-[#2D4A49] leading-relaxed">
                 <p className="font-bold mb-1">💡 ระบบทำงานได้ทันทีด้วย Dual-Storage:</p>
-                <p className="text-[11px] text-[#6B8F8E]">
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">
                   ปัจจุบันข้อมูลบันทึกได้อย่างสมบูรณ์แบบทั้งในเบราว์เซอร์ (LocalStorage) และเตรียมพร้อมสำหรับ Supabase หากต้องการให้ข้อมูลเชื่อมต่อ Cloud ทุกเครื่องพร้อมกัน เพียงนำคำสั่ง SQL ด้านล่างไปวางที่ <strong>Supabase Dashboard &gt; SQL Editor</strong> แล้วกด Run:
                 </p>
               </div>
 
               <div className="relative">
-                <pre className="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-[10px] leading-relaxed overflow-x-auto max-h-56">
+                <pre className="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-[9.5px] md:text-[10.5px] leading-relaxed overflow-x-auto max-h-56">
                   {sqlSchemaScript}
                 </pre>
                 <button
                   type="button"
                   onClick={copySqlToClipboard}
-                  className="absolute top-2 right-2 px-2.5 py-1 rounded-md bg-white/20 hover:bg-white/30 text-white text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                  className="absolute top-2 right-2 px-2.5 py-1 rounded-md bg-white/20 hover:bg-white/30 text-white text-[9.5px] md:text-[10.5px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   {copiedSql ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
                   <span>{copiedSql ? 'คัดลอกแล้ว!' : 'คัดลอก SQL'}</span>
@@ -3414,7 +3416,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={() => setShowSqlModal(false)}
-                  className="px-4 py-2 text-xs font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded-lg cursor-pointer"
+                  className="px-4 h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-[600] text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded-[8px] cursor-pointer"
                 >
                   เข้าใจแล้ว
                 </button>
@@ -3432,18 +3434,18 @@ WITH CHECK (true);`;
             <div className="bg-[#2D4A49] text-white px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Plus size={16} className="text-[#8FB3B1]" />
-                <h4 className="font-bold text-sm">สร้างชื่อเครื่องมือ / อุปกรณ์ใหม่ (สาขา {formData.branch})</h4>
+                <h4 className="font-bold text-[14px] md:text-[15px]">สร้างชื่อเครื่องมือ / อุปกรณ์ใหม่ (สาขา {formData.branch})</h4>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddEquipmentModal(false)}
-                className="text-slate-300 hover:text-white p-1 rounded-md"
+                className="text-slate-300 hover:text-white p-1 rounded-md cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <form ref={equipMasterFormRef} onSubmit={handleSaveEquipmentMaster} onChangeCapture={() => equipMasterSave.markDirty()} className="p-4 space-y-3 text-xs">
+            <form ref={equipMasterFormRef} onSubmit={handleSaveEquipmentMaster} onChangeCapture={() => equipMasterSave.markDirty()} className="p-4 space-y-3 text-[10px] md:text-[11px]">
               <div>
                 <label className="block font-bold text-[#2D4A49] mb-1">ชื่อเครื่องมือ / อุปกรณ์ *</label>
                 <input
@@ -3452,7 +3454,7 @@ WITH CHECK (true);`;
                   placeholder="เช่น เครื่องปั่นสมูทตี้ Vitamix, เตาอบ Convection..."
                   value={newEquipment.name}
                   onChange={e => setNewEquipment({ ...newEquipment, name: e.target.value })}
-                  className="w-full py-2 px-2.5 border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
                 />
               </div>
 
@@ -3464,7 +3466,7 @@ WITH CHECK (true);`;
                     placeholder="เช่น BAR-BLN-02"
                     value={newEquipment.code}
                     onChange={e => setNewEquipment({ ...newEquipment, code: e.target.value })}
-                    className="w-full py-1.5 px-2.5 border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88]"
+                    className="w-full h-[38px] md:h-[32px] px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
                   />
                 </div>
                 <div>
@@ -3472,7 +3474,7 @@ WITH CHECK (true);`;
                   <select
                     value={newEquipment.department}
                     onChange={e => setNewEquipment({ ...newEquipment, department: e.target.value as any })}
-                    className="w-full h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] font-medium text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                    className="w-full h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] cursor-pointer"
                   >
                     <option value="Bar">บาร์ (Bar)</option>
                     <option value="Bakery">ครัว (Bakery)</option>
@@ -3488,7 +3490,7 @@ WITH CHECK (true);`;
                   placeholder="เช่น Blender, Coffee Machine..."
                   value={newEquipment.category}
                   onChange={e => setNewEquipment({ ...newEquipment, category: e.target.value })}
-                  className="w-full h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
                 />
               </div>
 
@@ -3496,7 +3498,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={() => setShowAddEquipmentModal(false)}
-                  className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -3520,18 +3522,18 @@ WITH CHECK (true);`;
             <div className="bg-[#2D4A49] text-white px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Plus size={16} className="text-[#8FB3B1]" />
-                <h4 className="font-bold text-sm">สร้างหมวดหมู่ใหม่ (สาขา {formData.branch})</h4>
+                <h4 className="font-bold text-[14px] md:text-[15px]">สร้างหมวดหมู่ใหม่ (สาขา {formData.branch})</h4>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddCategoryModal(false)}
-                className="text-slate-300 hover:text-white p-1 rounded-md"
+                className="text-slate-300 hover:text-white p-1 rounded-md cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <form ref={catMasterFormRef} onSubmit={handleSaveCategoryMaster} onChangeCapture={() => catMasterSave.markDirty()} className="p-4 space-y-3 text-xs">
+            <form ref={catMasterFormRef} onSubmit={handleSaveCategoryMaster} onChangeCapture={() => catMasterSave.markDirty()} className="p-4 space-y-3 text-[10px] md:text-[11px]">
               <div>
                 <label className="block font-bold text-[#2D4A49] mb-1">ชื่อหมวดหมู่ *</label>
                 <input
@@ -3540,7 +3542,7 @@ WITH CHECK (true);`;
                   placeholder="เช่น ระบบปรับอากาศ, อุปกรณ์ทำความสะอาด..."
                   value={newCategoryName}
                   onChange={e => setNewCategoryName(e.target.value)}
-                  className="w-full py-2 px-2.5 border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
                 />
               </div>
 
@@ -3548,7 +3550,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={() => setShowAddCategoryModal(false)}
-                  className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -3572,18 +3574,18 @@ WITH CHECK (true);`;
             <div className="bg-[#2D4A49] text-white px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Plus size={16} className="text-[#8FB3B1]" />
-                <h4 className="font-bold text-sm">สร้างชื่อช่าง / บริษัทบริการใหม่ (สาขา {formData.branch})</h4>
+                <h4 className="font-bold text-[14px] md:text-[15px]">สร้างชื่อช่าง / บริษัทบริการใหม่ (สาขา {formData.branch})</h4>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddVendorModal(false)}
-                className="text-slate-300 hover:text-white p-1 rounded-md"
+                className="text-slate-300 hover:text-white p-1 rounded-md cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <form ref={vendorMasterFormRef} onSubmit={handleSaveVendorMaster} onChangeCapture={() => vendorMasterSave.markDirty()} className="p-4 space-y-3 text-xs">
+            <form ref={vendorMasterFormRef} onSubmit={handleSaveVendorMaster} onChangeCapture={() => vendorMasterSave.markDirty()} className="p-4 space-y-3 text-[10px] md:text-[11px]">
               <div>
                 <label className="block font-bold text-[#2D4A49] mb-1">ชื่อช่าง / บริษัทบริการ *</label>
                 <input
@@ -3592,7 +3594,7 @@ WITH CHECK (true);`;
                   placeholder="เช่น ช่างสมชาย / บจก. สยามคูลลิ่ง"
                   value={newVendor.name}
                   onChange={e => setNewVendor({ ...newVendor, name: e.target.value })}
-                  className="w-full py-2 px-2.5 border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
                 />
               </div>
 
@@ -3603,7 +3605,7 @@ WITH CHECK (true);`;
                   placeholder="เช่น ล้างและซ่อมเครื่องปรับอากาศ, ซ่อมระบบไฟฟ้า..."
                   value={newVendor.serviceDetails}
                   onChange={e => setNewVendor({ ...newVendor, serviceDetails: e.target.value })}
-                  className="w-full py-2 px-2.5 border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
                 />
               </div>
 
@@ -3615,7 +3617,7 @@ WITH CHECK (true);`;
                   placeholder="เช่น 081-999-8888"
                   value={newVendor.phone}
                   onChange={e => setNewVendor({ ...newVendor, phone: e.target.value })}
-                  className="w-full py-2 px-2.5 border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
                 />
               </div>
 
@@ -3623,7 +3625,7 @@ WITH CHECK (true);`;
                 <button
                   type="button"
                   onClick={() => setShowAddVendorModal(false)}
-                  className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -3647,7 +3649,7 @@ WITH CHECK (true);`;
             <div className="bg-[#2D4A49] text-white px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Edit3 size={16} className="text-[#8FB3B1]" />
-                <h4 className="font-bold text-sm">จัดการและแก้ไขรายการเครื่องมือ / อุปกรณ์ (สาขา {formData.branch})</h4>
+                <h4 className="font-bold text-[14px] md:text-[15px]">จัดการและแก้ไขรายการเครื่องมือ / อุปกรณ์ (สาขา {formData.branch})</h4>
               </div>
               <button
                 type="button"
@@ -3662,15 +3664,15 @@ WITH CHECK (true);`;
               </button>
             </div>
 
-            <div className="p-4 space-y-3 text-xs max-h-[75vh] overflow-y-auto">
+            <div className="p-4 space-y-3 text-[10px] md:text-[11px] max-h-[75vh] overflow-y-auto">
               {editingEquipmentMaster ? (
                 <form ref={editEquipMasterFormRef} onSubmit={handleSaveEditEquipmentMaster} onChangeCapture={() => editEquipMasterSave.markDirty()} className="bg-[#F4F8F7] p-3.5 rounded-xl border border-[#D4E4E3] space-y-3">
-                  <div className="flex items-center justify-between font-bold text-[#2D4A49]">
+                  <div className="flex items-center justify-between font-bold text-[#2D4A49] text-[11px] md:text-[12px]">
                     <span>แก้ไขอุปกรณ์: {editingEquipmentMaster.originalName || editingEquipmentMaster.name}</span>
                     <button
                       type="button"
                       onClick={() => setEditingEquipmentMaster(null)}
-                      className="text-slate-500 hover:text-slate-700 text-[10px] cursor-pointer"
+                      className="text-[#6B8F8E] hover:text-[#2D4A49] text-[10px] md:text-[11px] cursor-pointer"
                     >
                       ปิด
                     </button>
@@ -3683,7 +3685,7 @@ WITH CHECK (true);`;
                       required
                       value={editingEquipmentMaster.name}
                       onChange={e => setEditingEquipmentMaster({ ...editingEquipmentMaster, name: e.target.value })}
-                      className="w-full py-1.5 px-2.5 bg-white border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88]"
+                      className="w-full h-[38px] md:h-[32px] px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
                     />
                   </div>
 
@@ -3694,7 +3696,7 @@ WITH CHECK (true);`;
                         type="text"
                         value={editingEquipmentMaster.code || ''}
                         onChange={e => setEditingEquipmentMaster({ ...editingEquipmentMaster, code: e.target.value })}
-                        className="w-full py-1.5 px-2.5 bg-white border border-[#D4E4E3] rounded-lg focus:outline-none focus:border-[#5A8A88]"
+                        className="w-full h-[38px] md:h-[32px] px-2.5 text-[10px] md:text-[11px] bg-white border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] tabular-nums"
                       />
                     </div>
                     <div>
@@ -3702,7 +3704,7 @@ WITH CHECK (true);`;
                       <select
                         value={editingEquipmentMaster.department || 'Bar'}
                         onChange={e => setEditingEquipmentMaster({ ...editingEquipmentMaster, department: e.target.value as any })}
-                        className="w-full h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] font-medium text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] cursor-pointer"
+                        className="w-full h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] cursor-pointer"
                       >
                         <option value="Bar">บาร์ (Bar)</option>
                         <option value="Bakery">ครัว (Bakery)</option>
@@ -3717,7 +3719,7 @@ WITH CHECK (true);`;
                       type="text"
                       value={editingEquipmentMaster.category || ''}
                       onChange={e => setEditingEquipmentMaster({ ...editingEquipmentMaster, category: e.target.value })}
-                      className="w-full h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
+                      className="w-full h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
                     />
                   </div>
 
@@ -3725,7 +3727,7 @@ WITH CHECK (true);`;
                     <button
                       type="button"
                       onClick={() => setEditingEquipmentMaster(null)}
-                      className="h-[38px] md:h-[32px] px-3.5 text-[12px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
+                      className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                     >
                       ปิด
                     </button>
@@ -3740,7 +3742,7 @@ WITH CHECK (true);`;
                 </form>
               ) : (
                 <div className="space-y-2.5">
-                  <p className="text-[#6B8F8E] font-medium text-[11px]">
+                  <p className="text-[#6B8F8E] font-medium text-[10px] md:text-[11px]">
                     รายการเครื่องมือ / อุปกรณ์ที่มีอยู่ใน Dropdown ของสาขา {formData.branch} (สามารถแก้ไขชื่อ รหัส หมวดหมู่ หรือลบออกจากรายการได้):
                   </p>
 
@@ -3751,7 +3753,7 @@ WITH CHECK (true);`;
                       value={manageEquipmentSearch}
                       onChange={e => setManageEquipmentSearch(e.target.value)}
                       placeholder="ค้นหาชื่อเครื่องมือ, รหัส หรือหมวดหมู่..."
-                      className="w-full h-[38px] md:h-[32px] pl-8 pr-3 text-[13px] md:text-[11px] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                      className="w-full h-[38px] md:h-[32px] pl-8 pr-3 text-[10px] md:text-[11px] bg-[#F8FCFC] border border-[#D4E4E3] rounded-[8px] text-[#2D4A49] outline-none focus:border-[#5A8A88]"
                     />
                   </div>
 
@@ -3766,7 +3768,7 @@ WITH CHECK (true);`;
 
                     if (filteredItems.length === 0) {
                       return (
-                        <p className="text-center py-6 text-slate-400">
+                        <p className="text-center py-6 text-[#6B8F8E] text-[10px] md:text-[11px]">
                           {manageEquipmentList.length === 0
                             ? 'ยังไม่มีรายการเครื่องมือในสาขานี้'
                             : 'ไม่พบรายการอุปกรณ์ที่ตรงกับคำค้นหา'}
@@ -3794,12 +3796,12 @@ WITH CHECK (true);`;
                             <div key={m.id} className="py-2 flex items-center justify-between gap-2 hover:bg-[#F4F9F8] px-2 rounded-lg transition-colors">
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <p className="font-bold text-[#2D4A49] break-words">{m.name}</p>
-                                  <span className={`text-[9.5px] font-semibold px-1.5 py-0.5 rounded border ${badgeClass}`}>
+                                  <p className="font-bold text-[#2D4A49] text-[11px] md:text-[12px] break-words">{m.name}</p>
+                                  <span className={`text-[9.5px] md:text-[10.5px] font-semibold px-1.5 py-0.5 rounded border whitespace-nowrap shrink-0 ${badgeClass}`}>
                                     {badgeLabel}
                                   </span>
                                 </div>
-                                <p className="text-[10px] text-slate-400 mt-0.5">
+                                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
                                   {m.code ? `รหัส: ${m.code}` : 'ไม่ระบุรหัส'}{m.category ? ` | หมวดหมู่: ${m.category}` : ''}{m.department ? ` | แผนก: ${m.department}` : ''}
                                 </p>
                               </div>
@@ -3813,7 +3815,7 @@ WITH CHECK (true);`;
                                       sourceType: m.sourceType,
                                     })
                                   }
-                                  className="px-2 py-1 text-[11px] font-bold text-[#5A8A88] bg-[#E8F3F2] hover:bg-[#D4E4E3] rounded-md flex items-center gap-1 cursor-pointer"
+                                  className="px-2 py-1 text-[10px] md:text-[11px] font-bold text-[#5A8A88] bg-[#E8F3F2] hover:bg-[#D4E4E3] rounded-md flex items-center gap-1 cursor-pointer"
                                 >
                                   <Edit3 size={12} />
                                   <span>แก้ไข</span>
@@ -3821,7 +3823,7 @@ WITH CHECK (true);`;
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteEquipmentMaster(m)}
-                                  className="p-1 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-md cursor-pointer"
+                                  className="p-1.5 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-md cursor-pointer"
                                   title="ลบรายการออกจาก Dropdown"
                                 >
                                   <Trash2 size={13} />
@@ -3844,9 +3846,9 @@ WITH CHECK (true);`;
                     setEditingEquipmentMaster(null);
                     setManageEquipmentSearch('');
                   }}
-                  className="px-4 py-1.5 font-bold text-white bg-[#5A8A88] hover:bg-[#476E6C] rounded-lg cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] rounded-[8px] cursor-pointer"
                 >
-                  ปิดหน้าต่าง
+                  ปิด
                 </button>
               </div>
             </div>
