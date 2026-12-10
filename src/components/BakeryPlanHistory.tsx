@@ -167,20 +167,20 @@ export function BakeryPlanHistory({ onBack, branch }: { onBack: () => void; bran
             </button>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                   ประวัติแผนงาน {selectedRecord.weekLabel?.startsWith('สัปดาห์ที่') ? selectedRecord.weekLabel : `สัปดาห์ที่ ${selectedRecord.weekLabel}`}
                 </h1>
-                <span className="text-[10.5px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                   Read-Only
                 </span>
               </div>
-              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
                 บันทึกเมื่อ: {new Date(selectedRecord.savedAt).toLocaleString('th-TH')}
                 {selectedRecord.userName ? ` โดย ${selectedRecord.userName}` : ''}
               </p>
             </div>
           </div>
-          <span className="hidden sm:inline-block bg-[#E8F3F2] text-[#5A8A88] text-[10px] font-semibold px-2.5 py-1 rounded-[6px] border border-[#D4E4E3] shrink-0">
+          <span className="hidden sm:inline-block bg-[#E8F3F2] text-[#5A8A88] text-[10px] md:text-[11px] font-semibold px-2.5 py-1 rounded-[6px] border border-[#D4E4E3] shrink-0">
             โหมดดูย้อนหลัง (Read-Only)
           </span>
         </div>
@@ -218,10 +218,10 @@ export function BakeryPlanHistory({ onBack, branch }: { onBack: () => void; bran
 
           {/* Title & Subtitle */}
           <div className="min-w-0">
-            <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+            <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
               ประวัติแผนงาน Bakery
             </h1>
-            <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-snug">
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-snug">
               ตรวจสอบประวัติแผนงานย้อนหลัง (เก็บสูงสุด 24 สัปดาห์)
             </p>
           </div>
@@ -233,7 +233,7 @@ export function BakeryPlanHistory({ onBack, branch }: { onBack: () => void; bran
           onClick={() => fetchData()}
           disabled={loading}
           title="รีเฟรชข้อมูล (Sync with Supabase)"
-          className="self-end sm:self-auto flex items-center gap-1.5 h-[38px] md:h-[32px] text-[12px] md:text-[11px] text-[#2D4A49] font-[500] bg-white hover:bg-[#F0F5F4] px-3 rounded-[8px] border border-[#D4E4E3] transition-colors disabled:opacity-50 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
+          className="self-end sm:self-auto flex items-center gap-1.5 h-[38px] md:h-[32px] text-[10px] md:text-[11px] text-[#2D4A49] font-[500] bg-white hover:bg-[#F0F5F4] px-3 rounded-[8px] border border-[#D4E4E3] transition-colors disabled:opacity-50 cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
         >
           <RefreshCw size={13} className={cn(loading && "animate-spin", "text-[#5A8A88]")} />
           <span>{loading ? 'กำลังโหลด...' : 'รีเฟรช'}</span>
@@ -243,10 +243,10 @@ export function BakeryPlanHistory({ onBack, branch }: { onBack: () => void; bran
       {/* 📊 SUMMARY BADGE */}
       {history.length > 0 && (
         <div className="flex items-center justify-between px-1 pt-1">
-          <span className="text-xs text-[#6B8F8E]">
+          <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">
             รายการทั้งหมด
           </span>
-          <span className="bg-[#E8F3F2] text-[#5A8A88] text-xs font-semibold px-2.5 py-0.5 rounded-md">
+          <span className="bg-[#E8F3F2] text-[#5A8A88] text-[10px] md:text-[11px] font-semibold px-2.5 py-0.5 rounded-md tabular-nums">
             {history.length} สัปดาห์
           </span>
         </div>
@@ -257,7 +257,7 @@ export function BakeryPlanHistory({ onBack, branch }: { onBack: () => void; bran
         {loading && history.length === 0 ? (
           <div className="p-12 text-center flex flex-col items-center justify-center">
             <Loader2 className="text-[#5A8A88] animate-spin mb-3" size={28} />
-            <p className="text-xs text-[#6B8F8E]">กำลังโหลดประวัติแผนงานจากระบบ...</p>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">กำลังโหลดประวัติแผนงานจากระบบ...</p>
           </div>
         ) : history.length > 0 ? (
           <div>
@@ -280,11 +280,11 @@ export function BakeryPlanHistory({ onBack, branch }: { onBack: () => void; bran
                   {/* MIDDLE — Content block */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-[13.5px] md:text-[13px] font-bold text-[#2D4A49] truncate">
+                      <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] truncate">
                         {weekTitle}
                       </h3>
                     </div>
-                    <p className="text-[11.5px] md:text-[11px] font-normal text-[#6B8F8E] mt-0.5 truncate tabular-nums">
+                    <p className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E] mt-0.5 truncate tabular-nums">
                       บันทึกเมื่อ: {new Date(record.savedAt).toLocaleString('th-TH')}
                       {record.userName ? ` (${record.userName})` : ''}
                     </p>
@@ -300,10 +300,10 @@ export function BakeryPlanHistory({ onBack, branch }: { onBack: () => void; bran
           /* 📭 EMPTY STATE */
           <div className="p-10 text-center flex flex-col items-center justify-center">
             <CalendarIcon size={40} className="text-[#C5D5D3] mb-3" />
-            <h4 className="text-sm font-semibold text-[#6B8F8E] mb-1">
+            <h4 className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1">
               ยังไม่มีประวัติแผนงาน
             </h4>
-            <p className="text-[11px] text-[#A8BCBB]">
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">
               {error ? `ข้อผิดพลาด: ${error}` : 'ประวัติจะปรากฏเมื่อมีการบันทึกแผนงาน Bakery'}
             </p>
           </div>
@@ -315,7 +315,7 @@ export function BakeryPlanHistory({ onBack, branch }: { onBack: () => void; bran
         <button
           type="button"
           onClick={scrollToTop}
-          className="fixed bottom-[88px] right-5 z-40 print:hidden bg-[#5A8A88] hover:bg-[#4A7A78] text-white rounded-[10px] px-4 py-2.5 shadow-[0_4px_12px_rgba(90,138,136,0.3)] flex items-center gap-1.5 transition-all duration-150 cursor-pointer text-xs font-medium animate-in fade-in slide-in-from-bottom-2"
+          className="fixed bottom-[88px] right-5 z-40 print:hidden bg-[#5A8A88] hover:bg-[#4A7A78] text-white rounded-[10px] px-4 py-2.5 shadow-[0_4px_12px_rgba(90,138,136,0.3)] flex items-center gap-1.5 transition-all duration-150 cursor-pointer text-[10px] md:text-[11px] font-medium animate-in fade-in slide-in-from-bottom-2"
         >
           <ChevronUp size={14} className="text-white" />
           <span>เลื่อนขึ้นบนสุด</span>
