@@ -1397,7 +1397,7 @@ export function DailyBakeryRecord({
             ? 'bg-rose-50 border-rose-300 text-rose-800'
             : 'bg-amber-50 border-amber-300 text-amber-800'
         }`}>
-          <div className="flex items-center gap-2.5 text-xs font-medium">
+          <div className="flex items-center gap-2.5 text-[10px] md:text-[11px] font-medium">
             {saveStatus.type === 'success' && <CheckCircle2 size={16} className="text-[#5A8A88] shrink-0" />}
             {saveStatus.type === 'error' && <AlertCircle size={16} className="text-rose-600 shrink-0" />}
             {saveStatus.type === 'info' && <Info size={16} className="text-amber-600 shrink-0" />}
@@ -1408,12 +1408,12 @@ export function DailyBakeryRecord({
 
       {/* Warning banner if Supabase table is missing */}
       {tableExistsWarning && (
-        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-2">
+        <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[10px] md:text-[11px] flex items-start gap-2">
           <AlertCircle size={16} className="text-amber-600 shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-bold">{tableExistsWarning}</p>
-            <p className="text-[11px] text-amber-700 mt-0.5">
-              คอลัมน์ใน Supabase (`daily_bakery_records`): <code className="bg-amber-100 px-1 py-0.5 rounded text-[10px]">date (text), branch (text), item_name (text), total_qty (numeric), line_qty (numeric), store_qty (numeric), sold_qty (numeric), remaining_qty (numeric), note (text), recorded_by (text), created_at (timestamptz)</code>
+            <p className="text-[10px] md:text-[11px] text-amber-700 mt-0.5">
+              คอลัมน์ใน Supabase (`daily_bakery_records`): <code className="bg-amber-100 px-1 py-0.5 rounded text-[9.5px] md:text-[10.5px]">date (text), branch (text), item_name (text), total_qty (numeric), line_qty (numeric), store_qty (numeric), sold_qty (numeric), remaining_qty (numeric), note (text), recorded_by (text), created_at (timestamptz)</code>
             </p>
           </div>
         </div>
@@ -1435,14 +1435,14 @@ export function DailyBakeryRecord({
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center flex-wrap gap-1.5">
-                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-snug">
                   บันทึกจำนวนขนมประจำวัน
                 </h1>
-                <span className="text-[11px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                   สาขา {currentBranch}
                 </span>
               </div>
-              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 แบบฟอร์มกรอกจำนวนขนม ยอดวางแผน / ยอดจริง / เบิก / ขายได้ / เหลือ
               </p>
             </div>
@@ -1453,20 +1453,20 @@ export function DailyBakeryRecord({
             <button
               type="button"
               onClick={() => setCurrentWeek(prev => subWeeks(prev, 1))}
-              className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
+              className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
               title="สัปดาห์ก่อนหน้า"
             >
               <ChevronLeft size={14} />
             </button>
 
-            <span className="h-[38px] md:h-[30px] inline-flex items-center text-[12px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
+            <span className="h-[36px] md:h-[30px] inline-flex items-center text-[10px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
               สัปดาห์: {summaryDateRangeLabel}
             </span>
 
             <button
               type="button"
               onClick={() => setCurrentWeek(prev => addWeeks(prev, 1))}
-              className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
+              className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
               title="สัปดาห์ถัดไป"
             >
               <ChevronRight size={14} />
@@ -1483,14 +1483,14 @@ export function DailyBakeryRecord({
           
           {/* LEFT: View Mode Tabs + Date Chunk Selector */}
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <span className="text-[12px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">มุมมอง:</span>
+            <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">มุมมอง:</span>
             
             {/* View Mode Tabs: 1วัน, 2วัน */}
             <div className="flex items-center gap-0.5 sm:gap-1 bg-[#F0F5F4] p-0.5 rounded-[8px] border border-[#D4E4E3]">
               <button
                 type="button"
                 onClick={() => setViewMode('1day')}
-                className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[6px] text-[12px] md:text-[11px] font-[600] transition-colors cursor-pointer ${
+                className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[6px] text-[10px] md:text-[11px] font-[600] transition-colors cursor-pointer ${
                   viewMode === '1day'
                     ? 'bg-[#5A8A88] text-white shadow-xs'
                     : 'text-[#2D4A49] hover:bg-white'
@@ -1501,7 +1501,7 @@ export function DailyBakeryRecord({
               <button
                 type="button"
                 onClick={() => setViewMode('2days')}
-                className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[6px] text-[12px] md:text-[11px] font-[600] transition-colors cursor-pointer ${
+                className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[6px] text-[10px] md:text-[11px] font-[600] transition-colors cursor-pointer ${
                   viewMode === '2days'
                     ? 'bg-[#5A8A88] text-white shadow-xs'
                     : 'text-[#2D4A49] hover:bg-white'
@@ -1519,7 +1519,7 @@ export function DailyBakeryRecord({
                     key={d.dateStr}
                     type="button"
                     onClick={() => setActiveChunkIdx(i)}
-                    className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[11px] md:text-[10px] font-semibold transition-all cursor-pointer ${
+                    className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer tabular-nums ${
                       activeChunkIdx === i
                         ? 'bg-[#E8F3F2] text-[#5A8A88] border border-[#5A8A88]'
                         : 'bg-white text-[#6B8F8E] border border-[#D4E4E3] hover:bg-[#F0F5F4]'
@@ -1543,7 +1543,7 @@ export function DailyBakeryRecord({
                     key={chunk.idx}
                     type="button"
                     onClick={() => setActiveChunkIdx(chunk.idx)}
-                    className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[11px] md:text-[10px] font-semibold transition-all cursor-pointer ${
+                    className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer ${
                       activeChunkIdx === chunk.idx
                         ? 'bg-[#E8F3F2] text-[#5A8A88] border border-[#5A8A88]'
                         : 'bg-white text-[#6B8F8E] border border-[#D4E4E3] hover:bg-[#F0F5F4]'
@@ -1571,7 +1571,7 @@ export function DailyBakeryRecord({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                  className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                   title="นำเข้ารายการขนมจากไฟล์ Excel (.xlsx, .xls, .csv)"
                 >
                   <Upload size={13} className="text-[#5A8A88]" />
@@ -1582,7 +1582,7 @@ export function DailyBakeryRecord({
                   type="button"
                   onClick={handleSave}
                   disabled={isSaving}
-                  className={`flex items-center gap-1.5 text-white text-[12px] font-[600] rounded-[8px] px-3.5 py-[6px] h-[38px] md:h-[32px] transition-all shadow-xs disabled:opacity-50 cursor-pointer whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 text-white text-[10px] md:text-[11px] font-[600] rounded-[8px] px-3.5 py-[6px] h-[38px] md:h-[32px] transition-all shadow-xs disabled:opacity-50 cursor-pointer whitespace-nowrap ${
                     justSaved
                       ? 'bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-400/50'
                       : isDirty 
@@ -1621,7 +1621,7 @@ export function DailyBakeryRecord({
               <button
                 type="button"
                 onClick={() => setIsExportOpen(!isExportOpen)}
-                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                 title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
               >
                 <Download size={13} className="text-[#5A8A88]" />
@@ -1637,7 +1637,7 @@ export function DailyBakeryRecord({
                       setIsExportOpen(false);
                       handleExportExcel();
                     }}
-                    className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <Download size={13} className="text-[#5A8A88]" />
                     <span>Excel (.xlsx)</span>
@@ -1652,7 +1652,7 @@ export function DailyBakeryRecord({
                         backgroundColor: '#F0F5F4',
                       });
                     }}
-                    className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <ImageIcon size={13} className="text-[#5A8A88]" />
                     <span>รูปภาพ (.png)</span>
@@ -1663,7 +1663,7 @@ export function DailyBakeryRecord({
                       setIsExportOpen(false);
                       window.print();
                     }}
-                    className="w-full px-3 py-2.5 md:py-2 text-left text-[12px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <Printer size={13} className="text-[#5A8A88]" />
                     <span>PDF / พิมพ์</span>
@@ -1696,7 +1696,7 @@ export function DailyBakeryRecord({
             
             {/* Top Header with Date Groups */}
             <thead>
-              <tr className="bg-[#2D4A49] text-white text-[11px] font-bold border-b border-[#1E3A39]">
+              <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-bold border-b border-[#1E3A39]">
                 <th className="py-2.5 px-2 w-[136px] min-w-[136px] max-w-[136px] sticky left-0 z-20 bg-[#2D4A49] border-r border-[#3D6B69] whitespace-nowrap">
                   <div className="flex items-center justify-between gap-1">
                     <span>รายการขนม</span>
@@ -1704,7 +1704,7 @@ export function DailyBakeryRecord({
                       <button
                         type="button"
                         onClick={() => handleAddItem()}
-                        className="text-[10px] bg-[#3D6B69] hover:bg-[#5A8A88] text-white px-1.5 py-0.5 rounded transition-colors flex items-center gap-0.5 cursor-pointer shrink-0"
+                        className="text-[9.5px] md:text-[10.5px] bg-[#3D6B69] hover:bg-[#5A8A88] text-white px-1.5 py-0.5 rounded transition-colors flex items-center gap-0.5 cursor-pointer shrink-0 whitespace-nowrap"
                         title="เพิ่มรายการขนม"
                       >
                         <Plus size={10} />
@@ -1717,7 +1717,7 @@ export function DailyBakeryRecord({
                   <th
                     key={day.dateStr}
                     colSpan={6}
-                    className="py-2 px-2 text-center border-r-2 border-[#1E3A39] bg-[#2D4A49] text-[10px] sm:text-[11px] whitespace-nowrap"
+                    className="py-2 px-2 text-center border-r-2 border-[#1E3A39] bg-[#2D4A49] text-[10px] md:text-[11px] whitespace-nowrap tabular-nums"
                   >
                     วันที่: {day.dayName} ({day.shortDate})
                   </th>
@@ -1725,7 +1725,7 @@ export function DailyBakeryRecord({
               </tr>
 
               {/* Sub Header for Columns in each Date Group */}
-              <tr className="bg-[#3D6B69] text-white text-[10px] font-semibold border-b border-[#2D4A49]">
+              <tr className="bg-[#3D6B69] text-white text-[9.5px] md:text-[10.5px] font-semibold border-b border-[#2D4A49]">
                 <th className="py-2 px-2 w-[136px] min-w-[136px] max-w-[136px] sticky left-0 z-20 bg-[#3D6B69] border-r border-[#2D4A49] whitespace-nowrap">
                   เมนู / หมวดหมู่
                 </th>
@@ -1751,7 +1751,7 @@ export function DailyBakeryRecord({
             </thead>
 
             {/* Table Body with Categories */}
-            <tbody className="divide-y divide-[#F0F5F4] text-xs">
+            <tbody className="divide-y divide-[#F0F5F4] text-[9.5px] md:text-[10.5px]">
               {categories.map(category => (
                 <React.Fragment key={category.name}>
                   
@@ -1759,12 +1759,12 @@ export function DailyBakeryRecord({
                   <tr className="bg-[#E8F3F2] border-y border-[#D4E4E3] group/cat">
                     <td 
                       colSpan={1 + displayedDays.length * 6}
-                      className="py-2 px-3 font-bold text-[#5A8A88] text-[11px] tracking-wide"
+                      className="py-2 px-3 font-bold text-[#5A8A88] text-[10.5px] tracking-wide"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <span>📁 {category.name}</span>
-                          <span className="text-[10px] font-normal text-[#6B8F8E] bg-white/70 px-1.5 py-0.2 rounded-full">
+                          <span className="text-[9.5px] md:text-[10.5px] font-normal text-[#6B8F8E] bg-white/70 px-1.5 py-0.2 rounded-full tabular-nums whitespace-nowrap">
                             ({category.items.length} รายการ)
                           </span>
                           
@@ -1795,7 +1795,7 @@ export function DailyBakeryRecord({
                           <button
                             type="button"
                             onClick={() => handleAddItem(category.name)}
-                            className="text-[10px] font-semibold bg-white/80 hover:bg-white text-[#5A8A88] px-2 py-0.5 rounded border border-[#D4E4E3] transition-colors cursor-pointer whitespace-nowrap"
+                            className="text-[9.5px] md:text-[10.5px] font-semibold bg-white/80 hover:bg-white text-[#5A8A88] px-2 py-0.5 rounded border border-[#D4E4E3] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                           >
                             + เพิ่มรายการในหมวดนี้
                           </button>
@@ -1813,7 +1813,7 @@ export function DailyBakeryRecord({
                       }`}
                     >
                       {/* Item Name (Sticky Left with Action Buttons — full words, wraps cleanly up to 2 lines) */}
-                      <td className="py-1.5 px-2 w-[136px] min-w-[136px] max-w-[136px] font-semibold text-[#2D4A49] bg-[#F0F5F4] border-r border-[#D4E4E3] sticky left-0 z-10 text-[11px] align-middle">
+                      <td className="py-1.5 px-2 w-[136px] min-w-[136px] max-w-[136px] font-semibold text-[#2D4A49] bg-[#F0F5F4] border-r border-[#D4E4E3] sticky left-0 z-10 text-[9.5px] md:text-[10.5px] align-middle">
                         <div className="flex items-center justify-between gap-1">
                           <span className="min-w-[85px] flex-1 whitespace-normal break-words leading-snug" title={item.name}>
                             {item.name}
@@ -1872,7 +1872,7 @@ export function DailyBakeryRecord({
                                 value={rec.totalQty}
                                 onChange={(e) => handleChange(item.name, day.dateStr, 'totalQty', e.target.value)}
                                 placeholder="0"
-                                className="w-full min-w-[42px] bg-white border border-[#D4E4E3] rounded text-[11px] tabular-nums text-center px-1 py-1 text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                                className="w-full min-w-[42px] bg-white border border-[#D4E4E3] rounded text-[9.5px] md:text-[10.5px] tabular-nums text-center px-1 py-1 text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
                               />
                             </td>
 
@@ -1884,7 +1884,7 @@ export function DailyBakeryRecord({
                                 value={rec.lineQty}
                                 onChange={(e) => handleChange(item.name, day.dateStr, 'lineQty', e.target.value)}
                                 placeholder="0"
-                                className={`w-full min-w-[42px] border rounded text-[11px] tabular-nums text-center px-1 py-1 focus:outline-none disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed ${
+                                className={`w-full min-w-[42px] border rounded text-[9.5px] md:text-[10.5px] tabular-nums text-center px-1 py-1 focus:outline-none disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed ${
                                   isActualUnderPlan
                                     ? 'bg-rose-50 border-rose-300 text-rose-700 font-semibold focus:border-rose-500'
                                     : 'bg-white border-[#D4E4E3] text-[#2D4A49] focus:border-[#5A8A88] focus:bg-[#E8F3F2]'
@@ -1901,7 +1901,7 @@ export function DailyBakeryRecord({
                                 value={rec.storeQty}
                                 onChange={(e) => handleChange(item.name, day.dateStr, 'storeQty', e.target.value)}
                                 placeholder="0"
-                                className="w-full min-w-[42px] bg-white border border-[#B8D4D2] rounded text-[11px] tabular-nums font-semibold text-center px-1 py-1 text-[#5A8A88] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                                className="w-full min-w-[42px] bg-white border border-[#B8D4D2] rounded text-[9.5px] md:text-[10.5px] tabular-nums font-semibold text-center px-1 py-1 text-[#5A8A88] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
                                 title="เบิก (คำนวณจาก ยอดวางแผน - ยอดจริง หรือกรอกแก้ไขเองได้)"
                               />
                             </td>
@@ -1914,7 +1914,7 @@ export function DailyBakeryRecord({
                                 value={rec.soldQty}
                                 onChange={(e) => handleChange(item.name, day.dateStr, 'soldQty', e.target.value)}
                                 placeholder="0"
-                                className={`w-full min-w-[42px] border rounded text-[11px] tabular-nums font-bold text-center px-1 py-1 focus:outline-none disabled:opacity-80 disabled:cursor-not-allowed ${
+                                className={`w-full min-w-[42px] border rounded text-[9.5px] md:text-[10.5px] tabular-nums font-bold text-center px-1 py-1 focus:outline-none disabled:opacity-80 disabled:cursor-not-allowed ${
                                   isUnderTarget
                                     ? 'bg-[#FEF3C7] border-amber-400 text-amber-900 focus:border-amber-600'
                                     : 'bg-white border-[#D4E4E3] text-[#2D4A49] focus:border-[#5A8A88] focus:bg-[#E8F3F2]'
@@ -1931,7 +1931,7 @@ export function DailyBakeryRecord({
                                 value={remainValue}
                                 onChange={(e) => handleChange(item.name, day.dateStr, 'remainingQty', e.target.value)}
                                 placeholder="0"
-                                className={`w-full min-w-[42px] border rounded text-[11px] tabular-nums font-semibold text-center px-1 py-1 focus:outline-none disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed ${
+                                className={`w-full min-w-[42px] border rounded text-[9.5px] md:text-[10.5px] tabular-nums font-semibold text-center px-1 py-1 focus:outline-none disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed ${
                                   isPositiveRemain
                                     ? 'bg-rose-50 border-rose-300 text-rose-700 font-bold focus:border-rose-500'
                                     : isNegativeRemain
@@ -1978,9 +1978,8 @@ export function DailyBakeryRecord({
                                                 minHeight: '24px',
                                                 lineHeight: '1.3',
                                                 padding: '3px 4px',
-                                                fontSize: '9px',
                                               }}
-                                              className="w-full bg-white border border-[#5A8A88] rounded-[4px] text-left text-[#2D4A49] focus:outline-none"
+                                              className="w-full bg-white border border-[#5A8A88] rounded-[4px] text-left text-[9.5px] md:text-[10.5px] text-[#2D4A49] focus:outline-none"
                                             />
                                             <button
                                               type="button"
@@ -2011,7 +2010,7 @@ export function DailyBakeryRecord({
                                       return (
                                         <div 
                                           key={nIdx}
-                                          className="flex items-start gap-1 text-[9px] text-[#2D4A49] leading-tight group rounded-[3px] p-0.5 -mx-0.5 transition-colors"
+                                          className="flex items-start gap-1 text-[9.5px] md:text-[10.5px] text-[#2D4A49] leading-tight group rounded-[3px] p-0.5 -mx-0.5 transition-colors"
                                         >
                                           <span className="text-[#5A8A88] shrink-0">•</span>
                                           <span 
@@ -2079,9 +2078,8 @@ export function DailyBakeryRecord({
                                         minHeight: '24px',
                                         lineHeight: '1.3',
                                         padding: '3px 4px',
-                                        fontSize: '9px',
                                       }}
-                                      className="w-full bg-white border border-[#5A8A88] rounded-[4px] text-left text-[#2D4A49] focus:outline-none focus:bg-[#E8F3F2]"
+                                      className="w-full bg-white border border-[#5A8A88] rounded-[4px] text-left text-[9.5px] md:text-[10.5px] text-[#2D4A49] focus:outline-none focus:bg-[#E8F3F2]"
                                     />
                                   </div>
                                 ) : (
@@ -2092,7 +2090,7 @@ export function DailyBakeryRecord({
                                       setActiveNoteCell({ itemName: item.name, dateStr: day.dateStr });
                                       setNewCellNoteText('');
                                     }}
-                                    className="flex items-center gap-0.5 text-[8px] text-[#5A8A88] hover:text-[#2D4A49] cursor-pointer pt-0.5 transition-colors"
+                                    className="flex items-center gap-0.5 text-[9.5px] md:text-[10.5px] text-[#5A8A88] hover:text-[#2D4A49] cursor-pointer pt-0.5 transition-colors whitespace-nowrap"
                                   >
                                     <Plus size={10} className="text-[#5A8A88]" />
                                     <span>เพิ่มหมายเหตุ</span>
@@ -2110,7 +2108,7 @@ export function DailyBakeryRecord({
               ))}
 
               {/* SUMMARY ROW */}
-              <tr className="bg-[#E8F3F2] text-[#2D4A49] text-[11px] font-bold border-t-2 border-[#B8D4D2]">
+              <tr className="bg-[#E8F3F2] text-[#2D4A49] text-[9.5px] md:text-[10.5px] font-bold border-t-2 border-[#B8D4D2]">
                 <td className="py-2.5 px-2 w-[136px] min-w-[136px] max-w-[136px] sticky left-0 z-10 bg-[#E8F3F2] border-r border-[#D4E4E3] font-bold">
                   รวมจำนวนขนม
                 </td>
@@ -2135,7 +2133,7 @@ export function DailyBakeryRecord({
                       }`}>
                         {t.remainQty}
                       </td>
-                      <td className="py-2.5 px-2 border-r-2 border-[#D4E4E3] text-[10px] text-[#6B8F8E] font-normal whitespace-nowrap">
+                      <td className="py-2.5 px-2 border-r-2 border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-normal whitespace-nowrap">
                         รวมวัน
                       </td>
                     </React.Fragment>
@@ -2157,7 +2155,7 @@ export function DailyBakeryRecord({
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-[100] flex items-center justify-center p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full border border-[#D4E4E3] overflow-hidden">
             <div className="bg-[#2D4A49] text-white p-4 flex items-center justify-between">
-              <div className="flex items-center gap-2 font-bold text-sm">
+              <div className="flex items-center gap-2 font-bold text-[14px] md:text-[15px]">
                 <Plus size={16} />
                 <span>เพิ่มรายการขนมใหม่</span>
               </div>
@@ -2172,7 +2170,7 @@ export function DailyBakeryRecord({
 
             <div className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   หมวดหมู่ขนม
                 </label>
                 <input
@@ -2183,12 +2181,12 @@ export function DailyBakeryRecord({
                     modalSave.markDirty();
                   }}
                   placeholder="เช่น ครัวซอง & เดนิส, เค้ก"
-                  className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
+                  className="w-full h-[38px] md:h-[32px] bg-[#F8FAFA] border border-[#D4E4E3] rounded-[8px] px-3 text-[10px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   ชื่อรายการขนมใหม่
                 </label>
                 <input
@@ -2199,7 +2197,7 @@ export function DailyBakeryRecord({
                     modalSave.markDirty();
                   }}
                   placeholder="เช่น พายแอปเปิล, คุกกี้แมคคาเดเมีย"
-                  className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
+                  className="w-full h-[38px] md:h-[32px] bg-[#F8FAFA] border border-[#D4E4E3] rounded-[8px] px-3 text-[10px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                   autoFocus
                 />
               </div>
@@ -2208,7 +2206,7 @@ export function DailyBakeryRecord({
                 <button
                   type="button"
                   onClick={() => setShowAddItemModal(false)}
-                  className="h-[32px] px-3.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -2231,7 +2229,7 @@ export function DailyBakeryRecord({
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-[100] flex items-center justify-center p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full border border-[#D4E4E3] overflow-hidden">
             <div className="bg-[#2D4A49] text-white p-4 flex items-center justify-between">
-              <div className="flex items-center gap-2 font-bold text-sm">
+              <div className="flex items-center gap-2 font-bold text-[14px] md:text-[15px]">
                 <FolderPlus size={16} />
                 <span>เพิ่มกลุ่มรายการขนม (หมวดหมู่ใหม่)</span>
               </div>
@@ -2246,7 +2244,7 @@ export function DailyBakeryRecord({
 
             <div className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   ชื่อกลุ่ม / หมวดหมู่ขนมใหม่
                 </label>
                 <input
@@ -2257,7 +2255,7 @@ export function DailyBakeryRecord({
                     modalSave.markDirty();
                   }}
                   placeholder="เช่น ขนมปังสด, พาสทรี้สด, เครื่องดื่มร้อน"
-                  className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
+                  className="w-full h-[38px] md:h-[32px] bg-[#F8FAFA] border border-[#D4E4E3] rounded-[8px] px-3 text-[10px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                   autoFocus
                 />
               </div>
@@ -2266,7 +2264,7 @@ export function DailyBakeryRecord({
                 <button
                   type="button"
                   onClick={() => setShowAddCatModal(false)}
-                  className="h-[32px] px-3.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -2289,7 +2287,7 @@ export function DailyBakeryRecord({
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-[100] flex items-center justify-center p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full border border-[#D4E4E3] overflow-hidden">
             <div className="bg-[#2D4A49] text-white p-4 flex items-center justify-between">
-              <div className="flex items-center gap-2 font-bold text-sm">
+              <div className="flex items-center gap-2 font-bold text-[14px] md:text-[15px]">
                 <Pencil size={16} />
                 <span>แก้ไขชื่อรายการขนม</span>
               </div>
@@ -2304,7 +2302,7 @@ export function DailyBakeryRecord({
 
             <div className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   หมวดหมู่
                 </label>
                 <input
@@ -2314,12 +2312,12 @@ export function DailyBakeryRecord({
                     setEditingItem({ ...editingItem, category: e.target.value });
                     modalSave.markDirty();
                   }}
-                  className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
+                  className="w-full h-[38px] md:h-[32px] bg-[#F8FAFA] border border-[#D4E4E3] rounded-[8px] px-3 text-[10px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   ชื่อรายการขนม
                 </label>
                 <input
@@ -2329,7 +2327,7 @@ export function DailyBakeryRecord({
                     setEditingItem({ ...editingItem, name: e.target.value });
                     modalSave.markDirty();
                   }}
-                  className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
+                  className="w-full h-[38px] md:h-[32px] bg-[#F8FAFA] border border-[#D4E4E3] rounded-[8px] px-3 text-[10px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                   autoFocus
                 />
               </div>
@@ -2338,7 +2336,7 @@ export function DailyBakeryRecord({
                 <button
                   type="button"
                   onClick={() => setEditingItem(null)}
-                  className="h-[32px] px-3.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -2361,7 +2359,7 @@ export function DailyBakeryRecord({
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-[100] flex items-center justify-center p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full border border-[#D4E4E3] overflow-hidden">
             <div className="bg-[#2D4A49] text-white p-4 flex items-center justify-between">
-              <div className="flex items-center gap-2 font-bold text-sm">
+              <div className="flex items-center gap-2 font-bold text-[14px] md:text-[15px]">
                 <Pencil size={16} />
                 <span>แก้ไขชื่อกลุ่ม / หมวดหมู่ขนม</span>
               </div>
@@ -2376,7 +2374,7 @@ export function DailyBakeryRecord({
 
             <div className="p-5 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   ชื่อหมวดหมู่ขนม
                 </label>
                 <input
@@ -2386,7 +2384,7 @@ export function DailyBakeryRecord({
                     setEditingCat({ ...editingCat, newName: e.target.value });
                     modalSave.markDirty();
                   }}
-                  className="w-full bg-[#F8FAFA] border border-[#D4E4E3] rounded-lg px-3 py-2 text-xs text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
+                  className="w-full h-[38px] md:h-[32px] bg-[#F8FAFA] border border-[#D4E4E3] rounded-[8px] px-3 text-[10px] md:text-[11px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-white"
                   autoFocus
                 />
               </div>
@@ -2395,7 +2393,7 @@ export function DailyBakeryRecord({
                 <button
                   type="button"
                   onClick={() => setEditingCat(null)}
-                  className="h-[32px] px-3.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -2421,22 +2419,22 @@ export function DailyBakeryRecord({
               <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-3">
                 <Trash2 size={22} />
               </div>
-              <h3 className="text-sm font-bold text-[#2D4A49] mb-1">ยืนยันการลบรายการขนม</h3>
-              <p className="text-xs text-[#6B8F8E] mb-4">
+              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-1">ยืนยันการลบรายการขนม</h3>
+              <p className="text-[11px] md:text-[12px] text-[#6B8F8E] mb-4">
                 คุณต้องการลบรายการ <span className="font-semibold text-rose-600">"{deletingItem.name}"</span> ออกจากระบบใช่หรือไม่?
               </p>
               <div className="flex items-center justify-center gap-2">
                 <button
                   type="button"
                   onClick={() => setDeletingItem(null)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium text-[#6B8F8E] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="button"
                   onClick={confirmDeleteItem}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer shadow-xs"
+                  className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] text-[12px] md:text-[11px] font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer shadow-xs"
                 >
                   ยืนยันการลบ
                 </button>
@@ -2454,22 +2452,22 @@ export function DailyBakeryRecord({
               <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-3">
                 <Trash2 size={22} />
               </div>
-              <h3 className="text-sm font-bold text-[#2D4A49] mb-1">ยืนยันการลบหมวดหมู่ขนม</h3>
-              <p className="text-xs text-[#6B8F8E] mb-4">
-                คุณต้องการลบหมวดหมู่ <span className="font-semibold text-rose-600">"{deletingCategory.name}"</span> และรายการขนมทั้งหมด ({deletingCategory.count} รายการ) ในหมวดนี้ใช่หรือไม่?
+              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-1">ยืนยันการลบหมวดหมู่ขนม</h3>
+              <p className="text-[11px] md:text-[12px] text-[#6B8F8E] mb-4">
+                คุณต้องการลบหมวดหมู่ <span className="font-semibold text-rose-600">"{deletingCategory.name}"</span> และรายการขนมทั้งหมด (<span className="tabular-nums">{deletingCategory.count}</span> รายการ) ในหมวดนี้ใช่หรือไม่?
               </p>
               <div className="flex items-center justify-center gap-2">
                 <button
                   type="button"
                   onClick={() => setDeletingCategory(null)}
-                  className="px-4 py-2 rounded-lg text-xs font-medium text-[#6B8F8E] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="button"
                   onClick={confirmDeleteCategory}
-                  className="px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer shadow-xs"
+                  className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] text-[12px] md:text-[11px] font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer shadow-xs"
                 >
                   ยืนยันการลบหมวดหมู่
                 </button>
@@ -2484,7 +2482,7 @@ export function DailyBakeryRecord({
         <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-[110] flex items-center justify-center p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full border border-[#D4E4E3] overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-[#2D4A49] text-white p-4 flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2 font-bold text-sm">
+              <div className="flex items-center gap-2 font-bold text-[14px] md:text-[15px]">
                 <FileSpreadsheet size={18} className="text-[#A8BCBB]" />
                 <span>นำเข้ารายการขนมจาก Excel</span>
               </div>
@@ -2498,29 +2496,29 @@ export function DailyBakeryRecord({
             </div>
 
             <div className="p-5 space-y-4 overflow-y-auto">
-              <div className="bg-[#F0F5F4] p-3 rounded-xl border border-[#D4E4E3] flex items-center justify-between">
+              <div className="bg-[#F0F5F4] p-3 rounded-xl border border-[#D4E4E3] flex items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs font-bold text-[#2D4A49] flex items-center gap-1.5">
+                  <div className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                     <span>📄 {importPreview.fileName}</span>
                   </div>
-                  <div className="text-[11px] text-[#5A8A88] mt-0.5">
+                  <div className="text-[10px] md:text-[11px] text-[#5A8A88] mt-0.5 tabular-nums">
                     พบ {importPreview.items.length} รายการ (ใน {new Set(importPreview.items.map(i => i.category)).size} หมวดหมู่)
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleDownloadSampleExcel}
-                  className="text-[10px] text-[#5A8A88] hover:text-[#2D4A49] underline cursor-pointer"
+                  className="text-[10px] md:text-[11px] text-[#5A8A88] hover:text-[#2D4A49] underline cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   โหลดไฟล์ตัวอย่าง (.xlsx)
                 </button>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D4A49] mb-1.5">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1.5">
                   รูปแบบการนำเข้า
                 </label>
-                <div className="space-y-1.5 text-xs text-[#2D4A49]">
+                <div className="space-y-1.5 text-[11px] md:text-[12px] text-[#2D4A49]">
                   <label className="flex items-center gap-2 cursor-pointer p-2.5 rounded-lg border border-[#D4E4E3] hover:bg-[#F8FAFA]">
                     <input
                       type="radio"
@@ -2531,7 +2529,7 @@ export function DailyBakeryRecord({
                     />
                     <div>
                       <span className="font-semibold">นำเข้าเพิ่มจากรายการเดิม</span>
-                      <span className="text-[#6B8F8E] text-[11px] block">(เพิ่มเฉพาะรายการใหม่ ไม่เพิ่มรายการที่ชื่อซ้ำในระบบ)</span>
+                      <span className="text-[#6B8F8E] text-[10px] md:text-[11px] block">(เพิ่มเฉพาะรายการใหม่ ไม่เพิ่มรายการที่ชื่อซ้ำในระบบ)</span>
                     </div>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer p-2.5 rounded-lg border border-[#D4E4E3] hover:bg-[#F8FAFA]">
@@ -2544,21 +2542,21 @@ export function DailyBakeryRecord({
                     />
                     <div>
                       <span className="font-semibold text-rose-700">แทนที่รายการขนมเดิมทั้งหมด</span>
-                      <span className="text-[#6B8F8E] text-[11px] block">(ลบรายการเดิมออกแล้วแทนที่ด้วยรายการจากไฟล์นี้)</span>
+                      <span className="text-[#6B8F8E] text-[10px] md:text-[11px] block">(ลบรายการเดิมออกแล้วแทนที่ด้วยรายการจากไฟล์นี้)</span>
                     </div>
                   </label>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1 tabular-nums">
                   ตัวอย่างรายการที่พบ ({importPreview.items.length} รายการ)
                 </label>
                 <div className="max-h-48 overflow-y-auto border border-[#D4E4E3] rounded-lg divide-y divide-[#F0F5F4] bg-[#F8FAFA]">
                   {importPreview.items.map((it, idx) => (
-                    <div key={idx} className="p-2 px-3 flex items-center justify-between text-xs">
+                    <div key={idx} className="p-2 px-3 flex items-center justify-between text-[11px] md:text-[12px]">
                       <span className="font-medium text-[#2D4A49] truncate mr-2">{it.name}</span>
-                      <span className="text-[10px] text-[#5A8A88] bg-white px-2 py-0.5 rounded border border-[#D4E4E3] shrink-0">
+                      <span className="text-[9.5px] md:text-[10.5px] text-[#5A8A88] bg-white px-2 py-0.5 rounded border border-[#D4E4E3] shrink-0 whitespace-nowrap">
                         {it.category}
                       </span>
                     </div>
@@ -2571,7 +2569,7 @@ export function DailyBakeryRecord({
               <button
                 type="button"
                 onClick={() => setImportPreview(null)}
-                className="h-[32px] px-3.5 rounded-[8px] text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] transition-colors cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] transition-colors cursor-pointer"
               >
                 ปิด
               </button>
