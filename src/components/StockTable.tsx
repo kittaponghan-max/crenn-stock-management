@@ -334,12 +334,12 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             >
               <span>แสดงรายการที่ซ่อน (Obsolete)</span>
               {hiddenIngredients.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[9.5px] md:text-[10px] bg-amber-100 text-amber-800 font-semibold border border-amber-200 tabular-nums leading-none">
+                <span className="px-1.5 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] bg-amber-100 text-amber-800 font-semibold border border-amber-200 tabular-nums leading-none">
                   {hiddenIngredients.length}
                 </span>
               )}
               {showObsolete && (
-                <span className="text-[9.5px] md:text-[10px] bg-[#FEF3C7] text-[#92400E] rounded px-1.5 py-0.5 font-semibold whitespace-nowrap">
+                <span className="text-[9.5px] md:text-[10.5px] bg-[#FEF3C7] text-[#92400E] rounded px-1.5 py-0.5 font-semibold whitespace-nowrap">
                   กำลังแสดงรายการที่ซ่อน
                 </span>
               )}
@@ -364,15 +364,15 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
 
       {/* Database Schema Warning Banner */}
       {schemaWarning && (
-        <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs flex items-start justify-between gap-3 shadow-xs animate-in fade-in">
+        <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-[10px] md:text-[11px] flex items-start justify-between gap-3 shadow-xs animate-in fade-in">
           <div className="flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
             <div>
               <div className="font-bold text-amber-900 mb-1">แจ้งเตือนโครงสร้างฐานข้อมูล (Supabase)</div>
-              <pre className="text-[11px] whitespace-pre-line text-amber-800 bg-amber-100/60 p-2 rounded border border-amber-200 my-1">
+              <pre className="text-[10px] md:text-[11px] whitespace-pre-line text-amber-800 bg-amber-100/60 p-2 rounded border border-amber-200 my-1">
                 {schemaWarning}
               </pre>
-              <p className="text-[11px] text-amber-700">
+              <p className="text-[10px] md:text-[11px] text-amber-700">
                 *(ระบบทำการบันทึกสถานะซ่อนใน Local Storage ชั่วคราวให้แล้ว สามารถใช้งานต่อได้ตามปกติ)*
               </p>
             </div>
@@ -397,14 +397,14 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
           <tr className="bg-[#2D4A49] text-white border-b-2 border-[#5A8A88]">
             {showManageCol && (
               <th className={cn(
-                "px-1 py-2 text-center border-r border-[#3D6B69] bg-[#2D4A49] no-print text-[10px] md:text-[11px] font-semibold",
+                "px-1 py-2 text-center border-r border-[#3D6B69]/70 bg-[#2D4A49] no-print text-[10px] md:text-[11px] font-semibold",
                 isSingleDay ? "w-[60px] min-w-[60px] max-w-[60px]" : "sticky left-0 z-50 w-[64px] min-w-[64px] max-w-[64px]"
               )}>
                 จัดการ
               </th>
             )}
             <th className={cn(
-              "px-1 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px]",
+              "px-1 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69]/70 text-[10px] md:text-[11px]",
               isSingleDay 
                 ? "w-[42px] min-w-[42px] max-w-[42px]" 
                 : cn("sticky z-50 w-[48px] min-w-[48px] max-w-[48px]", showManageCol ? "left-[64px]" : "left-0")
@@ -412,7 +412,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
               รูป
             </th>
             <th className={cn(
-              "px-2.5 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px]",
+              "px-2.5 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69]/70 text-[10px] md:text-[11px]",
               isSingleDay 
                 ? "w-auto min-w-[165px]" 
                 : cn("sticky z-50 w-[175px] min-w-[175px] max-w-[175px]", showManageCol ? "left-[112px]" : "left-[48px]")
@@ -420,18 +420,18 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
               รายการสินค้า
             </th>
             {visibleCols.brand && (
-              <th className="px-2 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px] w-[150px] min-w-[150px]">
+              <th className="px-2 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69]/70 text-[10px] md:text-[11px] w-[150px] min-w-[150px]">
                 ยี่ห้อ
               </th>
             )}
             {visibleCols.sizePerUnit && (
-              <th className="px-2 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px] w-[155px] min-w-[155px]">
+              <th className="px-2 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69]/70 text-[10px] md:text-[11px] w-[155px] min-w-[155px]">
                 ขนาด/หน่วย
               </th>
             )}
             {visibleCols.minStock && (
               <th className={cn(
-                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[9.5px] md:text-[10.5px] leading-tight",
+                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69]/70 text-[9.5px] md:text-[10.5px] leading-tight",
                 isSingleDay ? "w-[70px] min-w-[70px] max-w-[70px]" : "w-[80px] min-w-[80px] max-w-[80px]"
               )}>
                 คงเหลือ<br/>ขั้นต่ำ
@@ -439,14 +439,14 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             )}
             {visibleCols.minOrder && (
               <th className={cn(
-                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[9.5px] md:text-[10.5px] leading-tight",
+                "px-1.5 py-2 text-center font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69]/70 text-[9.5px] md:text-[10.5px] leading-tight",
                 isSingleDay ? "w-[70px] min-w-[70px] max-w-[70px]" : "w-[80px] min-w-[80px] max-w-[80px]"
               )}>
                 สั่งซื้อ<br/>ขั้นต่ำ
               </th>
             )}
             {visibleCols.supplier && (
-              <th className="px-2 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69] text-[10px] md:text-[11px] w-[115px] min-w-[115px]">
+              <th className="px-2 py-2 text-left font-semibold tracking-wide bg-[#2D4A49] border-r border-[#3D6B69]/70 text-[10px] md:text-[11px] w-[115px] min-w-[115px]">
                 ผู้จัดจำหน่าย
               </th>
             )}
@@ -455,7 +455,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
 
               return (
                 <th key={day.toString()} data-is-today={isToday ? "true" : "false"} className={cn(
-                  "px-1 py-1.5 text-center font-semibold transition-colors border-r border-[#3D6B69] last:border-0 relative bg-[#5A8A88] text-white",
+                  "px-1 py-1.5 text-center font-semibold transition-colors border-r border-[#3D6B69]/70 last:border-0 relative bg-[#5A8A88] text-white",
                   isSingleDay ? "w-[135px] min-w-[125px] max-w-[145px]" : "w-[160px] min-w-[160px] max-w-[160px]",
                   isToday ? "ring-2 ring-inset ring-white/40 shadow-inner font-bold" : ""
                 )}>
@@ -496,9 +496,9 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             })
             .map(([category, items]: [string, Ingredient[]]) => (
             <React.Fragment key={category}>
-              <tr className="bg-[#F0F5F4] border-y border-[#D4E4E3]">
+              <tr className="bg-[#F8FCFC] border-y border-[#E8F3F2]">
                 <td colSpan={baseColsCount} className="p-0">
-                  <div className="w-fit p-1.5 pl-3 font-semibold text-[10.5px] text-[#5A8A88] flex items-center gap-1.5 bg-[#F0F5F4] border-l-[3px] border-[#5A8A88]">
+                  <div className="w-fit p-1.5 pl-3 font-semibold text-[10.5px] text-[#5A8A88] flex items-center gap-1.5 bg-[#F8FCFC] border-l-[3px] border-[#5A8A88]">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88]"></span>
                     {category}
                   </div>
@@ -508,14 +508,14 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                 const isObsolete = !isItemActive(item);
                 return (
                 <tr key={item.id} className={cn(
-                  "group transition-colors border-b border-[#D4E4E3]",
+                  "group transition-colors border-b border-[#E4EFEF]",
                   isObsolete 
                     ? "bg-[#FAFAFA] opacity-60 text-[#A8BCBB] hover:bg-[#F3F4F6]" 
                     : index % 2 === 0 ? "bg-white hover:bg-[#E8F3F2]" : "bg-[#F8FAFA] hover:bg-[#E8F3F2]"
                 )}>
                   {showManageCol && (
                     <td className={cn(
-                      "p-1 border-r border-[#D4E4E3] text-center whitespace-nowrap bg-inherit no-print",
+                      "p-1 border-r border-[#E4EFEF] text-center whitespace-nowrap bg-inherit no-print",
                       isSingleDay ? "w-[60px] min-w-[60px] max-w-[60px]" : "sticky left-0 z-20 w-[64px] min-w-[64px] max-w-[64px]"
                     )}>
                       <div className="flex items-center justify-center gap-0.5">
@@ -595,7 +595,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                         {item.name}
                       </div>
                       {isObsolete && (
-                        <span className="shrink-0 px-1 py-0.2 rounded text-[9px] font-medium bg-[#F3F4F6] text-[#6B7280] border border-[#E5E7EB]" title={obsoleteMap[item.id]?.inactive_reason || 'ซ่อนอยู่'}>
+                        <span className="shrink-0 px-1 py-0.5 rounded text-[9.5px] md:text-[10.5px] font-medium bg-[#F3F4F6] text-[#6B7280] border border-[#E5E7EB] whitespace-nowrap" title={obsoleteMap[item.id]?.inactive_reason || 'ซ่อนอยู่'}>
                           🚫 ไม่ใช้งาน
                         </span>
                       )}
@@ -866,8 +866,8 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                 <EyeOff size={24} />
               </div>
               <div>
-                <h3 className="text-base font-bold text-[#2D4A49]">ซ่อนวัตถุดิบชั่วคราว (Obsolete)</h3>
-                <p className="text-xs text-[#6B8F8E]">กำหนดสถานะไม่ใช้งานสำหรับวัตถุดิบนี้</p>
+                <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">ซ่อนวัตถุดิบชั่วคราว (Obsolete)</h3>
+                <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">กำหนดสถานะไม่ใช้งานสำหรับวัตถุดิบนี้</p>
               </div>
             </div>
 
@@ -881,8 +881,8 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                 )}
               </div>
               <div className="min-w-0">
-                <div className="font-bold text-xs text-[#2D4A49] truncate">{itemToObsolete.name}</div>
-                <div className="text-[11px] text-[#6B8F8E]">
+                <div className="font-bold text-[11px] md:text-[12px] text-[#2D4A49] truncate">{itemToObsolete.name}</div>
+                <div className="text-[10px] md:text-[11px] text-[#6B8F8E]">
                   หมวดหมู่: <span className="font-medium text-[#5A8A88]">{itemToObsolete.category}</span>
                   {itemToObsolete.brand && ` · ยี่ห้อ: ${itemToObsolete.brand}`}
                 </div>
@@ -891,7 +891,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
 
             {/* Optional Reason Input */}
             <div className="mb-4">
-              <label className="block text-xs font-semibold text-[#2D4A49] mb-1.5">
+              <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1.5">
                 เหตุผลที่ซ่อน <span className="text-[#6B8F8E] font-normal">(ไม่บังคับ)</span>
               </label>
               <textarea
@@ -899,25 +899,25 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                 onChange={(e) => setObsoleteReason(e.target.value)}
                 placeholder="เช่น เลิกผลิต, สินค้าขาดตลาด, ปรับสูตรใหม่, หยุดขายชั่วคราว..."
                 rows={2}
-                className="w-full text-xs p-2.5 rounded-lg border border-[#D4E4E3] focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88]/20 focus:outline-none"
+                className="w-full text-[10px] md:text-[11px] p-2.5 rounded-[8px] border border-[#D4E4E3] focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88]/20 focus:outline-none"
               />
             </div>
 
             {/* Warning Box */}
             <div className="bg-amber-50 border border-amber-200/80 rounded-xl p-3 mb-5 flex items-start gap-2.5">
               <AlertCircle size={16} className="text-amber-600 mt-0.5 shrink-0" />
-              <p className="text-xs text-amber-900 leading-relaxed">
+              <p className="text-[10px] md:text-[11px] text-amber-900 leading-relaxed">
                 วัตถุดิบนี้จะไม่แสดงใน <strong>Dashboard</strong> และ <strong>รายงานสต็อกประจำวัน</strong> แต่ข้อมูลประวัติยังคงอยู่ในระบบ และสามารถคืนสถานะได้ตลอดเวลา
               </p>
             </div>
 
             {/* Action Buttons */}
-            <div className="flex gap-3 justify-end">
+            <div className="flex gap-2.5 justify-end">
               <button
                 type="button"
                 onClick={() => setItemToObsolete(null)}
                 disabled={isSubmittingObsolete}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] transition-colors border border-[#D4E4E3] disabled:opacity-50"
+                className="h-[38px] md:h-[32px] px-4 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white hover:bg-[#F0F5F4] transition-colors border border-[#D4E4E3] disabled:opacity-50 cursor-pointer"
               >
                 ยกเลิก
               </button>
@@ -925,7 +925,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                 type="button"
                 onClick={handleConfirmObsolete}
                 disabled={isSubmittingObsolete}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#D97706] hover:bg-[#B45309] transition-colors shadow-sm flex items-center gap-1.5 disabled:opacity-50"
+                className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-white bg-[#D97706] hover:bg-[#B45309] transition-colors shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 {isSubmittingObsolete ? <Loader2 size={14} className="animate-spin" /> : <EyeOff size={14} />}
                 🚫 ซ่อนวัตถุดิบ
@@ -946,16 +946,16 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3">
               <Eye size={28} />
             </div>
-            <h3 className="text-base font-bold text-[#2D4A49] mb-1">ยืนยันการคืนสถานะวัตถุดิบ</h3>
-            <p className="text-xs text-[#6B8F8E] mb-5">
+            <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-1">ยืนยันการคืนสถานะวัตถุดิบ</h3>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mb-5 leading-relaxed">
               ต้องการคืนสถานะวัตถุดิบ <strong className="text-[#2D4A49]">{itemToRestore.name}</strong> ให้กลับมาแสดงในสต็อกและ Dashboard ตามปกติหรือไม่?
             </p>
-            <div className="flex gap-3 justify-center">
+            <div className="flex gap-2.5 justify-center">
               <button
                 type="button"
                 onClick={() => setItemToRestore(null)}
                 disabled={isSubmittingObsolete}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-bold text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] transition-colors border border-[#D4E4E3] disabled:opacity-50"
+                className="flex-1 h-[38px] md:h-[32px] px-4 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white hover:bg-[#F0F5F4] transition-colors border border-[#D4E4E3] disabled:opacity-50 cursor-pointer"
               >
                 ยกเลิก
               </button>
@@ -963,7 +963,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                 type="button"
                 onClick={handleConfirmRestore}
                 disabled={isSubmittingObsolete}
-                className="flex-1 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#5A8A88] hover:bg-[#4A7A78] transition-colors shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="flex-1 min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-white bg-[#5A8A88] hover:bg-[#4A7A78] transition-colors shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 {isSubmittingObsolete ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
                 คืนสถานะใช้งาน
@@ -1002,16 +1002,16 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             <div className="w-16 h-16 bg-red-100 text-[#EF4444] rounded-full flex items-center justify-center mx-auto mb-4">
               <RotateCcw size={32} />
             </div>
-            <h3 className="text-lg font-bold text-[#2D4A49] mb-2">ยืนยันการล้างข้อมูล</h3>
-            <p className="text-[#6B8F8E] text-[14px] mb-6">
+            <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-2">ยืนยันการล้างข้อมูล</h3>
+            <p className="text-[#6B8F8E] text-[10px] md:text-[11px] mb-6 leading-relaxed tabular-nums">
               คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลสต็อกทั้งหมดของวันที่ <span className="font-bold text-[#2D4A49]">{dayToClear.label}</span>?
               <br />
-              <span className="text-[#EF4444] text-[12px] font-medium mt-2 block">** ข้อมูล เข้า, เบิก, คงเหลือ ของวันนี้จะถูกลบออกทั้งหมด</span>
+              <span className="text-[#EF4444] text-[10px] md:text-[11px] font-medium mt-2 block">** ข้อมูล เข้า, เบิก, คงเหลือ ของวันนี้จะถูกลบออกทั้งหมด</span>
             </p>
-            <div className="flex gap-3 justify-center">
+            <div className="flex gap-2.5 justify-center">
               <button
                 onClick={() => setDayToClear(null)}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[14px] font-bold text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] transition-colors border border-[#D4E4E3]"
+                className="flex-1 h-[38px] md:h-[32px] px-4 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white hover:bg-[#F0F5F4] transition-colors border border-[#D4E4E3] cursor-pointer"
               >
                 ยกเลิก
               </button>
@@ -1020,7 +1020,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                   onClearDay(dayToClear.dateKey);
                   setDayToClear(null);
                 }}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[14px] font-bold text-white bg-[#EF4444] hover:bg-[#DC2626] transition-colors shadow-md"
+                className="flex-1 min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-white bg-[#EF4444] hover:bg-[#DC2626] transition-colors shadow-md cursor-pointer"
               >
                 ยืนยันล้างข้อมูล
               </button>
@@ -1035,14 +1035,14 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             <div className="w-16 h-16 bg-amber-100 text-[#F59E0B] rounded-full flex items-center justify-center mx-auto mb-4">
               <RotateCcw size={32} />
             </div>
-            <h3 className="text-lg font-bold text-[#2D4A49] mb-2">ยืนยันการล้างข้อมูล</h3>
-            <p className="text-[#6B8F8E] text-[14px] mb-6">
+            <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-2">ยืนยันการล้างข้อมูล</h3>
+            <p className="text-[#6B8F8E] text-[10px] md:text-[11px] mb-6 leading-relaxed">
               คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูล <span className="font-bold text-[#2D4A49]">เข้า, เบิก, คงเหลือ</span> ทั้งหมดของ <span className="font-bold text-[#2D4A49]">{itemToClear.name}</span> ในสัปดาห์นี้?
             </p>
-            <div className="flex gap-3 justify-center">
+            <div className="flex gap-2.5 justify-center">
               <button
                 onClick={() => setItemToClear(null)}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[14px] font-bold text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] transition-colors border border-[#D4E4E3]"
+                className="flex-1 h-[38px] md:h-[32px] px-4 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white hover:bg-[#F0F5F4] transition-colors border border-[#D4E4E3] cursor-pointer"
               >
                 ยกเลิก
               </button>
@@ -1051,7 +1051,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                   onClearIngredientWeek(itemToClear.id);
                   setItemToClear(null);
                 }}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[14px] font-bold text-white bg-[#F59E0B] hover:bg-[#D97706] transition-colors shadow-md"
+                className="flex-1 min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-white bg-[#F59E0B] hover:bg-[#D97706] transition-colors shadow-md cursor-pointer"
               >
                 ยืนยันล้างข้อมูล
               </button>
@@ -1066,14 +1066,14 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             <div className="w-16 h-16 bg-red-100 text-[#EF4444] rounded-full flex items-center justify-center mx-auto mb-4">
               <AlertTriangle size={32} />
             </div>
-            <h3 className="text-lg font-bold text-[#2D4A49] mb-2">ยืนยันการลบรายการ</h3>
-            <p className="text-[#6B8F8E] text-[14px] mb-6">
+            <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-2">ยืนยันการลบรายการ</h3>
+            <p className="text-[#6B8F8E] text-[10px] md:text-[11px] mb-6 leading-relaxed">
               คุณแน่ใจหรือไม่ว่าต้องการลบ <span className="font-bold text-[#2D4A49]">{itemToDelete.name}</span>? การกระทำนี้ไม่สามารถย้อนกลับได้
             </p>
-            <div className="flex gap-3 justify-center">
+            <div className="flex gap-2.5 justify-center">
               <button
                 onClick={() => setItemToDelete(null)}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[14px] font-bold text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E8F3F2] transition-colors border border-[#D4E4E3]"
+                className="flex-1 h-[38px] md:h-[32px] px-4 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white hover:bg-[#F0F5F4] transition-colors border border-[#D4E4E3] cursor-pointer"
               >
                 ยกเลิก
               </button>
@@ -1082,7 +1082,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                   onDeleteIngredient(itemToDelete.id);
                   setItemToDelete(null);
                 }}
-                className="flex-1 px-4 py-2.5 rounded-xl text-[14px] font-bold text-white bg-[#EF4444] hover:bg-[#DC2626] transition-colors shadow-md"
+                className="flex-1 min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] text-[12px] md:text-[11px] font-semibold text-white bg-[#EF4444] hover:bg-[#DC2626] transition-colors shadow-md cursor-pointer"
               >
                 ยืนยันการลบ
               </button>
