@@ -445,22 +445,22 @@ export function AuditLog({
             </button>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border ${
+                <span className={`px-2 py-0.5 rounded text-[9.5px] md:text-[10.5px] font-semibold uppercase tracking-wider border ${
                   selectedRecord.type === 'Check-in' 
                     ? 'bg-[#DCFCE7] text-[#16A34A] border-[#BBF7D0]' 
                     : 'bg-[#FEF3C7] text-[#D97706] border-[#FDE68A]'
                 }`}>
                   {selectedRecord.type}
                 </span>
-                <h2 className="text-[16px] md:text-[15px] font-bold text-[#2D4A49]">รายละเอียดรายงานตรวจสอบ</h2>
+                <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">รายละเอียดรายงานตรวจสอบ</h2>
               </div>
               <div className="flex items-center gap-3 mt-1 flex-wrap">
-                <p className="text-[#6B8F8E] text-[12px] md:text-[11px] flex items-center gap-1 tabular-nums">
+                <p className="text-[#6B8F8E] text-[10px] md:text-[11px] flex items-center gap-1 tabular-nums">
                   <Clock size={12} className="text-[#5A8A88]" />
                   บันทึกเมื่อ {format(new Date(selectedRecord.timestamp), 'dd/MM/yyyy HH:mm:ss')}
                 </p>
                 {selectedRecord.reportDate && (
-                  <p className="text-[#5A8A88] text-[12px] md:text-[11px] font-semibold flex items-center gap-1 tabular-nums">
+                  <p className="text-[#5A8A88] text-[10px] md:text-[11px] font-semibold flex items-center gap-1 tabular-nums">
                     <Calendar size={12} />
                     วันที่รายงาน: {format(new Date(selectedRecord.reportDate), 'dd/MM/yyyy')}
                   </p>
@@ -476,7 +476,7 @@ export function AuditLog({
                   e.stopPropagation();
                   setIsExportDropdownOpen(!isExportDropdownOpen);
                 }}
-                className="flex items-center gap-1.5 bg-[#5A8A88] hover:bg-[#4A7A78] text-white h-[38px] md:h-[32px] px-3 rounded-[8px] text-[12px] md:text-[11px] font-medium transition-all shadow-xs cursor-pointer"
+                className="flex items-center gap-1.5 bg-[#5A8A88] hover:bg-[#4A7A78] text-white h-[38px] md:h-[32px] px-3 rounded-[8px] text-[10px] md:text-[11px] font-medium transition-all shadow-xs cursor-pointer"
               >
                 <Printer size={13} />
                 <span>Export / Print</span>
@@ -491,7 +491,7 @@ export function AuditLog({
                       exportExcel();
                       setIsExportDropdownOpen(false);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[11px] text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors font-medium cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[10px] md:text-[11px] text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors font-medium cursor-pointer"
                   >
                     <FileDown size={14} className="text-[#5A8A88]" />
                     Excel (.xlsx)
@@ -507,7 +507,7 @@ export function AuditLog({
                         backgroundColor: '#FFFFFF',
                       });
                     }}
-                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[11px] text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors font-medium cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[10px] md:text-[11px] text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors font-medium cursor-pointer"
                   >
                     <ImageIcon size={14} className="text-[#5A8A88]" />
                     รูปภาพ (.png)
@@ -518,7 +518,7 @@ export function AuditLog({
                       exportPDF();
                       setIsExportDropdownOpen(false);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[11px] text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors font-medium cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[10px] md:text-[11px] text-[#2D4A49] hover:bg-[#F0F5F4] transition-colors font-medium cursor-pointer"
                   >
                     <Printer size={14} className="text-[#7A9E9C]" />
                     PDF / Print
@@ -534,7 +534,7 @@ export function AuditLog({
           {/* Coffee Weights */}
           {selectedRecord.coffeeWeights && Object.keys(selectedRecord.coffeeWeights).length > 0 && (
             <div className="space-y-2">
-              <h3 className="text-[11px] font-bold text-[#6B8F8E] uppercase tracking-wider flex items-center gap-1.5">
+              <h3 className="text-[12px] md:text-[13px] font-bold text-[#6B8F8E] uppercase tracking-wider flex items-center gap-1.5">
                 <Coffee size={13} className="text-[#5A8A88]" />
                 น้ำหนักเมล็ดกาแฟก่อนใช้งาน
               </h3>
@@ -543,11 +543,11 @@ export function AuditLog({
                   const ing = ingredients.find(i => i.id === id);
                   return (
                     <div key={id} className="bg-[#F0F5F4] p-2.5 rounded-lg border border-[#D4E4E3]">
-                      <div className="text-[10px] font-medium text-[#6B8F8E] uppercase mb-0.5 truncate">
+                      <div className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] uppercase mb-0.5 truncate">
                         {ing ? ing.name : `ID: ${id}`}
                       </div>
-                      <div className="text-[14px] font-bold text-[#2D4A49]">
-                        {weight} <span className="text-[10px] font-normal text-[#6B8F8E]">กรัม</span>
+                      <div className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] tabular-nums">
+                        {weight} <span className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E]">กรัม</span>
                       </div>
                     </div>
                   );
@@ -559,7 +559,7 @@ export function AuditLog({
           {/* Coffee Dial-in */}
           {selectedRecord.coffeeDialIn && Object.keys(selectedRecord.coffeeDialIn).length > 0 && (
             <div className="space-y-2">
-              <h3 className="text-[11px] font-bold text-[#6B8F8E] uppercase tracking-wider flex items-center gap-1.5">
+              <h3 className="text-[12px] md:text-[13px] font-bold text-[#6B8F8E] uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles size={13} className="text-[#5A8A88]" />
                 การตั้งค่ารสชาติ (Dial-in Coffee)
               </h3>
@@ -572,22 +572,22 @@ export function AuditLog({
                         <div className="p-1 bg-[#E8F3F2] text-[#5A8A88] rounded-md">
                           <Coffee size={13} />
                         </div>
-                        <span className="text-[12px] font-semibold text-[#2D4A49] truncate">
+                        <span className="text-[12px] md:text-[13px] font-semibold text-[#2D4A49] truncate">
                           {ing ? ing.name : `ID: ${id}`}
                         </span>
                       </div>
                       <div className="grid grid-cols-3 gap-2">
                         <div className="text-center">
-                          <div className="text-[10.5px] md:text-[9.5px] font-semibold text-[#6B8F8E] uppercase">Dose</div>
-                          <div className="text-[13px] font-bold text-[#2D4A49] tabular-nums">{dial.dose || '-'} <span className="text-[10px] font-normal">g</span></div>
+                          <div className="text-[9.5px] md:text-[10.5px] font-semibold text-[#6B8F8E] uppercase">Dose</div>
+                          <div className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] tabular-nums">{dial.dose || '-'} <span className="text-[10px] md:text-[11px] font-normal">g</span></div>
                         </div>
                         <div className="text-center border-x border-[#D4E4E3]">
-                          <div className="text-[10.5px] md:text-[9.5px] font-semibold text-[#6B8F8E] uppercase">Yield</div>
-                          <div className="text-[13px] font-bold text-[#2D4A49] tabular-nums">{dial.yield || '-'} <span className="text-[10px] font-normal">g</span></div>
+                          <div className="text-[9.5px] md:text-[10.5px] font-semibold text-[#6B8F8E] uppercase">Yield</div>
+                          <div className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] tabular-nums">{dial.yield || '-'} <span className="text-[10px] md:text-[11px] font-normal">g</span></div>
                         </div>
                         <div className="text-center">
-                          <div className="text-[10.5px] md:text-[9.5px] font-semibold text-[#6B8F8E] uppercase">Time</div>
-                          <div className="text-[13px] font-bold text-[#2D4A49] tabular-nums">{dial.time || '-'} <span className="text-[10px] font-normal">s</span></div>
+                          <div className="text-[9.5px] md:text-[10.5px] font-semibold text-[#6B8F8E] uppercase">Time</div>
+                          <div className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] tabular-nums">{dial.time || '-'} <span className="text-[10px] md:text-[11px] font-normal">s</span></div>
                         </div>
                       </div>
                     </div>
@@ -602,11 +602,11 @@ export function AuditLog({
             <div className="space-y-4">
               {selectedRecord.categories.map((cat: any, idx: number) => (
                 <div key={idx} className="space-y-2">
-                  <h4 className="font-semibold text-[12px] text-[#2D4A49] border-b border-[#D4E4E3] pb-1">{cat.title}</h4>
+                  <h4 className="font-semibold text-[12px] md:text-[13px] text-[#2D4A49] border-b border-[#D4E4E3] pb-1">{cat.title}</h4>
                   <div className="grid gap-1.5">
                     {cat.items?.map((item: any, iidx: number) => (
                       <div key={iidx} className={cn(
-                        "flex items-center gap-2.5 p-2 rounded-lg border text-[11px]",
+                        "flex items-center gap-2.5 p-2 rounded-lg border text-[10px] md:text-[11px]",
                         item.checked 
                           ? "bg-[#E8F3F2] border-[#D4E4E3] text-[#2D4A49]" 
                           : "bg-[#F0F5F4]/50 border-slate-200 text-[#6B8F8E] opacity-60"
@@ -637,10 +637,10 @@ export function AuditLog({
             <Clock size={18} className="text-[#5A8A88]" />
           </div>
           <div className="flex flex-col">
-            <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+            <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
               ประวัติย้อนหลัง
             </h1>
-            <span className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
+            <span className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
               แสดงรายการล่าสุด 120 รายการ
             </span>
           </div>
@@ -663,7 +663,7 @@ export function AuditLog({
               }
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full h-[38px] md:h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] pl-9 pr-3 py-1 text-[13px] md:text-[11px] text-[#2D4A49] placeholder:text-[#6B8F8E] focus:outline-none focus:border-[#5A8A88] transition-colors"
+              className="w-full h-[38px] md:h-[32px] bg-white border border-[#D4E4E3] rounded-[8px] pl-9 pr-3 py-1 text-[10px] md:text-[11px] text-[#2D4A49] placeholder:text-[#6B8F8E] focus:outline-none focus:border-[#5A8A88] transition-colors"
             />
           </div>
           <button
@@ -687,7 +687,7 @@ export function AuditLog({
             type="button"
             onClick={() => setActiveTab('logs')}
             className={cn(
-              "text-[12px] md:text-[11px] px-3.5 py-2 min-h-[40px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
+              "text-[10px] md:text-[11px] px-3.5 py-2 min-h-[34px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
               activeTab === 'logs'
                 ? "bg-transparent border-b-2 border-[#5A8A88] text-[#5A8A88] font-semibold -mb-[1px]"
                 : "bg-transparent border-b-2 border-transparent text-[#6B8F8E] font-normal hover:text-[#2D4A49] hover:border-[#D4E4E3]"
@@ -702,7 +702,7 @@ export function AuditLog({
             type="button"
             onClick={() => setActiveTab('stockSubmit')}
             className={cn(
-              "text-[12px] md:text-[11px] px-3.5 py-2 min-h-[40px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
+              "text-[10px] md:text-[11px] px-3.5 py-2 min-h-[34px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
               activeTab === 'stockSubmit'
                 ? "bg-transparent border-b-2 border-[#5A8A88] text-[#5A8A88] font-semibold -mb-[1px]"
                 : "bg-transparent border-b-2 border-transparent text-[#6B8F8E] font-normal hover:text-[#2D4A49] hover:border-[#D4E4E3]"
@@ -717,7 +717,7 @@ export function AuditLog({
             type="button"
             onClick={() => setActiveTab('checklist')}
             className={cn(
-              "text-[12px] md:text-[11px] px-3.5 py-2 min-h-[40px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
+              "text-[10px] md:text-[11px] px-3.5 py-2 min-h-[34px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
               activeTab === 'checklist'
                 ? "bg-transparent border-b-2 border-[#5A8A88] text-[#5A8A88] font-semibold -mb-[1px]"
                 : "bg-transparent border-b-2 border-transparent text-[#6B8F8E] font-normal hover:text-[#2D4A49] hover:border-[#D4E4E3]"
@@ -732,7 +732,7 @@ export function AuditLog({
             type="button"
             onClick={() => setActiveTab('receiving')}
             className={cn(
-              "text-[12px] md:text-[11px] px-3.5 py-2 min-h-[40px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
+              "text-[10px] md:text-[11px] px-3.5 py-2 min-h-[34px] md:min-h-0 whitespace-nowrap shrink-0 transition-all cursor-pointer",
               activeTab === 'receiving'
                 ? "bg-transparent border-b-2 border-[#5A8A88] text-[#5A8A88] font-semibold -mb-[1px]"
                 : "bg-transparent border-b-2 border-transparent text-[#6B8F8E] font-normal hover:text-[#2D4A49] hover:border-[#D4E4E3]"
@@ -752,7 +752,7 @@ export function AuditLog({
           filteredLogs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-[#6B8F8E]">
               <History size={40} strokeWidth={1.5} className="mb-2.5 opacity-30 text-[#5A8A88]" />
-              <p className="text-[12px]">ไม่พบประวัติการแก้ไข</p>
+              <p className="text-[10px] md:text-[11px]">ไม่พบประวัติการแก้ไข</p>
             </div>
           ) : (
             filteredLogs.map((log) => {
@@ -798,17 +798,17 @@ export function AuditLog({
                   {/* MIDDLE — Content block */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="text-[12px] font-semibold text-[#2D4A49]">
+                      <span className="text-[11px] md:text-[12px] font-semibold text-[#2D4A49]">
                         {log.action}
                       </span>
                       {hasChanges && (
-                        <span className="text-[10px] font-medium text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded-full px-2 py-0.2 tabular-nums">
+                        <span className="text-[9.5px] md:text-[10.5px] font-medium text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded-full px-2 py-0.2 tabular-nums">
                           มีการแก้ไข ({changesList.length} รายการ)
                         </span>
                       )}
                     </div>
 
-                    <p className="text-[11px] font-normal text-[#6B8F8E] leading-[1.4] mb-1.5 break-words">
+                    <p className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E] leading-[1.4] mb-1.5 break-words">
                       {summaryText}
                     </p>
 
@@ -820,15 +820,15 @@ export function AuditLog({
                       >
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {changesList.map((ch, idx) => (
-                            <div key={idx} className="p-2 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[11px] flex flex-col gap-1">
+                            <div key={idx} className="p-2 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[10px] md:text-[11px] flex flex-col gap-1">
                               <div className="flex items-center justify-between gap-1 flex-wrap">
                                 {ch.itemName && (
-                                  <span className="font-bold text-[#2D4A49] bg-white px-1.5 py-0.5 rounded border border-[#D4E4E3] text-[10px] truncate max-w-[130px]">
+                                  <span className="font-bold text-[#2D4A49] bg-white px-1.5 py-0.5 rounded border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] truncate max-w-[130px]">
                                     {ch.itemName}
                                   </span>
                                 )}
                                 {(ch.dayLabel || ch.date) && (
-                                  <span className="text-[10px] text-[#5A8A88] font-medium bg-[#E8F3F2] px-1.5 py-0.2 rounded">
+                                  <span className="text-[9.5px] md:text-[10.5px] text-[#5A8A88] font-medium bg-[#E8F3F2] px-1.5 py-0.2 rounded tabular-nums">
                                     {ch.dayLabel || ch.date}
                                   </span>
                                 )}
@@ -838,9 +838,9 @@ export function AuditLog({
                                   {ch.field || ch.ingredientName || 'รายการ'}
                                 </span>
                                 <div className="flex items-center gap-1.5 shrink-0">
-                                  <span className="text-[#A8BCBB] line-through text-[10px]">({ch.oldVal})</span>
+                                  <span className="text-[#A8BCBB] line-through text-[9.5px] md:text-[10.5px] tabular-nums">({ch.oldVal})</span>
                                   <span className="text-[#6B8F8E]">➜</span>
-                                  <span className="bg-[#E8F3F2] text-[#5A8A88] px-1.5 py-0.5 rounded font-bold text-[10px] border border-[#D4E4E3]">
+                                  <span className="bg-[#E8F3F2] text-[#5A8A88] px-1.5 py-0.5 rounded font-bold text-[9.5px] md:text-[10.5px] border border-[#D4E4E3] tabular-nums">
                                     {ch.newVal} {ch.unit || ''}
                                   </span>
                                 </div>
@@ -854,16 +854,16 @@ export function AuditLog({
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
                         <User size={11} className="text-[#A8BCBB]" />
-                        <span className="text-[11px] font-medium text-[#5A8A88]">
+                        <span className="text-[10px] md:text-[11px] font-medium text-[#5A8A88]">
                           {log.userEmail}
                         </span>
-                        <span className="text-[10px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
+                        <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase whitespace-nowrap shrink-0">
                           {log.userRole || 'USER'}
                         </span>
                       </div>
 
                       {hasChanges && (
-                        <div className="flex items-center gap-1 text-[10px] font-medium text-[#5A8A88]">
+                        <div className="flex items-center gap-1 text-[10px] md:text-[11px] font-medium text-[#5A8A88]">
                           <span>{isExpanded ? 'ย่อข้อมูล' : 'ดูรายละเอียดการแก้ไข'}</span>
                           <ChevronDown size={12} className={cn("transition-transform duration-200", isExpanded && "rotate-180")} />
                         </div>
@@ -872,7 +872,7 @@ export function AuditLog({
                   </div>
 
                   {/* RIGHT — Timestamp */}
-                  <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5 tabular-nums">
+                  <span className="text-[10px] md:text-[11px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5 tabular-nums">
                     {format(new Date(log.timestamp), 'dd/MM/yyyy HH:mm:ss')}
                   </span>
                 </div>
@@ -886,7 +886,7 @@ export function AuditLog({
           filteredStockSubmit.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-[#6B8F8E]">
               <ClipboardList size={40} strokeWidth={1.5} className="mb-2.5 opacity-30 text-[#F59E0B]" />
-              <p className="text-[12px]">ไม่พบประวัติการส่งรายงานตรวจนับสต็อก</p>
+              <p className="text-[10px] md:text-[11px]">ไม่พบประวัติการส่งรายงานตรวจนับสต็อก</p>
             </div>
           ) : (
             filteredStockSubmit.map((log) => {
@@ -929,17 +929,17 @@ export function AuditLog({
                   {/* MIDDLE — Content block */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="text-[12px] font-semibold text-[#2D4A49]">
+                      <span className="text-[11px] md:text-[12px] font-semibold text-[#2D4A49]">
                         {log.action}
                       </span>
                       {hasChanges && (
-                        <span className="text-[10px] font-medium text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded-full px-2 py-0.2 tabular-nums">
+                        <span className="text-[9.5px] md:text-[10.5px] font-medium text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded-full px-2 py-0.2 tabular-nums">
                           มีการเปลี่ยนแปลง ({changesList.length})
                         </span>
                       )}
                     </div>
 
-                    <p className="text-[11px] font-normal text-[#6B8F8E] leading-[1.4] mb-1.5 break-words">
+                    <p className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E] leading-[1.4] mb-1.5 break-words">
                       {summaryText}
                     </p>
 
@@ -952,14 +952,14 @@ export function AuditLog({
                         {hasChanges ? (
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                             {changesList.map((ch, idx) => (
-                              <div key={idx} className="flex items-center justify-between p-2 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[11px]">
+                              <div key={idx} className="flex items-center justify-between p-2 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[10px] md:text-[11px]">
                                 <span className="font-medium text-[#2D4A49] truncate max-w-[140px]">
                                   {ch.ingredientName}
                                 </span>
                                 <div className="flex items-center gap-1.5 shrink-0">
-                                  <span className="text-[#A8BCBB] line-through text-[10px]">({ch.oldVal})</span>
+                                  <span className="text-[#A8BCBB] line-through text-[9.5px] md:text-[10.5px] tabular-nums">({ch.oldVal})</span>
                                   <span className="text-[#6B8F8E]">➜</span>
-                                  <span className="bg-[#E8F3F2] text-[#5A8A88] px-1.5 py-0.5 rounded font-bold text-[10px] border border-[#D4E4E3]">
+                                  <span className="bg-[#E8F3F2] text-[#5A8A88] px-1.5 py-0.5 rounded font-bold text-[9.5px] md:text-[10.5px] border border-[#D4E4E3] tabular-nums">
                                     {ch.newVal} {ch.unit}
                                   </span>
                                 </div>
@@ -967,7 +967,7 @@ export function AuditLog({
                             ))}
                           </div>
                         ) : (
-                          <div className="p-2 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[11px] text-[#6B8F8E]">
+                          <div className="p-2 bg-[#F0F5F4] border border-[#D4E4E3] rounded-lg text-[10px] md:text-[11px] text-[#6B8F8E]">
                             บันทึกรายงานสต็อกเรียบร้อยแล้ว
                           </div>
                         )}
@@ -977,15 +977,15 @@ export function AuditLog({
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
                         <User size={11} className="text-[#A8BCBB]" />
-                        <span className="text-[11px] font-medium text-[#5A8A88]">
+                        <span className="text-[10px] md:text-[11px] font-medium text-[#5A8A88]">
                           {log.userEmail}
                         </span>
-                        <span className="text-[10px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
+                        <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase whitespace-nowrap shrink-0">
                           {log.userRole || 'USER'}
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1 text-[10px] font-medium text-[#5A8A88]">
+                      <div className="flex items-center gap-1 text-[10px] md:text-[11px] font-medium text-[#5A8A88]">
                         <span>{isExpanded ? 'ย่อข้อมูล' : 'ดูรายละเอียด'}</span>
                         <ChevronDown size={12} className={cn("transition-transform duration-200", isExpanded && "rotate-180")} />
                       </div>
@@ -993,7 +993,7 @@ export function AuditLog({
                   </div>
 
                   {/* RIGHT — Timestamp */}
-                  <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5 tabular-nums">
+                  <span className="text-[10px] md:text-[11px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5 tabular-nums">
                     {format(new Date(log.timestamp), 'dd/MM/yyyy HH:mm:ss')}
                   </span>
                 </div>
@@ -1007,7 +1007,7 @@ export function AuditLog({
           filteredChecklist.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-[#6B8F8E]">
               <FileText size={40} strokeWidth={1.5} className="mb-2.5 opacity-30 text-[#22C55E]" />
-              <p className="text-[12px]">ไม่พบประวัติ Check-in & Check-out</p>
+              <p className="text-[10px] md:text-[11px]">ไม่พบประวัติ Check-in & Check-out</p>
             </div>
           ) : (
             filteredChecklist.map((record, idx) => (
@@ -1025,11 +1025,11 @@ export function AuditLog({
                 {/* MIDDLE — Content block */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="text-[12px] font-semibold text-[#2D4A49]">
+                    <span className="text-[11px] md:text-[12px] font-semibold text-[#2D4A49]">
                       รายการตรวจสอบบาร์ ({record.type})
                     </span>
                     <span className={cn(
-                      "text-[10px] font-bold px-1.5 py-0.5 rounded border uppercase",
+                      "text-[9.5px] md:text-[10.5px] font-bold px-1.5 py-0.5 rounded border uppercase",
                       record.type === 'Check-in'
                         ? "bg-[#DCFCE7] text-[#16A34A] border-[#BBF7D0]"
                         : "bg-[#FEF3C7] text-[#D97706] border-[#FDE68A]"
@@ -1038,7 +1038,7 @@ export function AuditLog({
                     </span>
                   </div>
 
-                  <p className="text-[11px] font-normal text-[#6B8F8E] leading-[1.4] mb-1.5 truncate">
+                  <p className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E] leading-[1.4] mb-1.5 truncate">
                     {record.reporterName ? `ผู้ทำรายงาน: ${record.reporterName}` : `ผู้ส่งบันทึก: ${record.userEmail || 'ไม่ทราบชื่อ'}`}
                     {record.reportDate ? ` · วันที่ตรวจ: ${format(new Date(record.reportDate), 'dd/MM/yyyy')}` : ''}
                   </p>
@@ -1046,15 +1046,15 @@ export function AuditLog({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <User size={11} className="text-[#A8BCBB]" />
-                      <span className="text-[11px] font-medium text-[#5A8A88]">
+                      <span className="text-[10px] md:text-[11px] font-medium text-[#5A8A88]">
                         {record.reporterName || record.userEmail || 'Staff'}
                       </span>
-                      <span className="text-[10px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
+                      <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase whitespace-nowrap shrink-0">
                         BAR
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1 text-[10px] text-[#5A8A88] font-medium group-hover:underline">
+                    <div className="flex items-center gap-1 text-[10px] md:text-[11px] text-[#5A8A88] font-medium group-hover:underline">
                       <span>เปิดดูรายงาน</span>
                       <ChevronRight size={12} />
                     </div>
@@ -1062,7 +1062,7 @@ export function AuditLog({
                 </div>
 
                 {/* RIGHT — Timestamp */}
-                <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5 tabular-nums">
+                <span className="text-[10px] md:text-[11px] font-normal text-[#A8BCBB] whitespace-nowrap shrink-0 ml-3 self-start mt-0.5 tabular-nums">
                   {format(new Date(record.timestamp), 'dd/MM/yyyy HH:mm:ss')}
                 </span>
               </button>
@@ -1075,7 +1075,7 @@ export function AuditLog({
           filteredReceiving.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-[#6B8F8E]">
               <Package size={40} strokeWidth={1.5} className="mb-2.5 opacity-30 text-[#7C3AED]" />
-              <p className="text-[12px]">ไม่พบประวัติการรับวัตถุดิบ</p>
+              <p className="text-[10px] md:text-[11px]">ไม่พบประวัติการรับวัตถุดิบ</p>
             </div>
           ) : (
             filteredReceiving.map((record) => (
@@ -1091,15 +1091,15 @@ export function AuditLog({
                 {/* MIDDLE — Content block */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="text-[12px] font-semibold text-[#2D4A49]">
+                    <span className="text-[11px] md:text-[12px] font-semibold text-[#2D4A49]">
                       {getIngredientName(record.ingredientId)}
                     </span>
-                    <span className="text-[11px] font-bold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5">
+                    <span className="text-[9.5px] md:text-[10.5px] font-bold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tabular-nums">
                       {record.quantity} {getIngredientUnit(record.ingredientId)}
                     </span>
                   </div>
 
-                  <p className="text-[11px] font-normal text-[#6B8F8E] leading-[1.4] mb-1.5">
+                  <p className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E] leading-[1.4] mb-1.5">
                     ผู้จัดจำหน่าย: <span className="text-[#2D4A49] font-medium">{record.supplier}</span>
                     {record.expiryDate ? (
                       <> · วันหมดอายุ: <span className="text-[#2D4A49]">{format(new Date(record.expiryDate), 'dd/MM/yyyy')}</span></>
@@ -1108,10 +1108,10 @@ export function AuditLog({
 
                   <div className="flex items-center gap-2 flex-wrap">
                     <User size={11} className="text-[#A8BCBB]" />
-                    <span className="text-[11px] font-medium text-[#5A8A88]">
+                    <span className="text-[10px] md:text-[11px] font-medium text-[#5A8A88]">
                       {record.userName || '-'}
                     </span>
-                    <span className="text-[10px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase">
+                    <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] bg-[#E8F3F2] border border-[#D4E4E3] rounded px-1.5 py-0.5 tracking-[0.05em] uppercase whitespace-nowrap shrink-0">
                       RECEIVING
                     </span>
                   </div>
@@ -1119,7 +1119,7 @@ export function AuditLog({
 
                 {/* RIGHT — Timestamp & Delete Action */}
                 <div className="flex items-center gap-2 shrink-0 ml-3 self-start mt-0.5">
-                  <span className="text-[10px] font-normal text-[#A8BCBB] whitespace-nowrap tabular-nums">
+                  <span className="text-[10px] md:text-[11px] font-normal text-[#A8BCBB] whitespace-nowrap tabular-nums">
                     {format(new Date(record.date), 'dd/MM/yyyy')}
                   </span>
                   {!effectiveReadOnly && onDeleteReceivingRecord && (
