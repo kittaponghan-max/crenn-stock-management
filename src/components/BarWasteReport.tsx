@@ -210,14 +210,14 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
             </div>
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h1 className="text-[16px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
+                <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-tight">
                   รายงาน Waste เมล็ดกาแฟรายวัน
                 </h1>
-                <span className="text-[10.5px] md:text-[10px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
                   สาขา {currentBranch}
                 </span>
               </div>
-              <p className="text-[12px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
+              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
                 คำนวณจากน้ำหนักเมล็ดกาแฟตอน Check-in และ Check-out
               </p>
             </div>
@@ -227,7 +227,7 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
           <div className="flex items-center gap-2.5 self-start sm:self-auto">
             <div className="flex items-center gap-3 bg-[#E8F3F2] border border-[#D4E4E3] rounded-xl px-4 py-2">
               <div>
-                <div className="text-[11px] md:text-[10px] font-semibold text-[#6B8F8E] tracking-wider">
+                <div className="text-[10px] md:text-[11px] font-semibold text-[#6B8F8E] tracking-wider">
                   จำนวนบันทึก
                 </div>
                 <div className="text-[18px] font-extrabold text-[#2D4A49] leading-tight tabular-nums">
@@ -258,7 +258,7 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
                   {/* Date Header: "Tuesdayที่ 29 September 2026" */}
                   <div className="flex items-center gap-2 pb-2 border-b border-[#E2EAE9]">
                     <Calendar size={14} className="text-[#5A8A88]" />
-                    <h3 className="text-[13px] font-semibold text-[#2D4A49]">
+                    <h3 className="text-[12px] md:text-[13px] font-semibold text-[#2D4A49]">
                       {format(parseISO(date), 'EEEEที่ d MMMM yyyy')}
                     </h3>
                   </div>
@@ -286,10 +286,10 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
                               referrerPolicy="no-referrer" 
                             />
                             <div className="min-w-0 flex-1">
-                              <div className="text-[13px] md:text-[12px] font-bold text-[#2D4A49] truncate">
+                              <div className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] truncate">
                                 {ingredient.name}
                               </div>
-                              <div className="text-[11px] md:text-[10px] text-[#6B8F8E] font-medium uppercase tracking-wider truncate">
+                              <div className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium uppercase tracking-wider truncate">
                                 {ingredient.brand || 'House Blend'}
                               </div>
                             </div>
@@ -299,21 +299,21 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
                           <div className="grid grid-cols-2 gap-2 mt-1">
                             {/* CHECK-IN */}
                             <div className="bg-[#E8F3F2] border border-[#D4E4E3] rounded-lg p-2 text-center">
-                              <div className="text-[10.5px] md:text-[9.5px] font-semibold text-[#5A8A88] uppercase tracking-wider mb-0.5">
+                              <div className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] uppercase tracking-wider mb-0.5">
                                 CHECK-IN
                               </div>
-                              <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums">
-                                {item.checkIn} <span className="text-[11px] md:text-[10px] font-normal text-[#6B8F8E]">กรัม</span>
+                              <div className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] tabular-nums">
+                                {item.checkIn} <span className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E]">กรัม</span>
                               </div>
                             </div>
 
                             {/* CHECK-OUT */}
                             <div className="bg-[#FEF3C7] border border-[#FDE68A] rounded-lg p-2 text-center">
-                              <div className="text-[10.5px] md:text-[9.5px] font-semibold text-[#F59E0B] uppercase tracking-wider mb-0.5">
+                              <div className="text-[9.5px] md:text-[10.5px] font-semibold text-[#F59E0B] uppercase tracking-wider mb-0.5">
                                 CHECK-OUT
                               </div>
-                              <div className="text-[15px] font-bold text-[#2D4A49] tabular-nums">
-                                {item.checkOut} <span className="text-[11px] md:text-[10px] font-normal text-[#6B8F8E]">กรัม</span>
+                              <div className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] tabular-nums">
+                                {item.checkOut} <span className="text-[10px] md:text-[11px] font-normal text-[#6B8F8E]">กรัม</span>
                               </div>
                             </div>
                           </div>
@@ -328,12 +328,12 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
                                 <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444] animate-pulse" />
                               )}
                               <TrendingDown size={12} className="text-[#EF4444]" />
-                              <span className="text-[10.5px] md:text-[9.5px] font-semibold text-[#EF4444] uppercase tracking-[0.05em]">
+                              <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#EF4444] uppercase tracking-[0.05em]">
                                 WASTE (ปริมาณที่ใช้ไป)
                               </span>
                             </div>
-                            <div className="text-[15px] font-extrabold text-[#EF4444] tabular-nums">
-                              {item.waste} <span className="text-[11px] md:text-[10px] font-semibold">กรัม</span>
+                            <div className="text-[14px] md:text-[15px] font-extrabold text-[#EF4444] tabular-nums">
+                              {item.waste} <span className="text-[10px] md:text-[11px] font-semibold">กรัม</span>
                             </div>
                           </div>
                         </div>
@@ -348,8 +348,8 @@ export function BarWasteReport({ ingredients, checklistRecords, branch }: BarWas
               <div className="w-16 h-16 bg-[#F0F5F4] rounded-full flex items-center justify-center mb-3">
                 <AlertCircle size={32} className="text-[#A8BCBB]" />
               </div>
-              <h3 className="text-[#2D4A49] font-bold text-[15px] mb-1">ยังไม่มีข้อมูลรายงาน Waste</h3>
-              <p className="text-[#6B8F8E] text-[12px] max-w-md mx-auto">
+              <h3 className="text-[#2D4A49] font-bold text-[10px] md:text-[11px] mb-1">ยังไม่มีข้อมูลรายงาน Waste</h3>
+              <p className="text-[#6B8F8E] text-[10px] md:text-[11px] max-w-md mx-auto">
                 ระบบจะคำนวณ Waste เมื่อมีการบันทึกทั้ง Check-in และ Check-out ในวันเดียวกัน พร้อมกรอกน้ำหนักเมล็ดกาแฟ
               </p>
             </div>
