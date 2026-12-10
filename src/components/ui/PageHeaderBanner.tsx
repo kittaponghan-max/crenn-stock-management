@@ -50,7 +50,7 @@ export const PageHeaderBanner: React.FC<PageHeaderBannerProps> = ({
                   {title}
                 </h1>
                 {contextLabel && (
-                  <span className="text-[11px] font-bold text-[#5A8A88] bg-[#5A8A88]/15 px-2 py-0.5 rounded-md whitespace-nowrap">
+                  <span className="text-[10px] sm:text-[11px] font-bold text-[#5A8A88] bg-[#5A8A88]/15 px-2 py-0.5 rounded-md whitespace-nowrap">
                     {contextLabel}
                   </span>
                 )}
