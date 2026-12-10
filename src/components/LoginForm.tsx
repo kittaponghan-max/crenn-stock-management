@@ -984,7 +984,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               <button
                 type="button"
                 onClick={handleAccountSettingClick}
-                className="border border-white md:border-[#5A8A88] text-white md:text-[#5A8A88] bg-transparent rounded-full px-6 min-h-[42px] md:min-h-0 py-2.5 text-[13px] font-semibold hover:bg-white/10 md:hover:bg-[#E8F3F2] active:scale-95 transition-all focus:outline-none tracking-wide cursor-pointer flex items-center justify-center gap-2 shadow-xs"
+                className="border border-white md:border-[#5A8A88] text-white md:text-[#5A8A88] bg-transparent rounded-full px-6 min-h-[44px] md:min-h-0 py-2.5 text-[12px] md:text-[13px] font-semibold hover:bg-white/10 md:hover:bg-[#E8F3F2] active:scale-95 transition-all focus:outline-none tracking-wide cursor-pointer flex items-center justify-center gap-2 shadow-xs"
               >
                 <Shield size={16} />
                 <span>Account Setting</span>
@@ -1034,19 +1034,19 @@ export function LoginForm({ onLogin }: LoginFormProps) {
           {/* Info Modal / Notice Popup for Forgot Password / Create Account */}
           {infoModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-              <div className="bg-white rounded-2xl p-6 max-w-xs w-full shadow-2xl text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
-                <div className="w-12 h-12 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center mx-auto">
+              <div className="bg-white rounded-2xl p-5 sm:p-6 max-w-xs w-full shadow-2xl border border-[#D4E4E3] text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
+                <div className="w-12 h-12 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] flex items-center justify-center mx-auto">
                   <User size={24} />
                 </div>
-                <div className="text-slate-700 text-xs font-medium whitespace-pre-line leading-relaxed">
+                <div className="text-[#2D4A49] text-[10px] md:text-[11px] font-medium whitespace-pre-line leading-relaxed">
                   {infoModal}
                 </div>
                 <button
                   type="button"
                   onClick={() => setInfoModal(null)}
-                  className="w-full min-h-[44px] md:min-h-[38px] py-2.5 px-4 rounded-full bg-[#5A8A88] text-white font-semibold text-[13px] md:text-xs hover:bg-[#4a7573] transition-colors focus:outline-none cursor-pointer"
+                  className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] bg-[#2D4A49] text-white font-semibold text-[12px] md:text-[11px] hover:bg-[#203635] transition-colors focus:outline-none cursor-pointer"
                 >
-                  รับทราบ (OK)
+                  รับทราบ
                 </button>
               </div>
             </div>
