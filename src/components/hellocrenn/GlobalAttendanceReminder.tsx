@@ -410,11 +410,11 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                 {pendingType === 'check_in' ? <LogIn size={14} /> : <LogOut size={14} />}
               </div>
               <div className="min-w-0">
-                <p className="text-[11.5px] sm:text-xs font-bold leading-snug tabular-nums">
+                <p className="text-[11px] md:text-[12px] font-bold leading-snug tabular-nums">
                   {reminderTitle}
                 </p>
                 <p
-                  className={`text-[10.5px] leading-tight mt-0.5 tabular-nums ${
+                  className={`text-[10px] md:text-[11px] leading-tight mt-0.5 tabular-nums ${
                     isOverdue ? 'text-amber-800/80' : 'text-[#6B8F8E]'
                   }`}
                 >
@@ -427,7 +427,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
               <button
                 type="button"
                 onClick={handleOpenQuickScan}
-                className="h-[36px] md:h-[30px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[10px] md:text-[11px] font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
               >
                 <MapPin size={12} />
                 <span>
@@ -438,7 +438,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                 <button
                   type="button"
                   onClick={onOpenHelloCrenn}
-                  className="h-[36px] md:h-[30px] px-2.5 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[12px] md:text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                   title="เปิด Sub-app Hello, Crenn"
                 >
                   <ExternalLink size={11} className="text-[#5A8A88]" />
@@ -472,12 +472,12 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
               <div className="flex items-center gap-2">
                 <MapPin size={17} className="text-[#E8F3F2]" />
                 <div>
-                  <h3 className="text-xs sm:text-sm font-bold leading-tight">
+                  <h3 className="text-[14px] md:text-[15px] font-bold leading-tight">
                     {pendingType === 'check_in'
                       ? 'สแกนเข้างานด่วน (Quick Check-in)'
                       : 'สแกนออกงานด่วน (Quick Check-out)'}
                   </h3>
-                  <p className="text-[10px] text-[#D4E4E3] mt-0.5 tabular-nums">
+                  <p className="text-[10px] md:text-[11px] text-[#D4E4E3] mt-0.5 tabular-nums">
                     {geofenceConfig.branchLabel} · {currentUser.name}
                   </p>
                 </div>
@@ -486,7 +486,8 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                 type="button"
                 onClick={() => setModalOpen(false)}
                 className="w-9 h-9 md:w-auto md:h-auto md:p-1 flex items-center justify-center rounded-lg hover:bg-white/10 text-white/80 hover:text-white cursor-pointer shrink-0"
-                aria-label="ปิดหน้าต่าง"
+                title="ปิด"
+                aria-label="ปิด"
               >
                 <X size={16} />
               </button>
@@ -494,7 +495,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
 
             <div className="p-5 space-y-4">
               {/* Server Clock + Device Info */}
-              <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#F8FCFC] border border-[#D4E4E3] text-[11px]">
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px]">
                 <div className="flex items-center gap-1.5 text-[#2D4A49] font-bold tabular-nums">
                   <Clock size={13} className="text-[#5A8A88]" />
                   <span>
@@ -516,13 +517,13 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
               {/* GPS Status Box */}
               <div className="rounded-xl border border-[#D4E4E3] p-3.5 space-y-2.5 bg-white">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-[#6B8F8E]">
+                  <span className="text-[10px] md:text-[11px] font-semibold text-[#6B8F8E]">
                     พิกัด GPS ปัจจุบัน
                   </span>
                   <button
                     type="button"
                     onClick={fetchCurrentGps}
-                    className="text-[11px] font-semibold text-[#5A8A88] hover:text-[#2D4A49] flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] md:text-[11px] font-semibold text-[#5A8A88] hover:text-[#2D4A49] flex items-center gap-1 cursor-pointer"
                   >
                     <RefreshCw
                       size={12}
@@ -533,7 +534,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                 </div>
 
                 {gpsState.status === 'locating' && (
-                  <p className="text-xs font-semibold text-amber-700 flex items-center gap-1.5">
+                  <p className="text-[11px] md:text-[12px] font-semibold text-amber-700 flex items-center gap-1.5">
                     <RefreshCw size={14} className="animate-spin" />
                     กำลังตรวจสอบตำแหน่ง GPS ของคุณ...
                   </p>
@@ -542,7 +543,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                 {gpsState.status === 'ready' && (
                   <div className="space-y-1.5">
                     <p
-                      className={`text-xs font-bold flex items-center gap-1.5 ${
+                      className={`text-[11px] md:text-[12px] font-bold flex items-center gap-1.5 ${
                         gpsState.withinGeofence && gpsState.accuracyAcceptable
                           ? 'text-emerald-700'
                           : 'text-rose-700'
@@ -565,7 +566,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                         </>
                       )}
                     </p>
-                    <div className="flex items-center justify-between text-[11px] text-[#6B8F8E] tabular-nums pt-1 border-t border-[#F0F5F4]">
+                    <div className="flex items-center justify-between text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums pt-1 border-t border-[#F0F5F4]">
                       <span>
                         ระยะห่าง: <strong className="text-[#2D4A49]">{formatDistanceMeters(gpsState.distanceMeters)}</strong> / {geofenceConfig.radiusMeters} ม.
                       </span>
@@ -575,7 +576,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                 )}
 
                 {gpsState.status === 'error' && (
-                  <p className="text-xs font-semibold text-rose-700 flex items-center gap-1.5">
+                  <p className="text-[11px] md:text-[12px] font-semibold text-rose-700 flex items-center gap-1.5">
                     <AlertTriangle size={14} />
                     {gpsState.errorMessage}
                   </p>
@@ -584,7 +585,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
 
               {/* Optional Note */}
               <div>
-                <label className="block text-[11px] font-semibold text-[#2D4A49] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
                   หมายเหตุเพิ่มเติม (ถ้ามี)
                 </label>
                 <input
@@ -592,12 +593,12 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                   value={noteInput}
                   onChange={(e) => setNoteInput(e.target.value)}
                   placeholder="เช่น เข้ากะเช้า / ปิดร้านเรียบร้อย..."
-                  className="w-full h-[38px] md:h-[34px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[13px] md:text-xs outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] outline-none focus:border-[#5A8A88]"
                 />
               </div>
 
               {deviceVerification && !deviceVerification.allowed && (
-                <div className="px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-[11px] space-y-1.5">
+                <div className="px-3 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-[10px] md:text-[11px] space-y-1.5">
                   <div className="flex items-start gap-2 font-bold">
                     <Smartphone size={14} className="text-rose-600 shrink-0 mt-0.5" />
                     <span>อุปกรณ์นี้ไม่ตรงกับเครื่องที่ผูกสิทธิ์ไว้</span>
@@ -619,7 +620,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
               )}
 
               {employeeShift.requireSelfie && (!deviceVerification || deviceVerification.allowed) && (
-                <div className="px-3 py-2 rounded-xl border border-[#D4E4E3] bg-[#E8F3F2] text-[#2D4A49] text-[11px] font-medium flex items-center gap-2">
+                <div className="px-3 py-2 rounded-xl border border-[#D4E4E3] bg-[#E8F3F2] text-[#2D4A49] text-[10px] md:text-[11px] font-medium flex items-center gap-2">
                   <Camera size={14} className="text-[#5A8A88] shrink-0" />
                   <span>ขั้นตอนถัดไป: ระบบจะเปิดกล้องหน้าเพื่อถ่าย Live Selfie ยืนยันตัวตน</span>
                 </div>
@@ -627,7 +628,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
 
               {scanResult && (
                 <div
-                  className={`px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                  className={`px-3 py-2.5 rounded-xl border text-[10px] md:text-[11px] font-semibold flex items-center gap-2 ${
                     scanResult.type === 'success'
                       ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
                       : 'bg-rose-50 border-rose-200 text-rose-700'
@@ -646,7 +647,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="h-[38px] md:h-[36px] px-3.5 rounded-[9px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[12px] font-semibold cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#6B8F8E] text-[10px] md:text-[11px] font-medium cursor-pointer"
                 >
                   ปิด
                 </button>
@@ -660,7 +661,7 @@ export const GlobalAttendanceReminder: React.FC<GlobalAttendanceReminderProps> =
                     !gpsState.accuracyAcceptable
                   }
                   onClick={handleConfirmQuickScan}
-                  className="min-h-[44px] md:min-h-0 md:h-[36px] px-4 rounded-[9px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[13px] md:text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   {employeeShift.requireSelfie ? (
                     <Camera size={14} />
