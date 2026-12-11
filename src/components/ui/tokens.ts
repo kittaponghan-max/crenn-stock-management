@@ -64,21 +64,21 @@ export const STANDARD_CLASSES = {
   tableHeadCell:
     'py-2.5 px-3 border-r border-[#3D6B69]/70 last:border-r-0 align-middle whitespace-nowrap',
   tableHeadCellCompact:
-    'py-2 px-2 border-r border-[#3D6B69]/70 last:border-r-0 align-middle whitespace-nowrap text-[10px] md:text-[11px]',
+    'py-2 px-2 border-r border-[#3D6B69]/70 last:border-r-0 align-middle whitespace-nowrap text-[9.5px] md:text-[10.5px]',
   tableBody:
-    'divide-y divide-[#E4EFEF] text-[11px] md:text-[12px] text-[#2D4A49] leading-[1.45]',
+    'divide-y divide-[#E4EFEF] text-[9px] md:text-[10px] text-[#2D4A49] leading-[1.45]',
   tableRow:
     'hover:bg-[#F4F9F8] transition-colors',
   tableCell:
-    'py-2.5 px-3 align-middle',
+    'py-2.5 px-3 align-middle text-[9px] md:text-[10px]',
   tableCellCompact:
     'py-2 px-2 align-middle text-[9.5px] md:text-[10.5px]',
   tableBadge:
-    'inline-flex items-center whitespace-nowrap shrink-0 text-[9.5px] md:text-[10.5px] font-semibold px-2 py-0.5 rounded-[6px] border',
+    'inline-flex items-center whitespace-nowrap shrink-0 text-[9px] md:text-[10px] font-semibold px-2 py-0.5 rounded-[6px] border',
   tableActionBtn:
-    'h-[32px] md:h-[28px] px-2.5 rounded-[6px] border text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors',
+    'h-[28px] md:h-[26px] px-2 rounded-[6px] border text-[9px] md:text-[10px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors',
   tableInput:
-    'h-[34px] md:h-[30px] px-2 rounded-[7px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none focus:border-[#5A8A88]',
+    'h-[26px] md:h-[28px] px-2 rounded-[7px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none focus:border-[#5A8A88]',
 
   // 4. Dropdown List
   dropdownTrigger:
