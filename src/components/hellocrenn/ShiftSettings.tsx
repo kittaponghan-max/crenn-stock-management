@@ -41,8 +41,11 @@ import {
   createDefaultShiftTemplate,
   DAY_OF_WEEK_LIST,
   formatApplicableDaysSummary,
+  formatDayOffSummary,
   getOtTypeLabel,
   normalizeApplicableDays,
+  normalizeDayOffDays,
+  normalizeDayOffOtRule,
   normalizeOtMultiplier,
   OT_MULTIPLIER_OPTIONS,
   pickTemplateForDay,
@@ -364,7 +367,24 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
     value: BranchGeofenceConfig[K]
   ) => {
     if (!canEditHolidays) return;
-    setDraft((prev) => ({ ...prev, [key]: value }));
+    setDraft((prev) => {
+      const next: BranchGeofenceConfig = { ...prev, [key]: value };
+      const dayOffKeyMap: Partial<Record<keyof BranchGeofenceConfig, keyof ShiftTemplate>> = {
+        defaultDayOffOtRule: 'dayOffOtRule',
+        defaultDayOffOtMultiplier: 'dayOffOtMultiplier',
+        defaultDayOffOtMinMinutes: 'dayOffOtMinMinutes',
+        defaultDayOffDeductBreak: 'dayOffDeductBreak',
+      };
+      const tplField = dayOffKeyMap[key];
+      if (tplField && Array.isArray(prev.shiftTemplates) && prev.shiftTemplates.length > 0) {
+        const primaryId =
+          prev.shiftTemplates.find((t) => t.id === 'tpl_default')?.id || prev.shiftTemplates[0].id;
+        next.shiftTemplates = prev.shiftTemplates.map((t) =>
+          t.id === primaryId ? { ...t, [tplField]: value } : t
+        );
+      }
+      return next;
+    });
     markDirty();
   };
 
@@ -389,6 +409,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       otCalculationMode: 'actual',
       otStepMinutes: draft.otStepMinutes ?? 30,
       otMultiplier: isOt ? 2 : draft.defaultOtMultiplier ?? 1.5,
+      dayOffOtRule: normalizeDayOffOtRule(draft.defaultDayOffOtRule, 'count_all'),
+      dayOffOtMultiplier: normalizeOtMultiplier(draft.defaultDayOffOtMultiplier, 2),
+      dayOffOtMinMinutes: draft.defaultDayOffOtMinMinutes ?? 30,
+      dayOffDeductBreak:
+        typeof draft.defaultDayOffDeductBreak === 'boolean' ? draft.defaultDayOffDeductBreak : true,
     });
     if (modalCloseTimerRef.current !== null) {
       window.clearTimeout(modalCloseTimerRef.current);
@@ -501,6 +526,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
         shiftTemplateId: existing?.shiftTemplateIds?.[0] || existing?.shiftTemplateId,
         shiftTemplateIds: existing?.shiftTemplateIds,
         weeklySchedule: existing?.weeklySchedule,
+        dayOffDays: normalizeDayOffDays(existing?.dayOffDays),
         dayOffOtMultiplier: existing?.dayOffOtMultiplier,
       };
     };
@@ -515,6 +541,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
         Boolean(row.bypassDeviceBinding) ||
         mode !== 'branch_default' ||
         Boolean(row.otMultiplier) ||
+        Boolean(row.dayOffOtMultiplier) ||
+        Boolean(row.dayOffDays && row.dayOffDays.length > 0) ||
         Boolean(sourceEmpMap[emp.name]);
       if (hasCustomData) {
         cleanedMap[emp.name] = {
@@ -523,6 +551,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           userName: emp.name,
           userRole: emp.role || row.userRole,
           assignmentMode: mode,
+          dayOffDays: normalizeDayOffDays(row.dayOffDays),
           ignored: Boolean(row.ignored),
           requireSelfie:
             typeof row.requireSelfie === 'boolean' ? row.requireSelfie : undefined,
@@ -570,6 +599,15 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       minDailyWorkMinutesForOt: Number.isFinite(Number(editingTemplate.minDailyWorkMinutesForOt))
         ? Math.max(0, Number(editingTemplate.minDailyWorkMinutesForOt))
         : 480,
+      dayOffOtRule: normalizeDayOffOtRule(editingTemplate.dayOffOtRule, 'count_all'),
+      dayOffOtMultiplier: normalizeOtMultiplier(editingTemplate.dayOffOtMultiplier, 2),
+      dayOffOtMinMinutes: Number.isFinite(Number(editingTemplate.dayOffOtMinMinutes))
+        ? Math.max(0, Number(editingTemplate.dayOffOtMinMinutes))
+        : 30,
+      dayOffDeductBreak:
+        typeof editingTemplate.dayOffDeductBreak === 'boolean'
+          ? editingTemplate.dayOffDeductBreak
+          : true,
       isOvertimeSchedule:
         editingTemplate.isOvertimeSchedule || editingTemplate.scheduleType === 'overtime',
     };
@@ -607,6 +645,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             graceMinutes: finalized.graceMinutes,
             otStepMinutes: finalized.otStepMinutes,
             defaultOtMultiplier: finalized.otMultiplier,
+            defaultDayOffOtRule: finalized.dayOffOtRule,
+            defaultDayOffOtMultiplier: finalized.dayOffOtMultiplier,
+            defaultDayOffOtMinMinutes: finalized.dayOffOtMinMinutes,
+            defaultDayOffDeductBreak: finalized.dayOffDeductBreak,
           }
         : {}),
       shiftTemplates: nextList,
@@ -640,11 +682,20 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       modalCloseTimerRef.current = null;
     }
     const entry = getEmployeeEntry(emp);
+    const syncedSchedule: Partial<Record<DayOfWeekKey, string>> = {
+      ...(entry.weeklySchedule || {}),
+    };
+    (entry.dayOffDays || []).forEach((dk) => {
+      syncedSchedule[dk] = 'OFF';
+    });
     setModalSaveError(null);
     weeklySave.setIsDirty(false);
     setWeeklyDraft({
-      weeklySchedule: { ...(entry.weeklySchedule || {}) },
-      dayOffOtMultiplier: normalizeOtMultiplier(entry.dayOffOtMultiplier, 2),
+      weeklySchedule: syncedSchedule,
+      dayOffOtMultiplier: normalizeOtMultiplier(
+        entry.dayOffOtMultiplier ?? draft.defaultDayOffOtMultiplier,
+        2
+      ),
     });
     setWeeklyModalEmp(emp);
   };
@@ -674,6 +725,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       (k) => k.trim().toLowerCase() === weeklyModalEmp.name.trim().toLowerCase()
     );
     const currentEntry = getEmployeeEntry(weeklyModalEmp);
+    const syncedOffDays = ALL_DAY_KEYS.filter((k) => weeklyDraft.weeklySchedule[k] === 'OFF');
     prevMap[existingKey || weeklyModalEmp.name] = {
       ...currentEntry,
       userId: weeklyModalEmp.id ?? currentEntry.userId,
@@ -681,6 +733,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       userRole: weeklyModalEmp.role || currentEntry.userRole,
       assignmentMode: 'weekly',
       weeklySchedule: { ...weeklyDraft.weeklySchedule },
+      dayOffDays: syncedOffDays.length > 0 ? syncedOffDays : undefined,
       dayOffOtMultiplier: weeklyDraft.dayOffOtMultiplier,
     };
 
@@ -747,6 +800,52 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       };
     });
     markDirty();
+  };
+
+  const getEffectiveEmployeeDayOffs = (
+    entry: EmployeeShiftConfig,
+    mode: EmployeeShiftAssignmentMode
+  ): DayOfWeekKey[] => {
+    const explicit = normalizeDayOffDays(entry.dayOffDays) || [];
+    if (mode === 'weekly' && entry.weeklySchedule) {
+      const weeklyOffs = ALL_DAY_KEYS.filter((k) => entry.weeklySchedule?.[k] === 'OFF');
+      return ALL_DAY_KEYS.filter((k) => explicit.includes(k) || weeklyOffs.includes(k));
+    }
+    return explicit;
+  };
+
+  const toggleEmployeeDayOff = (emp: BranchStaffMember, dayKey: DayOfWeekKey) => {
+    mutateEmployeeShift(emp, (cur, prevConfig) => {
+      const mode = resolveAssignmentMode(cur);
+      const currentOffs = getEffectiveEmployeeDayOffs(cur, mode);
+      const isCurrentlyOff = currentOffs.includes(dayKey);
+      const nextOffs = isCurrentlyOff
+        ? currentOffs.filter((d) => d !== dayKey)
+        : ALL_DAY_KEYS.filter((d) => d === dayKey || currentOffs.includes(d));
+
+      let nextWeekly = cur.weeklySchedule ? { ...cur.weeklySchedule } : undefined;
+      if (mode === 'weekly') {
+        const fallbackTpl =
+          cur.shiftTemplateIds?.[0] ||
+          cur.shiftTemplateId ||
+          prevConfig.shiftTemplates?.[0]?.id ||
+          'BRANCH_DEFAULT';
+        nextWeekly = { ...(nextWeekly || {}) };
+        if (isCurrentlyOff) {
+          if (!nextWeekly[dayKey] || nextWeekly[dayKey] === 'OFF') {
+            nextWeekly[dayKey] = fallbackTpl;
+          }
+        } else {
+          nextWeekly[dayKey] = 'OFF';
+        }
+      }
+
+      return {
+        ...cur,
+        dayOffDays: nextOffs.length > 0 ? nextOffs : undefined,
+        ...(nextWeekly ? { weeklySchedule: nextWeekly } : {}),
+      };
+    });
   };
 
   const handleEmployeeModeChange = (emp: BranchStaffMember, mode: EmployeeShiftAssignmentMode) => {
@@ -940,7 +1039,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             shiftTemplateId: undefined,
             shiftTemplateIds: undefined,
             weeklySchedule: undefined,
+            dayOffDays: undefined,
             otMultiplier: undefined,
+            dayOffOtMultiplier: undefined,
             shiftStartTime: prev.shiftStartTime,
             shiftEndTime: prev.shiftEndTime,
             graceMinutes: prev.graceMinutes,
@@ -967,7 +1068,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           shiftTemplateId: undefined,
           shiftTemplateIds: undefined,
           weeklySchedule: undefined,
+          dayOffDays: undefined,
           otMultiplier: undefined,
+          dayOffOtMultiplier: undefined,
           shiftStartTime: prev.shiftStartTime,
           shiftEndTime: prev.shiftEndTime,
           graceMinutes: prev.graceMinutes,
@@ -1080,6 +1183,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           Boolean(row.bypassDeviceBinding) ||
           mode !== 'branch_default' ||
           Boolean(row.otMultiplier) ||
+          Boolean(row.dayOffOtMultiplier) ||
+          Boolean(row.dayOffDays && row.dayOffDays.length > 0) ||
           Boolean(draft.employeeShifts?.[emp.name]);
         if (hasCustomData) {
           cleanedMap[emp.name] = {
@@ -1090,6 +1195,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             assignmentMode: mode,
             shiftTemplateId: row.shiftTemplateIds?.[0] || row.shiftTemplateId,
             shiftTemplateIds: row.shiftTemplateIds,
+            dayOffDays: normalizeDayOffDays(row.dayOffDays),
             ignored: Boolean(row.ignored),
             requireSelfie:
               typeof row.requireSelfie === 'boolean' ? row.requireSelfie : undefined,
@@ -1409,6 +1515,13 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 เกิน {((tpl.minDailyWorkMinutesForOt ?? 480) / 60).toFixed(1).replace(/\.0$/, '')} ชม./วัน
                               </span>
                             )}
+                            <span className="text-[9.5px] md:text-[10.5px] font-medium text-rose-700 whitespace-nowrap">
+                              {tpl.dayOffOtRule === 'ignore'
+                                ? 'วันหยุด: ปิด OT'
+                                : tpl.dayOffOtRule === 'excess_only'
+                                  ? `วันหยุด: เกินชั่วโมง · ${getOtTypeLabel(tpl.dayOffOtMultiplier ?? 2)}`
+                                  : `วันหยุด: ${getOtTypeLabel(tpl.dayOffOtMultiplier ?? 2)}`}
+                            </span>
                           </div>
                         </StandardTd>
                         <StandardTd align="center" numeric nowrap>
@@ -1586,16 +1699,16 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           )}
 
           <StandardTableCard>
-            <StandardTable minWidthClassName="min-w-[1040px]">
+            <StandardTable minWidthClassName="min-w-[920px]">
               <StandardThead>
                 <StandardHeaderRow>
-                  <StandardTh align="center" className="w-10">#</StandardTh>
-                  <StandardTh className="min-w-[130px]">พนักงาน / ตำแหน่ง</StandardTh>
-                  <StandardTh className="w-[172px]">รูปแบบกะงาน</StandardTh>
-                  <StandardTh className="min-w-[235px]">รายละเอียดกะ / เวลา</StandardTh>
-                  <StandardTh className="w-[132px]">ชนิด OT</StandardTh>
-                  <StandardTh align="center" className="w-[155px]">ยืนยันตัวตน (Selfie / เครื่อง)</StandardTh>
-                  {canEditEmployees && <StandardTh align="right" className="w-[140px]">จัดการ</StandardTh>}
+                  <StandardTh align="center" className="w-8">#</StandardTh>
+                  <StandardTh className="min-w-[110px]">พนักงาน / ตำแหน่ง</StandardTh>
+                  <StandardTh className="w-[150px]">รูปแบบกะงาน</StandardTh>
+                  <StandardTh className="min-w-[235px]">รายละเอียดกะ / วันหยุด</StandardTh>
+                  <StandardTh className="w-[126px]">ชนิด OT</StandardTh>
+                  <StandardTh align="center" className="w-[140px]">ยืนยันตัวตน (Selfie / เครื่อง)</StandardTh>
+                  {canEditEmployees && <StandardTh align="right" className="w-[126px]">จัดการ</StandardTh>}
                 </StandardHeaderRow>
               </StandardThead>
               <StandardTbody>
@@ -1658,7 +1771,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 e.target.value as EmployeeShiftAssignmentMode
                               )
                             }
-                            className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-[170px]`}
+                            className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-[146px]`}
                           >
                             <option value="branch_default">ค่าเริ่มต้นสาขา</option>
                             <option value="template">ผูกตารางกะงาน (หลายตาราง)</option>
@@ -1668,22 +1781,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         </StandardTd>
 
                         <StandardTd>
-                          {mode === 'branch_default' && (
-                            <div className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
-                              ใช้ค่าสาขา:{' '}
-                              <strong className="text-[#2D4A49] tabular-nums">
-                                {draft.shiftStartTime}–{draft.shiftEndTime}
-                              </strong>{' '}
-                              · สาย {draft.graceMinutes} น.
-                              {templates[0] && (
-                                <span className="ml-1 text-[#5A8A88]">
-                                  · {formatApplicableDaysSummary(templates[0].applicableDays)}
-                                </span>
-                              )}
-                            </div>
-                          )}
-
-                          {mode === 'template' && (() => {
+                          {(() => {
+                            const empDayOffs = getEffectiveEmployeeDayOffs(entry, mode);
                             const rawIds =
                               entry.shiftTemplateIds && entry.shiftTemplateIds.length > 0
                                 ? entry.shiftTemplateIds
@@ -1701,228 +1800,335 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                   : [];
                             const boundIdSet = new Set(effectiveBound.map((t) => t.id));
                             const availableToAdd = templates.filter((t) => !boundIdSet.has(t.id));
-                            const overlapDays = DAY_OF_WEEK_LIST.filter(
-                              (d) => pickTemplateForDay(effectiveBound, d.key).matchingCount > 1
-                            );
+                            const overlapDays =
+                              mode === 'template'
+                                ? DAY_OF_WEEK_LIST.filter(
+                                    (d) => pickTemplateForDay(effectiveBound, d.key).matchingCount > 1
+                                  )
+                                : [];
 
                             return (
-                              <div className="space-y-1.5 min-w-[240px]">
-                                {effectiveBound.length <= 1 ? (
-                                  <select
-                                    disabled={!canEditEmployees || isIgnored}
-                                    value={effectiveBound[0]?.id || ''}
-                                    onChange={(e) => handleAssignEmployeeTemplate(emp, e.target.value)}
-                                    className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-full max-w-[280px]`}
-                                  >
-                                    {templates.map((t) => (
-                                      <option key={t.id} value={t.id}>
-                                        {t.name} ({t.checkInTime}–{t.checkOutTime} · {formatApplicableDaysSummary(t.applicableDays)} · {getOtTypeLabel(t.otMultiplier)})
-                                      </option>
-                                    ))}
-                                  </select>
-                                ) : (
-                                  <div className="flex flex-col gap-1">
-                                    {effectiveBound.map((bt) => (
-                                      <div
-                                        key={bt.id}
-                                        className="flex items-center justify-between gap-2 px-2 py-1 rounded-[7px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px]"
-                                      >
-                                        <div className="flex items-center gap-1.5 min-w-0">
-                                          <span
-                                            className="w-2 h-2 rounded-full shrink-0"
-                                            style={{ backgroundColor: bt.color || '#5A8A88' }}
-                                          />
-                                          <span className="font-bold text-[#2D4A49]">
-                                            {bt.name}
-                                          </span>
-                                          <span className="text-[#6B8F8E] tabular-nums whitespace-nowrap">
-                                            ({bt.checkInTime}–{bt.checkOutTime} · {formatApplicableDaysSummary(bt.applicableDays)})
-                                          </span>
-                                        </div>
-                                        {canEditEmployees && !isIgnored && (
-                                          <button
-                                            type="button"
-                                            onClick={() => handleRemoveEmployeeTemplate(emp, bt.id)}
-                                            className="w-5 h-5 rounded hover:bg-rose-50 text-[#6B8F8E] hover:text-rose-600 inline-flex items-center justify-center shrink-0 cursor-pointer"
-                                            title={`ถอดตารางกะ "${bt.name}"`}
-                                            aria-label={`ถอดตารางกะ ${bt.name}`}
-                                          >
-                                            <X size={11} />
-                                          </button>
-                                        )}
-                                      </div>
-                                    ))}
+                              <div className="space-y-1.5">
+                                {mode === 'branch_default' && (
+                                  <div className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
+                                    ใช้ค่าสาขา:{' '}
+                                    <strong className="text-[#2D4A49] tabular-nums">
+                                      {draft.shiftStartTime}–{draft.shiftEndTime}
+                                    </strong>{' '}
+                                    · สาย {draft.graceMinutes} น.
+                                    {templates[0] && (
+                                      <span className="ml-1 text-[#5A8A88]">
+                                        · {formatApplicableDaysSummary(templates[0].applicableDays)}
+                                      </span>
+                                    )}
                                   </div>
                                 )}
 
-                                {canEditEmployees && !isIgnored && availableToAdd.length > 0 && (
-                                  <select
-                                    value=""
-                                    onChange={(e) => {
-                                      if (e.target.value) {
-                                        handleAddEmployeeTemplate(emp, e.target.value);
-                                      }
-                                    }}
-                                    aria-label={`เพิ่มตารางกะงานให้ ${emp.name}`}
-                                    className={`${STANDARD_NATIVE_SELECT_CLASS} h-[30px] md:h-[26px] text-[9.5px] md:text-[10.5px] w-full max-w-[280px] border-dashed border-[#5A8A88]/70 bg-[#F8FCFC] text-[#5A8A88] font-semibold`}
-                                  >
-                                    <option value="">+ เพิ่มตารางกะงานอีก ({availableToAdd.length} ตาราง)...</option>
-                                    {availableToAdd.map((t) => (
-                                      <option key={t.id} value={t.id}>
-                                        + {t.name} ({t.checkInTime}–{t.checkOutTime} · {formatApplicableDaysSummary(t.applicableDays)})
-                                      </option>
-                                    ))}
-                                  </select>
+                                {mode === 'template' && (
+                                  <div className="space-y-1.5 min-w-[225px]">
+                                    {effectiveBound.length <= 1 ? (
+                                      <select
+                                        disabled={!canEditEmployees || isIgnored}
+                                        value={effectiveBound[0]?.id || ''}
+                                        onChange={(e) => handleAssignEmployeeTemplate(emp, e.target.value)}
+                                        className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-full max-w-[260px]`}
+                                      >
+                                        {templates.map((t) => (
+                                          <option key={t.id} value={t.id}>
+                                            {t.name} ({t.checkInTime}–{t.checkOutTime} · {formatApplicableDaysSummary(t.applicableDays)} · {getOtTypeLabel(t.otMultiplier)})
+                                          </option>
+                                        ))}
+                                      </select>
+                                    ) : (
+                                      <div className="flex flex-col gap-1">
+                                        {effectiveBound.map((bt) => (
+                                          <div
+                                            key={bt.id}
+                                            className="flex items-center justify-between gap-2 px-2 py-1 rounded-[7px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px]"
+                                          >
+                                            <div className="flex items-center gap-1.5 min-w-0">
+                                              <span
+                                                className="w-2 h-2 rounded-full shrink-0"
+                                                style={{ backgroundColor: bt.color || '#5A8A88' }}
+                                              />
+                                              <span className="font-bold text-[#2D4A49] truncate">
+                                                {bt.name}
+                                              </span>
+                                              <span className="text-[#6B8F8E] tabular-nums whitespace-nowrap">
+                                                ({bt.checkInTime}–{bt.checkOutTime} · {formatApplicableDaysSummary(bt.applicableDays)})
+                                              </span>
+                                            </div>
+                                            {canEditEmployees && !isIgnored && (
+                                              <button
+                                                type="button"
+                                                onClick={() => handleRemoveEmployeeTemplate(emp, bt.id)}
+                                                className="w-5 h-5 rounded hover:bg-rose-50 text-[#6B8F8E] hover:text-rose-600 inline-flex items-center justify-center shrink-0 cursor-pointer"
+                                                title={`ถอดตารางกะ "${bt.name}"`}
+                                                aria-label={`ถอดตารางกะ ${bt.name}`}
+                                              >
+                                                <X size={11} />
+                                              </button>
+                                            )}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )}
+
+                                    {canEditEmployees && !isIgnored && availableToAdd.length > 0 && (
+                                      <select
+                                        value=""
+                                        onChange={(e) => {
+                                          if (e.target.value) {
+                                            handleAddEmployeeTemplate(emp, e.target.value);
+                                          }
+                                        }}
+                                        aria-label={`เพิ่มตารางกะงานให้ ${emp.name}`}
+                                        className={`${STANDARD_NATIVE_SELECT_CLASS} h-[30px] md:h-[26px] text-[9.5px] md:text-[10.5px] w-full max-w-[260px] border-dashed border-[#5A8A88]/70 bg-[#F8FCFC] text-[#5A8A88] font-semibold`}
+                                      >
+                                        <option value="">+ เพิ่มตารางกะงานอีก ({availableToAdd.length} ตาราง)...</option>
+                                        {availableToAdd.map((t) => (
+                                          <option key={t.id} value={t.id}>
+                                            + {t.name} ({t.checkInTime}–{t.checkOutTime} · {formatApplicableDaysSummary(t.applicableDays)})
+                                          </option>
+                                        ))}
+                                      </select>
+                                    )}
+                                  </div>
                                 )}
 
-                                {/* Compact Mon-Sun coverage indicator */}
+                                {mode === 'weekly' && (
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span
+                                      className="text-[10px] md:text-[11px] text-[#2D4A49] max-w-[140px] truncate"
+                                      title={summarizeWeeklySchedule(entry)}
+                                    >
+                                      {summarizeWeeklySchedule(entry)}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      disabled={isIgnored}
+                                      onClick={() => openWeeklyModal(emp)}
+                                      className="h-[30px] md:h-[26px] px-2 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45 whitespace-nowrap shrink-0"
+                                    >
+                                      <CalendarDays size={11} className="text-[#5A8A88] shrink-0" />
+                                      <span>จัดตาราง จ.-อา.</span>
+                                    </button>
+                                  </div>
+                                )}
+
+                                {mode === 'custom' && (
+                                  <div className="flex flex-col gap-1">
+                                    <div className="flex items-center gap-1 whitespace-nowrap">
+                                      <input
+                                        type="time"
+                                        disabled={!canEditEmployees || isIgnored}
+                                        value={entry.shiftStartTime}
+                                        onChange={(e) =>
+                                          mutateEmployeeShift(emp, (cur) => ({
+                                            ...cur,
+                                            assignmentMode: 'custom',
+                                            shiftStartTime: e.target.value,
+                                          }))
+                                        }
+                                        className="h-[30px] md:h-[26px] w-[88px] px-1.5 rounded-[6px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
+                                      />
+                                      <span className="text-[#6B8F8E] text-[10px] md:text-[11px]">–</span>
+                                      <input
+                                        type="time"
+                                        disabled={!canEditEmployees || isIgnored}
+                                        value={entry.shiftEndTime}
+                                        onChange={(e) =>
+                                          mutateEmployeeShift(emp, (cur) => ({
+                                            ...cur,
+                                            assignmentMode: 'custom',
+                                            shiftEndTime: e.target.value,
+                                          }))
+                                        }
+                                        className="h-[30px] md:h-[26px] w-[88px] px-1.5 rounded-[6px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
+                                      />
+                                    </div>
+                                    <div className="flex items-center gap-2 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] whitespace-nowrap">
+                                      <label className="inline-flex items-center gap-1">
+                                        <span>สาย</span>
+                                        <input
+                                          type="number"
+                                          min={0}
+                                          max={120}
+                                          disabled={!canEditEmployees || isIgnored}
+                                          value={entry.graceMinutes}
+                                          onChange={(e) =>
+                                            mutateEmployeeShift(emp, (cur) => ({
+                                              ...cur,
+                                              assignmentMode: 'custom',
+                                              graceMinutes: Math.max(0, parseInt(e.target.value, 10) || 0),
+                                            }))
+                                          }
+                                          className="h-[28px] md:h-[24px] w-[40px] px-1 text-center rounded-[5px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
+                                        />
+                                        <span>น.</span>
+                                      </label>
+                                      <label className="inline-flex items-center gap-1">
+                                        <span>OT ทุก</span>
+                                        <input
+                                          type="number"
+                                          min={0}
+                                          max={240}
+                                          step={5}
+                                          disabled={!canEditEmployees || isIgnored}
+                                          value={entry.otStepMinutes}
+                                          onChange={(e) =>
+                                            mutateEmployeeShift(emp, (cur) => ({
+                                              ...cur,
+                                              assignmentMode: 'custom',
+                                              otStepMinutes: Math.max(0, parseInt(e.target.value, 10) || 0),
+                                            }))
+                                          }
+                                          className="h-[28px] md:h-[24px] w-[40px] px-1 text-center rounded-[5px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
+                                        />
+                                        <span>น.</span>
+                                      </label>
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Interactive Per-Employee Day-Off Binding Bar (All Modes) */}
                                 <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                                  <span className="text-[9px] md:text-[9.5px] font-semibold text-[#6B8F8E] mr-0.5 whitespace-nowrap">
+                                    วันหยุด:
+                                  </span>
                                   {DAY_OF_WEEK_LIST.map((d) => {
-                                    const { chosen, matchingCount } = pickTemplateForDay(effectiveBound, d.key);
-                                    const dayTitle = chosen
-                                      ? `วัน${d.label}: ${chosen.name} (${chosen.checkInTime}–${chosen.checkOutTime})${matchingCount > 1 ? ' · มีหลายตารางซ้อนทับ (เลือกตารางเฉพาะวันกว่า)' : ''}`
-                                      : `วัน${d.label}: ไม่มีตารางกะงาน (นับเป็นวันหยุด/OT)`;
+                                    const isBoundOff = empDayOffs.includes(d.key);
+                                    const tplPick =
+                                      mode === 'template'
+                                        ? pickTemplateForDay(effectiveBound, d.key)
+                                        : null;
+                                    const branchDayExcluded =
+                                      mode === 'branch_default' &&
+                                      Boolean(templates[0]) &&
+                                      !normalizeApplicableDays(templates[0].applicableDays).includes(d.key);
+                                    const isUnscheduledOff =
+                                      !isBoundOff &&
+                                      ((tplPick && !tplPick.chosen) || branchDayExcluded);
+
+                                    let btnStyle =
+                                      'bg-white text-[#5A8A88] border-[#D4E4E3] hover:bg-[#F0F5F4]';
+                                    if (isBoundOff) {
+                                      btnStyle =
+                                        'bg-rose-50 text-rose-700 border-rose-300 font-bold hover:bg-rose-100';
+                                    } else if (isUnscheduledOff) {
+                                      btnStyle =
+                                        'bg-slate-100 text-slate-400 border-slate-200 border-dashed hover:border-rose-300 hover:text-rose-600';
+                                    } else if (tplPick && tplPick.matchingCount > 1) {
+                                      btnStyle =
+                                        'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100';
+                                    } else if (mode === 'template' && tplPick?.chosen) {
+                                      btnStyle =
+                                        'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3] hover:bg-[#D8EAE8]';
+                                    }
+
+                                    const dayTitle = isBoundOff
+                                      ? `วัน${d.label}: วันหยุดพนักงาน (คลิกเพื่อยกเลิกวันหยุด)`
+                                      : isUnscheduledOff
+                                        ? `วัน${d.label}: ไม่มีกะในตารางวันนี้ · คลิกเพื่อผูกเป็นวันหยุดพนักงาน`
+                                        : tplPick?.chosen
+                                          ? `วัน${d.label}: ${tplPick.chosen.name} (${tplPick.chosen.checkInTime}–${tplPick.chosen.checkOutTime}) · คลิกเพื่อตั้งเป็นวันหยุด`
+                                          : `วัน${d.label}: วันทำงาน · คลิกเพื่อผูกเป็นวันหยุดพนักงาน`;
+
                                     return (
-                                      <span
+                                      <button
                                         key={d.key}
+                                        type="button"
+                                        disabled={!canEditEmployees || isIgnored}
+                                        onClick={() => toggleEmployeeDayOff(emp, d.key)}
                                         title={dayTitle}
-                                        className={`px-1.5 py-0.5 rounded text-[9px] font-semibold tabular-nums whitespace-nowrap border ${
-                                          chosen
-                                            ? matchingCount > 1
-                                              ? 'bg-amber-50 text-amber-800 border-amber-300'
-                                              : 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
-                                            : 'bg-slate-50 text-slate-400 border-slate-200'
-                                        }`}
+                                        className={`h-[22px] min-w-[22px] px-1 rounded-[5px] border text-[9px] md:text-[9.5px] font-semibold tabular-nums whitespace-nowrap transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${btnStyle}`}
                                       >
                                         {d.shortLabel.replace('.', '')}
-                                      </span>
+                                      </button>
                                     );
                                   })}
+                                  {empDayOffs.length > 0 && (
+                                    <span className="text-[9px] md:text-[9.5px] font-semibold text-rose-700 whitespace-nowrap ml-0.5">
+                                      หยุด {formatDayOffSummary(empDayOffs)}
+                                    </span>
+                                  )}
                                   {overlapDays.length > 0 && (
-                                    <span className="text-[9px] text-amber-700 font-medium">
-                                      ซ้อนทับ {overlapDays.map((d) => d.shortLabel).join(', ')}
+                                    <span className="text-[9px] text-amber-700 font-medium whitespace-nowrap">
+                                      · ซ้อน {overlapDays.map((d) => d.shortLabel).join(', ')}
                                     </span>
                                   )}
                                 </div>
                               </div>
                             );
                           })()}
-
-                          {mode === 'weekly' && (
-                            <div className="flex items-center justify-between gap-2">
-                              <span
-                                className="text-[10px] md:text-[11px] text-[#2D4A49] max-w-[165px] truncate"
-                                title={summarizeWeeklySchedule(entry)}
-                              >
-                                {summarizeWeeklySchedule(entry)}
-                              </span>
-                              <button
-                                type="button"
-                                disabled={isIgnored}
-                                onClick={() => openWeeklyModal(emp)}
-                                className="h-[32px] md:h-[28px] px-2 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-45 whitespace-nowrap shrink-0"
-                              >
-                                <CalendarDays size={11} className="text-[#5A8A88] shrink-0" />
-                                <span>จัดตาราง จ.-อา.</span>
-                              </button>
-                            </div>
-                          )}
-
-                          {mode === 'custom' && (
-                            <div className="flex flex-col gap-1">
-                              <div className="flex items-center gap-1 whitespace-nowrap">
-                                <input
-                                  type="time"
-                                  disabled={!canEditEmployees || isIgnored}
-                                  value={entry.shiftStartTime}
-                                  onChange={(e) =>
-                                    mutateEmployeeShift(emp, (cur) => ({
-                                      ...cur,
-                                      assignmentMode: 'custom',
-                                      shiftStartTime: e.target.value,
-                                    }))
-                                  }
-                                  className="h-[30px] md:h-[26px] w-[92px] px-1.5 rounded-[6px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
-                                />
-                                <span className="text-[#6B8F8E] text-[10px] md:text-[11px]">–</span>
-                                <input
-                                  type="time"
-                                  disabled={!canEditEmployees || isIgnored}
-                                  value={entry.shiftEndTime}
-                                  onChange={(e) =>
-                                    mutateEmployeeShift(emp, (cur) => ({
-                                      ...cur,
-                                      assignmentMode: 'custom',
-                                      shiftEndTime: e.target.value,
-                                    }))
-                                  }
-                                  className="h-[30px] md:h-[26px] w-[92px] px-1.5 rounded-[6px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
-                                />
-                              </div>
-                              <div className="flex items-center gap-2 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] whitespace-nowrap">
-                                <label className="inline-flex items-center gap-1">
-                                  <span>สาย</span>
-                                  <input
-                                    type="number"
-                                    min={0}
-                                    max={120}
-                                    disabled={!canEditEmployees || isIgnored}
-                                    value={entry.graceMinutes}
-                                    onChange={(e) =>
-                                      mutateEmployeeShift(emp, (cur) => ({
-                                        ...cur,
-                                        assignmentMode: 'custom',
-                                        graceMinutes: Math.max(0, parseInt(e.target.value, 10) || 0),
-                                      }))
-                                    }
-                                    className="h-[28px] md:h-[24px] w-[42px] px-1 text-center rounded-[5px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
-                                  />
-                                  <span>น.</span>
-                                </label>
-                                <label className="inline-flex items-center gap-1">
-                                  <span>OT ทุก</span>
-                                  <input
-                                    type="number"
-                                    min={0}
-                                    max={240}
-                                    step={5}
-                                    disabled={!canEditEmployees || isIgnored}
-                                    value={entry.otStepMinutes}
-                                    onChange={(e) =>
-                                      mutateEmployeeShift(emp, (cur) => ({
-                                        ...cur,
-                                        assignmentMode: 'custom',
-                                        otStepMinutes: Math.max(0, parseInt(e.target.value, 10) || 0),
-                                      }))
-                                    }
-                                    className="h-[28px] md:h-[24px] w-[42px] px-1 text-center rounded-[5px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] tabular-nums text-[#2D4A49]"
-                                  />
-                                  <span>น.</span>
-                                </label>
-                              </div>
-                            </div>
-                          )}
                         </StandardTd>
 
                         <StandardTd>
-                          <select
-                            disabled={!canEditEmployees || isIgnored}
-                            value={entry.otMultiplier ? String(entry.otMultiplier) : 'INHERIT'}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              mutateEmployeeShift(emp, (cur) => ({
-                                ...cur,
-                                otMultiplier:
-                                  val === 'INHERIT' ? undefined : normalizeOtMultiplier(val),
-                              }));
-                            }}
-                            className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-[116px]`}
-                          >
-                            <option value="INHERIT">ตามกะ / วัน</option>
-                            <option value="1.5">OT 1.5 เท่า</option>
-                            <option value="2">OT 2 เท่า</option>
-                            <option value="3">OT 3 เท่า</option>
-                          </select>
+                          {(() => {
+                            const refTpl =
+                              (entry.shiftTemplateId &&
+                                templates.find((t) => t.id === entry.shiftTemplateId)) ||
+                              templates[0];
+                            const effectiveInheritedDayOffMult = normalizeOtMultiplier(
+                              refTpl?.dayOffOtMultiplier ?? draft.defaultDayOffOtMultiplier,
+                              2
+                            );
+                            return (
+                              <div className="space-y-1">
+                                <select
+                                  disabled={!canEditEmployees || isIgnored}
+                                  value={entry.otMultiplier ? String(entry.otMultiplier) : 'INHERIT'}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    mutateEmployeeShift(emp, (cur) => ({
+                                      ...cur,
+                                      otMultiplier:
+                                        val === 'INHERIT' ? undefined : normalizeOtMultiplier(val),
+                                    }));
+                                  }}
+                                  className={`${STANDARD_NATIVE_SELECT_CLASS} h-[30px] md:h-[26px] text-[9.5px] md:text-[10.5px] w-[114px]`}
+                                  aria-label={`ชนิด OT ปกติสำหรับ ${emp.name}`}
+                                >
+                                  <option value="INHERIT">ปกติ: ตามกะ / วัน</option>
+                                  <option value="1.5">OT 1.5 เท่า</option>
+                                  <option value="2">OT 2 เท่า</option>
+                                  <option value="3">OT 3 เท่า</option>
+                                </select>
+                                <select
+                                  disabled={!canEditEmployees || isIgnored}
+                                  value={
+                                    entry.dayOffOtMultiplier
+                                      ? String(entry.dayOffOtMultiplier)
+                                      : 'INHERIT'
+                                  }
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    mutateEmployeeShift(emp, (cur) => ({
+                                      ...cur,
+                                      dayOffOtMultiplier:
+                                        val === 'INHERIT'
+                                          ? undefined
+                                          : normalizeOtMultiplier(val, 2),
+                                    }));
+                                  }}
+                                  className={`${STANDARD_NATIVE_SELECT_CLASS} h-[28px] md:h-[24px] text-[9.5px] md:text-[10.5px] w-[114px] ${
+                                    entry.dayOffOtMultiplier
+                                      ? 'border-rose-300 bg-rose-50/70 text-rose-800 font-semibold'
+                                      : 'text-[#6B8F8E]'
+                                  }`}
+                                  title="อัตรา OT เมื่อมาทำงานในวันหยุดของพนักงาน"
+                                  aria-label={`ชนิด OT วันหยุดสำหรับ ${emp.name}`}
+                                >
+                                  <option value="INHERIT">
+                                    วันหยุด: ตามตั้งค่า ({effectiveInheritedDayOffMult}x)
+                                  </option>
+                                  <option value="1.5">วันหยุด: OT 1.5 เท่า</option>
+                                  <option value="2">วันหยุด: OT 2 เท่า</option>
+                                  <option value="3">วันหยุด: OT 3 เท่า</option>
+                                </select>
+                              </div>
+                            );
+                          })()}
                         </StandardTd>
 
                         <StandardTd align="center" nowrap>
@@ -1962,7 +2168,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                             : v === 'REQUIRED',
                                       }));
                                     }}
-                                    className={`${STANDARD_NATIVE_SELECT_CLASS} h-[32px] md:h-[28px] text-[9.5px] md:text-[10.5px] w-[132px] ${
+                                    className={`${STANDARD_NATIVE_SELECT_CLASS} h-[32px] md:h-[28px] text-[9.5px] md:text-[10.5px] w-[118px] ${
                                       isSelfieCustom
                                         ? effectiveSelfie
                                           ? 'border-[#5A8A88] bg-[#E8F3F2] font-semibold'
@@ -2154,6 +2360,104 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            {/* Branch Default Day-Off OT Rule */}
+            <div className="p-3.5 rounded-xl border border-[#D4E4E3] bg-[#F8FCFC] space-y-3">
+              <div>
+                <h3 className="text-[11px] md:text-[12px] font-bold text-[#2D4A49]">
+                  ค่าเริ่มต้นโอทีเมื่อมาทำงานในวันหยุดพนักงาน (Day-Off OT)
+                </h3>
+                <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] mt-0.5">
+                  ใช้สำหรับพนักงานที่ผูกวันหยุดไว้ในหน้า &quot;ผูกกะงานพนักงาน&quot; และเลือก &quot;ค่าเริ่มต้นสาขา&quot; หรือ &quot;กำหนดเวลาเอง&quot;
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                <div>
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                    รูปแบบการคิด OT วันหยุด
+                  </label>
+                  <select
+                    disabled={!canEditHolidays}
+                    value={normalizeDayOffOtRule(draft.defaultDayOffOtRule, 'count_all')}
+                    onChange={(e) => {
+                      const nextRule = normalizeDayOffOtRule(e.target.value, 'count_all');
+                      updateBranchField('defaultDayOffOtRule', nextRule);
+                    }}
+                    className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
+                  >
+                    <option value="count_all">นับชั่วโมงทำงานทั้งหมดเป็น OT</option>
+                    <option value="excess_only">นับ OT เฉพาะส่วนที่เกินชั่วโมงปกติ</option>
+                    <option value="ignore">ละเว้น (ไม่คิด OT อัตโนมัติ)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                    อัตรา OT วันหยุดเริ่มต้นสาขา
+                  </label>
+                  <select
+                    disabled={
+                      !canEditHolidays ||
+                      normalizeDayOffOtRule(draft.defaultDayOffOtRule, 'count_all') === 'ignore'
+                    }
+                    value={String(draft.defaultDayOffOtMultiplier ?? 2)}
+                    onChange={(e) =>
+                      updateBranchField(
+                        'defaultDayOffOtMultiplier',
+                        normalizeOtMultiplier(e.target.value, 2)
+                      )
+                    }
+                    className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[32px] text-[10px] md:text-[11px] disabled:opacity-45`}
+                  >
+                    {OT_MULTIPLIER_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={String(opt.value)}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                    ระยะเวลาขั้นต่ำ OT วันหยุด (นาที)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={240}
+                    disabled={
+                      !canEditHolidays ||
+                      normalizeDayOffOtRule(draft.defaultDayOffOtRule, 'count_all') === 'ignore'
+                    }
+                    value={draft.defaultDayOffOtMinMinutes ?? 30}
+                    onChange={(e) =>
+                      updateBranchField(
+                        'defaultDayOffOtMinMinutes',
+                        Math.max(0, parseInt(e.target.value, 10) || 0)
+                      )
+                    }
+                    className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-45"
+                  />
+                </div>
+                <label className="flex items-center gap-2 h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white border border-[#D4E4E3] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    disabled={
+                      !canEditHolidays ||
+                      normalizeDayOffOtRule(draft.defaultDayOffOtRule, 'count_all') === 'ignore'
+                    }
+                    checked={
+                      typeof draft.defaultDayOffDeductBreak === 'boolean'
+                        ? draft.defaultDayOffDeductBreak
+                        : true
+                    }
+                    onChange={(e) => updateBranchField('defaultDayOffDeductBreak', e.target.checked)}
+                    className="w-4 h-4 accent-[#5A8A88]"
+                  />
+                  <span className="text-[10px] md:text-[11px] font-semibold text-[#2D4A49] whitespace-nowrap">
+                    หักเวลาพักในวันหยุด
+                  </span>
+                </label>
               </div>
             </div>
 
@@ -3023,6 +3327,122 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     )}
                   </div>
 
+                  {/* Day-Off OT Configuration (การทำงานในวันหยุดพนักงาน) */}
+                  <div className="p-3.5 rounded-xl border border-rose-200/80 bg-rose-50/40 space-y-3">
+                    <div>
+                      <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] block">
+                        การทำงานในวันหยุดประจำสัปดาห์ / วันหยุดพนักงาน (Day-Off OT)
+                      </span>
+                      <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] block mt-0.5 leading-relaxed">
+                        กำหนดวิธีคิด OT และอัตราคูณเมื่อพนักงานมาสแกนทำงานตรงกับวันที่ผูกเป็น &quot;วันหยุดพนักงาน&quot; หรือวันนอกตารางกะงาน
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                          * การคิด OT ในวันหยุด
+                        </label>
+                        <select
+                          disabled={!canEditTemplates}
+                          value={normalizeDayOffOtRule(editingTemplate.dayOffOtRule, 'count_all')}
+                          onChange={(e) => {
+                            templateSave.markDirty();
+                            const nextRule = normalizeDayOffOtRule(e.target.value, 'count_all');
+                            setEditingTemplate((prev) =>
+                              prev ? { ...prev, dayOffOtRule: nextRule } : prev
+                            );
+                          }}
+                          className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
+                        >
+                          <option value="count_all">นับชั่วโมงทำงานทั้งหมดเป็น OT</option>
+                          <option value="excess_only">นับ OT เฉพาะส่วนที่เกินชั่วโมงปกติ</option>
+                          <option value="ignore">ละเว้น (ไม่คิด OT)</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                          * ชนิดอัตราโอทีในวันหยุด
+                        </label>
+                        <select
+                          disabled={
+                            !canEditTemplates ||
+                            normalizeDayOffOtRule(editingTemplate.dayOffOtRule, 'count_all') === 'ignore'
+                          }
+                          value={String(editingTemplate.dayOffOtMultiplier ?? 2)}
+                          onChange={(e) => {
+                            templateSave.markDirty();
+                            const nextMult = normalizeOtMultiplier(e.target.value, 2);
+                            setEditingTemplate((prev) =>
+                              prev ? { ...prev, dayOffOtMultiplier: nextMult } : prev
+                            );
+                          }}
+                          className={`${STANDARD_NATIVE_SELECT_CLASS} w-full h-[38px] md:h-[32px] text-[10px] md:text-[11px] disabled:opacity-45`}
+                        >
+                          {OT_MULTIPLIER_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={String(opt.value)}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                          ระยะเวลาขั้นต่ำในวันหยุด (นาที)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={240}
+                          disabled={
+                            !canEditTemplates ||
+                            normalizeDayOffOtRule(editingTemplate.dayOffOtRule, 'count_all') === 'ignore'
+                          }
+                          value={editingTemplate.dayOffOtMinMinutes ?? 30}
+                          onChange={(e) => {
+                            templateSave.markDirty();
+                            setEditingTemplate((prev) =>
+                              prev
+                                ? {
+                                    ...prev,
+                                    dayOffOtMinMinutes: Math.max(0, parseInt(e.target.value, 10) || 0),
+                                  }
+                                : prev
+                            );
+                          }}
+                          className="w-full h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums disabled:opacity-45"
+                        />
+                      </div>
+                    </div>
+
+                    <label className="flex items-center justify-between gap-3 pt-2 border-t border-rose-200/60 cursor-pointer">
+                      <span className="text-[9.5px] md:text-[10.5px] text-[#2D4A49]">
+                        หักเวลาพักระหว่างวัน ({editingTemplate.breakMinutes} นาที) เมื่อทำงานในวันหยุด (โหมดนับทั้งหมดจะหักเมื่อทำเกิน 5 ชม.)
+                      </span>
+                      <input
+                        type="checkbox"
+                        disabled={
+                          !canEditTemplates ||
+                          normalizeDayOffOtRule(editingTemplate.dayOffOtRule, 'count_all') === 'ignore'
+                        }
+                        checked={
+                          typeof editingTemplate.dayOffDeductBreak === 'boolean'
+                            ? editingTemplate.dayOffDeductBreak
+                            : true
+                        }
+                        onChange={(e) => {
+                          templateSave.markDirty();
+                          setEditingTemplate((prev) =>
+                            prev ? { ...prev, dayOffDeductBreak: e.target.checked } : prev
+                          );
+                        }}
+                        className="w-4 h-4 accent-[#5A8A88] shrink-0"
+                      />
+                    </label>
+                  </div>
+
                   {/* Rounding Mode (Actual vs Step) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -3101,6 +3521,15 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         {((editingTemplate.minDailyWorkMinutesForOt ?? 480) / 60).toFixed(1).replace(/\.0$/, '')} ชม. ก่อน จึงจะนำส่วนที่เกินมาคิด OT
                       </p>
                     )}
+                    <p className="text-rose-800 font-medium pt-0.5">
+                      * OT วันหยุด:{' '}
+                      {normalizeDayOffOtRule(editingTemplate.dayOffOtRule, 'count_all') === 'ignore'
+                        ? 'ละเว้น (ไม่คำนวณ OT อัตโนมัติในวันหยุด)'
+                        : normalizeDayOffOtRule(editingTemplate.dayOffOtRule, 'count_all') ===
+                            'excess_only'
+                          ? `นับเฉพาะชั่วโมงที่เกินงานปกติ (${getOtTypeLabel(editingTemplate.dayOffOtMultiplier ?? 2)} · ขั้นต่ำ ${editingTemplate.dayOffOtMinMinutes ?? 30} น.)`
+                          : `นับชั่วโมงทำงานทั้งหมดในวันหยุด (${getOtTypeLabel(editingTemplate.dayOffOtMultiplier ?? 2)} · ขั้นต่ำ ${editingTemplate.dayOffOtMinMinutes ?? 30} น.)`}
+                    </p>
                   </div>
                 </div>
               )}
