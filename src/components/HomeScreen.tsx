@@ -34,6 +34,13 @@ import { SupabaseStatusBar } from './SupabaseStatusBar';
 import { supabase } from '../lib/supabase';
 import { useObsoleteIngredients, isIngredientActive } from '../utils/obsoleteIngredients';
 import { canAccessTab, canViewPage } from '../utils/permissions';
+import {
+  computeRollingStockAsOf,
+  evaluateIngredientStockStatus,
+  getTodayDateKey,
+  normalizeStockDepartment,
+  summarizeIngredientsStock,
+} from '../utils/stockStatus';
 
 export interface HomeScreenProps {
   user: {
@@ -459,26 +466,14 @@ export function HomeScreen({
     }
   }, []);
 
-  // Helper: calculate current stock level for an ingredient from stockRecord
+  // Helper: calculate current stock level for an ingredient from stockRecord as of today
   const calculateCurrentRemaining = useCallback((ingId: string): number => {
-    const sortedDatesAsc = Object.keys(stockRecord).sort();
-    let remaining = 0;
-    sortedDatesAsc.forEach(dateKey => {
-      const val = stockRecord[dateKey]?.[ingId];
-      if (typeof val === 'number') {
-        remaining = val;
-      } else if (val) {
-        if (val.remaining !== undefined && val.remaining !== null) {
-          remaining = val.remaining;
-        } else {
-          const added = val.in || 0;
-          const removed = val.out || 0;
-          remaining = remaining + added - removed;
-        }
-      }
-    });
-    return remaining;
-  }, [stockRecord]);
+    const matched = allIngredientsMap.get(String(ingId)) || ingredients.find(i => String(i.id) === String(ingId));
+    const targetList = matched ? [matched] : [{ id: String(ingId) } as Ingredient];
+    const map = computeRollingStockAsOf(targetList, stockRecord, getTodayDateKey());
+    const entry = map[String(ingId)];
+    return entry?.hasRecord && entry.remaining !== undefined ? entry.remaining : 0;
+  }, [stockRecord, allIngredientsMap, ingredients]);
 
   // Helper: get latest stock update timestamp from stock_records or stockRecord
   const getLatestStockTimestamp = useCallback(async (ingId: string, currentBranch: string): Promise<Date | null> => {
@@ -592,7 +587,8 @@ export function HomeScreen({
             try {
               const { data: ingData, error: ingError } = await supabase
                 .from('ingredients')
-                .select('id, name, brand, image, unit, min_stock, department')
+                .select('id, name, brand, image, unit, min_stock, min_order, department, is_active, inactive_reason, inactive_at')
+                .eq('branch', currentBranch)
                 .in('id', uniqueIngIds);
 
               if (!ingError && ingData) {
@@ -608,7 +604,11 @@ export function HomeScreen({
                     category: ing.category || '',
                     sizePerUnit: ing.size_per_unit || '',
                     supplier: ing.supplier || '',
-                    minOrder: ing.min_order ?? ing.minOrder ?? 0
+                    minOrder: ing.min_order ?? ing.minOrder ?? 0,
+                    branch: currentBranch as Branch,
+                    is_active: ing.is_active,
+                    inactive_reason: ing.inactive_reason ?? undefined,
+                    inactive_at: ing.inactive_at ?? undefined
                   };
                 });
                 setDbIngredientsMap(prev => ({ ...prev, ...ingredientMap }));
@@ -965,44 +965,29 @@ export function HomeScreen({
       if (filter === "all") return allIngredients;
 
       return allIngredients.filter((item) => {
-        // Use "department" field from Supabase
-        const dept = (item.department || "")
-          .toLowerCase()
-          .trim();
-
-        if (filter === "bar") {
-          // Match only Bar department
-          return dept === "bar";
-        }
-
-        if (filter === "kitchen") {
-          // Match Bakery + Kitchen departments
-          return (
-            dept === "bakery" ||
-            dept === "kitchen" ||
-            dept === "ครัว"
-          );
-        }
-
+        const normDept = normalizeStockDepartment(item.department);
+        if (filter === "bar") return normDept === "Bar";
+        if (filter === "kitchen") return normDept === "Bakery";
         return true;
       });
     },
     []
   );
 
-  // Obsolete map synchronization
-  const obsoleteMap = useObsoleteIngredients();
+  // Obsolete map synchronization (branch-scoped)
+  const currentBranch = user?.branch || 'Rayong';
+  const obsoleteMap = useObsoleteIngredients(currentBranch);
 
   // Active (non-obsolete) ingredients filtered by permitted stock departments
   const activeIngredients = useMemo(() => {
     return ingredients.filter(item => {
-      if (!isIngredientActive(item, obsoleteMap)) return false;
-      const dept = (item.department || '').toLowerCase().trim();
-      if (dept === 'bar') return canViewBarStock;
-      if (dept === 'bakery' || dept === 'kitchen' || dept === 'ครัว') return canViewKitchenStock;
+      if (!isIngredientActive(item, obsoleteMap, currentBranch)) return false;
+      const normDept = normalizeStockDepartment(item.department);
+      if (normDept === 'Bar') return canViewBarStock;
+      if (normDept === 'Bakery') return canViewKitchenStock;
       return canViewBarStock || canViewKitchenStock;
     });
-  }, [ingredients, obsoleteMap, canViewBarStock, canViewKitchenStock]);
+  }, [ingredients, obsoleteMap, currentBranch, canViewBarStock, canViewKitchenStock]);
 
   // Compute filtered list reactively (excluding obsolete items)
   const filteredIngredients = useMemo(
@@ -1049,19 +1034,19 @@ export function HomeScreen({
       
       if (ing) {
         // Exclude obsolete ingredients from pending delivery
-        if (!isIngredientActive(ing, obsoleteMap)) return false;
+        if (!isIngredientActive(ing, obsoleteMap, currentBranch)) return false;
         
         if (locationFilter !== 'all') {
-          const dept = (resolved.department || '').toLowerCase().trim();
-          if (locationFilter === 'bar' && dept !== 'bar') return false;
-          if (locationFilter === 'kitchen' && dept !== 'bakery' && dept !== 'kitchen') return false;
+          const normDept = normalizeStockDepartment(resolved.department);
+          if (locationFilter === 'bar' && normDept !== 'Bar') return false;
+          if (locationFilter === 'kitchen' && normDept !== 'Bakery') return false;
         }
       }
       return true;
     });
 
     return deduplicatePendingOrders(valid);
-  }, [pendingOrders, resolveIngredientInfo, locationFilter, obsoleteMap, deduplicatePendingOrders]);
+  }, [pendingOrders, resolveIngredientInfo, locationFilter, obsoleteMap, currentBranch, deduplicatePendingOrders]);
 
   const pendingDelivery = pendingDeliveryList.length;
 
@@ -1101,71 +1086,25 @@ export function HomeScreen({
     return map;
   }, [pendingOrders]);
 
-  // Calculate current stock levels for filtered ingredients
+  // Calculate current stock levels for filtered ingredients up to today
   const stockData = useMemo(() => {
-    const stockMap: Record<string, number> = {};
-    const sortedDatesAsc = Object.keys(stockRecord).sort();
-
-    sortedDatesAsc.forEach(dateKey => {
-      filteredIngredients.forEach(ing => {
-        const val = stockRecord[dateKey]?.[ing.id];
-        if (typeof val === 'number') {
-          stockMap[ing.id] = val;
-        } else if (val) {
-          const explicitRemaining = val.remaining;
-          if (explicitRemaining !== undefined && explicitRemaining !== null) {
-            stockMap[ing.id] = explicitRemaining;
-          } else {
-            const prev = stockMap[ing.id] || 0;
-            const added = val.in || 0;
-            const removed = val.out || 0;
-            stockMap[ing.id] = prev + added - removed;
-          }
-        }
-      });
-    });
-
-    const outOfStockList: Array<{ ing: Ingredient; remaining: number }> = [];
-    const lowStockList: Array<{ ing: Ingredient; remaining: number }> = [];
-    const goodStockList: Array<{ ing: Ingredient; remaining: number }> = [];
-
-    filteredIngredients.forEach(ing => {
-      const remaining = stockMap[ing.id] ?? 0;
-      const minStock = ing.minStock ?? 0;
-
-      // Business Rules:
-      // หมดสต็อก (Out of Stock): current_stock === 0 (or <= 0)
-      // ใกล้หมด (Low Stock): current_stock > 0 AND current_stock < min_stock (strictly LESS THAN)
-      // สต็อกปกติ (Normal Stock): current_stock >= min_stock
-      if (remaining <= 0) {
-        outOfStockList.push({ ing, remaining });
-      } else if (remaining < minStock) {
-        lowStockList.push({ ing, remaining });
-      } else {
-        goodStockList.push({ ing, remaining });
-      }
-    });
-
-    const total = filteredIngredients.length;
-    const outCount = outOfStockList.length;
-    const lowCount = lowStockList.length;
-    const goodCount = goodStockList.length;
-    const purchasingCount = outCount + lowCount;
-
+    const summary = summarizeIngredientsStock(filteredIngredients, stockRecord, getTodayDateKey());
+    const purchasingCount = summary.outCount + summary.lowCount;
     // Critical items (Out of stock first, then lowest remaining/minStock ratio)
-    const criticalList = [...outOfStockList, ...lowStockList].slice(0, 10);
+    const criticalList = [...summary.outOfStockList, ...summary.lowStockList].slice(0, 10);
 
     return {
-      total,
-      outCount,
-      lowCount,
-      goodCount,
+      total: summary.total,
+      outCount: summary.outCount,
+      lowCount: summary.lowCount,
+      goodCount: summary.goodCount,
       purchasingCount,
-      outOfStockList,
-      lowStockList,
-      goodStockList,
+      outOfStockList: summary.outOfStockList,
+      lowStockList: summary.lowStockList,
+      goodStockList: summary.normalList,
       criticalList,
-      stockMap
+      stockMap: summary.stockMap,
+      hasRecordMap: summary.hasRecordMap,
     };
   }, [filteredIngredients, stockRecord]);
 
@@ -1248,11 +1187,10 @@ export function HomeScreen({
       return {
         panelTitle: 'รายการที่ต้องสั่งซื้อ',
         displayItems: list.map(item => {
-          const isOut = item.remaining <= 0;
+          const isOut = item.status === 'out_of_stock';
           const needed = Math.max(1, (item.ing.minStock || 1) * 2 - item.remaining);
           return {
             ...item,
-            status: isOut ? ('out_of_stock' as const) : ('low_stock' as const),
             badgeLabel: isOut ? 'หมดแล้ว' : `ต้องสั่ง +${needed} ${item.ing.unit}`,
             badgeClass: isOut ? 'bg-[#FEE2E2] text-[#EF4444]' : 'bg-[#F1F5F9] text-[#2D4A49]'
           };
@@ -1300,10 +1238,9 @@ export function HomeScreen({
     return {
       panelTitle: 'รายการวิกฤตที่ต้องสั่งซื้อ',
       displayItems: stockData.criticalList.map(item => {
-        const isOut = item.remaining <= 0;
+        const isOut = item.status === 'out_of_stock';
         return {
           ...item,
-          status: isOut ? ('out_of_stock' as const) : ('low_stock' as const),
           badgeLabel: isOut ? 'หมดแล้ว' : 'ใกล้หมด',
           badgeClass: isOut ? 'bg-[#FEE2E2] text-[#EF4444]' : 'bg-[#FEF3C7] text-[#F59E0B]'
         };
@@ -1667,24 +1604,24 @@ export function HomeScreen({
         </section>
 
         {/* 5 & 6. STOCK STATUS CARD + STOCK ALERT CARD (Responsive 2-column on md+) */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-stretch">
           {/* 5. STOCK STATUS CARD: Donut chart + legend */}
-          <section className="md:col-span-7 bg-white rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs transition-all duration-200 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#5A8A88]"></div>
-                <h3 className="text-[13px] md:text-[14px] font-bold text-[#2D4A49] tracking-tight">
+          <section className="md:col-span-5 bg-white rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs transition-all duration-200 flex flex-col justify-between">
+            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-2.5 h-2.5 rounded-full bg-[#5A8A88] shrink-0"></div>
+                <h3 className="text-[13px] md:text-[14px] font-bold text-[#2D4A49] tracking-tight leading-snug">
                   {chartTitle}
                 </h3>
               </div>
-              <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] tabular-nums">
+              <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] tabular-nums whitespace-nowrap shrink-0">
                 ทั้งหมด {stockData.total} รายการ
               </span>
             </div>
 
-            <div className="flex items-center justify-around gap-4 py-2 my-auto">
+            <div className="flex flex-row md:flex-col lg:flex-row items-center justify-around gap-4 md:gap-3 lg:gap-4 py-2 my-auto">
               {/* Donut Chart SVG */}
-              <div className="relative w-32 h-32 sm:w-36 sm:h-36 shrink-0 flex items-center justify-center">
+              <div className="relative w-32 h-32 sm:w-36 sm:h-36 md:w-32 md:h-32 lg:w-34 lg:h-34 shrink-0 flex items-center justify-center">
                 <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
                   {/* Background ring */}
                   <circle
@@ -1806,7 +1743,7 @@ export function HomeScreen({
               </div>
 
               {/* Legend */}
-              <div className="space-y-2 flex-1">
+              <div className="space-y-2 flex-1 w-full">
                 {/* 1. สต็อกปกติ */}
                 <div 
                   onClick={() => setActiveKPI(prev => prev === 'normal' ? null : 'normal')}
@@ -1874,7 +1811,7 @@ export function HomeScreen({
           </section>
 
           {/* 6. RIGHT PANEL: DYNAMIC LIST (Filtered by KPI or Default) */}
-          <section className="md:col-span-5 bg-white rounded-2xl p-3.5 md:p-5 border border-[#D4E4E3] shadow-xs transition-all duration-200 flex flex-col justify-between">
+          <section className="md:col-span-7 bg-white rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs transition-all duration-200 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-100 flex-wrap gap-2">
                 <div className="flex items-center gap-1.5">
@@ -1942,7 +1879,7 @@ export function HomeScreen({
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100 max-h-[320px] overflow-y-auto pr-1 scrollbar-thin">
-                  {displayItems.map(({ ing, remaining, badgeLabel, badgeClass, order, isPendingConfirm, resolved }: any, index) => {
+                  {displayItems.map(({ ing, remaining, status, badgeLabel, badgeClass, order, isPendingConfirm, resolved }: any, index) => {
                     const isPendingKpi = activeKPI === 'pending_delivery';
                     const orderDateStr = order?.ordered_at || order?.order_date;
                     const info = resolved || resolveIngredientInfo(order, ing);
@@ -1959,24 +1896,36 @@ export function HomeScreen({
                         }`}
                       >
                         <div className="flex items-start gap-2 min-w-0 flex-1">
-                          <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-                            remaining <= 0 
-                              ? 'bg-rose-50 text-rose-500' 
-                              : remaining < (info.minStock ?? 0) 
-                                ? 'bg-amber-50 text-amber-500' 
-                                : 'bg-[#E8F3F2] text-[#5A8A88]'
-                          }`}>
-                            {info.department === 'Bar' ? <Coffee size={14} /> : info.department === 'Bakery' ? <Cake size={14} /> : <Package size={14} />}
-                          </div>
+                          {(() => {
+                            const itemStatus =
+                              status === 'out_of_stock' || status === 'low_stock' || status === 'normal'
+                                ? status
+                                : evaluateIngredientStockStatus(
+                                    { minStock: info.minStock ?? 0, minOrder: ing?.minOrder ?? 0 },
+                                    remaining,
+                                    ing?.id ? Boolean(stockData.hasRecordMap[ing.id]) : true
+                                  );
+                            return (
+                              <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
+                                itemStatus === 'out_of_stock'
+                                  ? 'bg-rose-50 text-rose-500'
+                                  : itemStatus === 'low_stock'
+                                    ? 'bg-amber-50 text-amber-500'
+                                    : 'bg-[#E8F3F2] text-[#5A8A88]'
+                              }`}>
+                                {info.department === 'Bar' ? <Coffee size={14} /> : info.department === 'Bakery' ? <Cake size={14} /> : <Package size={14} />}
+                              </div>
+                            );
+                          })()}
                           <div className="min-w-0 flex-1">
-                            <p className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] truncate leading-snug" title={info.displayName}>
+                            <p className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] break-words leading-snug" title={info.displayName}>
                               {info.displayName}
                             </p>
-                            <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] truncate tabular-nums">
+                            <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] break-words tabular-nums mt-0.5">
                               {info.displayBrand ? `${info.displayBrand} • ` : ''}ขั้นต่ำ: {info.minStock} {info.unit}
                             </p>
                             {isPendingKpi && orderDateStr && (
-                              <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] truncate mt-0.5 tabular-nums">
+                              <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] break-words mt-0.5 tabular-nums">
                                 สั่งเมื่อ: {formatOrderDateTime(orderDateStr)}
                               </p>
                             )}
@@ -1991,11 +1940,11 @@ export function HomeScreen({
                           </div>
                         </div>
 
-                        <div className="text-right shrink-0 flex flex-col items-end max-w-[48%] pl-1.5 self-start">
-                          <span className={`inline-block px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold truncate max-w-full whitespace-nowrap ${badgeClass}`}>
+                        <div className="text-right shrink-0 flex flex-col items-end pl-2 self-start whitespace-nowrap">
+                          <span className={`inline-block px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap ${badgeClass}`}>
                             {badgeLabel}
                           </span>
-                          <span className={`text-[9.5px] md:text-[10.5px] font-medium mt-0.5 truncate max-w-full tabular-nums ${
+                          <span className={`text-[9.5px] md:text-[10.5px] font-medium mt-0.5 whitespace-nowrap tabular-nums ${
                             isPendingKpi
                               ? remaining < (info.minStock ?? 0)
                                 ? 'text-red-500 font-semibold'
