@@ -46,6 +46,8 @@ import { supabase } from './lib/supabase';
 import { DEFAULT_LINE_NOTIFY_SETTINGS, sendLineNotification } from './lib/lineNotify';
 import { DEFAULT_DISCORD_NOTIFY_SETTINGS, sendDiscordNotification } from './lib/discordNotify';
 import { freeUpLocalStorageSpace } from './utils/safeStorage';
+import { useObsoleteIngredients, isIngredientActive, reconcileObsoleteMapFromDb } from './utils/obsoleteIngredients';
+import { getTodayDateKey, normalizeStockDepartment, summarizeIngredientsStock } from './utils/stockStatus';
 
 import { Logo } from './components/Logo';
 import { HomeScreen } from './components/HomeScreen';
@@ -364,6 +366,7 @@ export default function App() {
   }, [user]);
 
   const currentLoadedBranchRef = React.useRef<string | null>(null);
+  const obsoleteMap = useObsoleteIngredients(user?.branch || 'Rayong');
 
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [importPreviewData, setImportPreviewData] = useState<Ingredient[] | null>(null);
@@ -469,6 +472,18 @@ export default function App() {
   const unsavedPromptSave = useSaveState({ enableUnloadGuard: false });
 
   // Tab Navigation Interceptor
+  const executePendingNavigation = (target: string | null) => {
+    if (!target) return;
+    if (target.startsWith('__APP_')) {
+      const appName = target.replace('__APP_', '').replace(/__/g, '') as any;
+      setCurrentApp(appName);
+    } else if (target === '__LOGOUT__') {
+      setUser(null);
+    } else {
+      setActiveTab(target as any);
+    }
+  };
+
   const handleTabNavigate = (targetTab: string) => {
     if (activeTab === targetTab) return;
 
@@ -491,6 +506,33 @@ export default function App() {
     }
 
     setActiveTab(targetTab as any);
+  };
+
+  // App Switcher Interceptor
+  const requestSwitchApp = (targetApp: 'cafe' | 'prodcalc' | 'hellocrenn' | 'leaveportal') => {
+    if (currentApp === targetApp) return;
+
+    if (
+      currentApp === 'cafe' &&
+      activeTab === 'dailySales' &&
+      (isDailySalesDirty || dailySalesHandlerRef.current?.hasUnsavedChanges())
+    ) {
+      setPendingNavTab(`__APP_${targetApp}__`);
+      setShowDailySalesUnsavedPrompt(true);
+      return;
+    }
+
+    if (
+      currentApp === 'cafe' &&
+      activeTab === 'dailyBakery' &&
+      (isDailyBakeryDirty || dailyBakeryHandlerRef.current?.hasUnsavedChanges())
+    ) {
+      setPendingNavTab(`__APP_${targetApp}__`);
+      setShowDailyBakeryUnsavedPrompt(true);
+      return;
+    }
+
+    setCurrentApp(targetApp);
   };
 
   // Logout Interceptor
@@ -683,9 +725,14 @@ export default function App() {
               unit: ing.unit,
               category: ing.category,
               image: ing.image,
-              department: ing.department
+              department: ing.department,
+              branch: ing.branch ?? branch,
+              is_active: ing.is_active,
+              inactive_reason: ing.inactive_reason ?? undefined,
+              inactive_at: ing.inactive_at ?? undefined,
             };
           }));
+          reconcileObsoleteMapFromDb(ingredientsData, branch);
         } else {
           const savedIng = localStorage.getItem(`cafe-ingredients-v4-${branch}`) || (branch === 'Rayong' ? localStorage.getItem('cafe-ingredients-v4') : null);
           const parsedIng = savedIng ? JSON.parse(savedIng) : INITIAL_INGREDIENTS;
@@ -2035,7 +2082,7 @@ export default function App() {
     if (!canEditPage(user, stockPermKey, roleTemplates)) return;
     setIsStockDirty(true);
     const dept = activeTab === 'barStock' ? 'Bar' : 'Bakery';
-    const deptIngredients = ingredients.filter(item => item.department === dept);
+    const deptIngredients = ingredients.filter(item => normalizeStockDepartment(item.department) === dept);
     const targetIds = deptIngredients.map(ing => ing.id);
 
     addLog('ล้างข้อมูลรายวัน', `ล้างข้อมูลสต็อกทั้งหมดของวันที่ ${dateKey} (${dept})`);
@@ -2406,7 +2453,7 @@ export default function App() {
     const weekDays = Array.from({ length: daysCount }).map((_, i) => addDays(dateRange.start, i));
     
     const dept = activeTab === 'barStock' ? 'Bar' : 'Bakery';
-    const deptIngredients = ingredients.filter(item => item.department === dept);
+    const deptIngredients = ingredients.filter(item => normalizeStockDepartment(item.department) === dept);
 
     const data = deptIngredients.map(item => {
       const row: any = {
@@ -2448,59 +2495,21 @@ export default function App() {
   };
 
   const stockSummary = useMemo(() => {
-    let lowStock = 0;
-    let outOfStock = 0;
-    
-    const dates = Object.keys(stockRecord).sort();
-    
     const canViewBar = canViewPage(user, 'bar_stock', roleTemplates);
     const canViewBakery = canViewPage(user, 'kitchen_stock', roleTemplates);
+    const activeBranch = user?.branch || 'Rayong';
 
     const filteredIngredients = ingredients.filter(ing => {
-      if (ing.department === 'Bar' && !canViewBar) return false;
-      if (ing.department === 'Bakery' && !canViewBakery) return false;
-      return true;
-    });
-    
-    const currentRemaining: Record<string, number> = {};
-
-    dates.forEach(dateKey => {
-      filteredIngredients.forEach(ing => {
-        const id = ing.id;
-        const val = stockRecord[dateKey]?.[id];
-        
-        if (typeof val === 'number') {
-          currentRemaining[id] = val;
-        } else if (val) {
-          const inVal = val.in === null ? undefined : val.in;
-          const outVal = val.out === null ? undefined : val.out;
-          const explicitRemaining = val.remaining === null ? undefined : val.remaining;
-
-          if (explicitRemaining !== undefined) {
-             currentRemaining[id] = explicitRemaining;
-          } else {
-             if (currentRemaining[id] !== undefined || inVal !== undefined || outVal !== undefined) {
-               const prevRemaining = currentRemaining[id] || 0;
-               const added = inVal || 0;
-               const removed = outVal || 0;
-               currentRemaining[id] = prevRemaining + added - removed;
-             }
-          }
-        }
-      });
+      if (!isIngredientActive(ing, obsoleteMap, activeBranch)) return false;
+      const normDept = normalizeStockDepartment(ing.department);
+      if (normDept === 'Bar') return canViewBar;
+      if (normDept === 'Bakery') return canViewBakery;
+      return canViewBar || canViewBakery;
     });
 
-    filteredIngredients.forEach(ing => {
-      const latestRemaining = currentRemaining[ing.id];
-      if (latestRemaining === undefined || latestRemaining <= 0) {
-        outOfStock++;
-      } else if (latestRemaining <= ing.minStock) {
-        lowStock++;
-      }
-    });
-    
-    return { lowStock, outOfStock };
-  }, [ingredients, stockRecord, user, roleTemplates]);
+    const summary = summarizeIngredientsStock(filteredIngredients, stockRecord, getTodayDateKey());
+    return { lowStock: summary.lowCount, outOfStock: summary.outCount };
+  }, [ingredients, stockRecord, user, roleTemplates, obsoleteMap]);
 
   if (!user) {
     return (
@@ -2849,6 +2858,7 @@ export default function App() {
               ingredients={ingredients} 
               stockRecord={stockRecord} 
               allowedDepartments={allowedStockDepartments}
+              branch={user?.branch || 'Rayong'}
             />
           )
         ) : activeTab === 'bakeryPlan' ? (
@@ -2874,6 +2884,7 @@ export default function App() {
               onAddRecord={handleAddReceivingRecord} 
               onDeleteRecord={handleDeleteReceivingRecord} 
               isReadOnly={isReadOnlyPage(user, 'bar_receiving', roleTemplates)}
+              branch={user?.branch || 'Rayong'}
             />
           )
         ) : activeTab === 'bakeryReceiving' ? (
@@ -2887,6 +2898,7 @@ export default function App() {
               onDeleteRecord={handleDeleteReceivingRecord} 
               isReadOnly={isReadOnlyPage(user, 'kitchen_receiving', roleTemplates)}
               department="Bakery"
+              branch={user?.branch || 'Rayong'}
             />
           )
         ) : activeTab === 'barDailyCount' ? (
@@ -2894,10 +2906,11 @@ export default function App() {
             <AccessDeniedPage onNavigate={handleTabNavigate} fallbackRoute={fallbackRoute} pageName="รายงานตรวจนับสต็อก บาร์" />
           ) : (
             <DailyStockCount 
-              ingredients={ingredients.filter(ing => ing.department === 'Bar')}
+              ingredients={ingredients.filter(ing => normalizeStockDepartment(ing.department) === 'Bar')}
               stockRecord={stockRecord}
               onSubmit={(date, counts) => handleSubmitDailyCount(date, counts, 'Bar')}
               isReadOnly={isReadOnlyPage(user, 'bar_stockcount', roleTemplates)}
+              branch={user?.branch || 'Rayong'}
             />
           )
         ) : activeTab === 'bakeryDailyCount' ? (
@@ -2905,10 +2918,11 @@ export default function App() {
             <AccessDeniedPage onNavigate={handleTabNavigate} fallbackRoute={fallbackRoute} pageName="รายงานตรวจนับสต็อก ครัว" />
           ) : (
             <DailyStockCount 
-              ingredients={ingredients.filter(ing => ing.department === 'Bakery')}
+              ingredients={ingredients.filter(ing => normalizeStockDepartment(ing.department) === 'Bakery')}
               stockRecord={stockRecord}
               onSubmit={(date, counts) => handleSubmitDailyCount(date, counts, 'Bakery')}
               isReadOnly={isReadOnlyPage(user, 'kitchen_stockcount', roleTemplates)}
+              branch={user?.branch || 'Rayong'}
             />
           )
         ) : activeTab === 'logs' ? (
@@ -3426,7 +3440,7 @@ export default function App() {
 
             {/* Main Table */}
             <StockTable 
-              ingredients={ingredients.filter(ing => ing.department === (activeTab === 'barStock' ? 'Bar' : 'Bakery'))}
+              ingredients={ingredients.filter(ing => normalizeStockDepartment(ing.department) === (activeTab === 'barStock' ? 'Bar' : 'Bakery'))}
               stockRecord={stockRecord}
               dateRange={dateRange}
               onUpdateStock={handleUpdateStock}
@@ -3436,7 +3450,7 @@ export default function App() {
               onEditIngredient={setEditingIngredient}
               userRole={user.role}
               isReadOnly={isReadOnlyPage(user, activeTab === 'barStock' ? 'bar_stock' : 'kitchen_stock', roleTemplates)}
-              
+              branch={user?.branch || 'Rayong'}
             />
           </div>
         )}
@@ -3720,12 +3734,9 @@ export default function App() {
                     dailySalesHandlerRef.current?.handleDiscard();
                     setIsDailySalesDirty(false);
                     setShowDailySalesUnsavedPrompt(false);
-                    if (pendingNavTab === '__LOGOUT__') {
-                      setUser(null);
-                    } else if (pendingNavTab) {
-                      setActiveTab(pendingNavTab as any);
-                    }
+                    const target = pendingNavTab;
                     setPendingNavTab(null);
+                    executePendingNavigation(target);
                   }}
                   className="w-full sm:w-auto h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer text-center"
                 >
@@ -3745,12 +3756,9 @@ export default function App() {
                     });
                     setIsDailySalesDirty(false);
                     setShowDailySalesUnsavedPrompt(false);
-                    if (pendingNavTab === '__LOGOUT__') {
-                      setUser(null);
-                    } else if (pendingNavTab) {
-                      setActiveTab(pendingNavTab as any);
-                    }
+                    const target = pendingNavTab;
                     setPendingNavTab(null);
+                    executePendingNavigation(target);
                   }}
                 />
               </div>
@@ -3788,12 +3796,9 @@ export default function App() {
                     dailyBakeryHandlerRef.current?.handleDiscard();
                     setIsDailyBakeryDirty(false);
                     setShowDailyBakeryUnsavedPrompt(false);
-                    if (pendingNavTab === '__LOGOUT__') {
-                      setUser(null);
-                    } else if (pendingNavTab) {
-                      setActiveTab(pendingNavTab as any);
-                    }
+                    const target = pendingNavTab;
                     setPendingNavTab(null);
+                    executePendingNavigation(target);
                   }}
                   className="w-full sm:w-auto h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer text-center"
                 >
@@ -3813,12 +3818,9 @@ export default function App() {
                     });
                     setIsDailyBakeryDirty(false);
                     setShowDailyBakeryUnsavedPrompt(false);
-                    if (pendingNavTab === '__LOGOUT__') {
-                      setUser(null);
-                    } else if (pendingNavTab) {
-                      setActiveTab(pendingNavTab as any);
-                    }
+                    const target = pendingNavTab;
                     setPendingNavTab(null);
+                    executePendingNavigation(target);
                   }}
                 />
               </div>
