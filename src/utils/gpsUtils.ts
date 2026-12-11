@@ -28,6 +28,52 @@ export const DAY_OF_WEEK_LIST: Array<{
   { key: 'sun', shortLabel: 'อา.', label: 'อาทิตย์', jsDay: 0 },
 ];
 
+export const ALL_DAY_KEYS: DayOfWeekKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+export const normalizeApplicableDays = (rawDays: any): DayOfWeekKey[] => {
+  if (!Array.isArray(rawDays)) return [...ALL_DAY_KEYS];
+  const validSet = new Set<DayOfWeekKey>();
+  rawDays.forEach((d) => {
+    if (typeof d === 'string' && ALL_DAY_KEYS.includes(d as DayOfWeekKey)) {
+      validSet.add(d as DayOfWeekKey);
+    }
+  });
+  const ordered = ALL_DAY_KEYS.filter((k) => validSet.has(k));
+  return ordered.length > 0 ? ordered : [...ALL_DAY_KEYS];
+};
+
+export const formatApplicableDaysSummary = (days?: DayOfWeekKey[]): string => {
+  const norm = normalizeApplicableDays(days);
+  if (norm.length === 7) return 'ทุกวัน (จ.–อา.)';
+  const joined = norm.join(',');
+  if (joined === 'mon,tue,wed,thu,fri') return 'จันทร์–ศุกร์';
+  if (joined === 'mon,tue,wed,thu,fri,sat') return 'จันทร์–เสาร์';
+  if (joined === 'sat,sun') return 'เสาร์–อาทิตย์';
+  const labels = norm.map((k) => DAY_OF_WEEK_LIST.find((d) => d.key === k)?.shortLabel || k);
+  return norm.length === 1 ? `เฉพาะ ${labels[0]}` : labels.join(', ');
+};
+
+export const pickTemplateForDay = (
+  boundTemplates: ShiftTemplate[],
+  dayKey: DayOfWeekKey
+): { chosen: ShiftTemplate | null; matchingCount: number } => {
+  const matching = boundTemplates.filter((t) =>
+    normalizeApplicableDays(t.applicableDays).includes(dayKey)
+  );
+  if (matching.length === 0) return { chosen: null, matchingCount: 0 };
+  if (matching.length === 1) return { chosen: matching[0], matchingCount: 1 };
+  const sorted = [...matching].sort((a, b) => {
+    const daysDiff =
+      normalizeApplicableDays(a.applicableDays).length -
+      normalizeApplicableDays(b.applicableDays).length;
+    if (daysDiff !== 0) return daysDiff;
+    const aOt = a.isOvertimeSchedule || a.scheduleType === 'overtime' ? 1 : 0;
+    const bOt = b.isOvertimeSchedule || b.scheduleType === 'overtime' ? 1 : 0;
+    return aOt - bOt;
+  });
+  return { chosen: sorted[0], matchingCount: matching.length };
+};
+
 export const OT_MULTIPLIER_OPTIONS: Array<{
   value: OtMultiplier;
   shortLabel: string;
@@ -148,6 +194,11 @@ export const createDefaultShiftTemplate = (overrides?: Partial<ShiftTemplate>): 
     otCalculationMode: overrides?.otCalculationMode || 'step',
     otStepMinutes: overrides?.otStepMinutes ?? 30,
     otMultiplier: normalizeOtMultiplier(overrides?.otMultiplier, 1.5),
+    applicableDays: normalizeApplicableDays(overrides?.applicableDays),
+    requireMinDailyWorkForOt: Boolean(overrides?.requireMinDailyWorkForOt),
+    minDailyWorkMinutesForOt: Number.isFinite(Number(overrides?.minDailyWorkMinutesForOt))
+      ? Math.max(0, Number(overrides?.minDailyWorkMinutesForOt))
+      : 480,
     color: overrides?.color || '#5A8A88',
   };
 };
@@ -225,6 +276,11 @@ export const normalizeShiftTemplate = (
       ? Math.max(0, Number(raw.otStepMinutes))
       : fallbackDefaults?.otStepMinutes ?? 30,
     otMultiplier: normalizeOtMultiplier(raw?.otMultiplier, fallbackDefaults?.otMultiplier ?? 1.5),
+    applicableDays: normalizeApplicableDays(raw?.applicableDays),
+    requireMinDailyWorkForOt: Boolean(raw?.requireMinDailyWorkForOt),
+    minDailyWorkMinutesForOt: Number.isFinite(Number(raw?.minDailyWorkMinutesForOt))
+      ? Math.max(0, Number(raw.minDailyWorkMinutesForOt))
+      : 480,
     color: typeof raw?.color === 'string' && raw.color.trim() ? raw.color : '#5A8A88',
   };
 };
@@ -320,6 +376,33 @@ const normalizeEmployeeShiftEntry = (
     }
   }
 
+  let shiftTemplateIds: string[] | undefined = undefined;
+  if (Array.isArray(raw?.shiftTemplateIds)) {
+    const cleaned = Array.from(
+      new Set<string>(
+        raw.shiftTemplateIds
+          .filter(
+            (v: any): v is string =>
+              typeof v === 'string' && v.trim() !== '' && v.trim() !== 'BRANCH_DEFAULT'
+          )
+          .map((v: string) => v.trim())
+      )
+    );
+    if (cleaned.length > 0) shiftTemplateIds = cleaned;
+  }
+
+  const legacyTplId =
+    typeof raw?.shiftTemplateId === 'string' &&
+    raw.shiftTemplateId.trim() &&
+    raw.shiftTemplateId.trim() !== 'BRANCH_DEFAULT'
+      ? raw.shiftTemplateId.trim()
+      : undefined;
+
+  if (!shiftTemplateIds && legacyTplId) {
+    shiftTemplateIds = [legacyTplId];
+  }
+  const primaryTemplateId = shiftTemplateIds?.[0] || legacyTplId;
+
   const assignmentMode =
     raw?.assignmentMode === 'template' ||
     raw?.assignmentMode === 'weekly' ||
@@ -328,7 +411,7 @@ const normalizeEmployeeShiftEntry = (
       ? raw.assignmentMode
       : weeklySchedule
         ? 'weekly'
-        : typeof raw?.shiftTemplateId === 'string' && raw.shiftTemplateId.trim()
+        : primaryTemplateId
           ? 'template'
           : undefined;
 
@@ -353,10 +436,8 @@ const normalizeEmployeeShiftEntry = (
       Number.isFinite(otStep) && otStep >= 0 ? otStep : defaults.otStepMinutes,
     ignored: Boolean(raw?.ignored),
     assignmentMode,
-    shiftTemplateId:
-      typeof raw?.shiftTemplateId === 'string' && raw.shiftTemplateId.trim()
-        ? raw.shiftTemplateId.trim()
-        : undefined,
+    shiftTemplateId: primaryTemplateId,
+    shiftTemplateIds,
     weeklySchedule,
     otMultiplier:
       raw?.otMultiplier !== undefined && raw?.otMultiplier !== null
@@ -513,6 +594,8 @@ export interface ResolvedEmployeeShift {
   lateOutThresholdMinutes: number;
   lateOutMinOtMinutes: number;
   otCalculationMode: 'step' | 'actual';
+  requireMinDailyWorkForOt: boolean;
+  minDailyWorkMinutesForOt: number;
   isOvertimeSchedule: boolean;
   isDayOff: boolean;
   isHolidayOverride: boolean;
@@ -525,8 +608,8 @@ export interface ResolvedEmployeeShift {
 
 /**
  * Resolves effective shift & OT settings for a specific employee on a given date,
- * supporting weekly schedules, reusable shift templates, custom per-employee overrides,
- * and holiday OT multiplier overrides while remaining 100% compatible with legacy entries.
+ * supporting weekly schedules, multiple reusable shift templates per employee matched by applicableDays,
+ * custom per-employee overrides, and holiday OT multiplier overrides while remaining 100% compatible with legacy entries.
  */
 export const resolveEmployeeShift = (
   config: BranchGeofenceConfig,
@@ -543,6 +626,7 @@ export const resolveEmployeeShift = (
     typeof config.requireSelfieDefault === 'boolean' ? config.requireSelfieDefault : true;
 
   const dateYMD = toDateYMD(targetDate);
+  const dayKey = getDayOfWeekKey(targetDate);
   const holidayOverride = config.holidayOverrides?.find((h) => h.date === dateYMD);
 
   const buildFromTemplate = (
@@ -580,6 +664,10 @@ export const resolveEmployeeShift = (
       lateOutThresholdMinutes: tpl.lateOutThresholdMinutes,
       lateOutMinOtMinutes: tpl.lateOutMinOtMinutes,
       otCalculationMode: tpl.otCalculationMode,
+      requireMinDailyWorkForOt: Boolean(tpl.requireMinDailyWorkForOt),
+      minDailyWorkMinutesForOt: Number.isFinite(Number(tpl.minDailyWorkMinutesForOt))
+        ? Math.max(0, Number(tpl.minDailyWorkMinutesForOt))
+        : 480,
       isOvertimeSchedule: tpl.isOvertimeSchedule || tpl.scheduleType === 'overtime',
       isDayOff: Boolean(opts.isDayOff),
       isHolidayOverride: Boolean(holidayOverride),
@@ -592,15 +680,25 @@ export const resolveEmployeeShift = (
     };
   };
 
+  const defaultDayExcluded =
+    Boolean(defaultTemplate) &&
+    !normalizeApplicableDays(defaultTemplate!.applicableDays).includes(dayKey);
+
   const fallback: ResolvedEmployeeShift = {
     shiftStartTime: config.shiftStartTime || defaultTemplate?.checkInTime || '08:00',
     shiftEndTime: config.shiftEndTime || defaultTemplate?.checkOutTime || '17:00',
     graceMinutes: config.graceMinutes ?? defaultTemplate?.graceMinutes ?? 15,
     otStepMinutes: config.otStepMinutes ?? defaultTemplate?.otStepMinutes ?? 30,
-    otMultiplier: holidayOverride ? holidayOverride.otMultiplier : baseMultiplier,
+    otMultiplier: holidayOverride
+      ? holidayOverride.otMultiplier
+      : defaultDayExcluded
+        ? 2
+        : baseMultiplier,
     shiftName: holidayOverride
-      ? `${defaultTemplate?.name || 'กะมาตรฐานสาขา'} (${holidayOverride.label})`
-      : defaultTemplate?.name || 'กะมาตรฐานสาขา',
+      ? `${defaultDayExcluded ? 'วันหยุด' : defaultTemplate?.name || 'กะมาตรฐานสาขา'} (${holidayOverride.label})`
+      : defaultDayExcluded
+        ? 'วันหยุดตามตารางสาขา (ทำงานคิด OT)'
+        : defaultTemplate?.name || 'กะมาตรฐานสาขา',
     shiftTemplateId: defaultTemplate?.id,
     scheduleType: defaultTemplate?.scheduleType || 'standard',
     breakMinutes: defaultTemplate?.breakMinutes ?? 60,
@@ -614,8 +712,14 @@ export const resolveEmployeeShift = (
     lateOutThresholdMinutes: defaultTemplate?.lateOutThresholdMinutes ?? 0,
     lateOutMinOtMinutes: defaultTemplate?.lateOutMinOtMinutes ?? 30,
     otCalculationMode: defaultTemplate?.otCalculationMode || 'step',
-    isOvertimeSchedule: Boolean(defaultTemplate?.isOvertimeSchedule),
-    isDayOff: false,
+    requireMinDailyWorkForOt: defaultDayExcluded
+      ? false
+      : Boolean(defaultTemplate?.requireMinDailyWorkForOt),
+    minDailyWorkMinutesForOt: Number.isFinite(Number(defaultTemplate?.minDailyWorkMinutesForOt))
+      ? Math.max(0, Number(defaultTemplate?.minDailyWorkMinutesForOt))
+      : 480,
+    isOvertimeSchedule: defaultDayExcluded || Boolean(defaultTemplate?.isOvertimeSchedule),
+    isDayOff: defaultDayExcluded,
     isHolidayOverride: Boolean(holidayOverride),
     holidayLabel: holidayOverride?.label,
     isCustom: false,
@@ -640,27 +744,31 @@ export const resolveEmployeeShift = (
   const empBypassBinding = Boolean(matched.bypassDeviceBinding);
   const templates = config.shiftTemplates || [];
 
+  const buildDayOffShift = (label: string): ResolvedEmployeeShift => {
+    const offRate = holidayOverride
+      ? holidayOverride.otMultiplier
+      : normalizeOtMultiplier(matched.dayOffOtMultiplier ?? matched.otMultiplier, 2);
+    return {
+      ...fallback,
+      otMultiplier: offRate,
+      shiftName: holidayOverride ? `วันหยุด (${holidayOverride.label})` : label,
+      requireMinDailyWorkForOt: false,
+      isOvertimeSchedule: true,
+      isDayOff: true,
+      isHolidayOverride: Boolean(holidayOverride),
+      holidayLabel: holidayOverride?.label,
+      isCustom: true,
+      ignored: isIgnored,
+      requireSelfie: empRequireSelfie,
+      bypassDeviceBinding: empBypassBinding,
+    };
+  };
+
   // 1. Weekly schedule mode (e.g., Mon-Fri Bar shift, Sat Bar shift, Sun OFF)
   if (matched.assignmentMode === 'weekly' && matched.weeklySchedule) {
-    const dayKey = getDayOfWeekKey(targetDate);
     const assigned = matched.weeklySchedule[dayKey];
     if (assigned === 'OFF') {
-      const offRate = holidayOverride
-        ? holidayOverride.otMultiplier
-        : normalizeOtMultiplier(matched.dayOffOtMultiplier ?? matched.otMultiplier, 2);
-      return {
-        ...fallback,
-        otMultiplier: offRate,
-        shiftName: holidayOverride ? `วันหยุด (${holidayOverride.label})` : 'วันหยุดประจำสัปดาห์ (ทำงานคิด OT)',
-        isOvertimeSchedule: true,
-        isDayOff: true,
-        isHolidayOverride: Boolean(holidayOverride),
-        holidayLabel: holidayOverride?.label,
-        isCustom: true,
-        ignored: isIgnored,
-        requireSelfie: empRequireSelfie,
-        bypassDeviceBinding: empBypassBinding,
-      };
+      return buildDayOffShift('วันหยุดประจำสัปดาห์ (ทำงานคิด OT)');
     }
     if (assigned && assigned !== 'BRANCH_DEFAULT') {
       const dayTpl = templates.find((t) => t.id === assigned);
@@ -676,26 +784,46 @@ export const resolveEmployeeShift = (
     }
   }
 
-  // 2. Single template assignment mode
+  // 2. Template assignment mode (supports 1 or MULTIPLE shift templates per employee, matched by applicableDays)
+  const boundIds =
+    matched.shiftTemplateIds && matched.shiftTemplateIds.length > 0
+      ? matched.shiftTemplateIds
+      : matched.shiftTemplateId && matched.shiftTemplateId !== 'BRANCH_DEFAULT'
+        ? [matched.shiftTemplateId]
+        : [];
+
   if (
-    (matched.assignmentMode === 'template' || (!matched.assignmentMode && matched.shiftTemplateId)) &&
-    matched.shiftTemplateId &&
-    matched.shiftTemplateId !== 'BRANCH_DEFAULT'
+    (matched.assignmentMode === 'template' || (!matched.assignmentMode && boundIds.length > 0)) &&
+    boundIds.length > 0
   ) {
-    const tpl = templates.find((t) => t.id === matched.shiftTemplateId);
-    if (tpl) {
-      return buildFromTemplate(tpl, {
-        isCustom: tpl.id !== defaultTemplate?.id || Boolean(matched.otMultiplier),
-        ignored: isIgnored,
-        empOtMultiplier: matched.otMultiplier,
-        requireSelfie: empRequireSelfie,
-        bypassDeviceBinding: empBypassBinding,
-      });
+    const boundTemplates = boundIds
+      .map((id) => templates.find((t) => t.id === id))
+      .filter((t): t is ShiftTemplate => Boolean(t));
+
+    if (boundTemplates.length > 0) {
+      const { chosen } = pickTemplateForDay(boundTemplates, dayKey);
+      if (chosen) {
+        return buildFromTemplate(chosen, {
+          isCustom:
+            boundTemplates.length > 1 ||
+            chosen.id !== defaultTemplate?.id ||
+            Boolean(matched.otMultiplier),
+          ignored: isIgnored,
+          empOtMultiplier: matched.otMultiplier,
+          requireSelfie: empRequireSelfie,
+          bypassDeviceBinding: empBypassBinding,
+        });
+      }
+      // None of the employee's bound shift templates include this day of week -> Day Off
+      return buildDayOffShift('วันหยุดตามตารางกะที่ผูกไว้ (ทำงานคิด OT)');
     }
   }
 
   // 3. Branch default mode with optional OT multiplier override
   if (matched.assignmentMode === 'branch_default') {
+    if (defaultDayExcluded) {
+      return buildDayOffShift('วันหยุดตามตารางสาขา (ทำงานคิด OT)');
+    }
     return {
       ...fallback,
       otMultiplier: holidayOverride
@@ -806,12 +934,14 @@ export const calculateShiftOtMinutes = (params: {
     return 0;
   }
 
+  const hasValidCheckIn = Boolean(checkInDate && !Number.isNaN(checkInDate.getTime()));
+
   // Overtime-only schedule or working on scheduled Day Off: count total worked minutes as OT
   if (shift.isOvertimeSchedule || shift.isDayOff) {
-    if (!checkInDate || Number.isNaN(checkInDate.getTime())) return 0;
+    if (!hasValidCheckIn) return 0;
     const grossWorked = Math.max(
       0,
-      Math.floor((checkOutDate.getTime() - checkInDate.getTime()) / 60000)
+      Math.floor((checkOutDate.getTime() - checkInDate!.getTime()) / 60000)
     );
     const deductibleBreak =
       grossWorked > 300 && shift.breakMinutes > 0 ? Math.min(shift.breakMinutes, grossWorked) : 0;
@@ -825,16 +955,25 @@ export const calculateShiftOtMinutes = (params: {
     );
   }
 
-  // Flexible schedule: OT is extra minutes beyond target workMinutes
-  if (shift.scheduleType === 'flexible' && checkInDate && !Number.isNaN(checkInDate.getTime())) {
+  const requireDailyMin = Boolean(shift.requireMinDailyWorkForOt);
+  const dailyMinMinutes = Math.max(0, shift.minDailyWorkMinutesForOt ?? 480);
+
+  // Flexible schedule: OT is extra minutes beyond target workMinutes (and daily minimum if enabled)
+  if (shift.scheduleType === 'flexible' && hasValidCheckIn) {
     const grossWorked = Math.max(
       0,
-      Math.floor((checkOutDate.getTime() - checkInDate.getTime()) / 60000)
+      Math.floor((checkOutDate.getTime() - checkInDate!.getTime()) / 60000)
     );
-    const deductibleBreak =
-      grossWorked > shift.workMinutes + shift.breakMinutes ? shift.breakMinutes : 0;
+    const deductibleBreak = requireDailyMin
+      ? Math.max(0, shift.breakMinutes || 0)
+      : grossWorked > shift.workMinutes + shift.breakMinutes
+        ? shift.breakMinutes
+        : 0;
     const netWorked = Math.max(0, grossWorked - deductibleBreak);
-    const extraMinutes = netWorked - shift.workMinutes;
+    const targetMinutes = requireDailyMin
+      ? Math.max(shift.workMinutes, dailyMinMinutes)
+      : shift.workMinutes;
+    const extraMinutes = netWorked - targetMinutes;
     if (shift.lateOutRule === 'ignore') return 0;
     return applyOtRoundingRule(
       extraMinutes,
@@ -845,11 +984,62 @@ export const calculateShiftOtMinutes = (params: {
     );
   }
 
+  // Standard shift with minimum daily net work hours check (e.g., must exceed 8 hours excluding break before counting OT)
+  if (requireDailyMin) {
+    if (!hasValidCheckIn) return 0;
+    const grossWorked = Math.max(
+      0,
+      Math.floor((checkOutDate.getTime() - checkInDate!.getTime()) / 60000)
+    );
+    const netWorked = Math.max(0, grossWorked - Math.max(0, shift.breakMinutes || 0));
+    const excessOverDailyMin = netWorked - dailyMinMinutes;
+    if (excessOverDailyMin <= 0) return 0;
+
+    let remainingBudget = excessOverDailyMin;
+    let totalOt = 0;
+
+    if (shift.lateOutRule === 'count_ot') {
+      const startMins = parseHHMMToMinutes(shift.shiftStartTime);
+      let endMins = parseHHMMToMinutes(shift.shiftEndTime);
+      let currentMins = checkOutDate.getHours() * 60 + checkOutDate.getMinutes();
+      if (endMins <= startMins) {
+        endMins += 24 * 60;
+        if (currentMins < startMins) currentMins += 24 * 60;
+      }
+      const rawLateOut = Math.max(0, currentMins - endMins);
+      const effectiveLateOut = Math.min(rawLateOut, remainingBudget);
+      remainingBudget = Math.max(0, remainingBudget - effectiveLateOut);
+      totalOt += applyOtRoundingRule(
+        effectiveLateOut,
+        shift.lateOutThresholdMinutes,
+        shift.lateOutMinOtMinutes,
+        shift.otCalculationMode,
+        shift.otStepMinutes
+      );
+    }
+
+    if (shift.earlyInRule === 'count_ot' && remainingBudget > 0) {
+      const checkInMins = checkInDate!.getHours() * 60 + checkInDate!.getMinutes();
+      const startMins = parseHHMMToMinutes(shift.shiftStartTime);
+      const rawEarlyIn = Math.max(0, startMins - checkInMins);
+      const effectiveEarlyIn = Math.min(rawEarlyIn, remainingBudget);
+      totalOt += applyOtRoundingRule(
+        effectiveEarlyIn,
+        shift.earlyInThresholdMinutes,
+        shift.earlyInMinOtMinutes,
+        shift.otCalculationMode,
+        shift.otStepMinutes
+      );
+    }
+
+    return totalOt;
+  }
+
   let totalOt = 0;
 
   // 1. Early check-in OT (if configured)
-  if (shift.earlyInRule === 'count_ot' && checkInDate && !Number.isNaN(checkInDate.getTime())) {
-    const checkInMins = checkInDate.getHours() * 60 + checkInDate.getMinutes();
+  if (shift.earlyInRule === 'count_ot' && hasValidCheckIn) {
+    const checkInMins = checkInDate!.getHours() * 60 + checkInDate!.getMinutes();
     const startMins = parseHHMMToMinutes(shift.shiftStartTime);
     const earlyMins = startMins - checkInMins;
     totalOt += applyOtRoundingRule(
