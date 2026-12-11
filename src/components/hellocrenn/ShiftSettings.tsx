@@ -36,12 +36,16 @@ import {
   ShiftTemplate,
 } from '../../types/hellocrenn';
 import {
+  ALL_DAY_KEYS,
   computeShiftWorkMinutes,
   createDefaultShiftTemplate,
   DAY_OF_WEEK_LIST,
+  formatApplicableDaysSummary,
   getOtTypeLabel,
+  normalizeApplicableDays,
   normalizeOtMultiplier,
   OT_MULTIPLIER_OPTIONS,
+  pickTemplateForDay,
 } from '../../utils/gpsUtils';
 import {
   PageHeaderBanner,
@@ -292,8 +296,18 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       const entry = getEmployeeEntry(emp);
       if (entry.ignored) return;
       const mode = resolveAssignmentMode(entry);
-      if (mode === 'template' && entry.shiftTemplateId) {
-        counts[entry.shiftTemplateId] = (counts[entry.shiftTemplateId] || 0) + 1;
+      if (mode === 'template') {
+        const boundIds =
+          entry.shiftTemplateIds && entry.shiftTemplateIds.length > 0
+            ? entry.shiftTemplateIds
+            : entry.shiftTemplateId
+              ? [entry.shiftTemplateId]
+              : [];
+        new Set(boundIds).forEach((tid) => {
+          if (tid && tid !== 'BRANCH_DEFAULT') {
+            counts[tid] = (counts[tid] || 0) + 1;
+          }
+        });
       } else if (mode === 'weekly' && entry.weeklySchedule) {
         const usedIds = new Set(
           Object.values(entry.weeklySchedule).filter(
@@ -334,7 +348,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   function resolveAssignmentMode(entry: EmployeeShiftConfig): EmployeeShiftAssignmentMode {
     if (entry.assignmentMode) return entry.assignmentMode;
     if (entry.weeklySchedule && Object.keys(entry.weeklySchedule).length > 0) return 'weekly';
-    if (entry.shiftTemplateId) return 'template';
+    if ((entry.shiftTemplateIds && entry.shiftTemplateIds.length > 0) || entry.shiftTemplateId) {
+      return 'template';
+    }
     const isDiff =
       entry.shiftStartTime !== draft.shiftStartTime ||
       entry.shiftEndTime !== draft.shiftEndTime ||
@@ -424,7 +440,15 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       (Object.entries(prev.employeeShifts || {}) as Array<[string, EmployeeShiftConfig]>).forEach(
         ([k, emp]) => {
           const updated: EmployeeShiftConfig = { ...emp };
-          if (updated.shiftTemplateId === tpl.id) {
+          if (Array.isArray(updated.shiftTemplateIds)) {
+            const remainingIds = updated.shiftTemplateIds.filter((id) => id !== tpl.id);
+            updated.shiftTemplateIds = remainingIds.length > 0 ? remainingIds : undefined;
+            updated.shiftTemplateId = remainingIds[0];
+            if (remainingIds.length === 0 && updated.assignmentMode === 'template') {
+              updated.shiftTemplateId = fallbackId;
+              updated.assignmentMode = 'branch_default';
+            }
+          } else if (updated.shiftTemplateId === tpl.id) {
             updated.shiftTemplateId = fallbackId;
             updated.assignmentMode = 'branch_default';
           }
@@ -474,7 +498,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
         requireSelfie: existing?.requireSelfie,
         bypassDeviceBinding: Boolean(existing?.bypassDeviceBinding),
         assignmentMode: existing?.assignmentMode,
-        shiftTemplateId: existing?.shiftTemplateId,
+        shiftTemplateId: existing?.shiftTemplateIds?.[0] || existing?.shiftTemplateId,
+        shiftTemplateIds: existing?.shiftTemplateIds,
         weeklySchedule: existing?.weeklySchedule,
         dayOffOtMultiplier: existing?.dayOffOtMultiplier,
       };
@@ -540,6 +565,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       ...editingTemplate,
       name: trimmedName,
       workMinutes: computedWork,
+      applicableDays: normalizeApplicableDays(editingTemplate.applicableDays),
+      requireMinDailyWorkForOt: Boolean(editingTemplate.requireMinDailyWorkForOt),
+      minDailyWorkMinutesForOt: Number.isFinite(Number(editingTemplate.minDailyWorkMinutesForOt))
+        ? Math.max(0, Number(editingTemplate.minDailyWorkMinutesForOt))
+        : 480,
       isOvertimeSchedule:
         editingTemplate.isOvertimeSchedule || editingTemplate.scheduleType === 'overtime',
     };
@@ -722,12 +752,20 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
   const handleEmployeeModeChange = (emp: BranchStaffMember, mode: EmployeeShiftAssignmentMode) => {
     mutateEmployeeShift(emp, (cur, prevConfig) => {
       if (mode === 'template') {
-        const chosenTpl =
-          templates.find((t) => t.id === cur.shiftTemplateId) || templates[0];
+        const existingIds =
+          cur.shiftTemplateIds && cur.shiftTemplateIds.length > 0
+            ? cur.shiftTemplateIds.filter((id) => templates.some((t) => t.id === id))
+            : cur.shiftTemplateId && templates.some((t) => t.id === cur.shiftTemplateId)
+              ? [cur.shiftTemplateId]
+              : templates[0]
+                ? [templates[0].id]
+                : [];
+        const chosenTpl = templates.find((t) => t.id === existingIds[0]) || templates[0];
         return {
           ...cur,
           assignmentMode: 'template',
           shiftTemplateId: chosenTpl?.id,
+          shiftTemplateIds: existingIds.length > 0 ? existingIds : chosenTpl ? [chosenTpl.id] : [],
           shiftStartTime: chosenTpl?.checkInTime || prevConfig.shiftStartTime,
           shiftEndTime: chosenTpl?.checkOutTime || prevConfig.shiftEndTime,
           graceMinutes: chosenTpl?.graceMinutes ?? prevConfig.graceMinutes,
@@ -735,7 +773,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
         };
       }
       if (mode === 'weekly') {
-        const defaultId = cur.shiftTemplateId || templates[0]?.id || 'BRANCH_DEFAULT';
+        const defaultId = cur.shiftTemplateIds?.[0] || cur.shiftTemplateId || templates[0]?.id || 'BRANCH_DEFAULT';
         const existingWeekly = cur.weeklySchedule || {
           mon: defaultId,
           tue: defaultId,
@@ -757,6 +795,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           ...cur,
           assignmentMode: 'branch_default',
           shiftTemplateId: undefined,
+          shiftTemplateIds: undefined,
           shiftStartTime: prevConfig.shiftStartTime,
           shiftEndTime: prevConfig.shiftEndTime,
           graceMinutes: prevConfig.graceMinutes,
@@ -777,11 +816,72 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       ...cur,
       assignmentMode: 'template',
       shiftTemplateId: tpl.id,
+      shiftTemplateIds: [tpl.id],
       shiftStartTime: tpl.checkInTime,
       shiftEndTime: tpl.checkOutTime,
       graceMinutes: tpl.graceMinutes,
       otStepMinutes: tpl.otStepMinutes,
     }));
+  };
+
+  const handleAddEmployeeTemplate = (emp: BranchStaffMember, templateId: string) => {
+    const tpl = templates.find((t) => t.id === templateId);
+    if (!tpl) return;
+    mutateEmployeeShift(emp, (cur) => {
+      const currentIds =
+        cur.shiftTemplateIds && cur.shiftTemplateIds.length > 0
+          ? cur.shiftTemplateIds.filter((id) => templates.some((t) => t.id === id))
+          : cur.shiftTemplateId && templates.some((t) => t.id === cur.shiftTemplateId)
+            ? [cur.shiftTemplateId]
+            : [];
+      const nextIds = currentIds.includes(tpl.id) ? currentIds : [...currentIds, tpl.id];
+      const primary = templates.find((t) => t.id === nextIds[0]) || tpl;
+      return {
+        ...cur,
+        assignmentMode: 'template',
+        shiftTemplateIds: nextIds,
+        shiftTemplateId: primary.id,
+        shiftStartTime: primary.checkInTime,
+        shiftEndTime: primary.checkOutTime,
+        graceMinutes: primary.graceMinutes,
+        otStepMinutes: primary.otStepMinutes,
+      };
+    });
+  };
+
+  const handleRemoveEmployeeTemplate = (emp: BranchStaffMember, templateId: string) => {
+    mutateEmployeeShift(emp, (cur, prevConfig) => {
+      const currentIds =
+        cur.shiftTemplateIds && cur.shiftTemplateIds.length > 0
+          ? cur.shiftTemplateIds.filter((id) => templates.some((t) => t.id === id))
+          : cur.shiftTemplateId && templates.some((t) => t.id === cur.shiftTemplateId)
+            ? [cur.shiftTemplateId]
+            : [];
+      const nextIds = currentIds.filter((id) => id !== templateId);
+      if (nextIds.length === 0) {
+        return {
+          ...cur,
+          assignmentMode: 'branch_default',
+          shiftTemplateId: undefined,
+          shiftTemplateIds: undefined,
+          shiftStartTime: prevConfig.shiftStartTime,
+          shiftEndTime: prevConfig.shiftEndTime,
+          graceMinutes: prevConfig.graceMinutes,
+          otStepMinutes: prevConfig.otStepMinutes ?? 30,
+        };
+      }
+      const primary = templates.find((t) => t.id === nextIds[0]) || templates[0];
+      return {
+        ...cur,
+        assignmentMode: 'template',
+        shiftTemplateIds: nextIds,
+        shiftTemplateId: primary?.id,
+        shiftStartTime: primary?.checkInTime || prevConfig.shiftStartTime,
+        shiftEndTime: primary?.checkOutTime || prevConfig.shiftEndTime,
+        graceMinutes: primary?.graceMinutes ?? prevConfig.graceMinutes,
+        otStepMinutes: primary?.otStepMinutes ?? prevConfig.otStepMinutes ?? 30,
+      };
+    });
   };
 
   const handleBulkAssignTemplate = () => {
@@ -811,6 +911,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           userRole: emp.role || cur.userRole,
           assignmentMode: 'template',
           shiftTemplateId: tpl.id,
+          shiftTemplateIds: [tpl.id],
           shiftStartTime: tpl.checkInTime,
           shiftEndTime: tpl.checkOutTime,
           graceMinutes: tpl.graceMinutes,
@@ -837,6 +938,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             userRole: emp.role || existing.userRole,
             assignmentMode: 'branch_default',
             shiftTemplateId: undefined,
+            shiftTemplateIds: undefined,
             weeklySchedule: undefined,
             otMultiplier: undefined,
             shiftStartTime: prev.shiftStartTime,
@@ -863,6 +965,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
           ...prevMap[existingKey],
           assignmentMode: 'branch_default',
           shiftTemplateId: undefined,
+          shiftTemplateIds: undefined,
           weeklySchedule: undefined,
           otMultiplier: undefined,
           shiftStartTime: prev.shiftStartTime,
@@ -985,6 +1088,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             userName: emp.name,
             userRole: emp.role || row.userRole,
             assignmentMode: mode,
+            shiftTemplateId: row.shiftTemplateIds?.[0] || row.shiftTemplateId,
+            shiftTemplateIds: row.shiftTemplateIds,
             ignored: Boolean(row.ignored),
             requireSelfie:
               typeof row.requireSelfie === 'boolean' ? row.requireSelfie : undefined,
@@ -1254,6 +1359,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                     กะปกติ · อนุโลมสาย {tpl.graceMinutes} น.
                                   </span>
                                 )}
+                                <span className="text-[10px] md:text-[11px] font-medium text-[#5A8A88] whitespace-nowrap inline-flex items-center gap-1">
+                                  <CalendarDays size={11} className="shrink-0" />
+                                  <span>{formatApplicableDaysSummary(tpl.applicableDays)}</span>
+                                </span>
                               </div>
                             </div>
                           </div>
@@ -1295,6 +1404,11 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                   ? `ทุกๆ ${tpl.otStepMinutes} น.`
                                   : 'ปิด OT'}
                             </span>
+                            {tpl.requireMinDailyWorkForOt && (
+                              <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] whitespace-nowrap tabular-nums">
+                                เกิน {((tpl.minDailyWorkMinutesForOt ?? 480) / 60).toFixed(1).replace(/\.0$/, '')} ชม./วัน
+                              </span>
+                            )}
                           </div>
                         </StandardTd>
                         <StandardTd align="center" numeric nowrap>
@@ -1544,10 +1658,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 e.target.value as EmployeeShiftAssignmentMode
                               )
                             }
-                            className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-[156px]`}
+                            className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-[170px]`}
                           >
                             <option value="branch_default">ค่าเริ่มต้นสาขา</option>
-                            <option value="template">เลือกตารางเวลา (1 กะ)</option>
+                            <option value="template">ผูกตารางกะงาน (หลายตาราง)</option>
                             <option value="weekly">จัดตารางรายวัน (จ.-อา.)</option>
                             <option value="custom">กำหนดเวลาเอง (Custom)</option>
                           </select>
@@ -1561,23 +1675,138 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 {draft.shiftStartTime}–{draft.shiftEndTime}
                               </strong>{' '}
                               · สาย {draft.graceMinutes} น.
+                              {templates[0] && (
+                                <span className="ml-1 text-[#5A8A88]">
+                                  · {formatApplicableDaysSummary(templates[0].applicableDays)}
+                                </span>
+                              )}
                             </div>
                           )}
 
-                          {mode === 'template' && (
-                            <select
-                              disabled={!canEditEmployees || isIgnored}
-                              value={matchedTpl?.id || ''}
-                              onChange={(e) => handleAssignEmployeeTemplate(emp, e.target.value)}
-                              className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-full max-w-[230px]`}
-                            >
-                              {templates.map((t) => (
-                                <option key={t.id} value={t.id}>
-                                  {t.name} ({t.checkInTime}–{t.checkOutTime} · {getOtTypeLabel(t.otMultiplier)})
-                                </option>
-                              ))}
-                            </select>
-                          )}
+                          {mode === 'template' && (() => {
+                            const rawIds =
+                              entry.shiftTemplateIds && entry.shiftTemplateIds.length > 0
+                                ? entry.shiftTemplateIds
+                                : entry.shiftTemplateId
+                                  ? [entry.shiftTemplateId]
+                                  : [];
+                            const boundTemplates = rawIds
+                              .map((id) => templates.find((t) => t.id === id))
+                              .filter((t): t is ShiftTemplate => Boolean(t));
+                            const effectiveBound =
+                              boundTemplates.length > 0
+                                ? boundTemplates
+                                : matchedTpl
+                                  ? [matchedTpl]
+                                  : [];
+                            const boundIdSet = new Set(effectiveBound.map((t) => t.id));
+                            const availableToAdd = templates.filter((t) => !boundIdSet.has(t.id));
+                            const overlapDays = DAY_OF_WEEK_LIST.filter(
+                              (d) => pickTemplateForDay(effectiveBound, d.key).matchingCount > 1
+                            );
+
+                            return (
+                              <div className="space-y-1.5 min-w-[240px]">
+                                {effectiveBound.length <= 1 ? (
+                                  <select
+                                    disabled={!canEditEmployees || isIgnored}
+                                    value={effectiveBound[0]?.id || ''}
+                                    onChange={(e) => handleAssignEmployeeTemplate(emp, e.target.value)}
+                                    className={`${STANDARD_NATIVE_SELECT_CLASS} h-[34px] md:h-[30px] text-[9.5px] md:text-[10.5px] w-full max-w-[280px]`}
+                                  >
+                                    {templates.map((t) => (
+                                      <option key={t.id} value={t.id}>
+                                        {t.name} ({t.checkInTime}–{t.checkOutTime} · {formatApplicableDaysSummary(t.applicableDays)} · {getOtTypeLabel(t.otMultiplier)})
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <div className="flex flex-col gap-1">
+                                    {effectiveBound.map((bt) => (
+                                      <div
+                                        key={bt.id}
+                                        className="flex items-center justify-between gap-2 px-2 py-1 rounded-[7px] bg-[#F8FCFC] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px]"
+                                      >
+                                        <div className="flex items-center gap-1.5 min-w-0">
+                                          <span
+                                            className="w-2 h-2 rounded-full shrink-0"
+                                            style={{ backgroundColor: bt.color || '#5A8A88' }}
+                                          />
+                                          <span className="font-bold text-[#2D4A49]">
+                                            {bt.name}
+                                          </span>
+                                          <span className="text-[#6B8F8E] tabular-nums whitespace-nowrap">
+                                            ({bt.checkInTime}–{bt.checkOutTime} · {formatApplicableDaysSummary(bt.applicableDays)})
+                                          </span>
+                                        </div>
+                                        {canEditEmployees && !isIgnored && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleRemoveEmployeeTemplate(emp, bt.id)}
+                                            className="w-5 h-5 rounded hover:bg-rose-50 text-[#6B8F8E] hover:text-rose-600 inline-flex items-center justify-center shrink-0 cursor-pointer"
+                                            title={`ถอดตารางกะ "${bt.name}"`}
+                                            aria-label={`ถอดตารางกะ ${bt.name}`}
+                                          >
+                                            <X size={11} />
+                                          </button>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+
+                                {canEditEmployees && !isIgnored && availableToAdd.length > 0 && (
+                                  <select
+                                    value=""
+                                    onChange={(e) => {
+                                      if (e.target.value) {
+                                        handleAddEmployeeTemplate(emp, e.target.value);
+                                      }
+                                    }}
+                                    aria-label={`เพิ่มตารางกะงานให้ ${emp.name}`}
+                                    className={`${STANDARD_NATIVE_SELECT_CLASS} h-[30px] md:h-[26px] text-[9.5px] md:text-[10.5px] w-full max-w-[280px] border-dashed border-[#5A8A88]/70 bg-[#F8FCFC] text-[#5A8A88] font-semibold`}
+                                  >
+                                    <option value="">+ เพิ่มตารางกะงานอีก ({availableToAdd.length} ตาราง)...</option>
+                                    {availableToAdd.map((t) => (
+                                      <option key={t.id} value={t.id}>
+                                        + {t.name} ({t.checkInTime}–{t.checkOutTime} · {formatApplicableDaysSummary(t.applicableDays)})
+                                      </option>
+                                    ))}
+                                  </select>
+                                )}
+
+                                {/* Compact Mon-Sun coverage indicator */}
+                                <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                                  {DAY_OF_WEEK_LIST.map((d) => {
+                                    const { chosen, matchingCount } = pickTemplateForDay(effectiveBound, d.key);
+                                    const dayTitle = chosen
+                                      ? `วัน${d.label}: ${chosen.name} (${chosen.checkInTime}–${chosen.checkOutTime})${matchingCount > 1 ? ' · มีหลายตารางซ้อนทับ (เลือกตารางเฉพาะวันกว่า)' : ''}`
+                                      : `วัน${d.label}: ไม่มีตารางกะงาน (นับเป็นวันหยุด/OT)`;
+                                    return (
+                                      <span
+                                        key={d.key}
+                                        title={dayTitle}
+                                        className={`px-1.5 py-0.5 rounded text-[9px] font-semibold tabular-nums whitespace-nowrap border ${
+                                          chosen
+                                            ? matchingCount > 1
+                                              ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                              : 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
+                                            : 'bg-slate-50 text-slate-400 border-slate-200'
+                                        }`}
+                                      >
+                                        {d.shortLabel.replace('.', '')}
+                                      </span>
+                                    );
+                                  })}
+                                  {overlapDays.length > 0 && (
+                                    <span className="text-[9px] text-amber-700 font-medium">
+                                      ซ้อนทับ {overlapDays.map((d) => d.shortLabel).join(', ')}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })()}
 
                           {mode === 'weekly' && (
                             <div className="flex items-center justify-between gap-2">
@@ -2381,6 +2610,105 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     </div>
                   </div>
 
+                  {/* Applicable Days of Week Selector (Requirement 1) */}
+                  <div className="p-3.5 rounded-xl border border-[#D4E4E3] bg-[#F8FCFC] space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] block">
+                          * วันทำงานที่ใช้ตารางเวลาและเกณฑ์นี้
+                        </span>
+                        <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
+                          ระบุวันที่ให้ตารางกะนี้มีผล เช่น จันทร์–ศุกร์ เท่านั้น หรือ เฉพาะวันเสาร์
+                        </span>
+                      </div>
+                      {canEditTemplates && (
+                        <div className="flex flex-wrap items-center gap-1">
+                          {(
+                            [
+                              { label: 'จ.–ศ.', days: ['mon', 'tue', 'wed', 'thu', 'fri'] },
+                              { label: 'จ.–ส.', days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'] },
+                              { label: 'ส.–อา.', days: ['sat', 'sun'] },
+                              { label: 'ทุกวัน', days: ALL_DAY_KEYS },
+                            ] as Array<{ label: string; days: DayOfWeekKey[] }>
+                          ).map((preset) => {
+                            const curDays = normalizeApplicableDays(editingTemplate.applicableDays);
+                            const isSelectedPreset =
+                              curDays.length === preset.days.length &&
+                              preset.days.every((d) => curDays.includes(d));
+                            return (
+                              <button
+                                key={preset.label}
+                                type="button"
+                                onClick={() => {
+                                  templateSave.markDirty();
+                                  setEditingTemplate((prev) =>
+                                    prev ? { ...prev, applicableDays: [...preset.days] } : prev
+                                  );
+                                }}
+                                className={`h-[26px] px-2 rounded-[6px] border text-[9.5px] md:text-[10.5px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+                                  isSelectedPreset
+                                    ? 'bg-[#5A8A88] text-white border-[#5A8A88]'
+                                    : 'bg-white text-[#2D4A49] border-[#D4E4E3] hover:bg-[#E8F3F2]'
+                                }`}
+                              >
+                                {preset.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {DAY_OF_WEEK_LIST.map((day) => {
+                        const activeDays = normalizeApplicableDays(editingTemplate.applicableDays);
+                        const isChecked = activeDays.includes(day.key);
+                        return (
+                          <button
+                            key={day.key}
+                            type="button"
+                            disabled={!canEditTemplates}
+                            title={`วัน${day.label}`}
+                            onClick={() => {
+                              templateSave.markDirty();
+                              setEditingTemplate((prev) => {
+                                if (!prev) return prev;
+                                const current = normalizeApplicableDays(prev.applicableDays);
+                                if (current.includes(day.key)) {
+                                  if (current.length <= 1) return prev; // require at least 1 active day
+                                  return {
+                                    ...prev,
+                                    applicableDays: current.filter((d) => d !== day.key),
+                                  };
+                                }
+                                return {
+                                  ...prev,
+                                  applicableDays: ALL_DAY_KEYS.filter(
+                                    (d) => d === day.key || current.includes(d)
+                                  ),
+                                };
+                              });
+                            }}
+                            className={`h-[34px] md:h-[30px] rounded-[7px] border text-[10px] md:text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
+                              isChecked
+                                ? 'bg-[#5A8A88] text-white border-[#5A8A88] shadow-2xs'
+                                : 'bg-white text-[#6B8F8E] border-[#D4E4E3] hover:bg-[#F0F5F4]'
+                            }`}
+                          >
+                            {day.shortLabel.replace('.', '')}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <p className="text-[9.5px] md:text-[10.5px] text-[#5A8A88] font-medium">
+                      ใช้งาน {normalizeApplicableDays(editingTemplate.applicableDays).length} วัน/สัปดาห์:{' '}
+                      <strong className="text-[#2D4A49]">
+                        {formatApplicableDaysSummary(editingTemplate.applicableDays)}
+                      </strong>
+                    </p>
+                  </div>
+
                   {/* Toggle: ตั้งเป็นตารางเวลาล่วงเวลา (Screenshot 3) */}
                   <label className="flex items-center justify-between p-3 rounded-xl border border-[#D4E4E3] bg-[#F8FCFC] cursor-pointer">
                     <div>
@@ -2593,6 +2921,108 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     </div>
                   </div>
 
+                  {/* Daily Actual Net Work Hours Threshold Check (Requirement 3) */}
+                  <div className="p-3.5 rounded-xl border border-[#D4E4E3] bg-[#F8FCFC] space-y-2.5">
+                    <label className="flex items-start justify-between gap-3 cursor-pointer">
+                      <div>
+                        <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] block">
+                          ตรวจสอบชั่วโมงทำงานจริงของวันนั้นก่อนนับ OT (ไม่รวมเวลาพัก)
+                        </span>
+                        <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] block mt-0.5 leading-relaxed">
+                          คำนวณจากเวลาเข้า–ออกงานจริงของวันนั้น หักเวลาพัก ({editingTemplate.breakMinutes} นาที) ว่าทำงานเกินเกณฑ์ที่กำหนดแล้วหรือไม่ หากเกินจึงนับเป็น OT เฉพาะส่วนที่เกิน
+                        </span>
+                      </div>
+                      <input
+                        type="checkbox"
+                        disabled={!canEditTemplates}
+                        checked={Boolean(editingTemplate.requireMinDailyWorkForOt)}
+                        onChange={(e) => {
+                          templateSave.markDirty();
+                          setEditingTemplate((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  requireMinDailyWorkForOt: e.target.checked,
+                                  minDailyWorkMinutesForOt: prev.minDailyWorkMinutesForOt ?? 480,
+                                }
+                              : prev
+                          );
+                        }}
+                        className="w-4 h-4 mt-0.5 accent-[#5A8A88] shrink-0"
+                      />
+                    </label>
+
+                    {editingTemplate.requireMinDailyWorkForOt && (
+                      <div className="pt-2.5 border-t border-[#E8F3F2] grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                        <div>
+                          <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                            เกณฑ์ทำงานจริงขั้นต่ำ (ชั่วโมง/วัน · ไม่รวมพัก)
+                          </label>
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              min={0}
+                              max={24}
+                              step={0.5}
+                              disabled={!canEditTemplates}
+                              value={Number(
+                                ((editingTemplate.minDailyWorkMinutesForOt ?? 480) / 60).toFixed(2)
+                              )}
+                              onChange={(e) => {
+                                const hrs = Math.max(0, Math.min(24, parseFloat(e.target.value) || 0));
+                                templateSave.markDirty();
+                                setEditingTemplate((prev) =>
+                                  prev
+                                    ? {
+                                        ...prev,
+                                        minDailyWorkMinutesForOt: Math.round(hrs * 60),
+                                      }
+                                    : prev
+                                );
+                              }}
+                              className="w-24 h-[38px] md:h-[32px] px-2.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49]"
+                            />
+                            <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
+                              ชม. ({editingTemplate.minDailyWorkMinutesForOt ?? 480} นาที)
+                            </span>
+                            {canEditTemplates &&
+                              (editingTemplate.minDailyWorkMinutesForOt ?? 480) !== 480 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    templateSave.markDirty();
+                                    setEditingTemplate((prev) =>
+                                      prev ? { ...prev, minDailyWorkMinutesForOt: 480 } : prev
+                                    );
+                                  }}
+                                  className="h-[28px] px-2 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D8EAE8] text-[#2D4A49] text-[9.5px] md:text-[10.5px] font-semibold cursor-pointer whitespace-nowrap"
+                                >
+                                  8 ชม.
+                                </button>
+                              )}
+                          </div>
+                        </div>
+
+                        <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] leading-snug">
+                          {editingTemplate.earlyInRule === 'ignore' &&
+                          editingTemplate.lateOutRule === 'ignore' ? (
+                            <span className="text-amber-700 font-semibold">
+                              หมายเหตุ: กรุณาเลือก &quot;คำนวณเป็นล่วงเวลา&quot; ในหัวข้อเข้าเร็วหรือออกช้ากว่ากำหนดด้วย
+                            </span>
+                          ) : (
+                            <span>
+                              เช่น มาสาย 30 น. แล้วออกช้า 1 ชม. → ทำงานจริง{' '}
+                              {((editingTemplate.minDailyWorkMinutesForOt ?? 480) / 60 + 0.5)
+                                .toFixed(1)
+                                .replace(/\.0$/, '')}{' '}
+                              ชม. → นับ OT เพียง 30 น.
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                   {/* Rounding Mode (Actual vs Step) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -2663,6 +3093,12 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     ) : (
                       <p>
                         หากลงเวลาเกิน {Math.max(editingTemplate.lateOutMinOtMinutes, editingTemplate.otStepMinutes)} นาที ระบบจะปัดลงเป็นรอบทุกๆ {editingTemplate.otStepMinutes} นาที ({getOtTypeLabel(editingTemplate.otMultiplier)})
+                      </p>
+                    )}
+                    {editingTemplate.requireMinDailyWorkForOt && (
+                      <p className="text-[#2D4A49] font-medium pt-0.5">
+                        * เงื่อนไขชั่วโมงจริง: ต้องมีชั่วโมงทำงานสุทธิ (หักพัก {editingTemplate.breakMinutes} น.) เกิน{' '}
+                        {((editingTemplate.minDailyWorkMinutesForOt ?? 480) / 60).toFixed(1).replace(/\.0$/, '')} ชม. ก่อน จึงจะนำส่วนที่เกินมาคิด OT
                       </p>
                     )}
                   </div>
