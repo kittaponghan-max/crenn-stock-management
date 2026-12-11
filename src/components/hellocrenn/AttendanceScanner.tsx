@@ -590,6 +590,10 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 employeeShift.otCalculationMode === 'actual'
                   ? 'นับนาทีจริง'
                   : `ทุก ${employeeShift.otStepMinutes} นาที`
+              }${
+                employeeShift.requireMinDailyWorkForOt
+                  ? ` · เกิน ${((employeeShift.minDailyWorkMinutesForOt ?? 480) / 60).toFixed(1).replace(/\.0$/, '')} ชม./วัน`
+                  : ''
               })`
             : 'ไม่คิด OT'
         } · รัศมี ${geofenceConfig.radiusMeters} ม.`}
