@@ -195,11 +195,12 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
   const employeeShift = resolveEmployeeShift(geofenceConfig, currentUser.name, now);
 
   // Dynamically calculate OT aligned with this employee's configured shift, OT rules & multiplier
-  const isOtEnabled =
-    employeeShift.otCalculationMode === 'actual' ||
-    employeeShift.otStepMinutes > 0 ||
-    employeeShift.isOvertimeSchedule ||
-    employeeShift.isDayOff;
+  const isOtEnabled = employeeShift.isDayOff
+    ? employeeShift.dayOffOtRule !== 'ignore' &&
+      (employeeShift.otCalculationMode === 'actual' || employeeShift.otStepMinutes > 0)
+    : employeeShift.otCalculationMode === 'actual' ||
+      employeeShift.otStepMinutes > 0 ||
+      employeeShift.isOvertimeSchedule;
   const otReferenceDate = todayCheckOut
     ? new Date(todayCheckOut.recordedAt)
     : todayCheckIn
