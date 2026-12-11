@@ -14,6 +14,8 @@ export type OvertimeEdgeRule = 'ignore' | 'count_ot';
 
 export type OvertimeCalculationMode = 'step' | 'actual';
 
+export type DayOffOtRule = 'count_all' | 'excess_only' | 'ignore';
+
 export type EmployeeShiftAssignmentMode = 'branch_default' | 'template' | 'weekly' | 'custom';
 
 export interface ShiftTemplate {
@@ -44,6 +46,11 @@ export interface ShiftTemplate {
   applicableDays?: DayOfWeekKey[];       // วันทำงานที่ใช้ตารางเวลานี้ (ค่าเริ่มต้น: จ.-อา.)
   requireMinDailyWorkForOt?: boolean;    // ตรวจสอบเวลาทำงานจริงต่อวัน (ไม่รวมพัก) เกินเกณฑ์ขั้นต่ำก่อนนับ OT
   minDailyWorkMinutesForOt?: number;     // เกณฑ์เวลาทำงานจริงขั้นต่ำก่อนนับ OT (นาที, ค่าเริ่มต้น 480 = 8 ชม.)
+  // Day-off OT settings (เมื่อพนักงานมาทำงานในวันหยุดที่ผูกไว้)
+  dayOffOtRule?: DayOffOtRule;           // 'count_all' | 'excess_only' | 'ignore'
+  dayOffOtMultiplier?: OtMultiplier;     // อัตรา OT ในวันหยุด (ค่าเริ่มต้น 2 เท่า)
+  dayOffOtMinMinutes?: number;           // ระยะเวลาล่วงเวลาขั้นต่ำในวันหยุด (นาที, ค่าเริ่มต้น 30)
+  dayOffDeductBreak?: boolean;           // หักเวลาพักระหว่างวันในวันหยุด (ค่าเริ่มต้น true)
   color?: string;
 }
 
@@ -68,8 +75,9 @@ export interface EmployeeShiftConfig {
   shiftTemplateId?: string;
   shiftTemplateIds?: string[]; // ผูกได้หลายตารางกะงานต่อพนักงาน 1 คน
   weeklySchedule?: Partial<Record<DayOfWeekKey, string>>; // DayOfWeekKey -> templateId | 'OFF'
+  dayOffDays?: DayOfWeekKey[];       // วันหยุดประจำสัปดาห์ของพนักงาน (ใช้ได้กับทุกรูปแบบกะงาน)
   otMultiplier?: OtMultiplier;       // Override OT type: 1.5 | 2 | 3 (optional)
-  dayOffOtMultiplier?: OtMultiplier; // OT type when working on a weekly 'OFF' day
+  dayOffOtMultiplier?: OtMultiplier; // OT type when working on a weekly 'OFF' day / dayOffDays
   // Phase 2 per-employee security settings
   requireSelfie?: boolean;           // undefined = inherit branch default (requireSelfieDefault)
   bypassDeviceBinding?: boolean;     // true = allow scanning from shared kiosk/any device
@@ -87,6 +95,10 @@ export interface BranchGeofenceConfig {
   graceMinutes: number;   // branch default
   otStepMinutes: number;  // branch default (คิดโอที ทุกๆ กี่นาที)
   defaultOtMultiplier?: OtMultiplier; // branch default OT rate (1.5 | 2 | 3)
+  defaultDayOffOtRule?: DayOffOtRule; // branch default Day-Off OT rule
+  defaultDayOffOtMultiplier?: OtMultiplier; // branch default Day-Off OT rate (default 2)
+  defaultDayOffOtMinMinutes?: number; // branch default Day-Off min OT minutes (default 30)
+  defaultDayOffDeductBreak?: boolean; // branch default deduct break on Day Off (default true)
   shiftTemplates?: ShiftTemplate[];
   holidayOverrides?: HolidayOtOverride[];
   employeeShifts?: Record<string, EmployeeShiftConfig>;
