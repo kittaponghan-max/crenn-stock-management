@@ -41,6 +41,9 @@ export interface ShiftTemplate {
   otCalculationMode: OvertimeCalculationMode; // 'actual' | 'step'
   otStepMinutes: number;                 // คิดโอทีทุกๆ กี่นาที (0 = ไม่คิดโอที, ใช้เมื่อ mode = 'step')
   otMultiplier: OtMultiplier;            // ชนิด OT: 1.5 | 2 | 3 เท่า
+  applicableDays?: DayOfWeekKey[];       // วันทำงานที่ใช้ตารางเวลานี้ (ค่าเริ่มต้น: จ.-อา.)
+  requireMinDailyWorkForOt?: boolean;    // ตรวจสอบเวลาทำงานจริงต่อวัน (ไม่รวมพัก) เกินเกณฑ์ขั้นต่ำก่อนนับ OT
+  minDailyWorkMinutesForOt?: number;     // เกณฑ์เวลาทำงานจริงขั้นต่ำก่อนนับ OT (นาที, ค่าเริ่มต้น 480 = 8 ชม.)
   color?: string;
 }
 
@@ -63,6 +66,7 @@ export interface EmployeeShiftConfig {
   // Flexible assignment & OT multiplier extensions (backward-compatible)
   assignmentMode?: EmployeeShiftAssignmentMode;
   shiftTemplateId?: string;
+  shiftTemplateIds?: string[]; // ผูกได้หลายตารางกะงานต่อพนักงาน 1 คน
   weeklySchedule?: Partial<Record<DayOfWeekKey, string>>; // DayOfWeekKey -> templateId | 'OFF'
   otMultiplier?: OtMultiplier;       // Override OT type: 1.5 | 2 | 3 (optional)
   dayOffOtMultiplier?: OtMultiplier; // OT type when working on a weekly 'OFF' day
