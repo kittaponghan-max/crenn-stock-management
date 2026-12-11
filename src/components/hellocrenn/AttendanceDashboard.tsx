@@ -244,7 +244,12 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
         checkInDate && !Number.isNaN(checkInDate.getTime()) ? checkInDate : null;
 
       // Compute OT accurately using the employee's configured shift, OT mode & multiplier
-      const otDisabled = shift.otCalculationMode === 'step' && shift.otStepMinutes <= 0 && !shift.isOvertimeSchedule && !shift.isDayOff;
+      const otDisabled = shift.isDayOff
+        ? shift.dayOffOtRule === 'ignore' ||
+          (shift.otCalculationMode === 'step' && shift.otStepMinutes <= 0)
+        : shift.otCalculationMode === 'step' &&
+          shift.otStepMinutes <= 0 &&
+          !shift.isOvertimeSchedule;
       let otMinutes = 0;
       let isLiveOt = false;
       if (!otDisabled) {
