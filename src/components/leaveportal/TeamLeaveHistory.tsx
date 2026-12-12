@@ -811,7 +811,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                     <StandardTd className="text-slate-600 max-w-xs" title={item.description}>
                       <div className="truncate">{item.description || '-'}</div>
                       {item.status === 'Cancelled' && (
-                        <div className="mt-1 p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px] md:text-[11px] space-y-0.5 whitespace-normal">
+                        <div className="mt-1 p-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[9.5px] md:text-[10.5px] space-y-0.5 whitespace-normal">
                           <div className="font-semibold text-rose-700 break-words">
                             เหตุผลที่ยกเลิก: {item.cancelReason || '-'}
                           </div>
@@ -861,7 +861,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                           )}
                         </span>
                         {item.status === 'Cancelled' && (
-                          <span className="text-[10px] md:text-[11px] text-slate-500 font-medium tabular-nums">
+                          <span className="text-[9.5px] md:text-[10.5px] text-slate-500 font-medium tabular-nums">
                             โดย {item.cancelledBy || 'Admin'} · คืนสิทธิ์ {item.totalDays} วัน
                           </span>
                         )}
@@ -872,7 +872,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                         <button
                           type="button"
                           onClick={() => handleOpenCancelModal(item)}
-                          className="inline-flex items-center gap-1 h-[32px] md:h-[28px] px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] md:text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1 h-[28px] md:h-[26px] px-2.5 rounded-[6px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[9px] md:text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                           title="ยกเลิกคำขอลาที่อนุมัติแล้วและคืนสิทธิ์วันลา"
                         >
                           <Ban size={12} />
@@ -883,7 +883,7 @@ export const TeamLeaveHistory: React.FC<TeamLeaveHistoryProps> = ({
                           คืนสิทธิ์แล้ว
                         </span>
                       ) : (
-                        <span className="text-slate-300 text-[10px] md:text-[11px]">-</span>
+                        <span className="text-slate-300 text-[9.5px] md:text-[10.5px]">-</span>
                       )}
                     </StandardTd>
                   </StandardTr>
