@@ -4,6 +4,7 @@ import { format } from 'date-fns';
 import { ShoppingCart, Send, Calendar as CalendarIcon, RotateCcw, Clock, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useObsoleteIngredients, isIngredientActive } from '../utils/obsoleteIngredients';
+import { isStockCellAlert } from '../utils/stockStatus';
 import { SaveButton, useSaveState } from './ui';
 
 interface DailyStockCountProps {
@@ -11,9 +12,11 @@ interface DailyStockCountProps {
   stockRecord: StockRecord;
   onSubmit: (dateKey: string, counts: Record<string, number>) => Promise<void> | void;
   isReadOnly?: boolean;
+  branch?: string;
 }
 
-export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly = false }: DailyStockCountProps) {
+export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly = false, branch }: DailyStockCountProps) {
+  const currentBranch = branch || 'Rayong';
   const [selectedDate, setSelectedDate] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -33,10 +36,10 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
     };
   }, []);
 
-  const obsoleteMap = useObsoleteIngredients();
+  const obsoleteMap = useObsoleteIngredients(currentBranch);
   const activeIngredients = useMemo(() => {
-    return ingredients.filter(ing => isIngredientActive(ing, obsoleteMap));
-  }, [ingredients, obsoleteMap]);
+    return ingredients.filter(ing => isIngredientActive(ing, obsoleteMap, currentBranch));
+  }, [ingredients, obsoleteMap, currentBranch]);
 
   // Initialize counts when date changes, but not automatically when stockRecord changes
   useEffect(() => {
@@ -165,7 +168,7 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
               <React.Fragment key={category}>
                 <tr className="bg-[#F0F5F4] border-y border-[#D4E4E3]">
                   <td colSpan={6} className="p-0">
-                    <div className="sticky left-0 w-fit p-2.5 pl-4 font-semibold text-[10.5px] text-[#5A8A88] flex items-center gap-2 bg-[#F0F5F4] z-20 border-l-[3px] border-[#5A8A88]">
+                    <div className="sticky left-0 w-fit p-2.5 pl-4 font-semibold text-[9.5px] md:text-[10.5px] text-[#5A8A88] flex items-center gap-2 bg-[#F0F5F4] z-20 border-l-[3px] border-[#5A8A88]">
                       <span className="w-2 h-2 rounded-full bg-[#5A8A88]"></span>
                       {category}
                     </div>
@@ -173,7 +176,7 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
                 </tr>
                 {items.map((item, index) => {
                   const currentValue = counts[item.id];
-                  const isLowStock = currentValue !== undefined && currentValue <= item.minStock;
+                  const isLowStock = isStockCellAlert(item, currentValue);
 
                   return (
                     <tr key={item.id} className={cn(
@@ -221,7 +224,7 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
                             type="number"
                             min="0"
                             className={cn(
-                              "w-full h-[34px] md:h-[30px] text-center focus:outline-none text-[9.5px] md:text-[10.5px] font-medium rounded-[7px] border-2 bg-white transition-all disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed tabular-nums",
+                              "w-full h-[26px] md:h-[28px] text-center focus:outline-none text-[9.5px] md:text-[10.5px] font-medium rounded-[7px] border-2 bg-white transition-all disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed tabular-nums",
                               isLowStock
                                 ? "border-[#FECACA] bg-[#FEE2E2] text-[#EF4444] font-bold shadow-xs focus:border-[#EF4444] focus:ring-2 focus:ring-[#EF4444]/20"
                                 : "border-[#D4E4E3] text-[#2D4A49] font-medium focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 shadow-xs"
