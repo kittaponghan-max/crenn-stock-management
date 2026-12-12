@@ -4,7 +4,18 @@ export type AttendanceStatus = 'on_time' | 'late' | 'early_out' | 'completed';
 
 export type AttendanceMode = 'auto' | 'manual';
 
-export type OtMultiplier = 1.5 | 2 | 3;
+export type OtMultiplier = 1 | 1.5 | 2 | 3;
+
+export type OtTierStartMode = 'clock_time' | 'worked_hours';
+
+export interface OtRateTierRule {
+  multiplier: OtMultiplier;
+  enabled: boolean;
+  startTime: string;          // HH:mm (ใช้เมื่อ otTierMode = 'clock_time')
+  startAfterMinutes: number;  // นาทีทำงานสะสมก่อนเริ่มนับเรทนี้ (ใช้เมื่อ otTierMode = 'worked_hours')
+}
+
+export type OtBreakdownMap = Partial<Record<OtMultiplier, number>>;
 
 export type DayOfWeekKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
@@ -42,7 +53,10 @@ export interface ShiftTemplate {
   lateOutMinOtMinutes: number;           // ระยะเวลาล่วงเวลาขั้นต่ำเมื่อออกช้า (นาที)
   otCalculationMode: OvertimeCalculationMode; // 'actual' | 'step'
   otStepMinutes: number;                 // คิดโอทีทุกๆ กี่นาที (0 = ไม่คิดโอที, ใช้เมื่อ mode = 'step')
-  otMultiplier: OtMultiplier;            // ชนิด OT: 1.5 | 2 | 3 เท่า
+  otMultiplier: OtMultiplier;            // ชนิด OT: 1 | 1.5 | 2 | 3 เท่า
+  otTierEnabled?: boolean;               // เปิดใช้การกำหนดเวลาเริ่มคำนวณ OT แยกตามชนิด (1x / 1.5x / 2x / 3x)
+  otTierMode?: OtTierStartMode;          // 'clock_time' | 'worked_hours'
+  otRateTiers?: OtRateTierRule[];        // เวลาเริ่มคำนวณของแต่ละอัตรา OT (1x, 1.5x, 2x, 3x)
   applicableDays?: DayOfWeekKey[];       // วันทำงานที่ใช้ตารางเวลานี้ (ค่าเริ่มต้น: จ.-อา.)
   requireMinDailyWorkForOt?: boolean;    // ตรวจสอบเวลาทำงานจริงต่อวัน (ไม่รวมพัก) เกินเกณฑ์ขั้นต่ำก่อนนับ OT
   minDailyWorkMinutesForOt?: number;     // เกณฑ์เวลาทำงานจริงขั้นต่ำก่อนนับ OT (นาที, ค่าเริ่มต้น 480 = 8 ชม.)
@@ -76,7 +90,7 @@ export interface EmployeeShiftConfig {
   shiftTemplateIds?: string[]; // ผูกได้หลายตารางกะงานต่อพนักงาน 1 คน
   weeklySchedule?: Partial<Record<DayOfWeekKey, string>>; // DayOfWeekKey -> templateId | 'OFF'
   dayOffDays?: DayOfWeekKey[];       // วันหยุดประจำสัปดาห์ของพนักงาน (ใช้ได้กับทุกรูปแบบกะงาน)
-  otMultiplier?: OtMultiplier;       // Override OT type: 1.5 | 2 | 3 (optional)
+  otMultiplier?: OtMultiplier;       // Override OT type: 1 | 1.5 | 2 | 3 (optional)
   dayOffOtMultiplier?: OtMultiplier; // OT type when working on a weekly 'OFF' day / dayOffDays
   // Phase 2 per-employee security settings
   requireSelfie?: boolean;           // undefined = inherit branch default (requireSelfieDefault)
@@ -94,7 +108,7 @@ export interface BranchGeofenceConfig {
   shiftEndTime: string;   // HH:mm (branch default)
   graceMinutes: number;   // branch default
   otStepMinutes: number;  // branch default (คิดโอที ทุกๆ กี่นาที)
-  defaultOtMultiplier?: OtMultiplier; // branch default OT rate (1.5 | 2 | 3)
+  defaultOtMultiplier?: OtMultiplier; // branch default OT rate (1 | 1.5 | 2 | 3)
   defaultDayOffOtRule?: DayOffOtRule; // branch default Day-Off OT rule
   defaultDayOffOtMultiplier?: OtMultiplier; // branch default Day-Off OT rate (default 2)
   defaultDayOffOtMinMinutes?: number; // branch default Day-Off min OT minutes (default 30)
@@ -128,7 +142,8 @@ export interface AttendanceRecord {
   status: AttendanceStatus;
   mode: AttendanceMode;
   otMinutes?: number;   // จำนวนนาที OT ที่คำนวณได้ตอนออกงาน
-  otMultiplier?: OtMultiplier; // ชนิด OT (1.5 | 2 | 3 เท่า)
+  otMultiplier?: OtMultiplier; // ชนิด OT หลัก (1 | 1.5 | 2 | 3 เท่า)
+  otBreakdown?: OtBreakdownMap; // แยกนาที OT ตามชนิดอัตราเมื่อมีหลายระดับในวันเดียว
   shiftName?: string;   // ชื่อกะงานที่ใช้ประเมินในวันนั้น
   note?: string;
   // Phase 1 anti-cheat & audit metadata (backward-compatible)
