@@ -26,8 +26,10 @@ import {
   isIngredientActive, 
   setLocalObsoleteStatus, 
   syncObsoleteToSupabase, 
+  reconcileObsoleteMapFromDb,
   SCHEMA_MISSING_MESSAGE 
 } from '../utils/obsoleteIngredients';
+import { isStockCellAlert } from '../utils/stockStatus';
 
 import { UserRole } from './LoginForm';
 
@@ -42,10 +44,11 @@ interface StockTableProps {
   onEditIngredient: (ingredient: Ingredient) => void;
   userRole: UserRole;
   isReadOnly?: boolean;
-
+  branch?: string;
 }
 
-export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock, onClearIngredientWeek, onClearDay, onDeleteIngredient, onEditIngredient, userRole, isReadOnly = false, }: StockTableProps) {
+export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock, onClearIngredientWeek, onClearDay, onDeleteIngredient, onEditIngredient, userRole, isReadOnly = false, branch }: StockTableProps) {
+  const currentBranch = branch || 'Rayong';
   const isAdmin = !isReadOnly;
 
   const [visibleCols, setVisibleCols] = React.useState({
@@ -70,8 +73,8 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
   const [itemToClear, setItemToClear] = useState<Ingredient | null>(null);
   const [dayToClear, setDayToClear] = useState<{ dateKey: string; label: string } | null>(null);
 
-  // Obsolete / Hidden ingredients state
-  const obsoleteMap = useObsoleteIngredients();
+  // Obsolete / Hidden ingredients state (branch-scoped)
+  const obsoleteMap = useObsoleteIngredients(currentBranch);
   const [dbActiveMap, setDbActiveMap] = useState<Record<string, boolean>>({});
 
   // STEP 2: showObsolete defaults to false, uses sessionStorage (resets when user opens new tab/session)
@@ -104,40 +107,40 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
     }
   }, []);
 
-  // STEP 3: Sync is_active from Supabase directly to ensure state survives page refresh & navigation
+  // STEP 3: Sync is_active from Supabase directly (branch-isolated) to ensure state survives page refresh & navigation
   useEffect(() => {
     let isMounted = true;
+    setDbActiveMap({});
     if (supabase) {
       supabase
         .from('ingredients')
         .select('id, is_active, inactive_reason, inactive_at')
+        .eq('branch', currentBranch)
         .then(({ data, error }) => {
           if (isMounted && !error && data) {
             const map: Record<string, boolean> = {};
             data.forEach(row => {
               if (row.is_active !== null && row.is_active !== undefined) {
                 map[String(row.id)] = Boolean(row.is_active);
-                if (row.is_active === false) {
-                  setLocalObsoleteStatus(String(row.id), false, row.inactive_reason);
-                }
               }
             });
             setDbActiveMap(map);
+            reconcileObsoleteMapFromDb(data, currentBranch);
           }
         });
     }
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [currentBranch]);
 
-  const isItemActive = useCallback((item: { id: string; is_active?: boolean }) => {
+  const isItemActive = useCallback((item: { id: string; is_active?: boolean; branch?: string }) => {
     const id = String(item.id);
     if (dbActiveMap[id] !== undefined) {
       return dbActiveMap[id];
     }
-    return isIngredientActive(item, obsoleteMap);
-  }, [dbActiveMap, obsoleteMap]);
+    return isIngredientActive(item, obsoleteMap, currentBranch);
+  }, [dbActiveMap, obsoleteMap, currentBranch]);
 
   const [itemToObsolete, setItemToObsolete] = useState<Ingredient | null>(null);
   const [obsoleteReason, setObsoleteReason] = useState('');
@@ -163,8 +166,8 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
     const itemId = String(itemToObsolete.id);
     setIsSubmittingObsolete(true);
     setDbActiveMap(prev => ({ ...prev, [itemId]: false }));
-    setLocalObsoleteStatus(itemId, false, obsoleteReason);
-    const { schemaMissing } = await syncObsoleteToSupabase(itemId, false, obsoleteReason);
+    setLocalObsoleteStatus(itemId, false, obsoleteReason, currentBranch);
+    const { schemaMissing } = await syncObsoleteToSupabase(itemId, false, obsoleteReason, currentBranch);
     if (schemaMissing) {
       setSchemaWarning(SCHEMA_MISSING_MESSAGE);
     }
@@ -178,8 +181,8 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
     const itemId = String(itemToRestore.id);
     setIsSubmittingObsolete(true);
     setDbActiveMap(prev => ({ ...prev, [itemId]: true }));
-    setLocalObsoleteStatus(itemId, true);
-    const { schemaMissing } = await syncObsoleteToSupabase(itemId, true);
+    setLocalObsoleteStatus(itemId, true, undefined, currentBranch);
+    const { schemaMissing } = await syncObsoleteToSupabase(itemId, true, undefined, currentBranch);
     if (schemaMissing) {
       setSchemaWarning(SCHEMA_MISSING_MESSAGE);
     }
@@ -498,7 +501,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
             <React.Fragment key={category}>
               <tr className="bg-[#F8FCFC] border-y border-[#E8F3F2]">
                 <td colSpan={baseColsCount} className="p-0">
-                  <div className="w-fit p-1.5 pl-3 font-semibold text-[10.5px] text-[#5A8A88] flex items-center gap-1.5 bg-[#F8FCFC] border-l-[3px] border-[#5A8A88]">
+                  <div className="w-fit p-1.5 pl-3 font-semibold text-[9.5px] md:text-[10.5px] text-[#5A8A88] flex items-center gap-1.5 bg-[#F8FCFC] border-l-[3px] border-[#5A8A88]">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88]"></span>
                     {category}
                   </div>
@@ -638,8 +641,8 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                     </td>
                   )}
                   {visibleCols.supplier && (
-                    <td className="px-2 py-1.5 border-r border-[#D4E4E3] text-[10px] md:text-[11px] text-[#6B8F8E] font-normal bg-inherit group/supplier relative w-[115px] min-w-[115px]" title={item.supplier}>
-                      <div className="whitespace-normal break-words leading-[1.35] text-[10px] md:text-[11px] font-normal">
+                    <td className="px-2 py-1.5 border-r border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-normal bg-inherit group/supplier relative w-[115px] min-w-[115px]" title={item.supplier}>
+                      <div className="whitespace-normal break-words leading-[1.35] text-[9.5px] md:text-[10.5px] font-normal">
                         {item.supplier.split(',').map((sup, idx, arr) => {
                           const isPrimary = sup.includes('(หลัก)');
                           const text = sup.replace(' (หลัก)', '').trim();
@@ -658,7 +661,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                     const dateKey = format(day, 'yyyy-MM-dd');
                     const currentStockObj = computedStock[dateKey]?.[item.id] || { in: undefined, out: undefined, remaining: undefined, isAutoCalculated: false };
 
-                    const isLowStock = currentStockObj.remaining !== undefined && currentStockObj.remaining <= item.minStock;
+                    const isLowStock = isStockCellAlert(item, currentStockObj.remaining);
                     const isToday = isSameDay(day, new Date());
 
                     return (
@@ -676,7 +679,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                             min="0"
                             className={cn(
                               "w-full text-center focus:outline-none tabular-nums text-[9.5px] md:text-[10.5px] font-medium rounded-md border border-[#D4E4E3] bg-white text-[#2D4A49] p-0.5 focus:bg-white focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88]/20 disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed",
-                              isSingleDay ? "h-6" : "h-7"
+                              isSingleDay ? "h-[26px]" : "h-[26px] md:h-[28px]"
                             )}
                             placeholder="0"
                             value={currentStockObj.in ?? ''}
@@ -691,7 +694,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                             min="0"
                             className={cn(
                               "w-full text-center focus:outline-none tabular-nums text-[9.5px] md:text-[10.5px] font-medium rounded-md border border-[#D4E4E3] bg-white text-[#2D4A49] p-0.5 focus:bg-white focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88]/20 disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed",
-                              isSingleDay ? "h-6" : "h-7"
+                              isSingleDay ? "h-[26px]" : "h-[26px] md:h-[28px]"
                             )}
                             placeholder="0"
                             value={currentStockObj.out ?? ''}
@@ -707,7 +710,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                               min="0"
                               className={cn(
                                 "w-full text-center focus:outline-none tabular-nums text-[9.5px] md:text-[10.5px] font-medium rounded-md border p-0.5 transition-all shadow-xs disabled:opacity-75 disabled:cursor-not-allowed",
-                                isSingleDay ? "h-6" : "h-7",
+                                isSingleDay ? "h-[26px]" : "h-[26px] md:h-[28px]",
                                 isLowStock 
                                   ? "border-[#FECACA] bg-[#FEE2E2] text-[#EF4444] font-semibold focus:border-[#EF4444] focus:ring-1 focus:ring-[#EF4444]/20" 
                                   : currentStockObj.isAutoCalculated 
