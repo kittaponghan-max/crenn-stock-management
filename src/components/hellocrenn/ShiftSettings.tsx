@@ -30,13 +30,17 @@ import {
   EmployeeShiftConfig,
   HolidayOtOverride,
   OtMultiplier,
+  OtRateTierRule,
+  OtTierStartMode,
   OvertimeCalculationMode,
   OvertimeEdgeRule,
   ShiftScheduleType,
   ShiftTemplate,
 } from '../../types/hellocrenn';
 import {
+  addMinutesToHHMM,
   ALL_DAY_KEYS,
+  computeMinutesFromShiftStart,
   computeShiftWorkMinutes,
   createDefaultShiftTemplate,
   DAY_OF_WEEK_LIST,
@@ -47,6 +51,7 @@ import {
   normalizeDayOffDays,
   normalizeDayOffOtRule,
   normalizeOtMultiplier,
+  normalizeOtRateTiers,
   OT_MULTIPLIER_OPTIONS,
   pickTemplateForDay,
 } from '../../utils/gpsUtils';
@@ -433,7 +438,12 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
     }
     setModalSaveError(null);
     templateSave.setIsDirty(false);
-    setEditingTemplate({ ...tpl });
+    setEditingTemplate({
+      ...tpl,
+      otTierEnabled: Boolean(tpl.otTierEnabled),
+      otTierMode: tpl.otTierMode === 'worked_hours' ? 'worked_hours' : 'clock_time',
+      otRateTiers: normalizeOtRateTiers(tpl.otRateTiers, tpl.checkInTime, tpl.checkOutTime),
+    });
     setIsNewTemplate(false);
     setTemplateModalTab('schedule');
   };
@@ -594,6 +604,13 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       ...editingTemplate,
       name: trimmedName,
       workMinutes: computedWork,
+      otTierEnabled: Boolean(editingTemplate.otTierEnabled),
+      otTierMode: editingTemplate.otTierMode === 'worked_hours' ? 'worked_hours' : 'clock_time',
+      otRateTiers: normalizeOtRateTiers(
+        editingTemplate.otRateTiers,
+        editingTemplate.checkInTime,
+        editingTemplate.checkOutTime
+      ),
       applicableDays: normalizeApplicableDays(editingTemplate.applicableDays),
       requireMinDailyWorkForOt: Boolean(editingTemplate.requireMinDailyWorkForOt),
       minDailyWorkMinutesForOt: Number.isFinite(Number(editingTemplate.minDailyWorkMinutesForOt))
@@ -1244,7 +1261,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
         icon={<CalendarClock size={18} />}
         title="ตั้งค่าเวลากะงานและโอที (Shift & OT Settings)"
         branchLabel={draft.branchLabel}
-        subtitle="จัดทำตารางเวลากะงาน ตั้งเกณฑ์ล่วงเวลา (1.5x / 2x / 3x) และผูกกะงานเข้ากับพนักงานแต่ละคนอย่างยืดหยุ่น"
+        subtitle="จัดทำตารางเวลากะงาน ตั้งเกณฑ์ล่วงเวลา (1x / 1.5x / 2x / 3x) และผูกกะงานเข้ากับพนักงานแต่ละคนอย่างยืดหยุ่น"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {onOpenGeofenceSettings && (
@@ -1491,38 +1508,79 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                           {tpl.breakMinutes} น.
                         </StandardTd>
                         <StandardTd align="center" nowrap>
-                          <div className="inline-flex flex-col items-center gap-0.5">
-                            <span
-                              className={`inline-flex items-center whitespace-nowrap shrink-0 text-[9.5px] md:text-[10.5px] font-bold px-2 py-0.5 rounded-[6px] border ${
-                                tpl.otMultiplier === 3
-                                  ? 'bg-rose-50 text-rose-700 border-rose-200'
-                                  : tpl.otMultiplier === 2
-                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                    : 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
-                              }`}
-                            >
-                              {otTypeLabel}
-                            </span>
-                            <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] whitespace-nowrap">
-                              {tpl.otCalculationMode === 'actual'
-                                ? `ขั้นต่ำ ${tpl.lateOutMinOtMinutes} น. (ตามจริง)`
-                                : tpl.otStepMinutes > 0
-                                  ? `ทุกๆ ${tpl.otStepMinutes} น.`
-                                  : 'ปิด OT'}
-                            </span>
-                            {tpl.requireMinDailyWorkForOt && (
-                              <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] whitespace-nowrap tabular-nums">
-                                เกิน {((tpl.minDailyWorkMinutesForOt ?? 480) / 60).toFixed(1).replace(/\.0$/, '')} ชม./วัน
-                              </span>
-                            )}
-                            <span className="text-[9.5px] md:text-[10.5px] font-medium text-rose-700 whitespace-nowrap">
-                              {tpl.dayOffOtRule === 'ignore'
-                                ? 'วันหยุด: ปิด OT'
-                                : tpl.dayOffOtRule === 'excess_only'
-                                  ? `วันหยุด: เกินชั่วโมง · ${getOtTypeLabel(tpl.dayOffOtMultiplier ?? 2)}`
-                                  : `วันหยุด: ${getOtTypeLabel(tpl.dayOffOtMultiplier ?? 2)}`}
-                            </span>
-                          </div>
+                          {(() => {
+                            const tierMode: OtTierStartMode =
+                              tpl.otTierMode === 'worked_hours' ? 'worked_hours' : 'clock_time';
+                            const activeTiers = tpl.otTierEnabled
+                              ? normalizeOtRateTiers(
+                                  tpl.otRateTiers,
+                                  tpl.checkInTime,
+                                  tpl.checkOutTime
+                                ).filter((t) => t.enabled)
+                              : [];
+                            return (
+                              <div className="inline-flex flex-col items-center gap-0.5">
+                                {activeTiers.length > 0 ? (
+                                  <>
+                                    <div className="flex flex-wrap items-center justify-center gap-1">
+                                      {activeTiers.map((t) => (
+                                        <span
+                                          key={t.multiplier}
+                                          className={`inline-flex items-center whitespace-nowrap shrink-0 text-[9px] md:text-[10px] font-bold px-1.5 py-0.5 rounded-[5px] border tabular-nums ${
+                                            t.multiplier === 3
+                                              ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                              : t.multiplier === 2
+                                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                                : t.multiplier === 1
+                                                  ? 'bg-sky-50 text-sky-800 border-sky-200'
+                                                  : 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
+                                          }`}
+                                        >
+                                          {t.multiplier}x{' '}
+                                          {tierMode === 'clock_time'
+                                            ? `@${t.startTime}`
+                                            : `(${(t.startAfterMinutes / 60).toFixed(1).replace(/\.0$/, '')}h+)`}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  </>
+                                ) : (
+                                  <span
+                                    className={`inline-flex items-center whitespace-nowrap shrink-0 text-[9.5px] md:text-[10.5px] font-bold px-2 py-0.5 rounded-[6px] border ${
+                                      tpl.otMultiplier === 3
+                                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                        : tpl.otMultiplier === 2
+                                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                          : tpl.otMultiplier === 1
+                                            ? 'bg-sky-50 text-sky-800 border-sky-200'
+                                            : 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
+                                    }`}
+                                  >
+                                    {otTypeLabel}
+                                  </span>
+                                )}
+                                <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] whitespace-nowrap">
+                                  {tpl.otCalculationMode === 'actual'
+                                    ? `ขั้นต่ำ ${tpl.lateOutMinOtMinutes} น. (ตามจริง)`
+                                    : tpl.otStepMinutes > 0
+                                      ? `ทุกๆ ${tpl.otStepMinutes} น.`
+                                      : 'ปิด OT'}
+                                </span>
+                                {tpl.requireMinDailyWorkForOt && (
+                                  <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] whitespace-nowrap tabular-nums">
+                                    เกิน {((tpl.minDailyWorkMinutesForOt ?? 480) / 60).toFixed(1).replace(/\.0$/, '')} ชม./วัน
+                                  </span>
+                                )}
+                                <span className="text-[9.5px] md:text-[10.5px] font-medium text-rose-700 whitespace-nowrap">
+                                  {tpl.dayOffOtRule === 'ignore'
+                                    ? 'วันหยุด: ปิด OT'
+                                    : tpl.dayOffOtRule === 'excess_only'
+                                      ? `วันหยุด: เกินชั่วโมง · ${getOtTypeLabel(tpl.dayOffOtMultiplier ?? 2)}`
+                                      : `วันหยุด: ${getOtTypeLabel(tpl.dayOffOtMultiplier ?? 2)}`}
+                                </span>
+                              </div>
+                            );
+                          })()}
                         </StandardTd>
                         <StandardTd align="center" numeric nowrap>
                           <span className="inline-flex items-center whitespace-nowrap shrink-0 px-2 py-0.5 rounded-[6px] bg-[#F0F5F4] text-[#2D4A49] text-[9.5px] md:text-[10.5px] font-semibold">
@@ -2090,6 +2148,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                   aria-label={`ชนิด OT ปกติสำหรับ ${emp.name}`}
                                 >
                                   <option value="INHERIT">ปกติ: ตามกะ / วัน</option>
+                                  <option value="1">OT 1 เท่า (1 แรง)</option>
                                   <option value="1.5">OT 1.5 เท่า</option>
                                   <option value="2">OT 2 เท่า</option>
                                   <option value="3">OT 3 เท่า</option>
@@ -2122,6 +2181,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                   <option value="INHERIT">
                                     วันหยุด: ตามตั้งค่า ({effectiveInheritedDayOffMult}x)
                                   </option>
+                                  <option value="1">วันหยุด: OT 1 เท่า (1 แรง)</option>
                                   <option value="1.5">วันหยุด: OT 1.5 เท่า</option>
                                   <option value="2">วันหยุด: OT 2 เท่า</option>
                                   <option value="3">วันหยุด: OT 3 เท่า</option>
@@ -2461,8 +2521,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
               </div>
             </div>
 
-            {/* 3 OT Rate Overview Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+            {/* 4 OT Rate Overview Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
               {OT_MULTIPLIER_OPTIONS.map((opt) => (
                 <div
                   key={opt.value}
@@ -2471,7 +2531,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                       ? 'bg-rose-50/60 border-rose-200'
                       : opt.value === 2
                         ? 'bg-amber-50/60 border-amber-200'
-                        : 'bg-[#F8FCFC] border-[#D4E4E3]'
+                        : opt.value === 1
+                          ? 'bg-sky-50/70 border-sky-200'
+                          : 'bg-[#F8FCFC] border-[#D4E4E3]'
                   }`}
                 >
                   <div className="font-bold text-[11px] md:text-[12px] text-[#2D4A49]">{opt.label}</div>
@@ -2576,7 +2638,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                 ? 'bg-rose-50 text-rose-700 border-rose-200'
                                 : hol.otMultiplier === 2
                                   ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                  : 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
+                                  : hol.otMultiplier === 1
+                                    ? 'bg-sky-50 text-sky-800 border-sky-200'
+                                    : 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
                             }`}
                           >
                             {getOtTypeLabel(hol.otMultiplier)}
@@ -2620,7 +2684,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                   {isNewTemplate ? 'เพิ่มตารางเวลากะงานใหม่' : `แก้ไขตารางเวลา: ${editingTemplate.name}`}
                 </h3>
                 <p className="text-[10px] md:text-[11px] text-[#D4E4E3]">
-                  ตั้งค่าเวลาเช็คอิน-เอาท์ หน้าต่างลงเวลา เกณฑ์ล่วงเวลา และชนิด OT (1.5x / 2x / 3x)
+                  ตั้งค่าเวลาเช็คอิน-เอาท์ หน้าต่างลงเวลา เกณฑ์ล่วงเวลา และชนิด OT (1x / 1.5x / 2x / 3x)
                 </p>
               </div>
               <button
@@ -3048,14 +3112,110 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                 </div>
               )}
 
-              {templateModalTab === 'overtime' && (
+              {templateModalTab === 'overtime' && (() => {
+                const currentTiers = normalizeOtRateTiers(
+                  editingTemplate.otRateTiers,
+                  editingTemplate.checkInTime,
+                  editingTemplate.checkOutTime
+                );
+                const tierMode: OtTierStartMode =
+                  editingTemplate.otTierMode === 'worked_hours' ? 'worked_hours' : 'clock_time';
+                const enabledTiers = currentTiers.filter((t) => t.enabled);
+                const sortedPreviewTiers = [...enabledTiers].sort((a, b) =>
+                  tierMode === 'clock_time'
+                    ? computeMinutesFromShiftStart(editingTemplate.checkInTime, a.startTime) -
+                      computeMinutesFromShiftStart(editingTemplate.checkInTime, b.startTime)
+                    : a.startAfterMinutes - b.startAfterMinutes
+                );
+                const shiftSpanMins = computeShiftWorkMinutes(
+                  editingTemplate.checkInTime,
+                  editingTemplate.checkOutTime,
+                  0
+                );
+                const hasPreCheckoutTier =
+                  Boolean(editingTemplate.otTierEnabled) &&
+                  tierMode === 'clock_time' &&
+                  !editingTemplate.isOvertimeSchedule &&
+                  editingTemplate.scheduleType === 'standard' &&
+                  sortedPreviewTiers.some(
+                    (t) =>
+                      computeMinutesFromShiftStart(editingTemplate.checkInTime, t.startTime) <
+                      shiftSpanMins
+                  );
+
+                const updateSingleTier = (
+                  mult: OtMultiplier,
+                  patch: Partial<OtRateTierRule>
+                ) => {
+                  templateSave.markDirty();
+                  setEditingTemplate((prev) => {
+                    if (!prev) return prev;
+                    const base = normalizeOtRateTiers(
+                      prev.otRateTiers,
+                      prev.checkInTime,
+                      prev.checkOutTime
+                    );
+                    const nextTiers = base.map((t) =>
+                      t.multiplier === mult ? { ...t, ...patch } : t
+                    );
+                    return { ...prev, otRateTiers: nextTiers };
+                  });
+                };
+
+                const applyShortFiveHourPreset = () => {
+                  templateSave.markDirty();
+                  setEditingTemplate((prev) => {
+                    if (!prev) return prev;
+                    const fiveHourEnd = addMinutesToHHMM(prev.checkInTime, 300);
+                    const eightHourEnd = addMinutesToHHMM(prev.checkInTime, 480);
+                    const tenHourEnd = addMinutesToHHMM(prev.checkInTime, 600);
+                    return {
+                      ...prev,
+                      otTierEnabled: true,
+                      otTierMode: 'clock_time',
+                      otRateTiers: [
+                        {
+                          multiplier: 1,
+                          enabled: true,
+                          startTime: fiveHourEnd,
+                          startAfterMinutes: 300,
+                        },
+                        {
+                          multiplier: 1.5,
+                          enabled: true,
+                          startTime: eightHourEnd,
+                          startAfterMinutes: 480,
+                        },
+                        {
+                          multiplier: 2,
+                          enabled: false,
+                          startTime: tenHourEnd,
+                          startAfterMinutes: 600,
+                        },
+                        {
+                          multiplier: 3,
+                          enabled: false,
+                          startTime: '00:00',
+                          startAfterMinutes: 720,
+                        },
+                      ],
+                    };
+                  });
+                };
+
+                return (
                 <div className="space-y-4">
-                  {/* OT Multiplier Selector (1.5x / 2x / 3x) */}
+                  {/* OT Multiplier Selector (1x / 1.5x / 2x / 3x) */}
                   <div>
                     <label className="block text-[10px] md:text-[11px] font-bold text-[#2D4A49] mb-1.5">
-                      * ชนิดอัตราโอที (OT Multiplier) ของตารางเวลานี้
+                      * ชนิดอัตราโอทีหลัก (OT Multiplier) ของตารางเวลานี้
+                      {editingTemplate.otTierEnabled && (
+                        <span className="ml-1.5 font-normal text-[#6B8F8E]">
+                          (ใช้เป็นค่าอ้างอิงเริ่มต้นเมื่อไม่ได้เข้าเงื่อนไขช่วงเวลาด้านล่าง)
+                        </span>
+                      )}
                     </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                       {OT_MULTIPLIER_OPTIONS.map((opt) => {
                         const selected = editingTemplate.otMultiplier === opt.value;
                         return (
@@ -3071,7 +3231,9 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                             }}
                             className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                               selected
-                                ? 'bg-[#E8F3F2] border-[#5A8A88] ring-1 ring-[#5A8A88]'
+                                ? opt.value === 1
+                                  ? 'bg-sky-50 border-sky-400 ring-1 ring-sky-400'
+                                  : 'bg-[#E8F3F2] border-[#5A8A88] ring-1 ring-[#5A8A88]'
                                 : 'bg-[#F8FCFC] border-[#D4E4E3] hover:bg-[#F0F5F4]'
                             }`}
                           >
@@ -3083,6 +3245,299 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         );
                       })}
                     </div>
+                  </div>
+
+                  {/* Per-Tier Start Time Configuration (1x / 1.5x / 2x / 3x) */}
+                  <div className="p-3.5 rounded-xl border border-[#5A8A88]/45 bg-[#F8FCFC] space-y-3">
+                    <label className="flex items-start justify-between gap-3 cursor-pointer">
+                      <div>
+                        <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] block">
+                          กำหนดเวลาที่เริ่มคำนวณ OT แยกตามชนิดอัตรา (1 แรง / 1.5 แรง / 2 แรง / 3 แรง)
+                        </span>
+                        <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] block mt-0.5 leading-relaxed">
+                          เช่น วันทำงาน 5 ชม. ({editingTemplate.checkInTime}–{addMinutesToHHMM(editingTemplate.checkInTime, 300)} น.) ให้ชั่วโมงที่ 6–8 คิด OT 1 แรง แล้วจึงเริ่ม 1.5 แรง / 2 แรง / 3 แรง ตามเวลาที่กำหนด
+                        </span>
+                      </div>
+                      <input
+                        type="checkbox"
+                        disabled={!canEditTemplates}
+                        checked={Boolean(editingTemplate.otTierEnabled)}
+                        onChange={(e) => {
+                          templateSave.markDirty();
+                          const nextEnabled = e.target.checked;
+                          setEditingTemplate((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  otTierEnabled: nextEnabled,
+                                  otTierMode: prev.otTierMode || 'clock_time',
+                                  otRateTiers: normalizeOtRateTiers(
+                                    prev.otRateTiers,
+                                    prev.checkInTime,
+                                    prev.checkOutTime
+                                  ),
+                                }
+                              : prev
+                          );
+                        }}
+                        className="w-4 h-4 mt-0.5 accent-[#5A8A88] shrink-0"
+                      />
+                    </label>
+
+                    {editingTemplate.otTierEnabled && (
+                      <div className="pt-2.5 border-t border-[#D4E4E3]/80 space-y-3">
+                        {/* Mode Toggle + Quick Preset */}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="inline-flex items-center gap-1 bg-white p-0.5 rounded-[8px] border border-[#D4E4E3]">
+                            {(
+                              [
+                                { id: 'clock_time', label: 'ระบุตามเวลาของกะ (HH:mm)' },
+                                { id: 'worked_hours', label: 'ระบุตามชั่วโมงทำงานสะสม' },
+                              ] as Array<{ id: OtTierStartMode; label: string }>
+                            ).map((m) => (
+                              <button
+                                key={m.id}
+                                type="button"
+                                disabled={!canEditTemplates}
+                                onClick={() => {
+                                  templateSave.markDirty();
+                                  setEditingTemplate((prev) =>
+                                    prev ? { ...prev, otTierMode: m.id } : prev
+                                  );
+                                }}
+                                className={`h-[28px] px-2.5 rounded-[6px] text-[9.5px] md:text-[10.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                                  tierMode === m.id
+                                    ? 'bg-[#5A8A88] text-white'
+                                    : 'text-[#6B8F8E] hover:text-[#2D4A49]'
+                                }`}
+                              >
+                                {m.label}
+                              </button>
+                            ))}
+                          </div>
+
+                          {canEditTemplates && (
+                            <button
+                              type="button"
+                              onClick={applyShortFiveHourPreset}
+                              className="h-[28px] px-2.5 rounded-[7px] bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-[9.5px] md:text-[10.5px] font-semibold cursor-pointer whitespace-nowrap"
+                            >
+                              ตัวอย่างกะ 5 ชม.: ชม. 6–8 (1x) → ชม. 9+ (1.5x)
+                            </button>
+                          )}
+                        </div>
+
+                        {/* 4 Tier Rows (1x, 1.5x, 2x, 3x) */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {currentTiers.map((tier) => {
+                            const offsetFromStartMins = computeMinutesFromShiftStart(
+                              editingTemplate.checkInTime,
+                              tier.startTime
+                            );
+                            const offsetFromStartHrs = Number(
+                              (offsetFromStartMins / 60).toFixed(2)
+                            );
+                            const badgeCls =
+                              tier.multiplier === 3
+                                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                : tier.multiplier === 2
+                                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                  : tier.multiplier === 1
+                                    ? 'bg-sky-50 text-sky-800 border-sky-200'
+                                    : 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]';
+                            return (
+                              <div
+                                key={tier.multiplier}
+                                className={`p-2.5 rounded-xl border transition-colors ${
+                                  tier.enabled
+                                    ? 'bg-white border-[#5A8A88]/60 shadow-2xs'
+                                    : 'bg-[#F0F5F4]/60 border-[#D4E4E3]/70 opacity-75'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2 mb-2">
+                                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      disabled={!canEditTemplates}
+                                      checked={tier.enabled}
+                                      onChange={(e) =>
+                                        updateSingleTier(tier.multiplier, {
+                                          enabled: e.target.checked,
+                                        })
+                                      }
+                                      className="w-3.5 h-3.5 accent-[#5A8A88]"
+                                    />
+                                    <span
+                                      className={`px-2 py-0.5 rounded-[6px] border text-[10px] md:text-[11px] font-bold whitespace-nowrap ${badgeCls}`}
+                                    >
+                                      {tier.multiplier === 1
+                                        ? 'OT 1 แรง (1x)'
+                                        : tier.multiplier === 1.5
+                                          ? 'OT 1.5 แรง (1.5x)'
+                                          : tier.multiplier === 2
+                                            ? 'OT 2 แรง (2x)'
+                                            : 'OT 3 แรง (3x)'}
+                                    </span>
+                                  </label>
+                                  <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-medium">
+                                    {tier.enabled ? 'เปิดใช้งาน' : 'ปิดไว้'}
+                                  </span>
+                                </div>
+
+                                {tierMode === 'clock_time' ? (
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-[9.5px] md:text-[10.5px] text-[#2D4A49] font-semibold whitespace-nowrap">
+                                        เริ่มเวลา:
+                                      </span>
+                                      <input
+                                        type="time"
+                                        disabled={!canEditTemplates || !tier.enabled}
+                                        value={tier.startTime}
+                                        onChange={(e) => {
+                                          const nextTime = e.target.value;
+                                          const nextMins = Math.max(
+                                            0,
+                                            computeMinutesFromShiftStart(
+                                              editingTemplate.checkInTime,
+                                              nextTime
+                                            )
+                                          );
+                                          updateSingleTier(tier.multiplier, {
+                                            startTime: nextTime,
+                                            startAfterMinutes: nextMins,
+                                          });
+                                        }}
+                                        className="h-[34px] md:h-[30px] px-2 rounded-[7px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49] disabled:opacity-50"
+                                      />
+                                    </div>
+                                    <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums text-right">
+                                      {offsetFromStartMins >= 0
+                                        ? `ครบ ${offsetFromStartHrs} ชม. (ชม. ที่ ${Math.floor(offsetFromStartHrs) + 1}+)`
+                                        : 'ก่อนเข้ากะ'}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="text-[9.5px] md:text-[10.5px] text-[#2D4A49] font-semibold whitespace-nowrap">
+                                        ครบชั่วโมง:
+                                      </span>
+                                      <input
+                                        type="number"
+                                        min={0}
+                                        max={24}
+                                        step={0.5}
+                                        disabled={!canEditTemplates || !tier.enabled}
+                                        value={Number((tier.startAfterMinutes / 60).toFixed(2))}
+                                        onChange={(e) => {
+                                          const hrs = Math.max(
+                                            0,
+                                            Math.min(24, parseFloat(e.target.value) || 0)
+                                          );
+                                          const mins = Math.round(hrs * 60);
+                                          updateSingleTier(tier.multiplier, {
+                                            startAfterMinutes: mins,
+                                            startTime: addMinutesToHHMM(
+                                              editingTemplate.checkInTime,
+                                              mins
+                                            ),
+                                          });
+                                        }}
+                                        className="w-20 h-[34px] md:h-[30px] px-2 rounded-[7px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums text-[#2D4A49] disabled:opacity-50"
+                                      />
+                                      <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] whitespace-nowrap">
+                                        ชม.
+                                      </span>
+                                    </div>
+                                    <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums">
+                                      ({tier.startAfterMinutes} น.)
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Warning when a clock_time tier starts before configured checkOutTime on standard shift */}
+                        {hasPreCheckoutTier && (
+                          <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-[9.5px] md:text-[10.5px] text-amber-900">
+                            <span>
+                              เวลาเริ่ม OT บางระดับอยู่ก่อนเวลาเช็คเอาท์ของกะ ({editingTemplate.checkOutTime} น.) — ระบบจะเริ่มนับ OT หลังเวลาเช็คเอาท์ ({editingTemplate.checkOutTime} น.)
+                            </span>
+                            {canEditTemplates && sortedPreviewTiers[0] && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  templateSave.markDirty();
+                                  const nextOut = sortedPreviewTiers[0].startTime;
+                                  setEditingTemplate((prev) =>
+                                    prev
+                                      ? {
+                                          ...prev,
+                                          checkOutTime: nextOut,
+                                          workMinutes: computeShiftWorkMinutes(
+                                            prev.checkInTime,
+                                            nextOut,
+                                            prev.breakMinutes
+                                          ),
+                                        }
+                                      : prev
+                                  );
+                                }}
+                                className="h-[26px] px-2 rounded-[6px] bg-white border border-amber-300 text-amber-900 font-semibold hover:bg-amber-100 cursor-pointer whitespace-nowrap"
+                              >
+                                ปรับเวลาเช็คเอาท์เป็น {sortedPreviewTiers[0].startTime} น.
+                              </button>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Live Shift OT Timeline Preview */}
+                        {sortedPreviewTiers.length > 0 && (
+                          <div className="p-2.5 rounded-lg bg-white border border-[#D4E4E3] space-y-1.5">
+                            <span className="text-[9.5px] md:text-[10.5px] font-bold text-[#2D4A49] block">
+                              ลำดับช่วงเวลา OT ของกะงานนี้:
+                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5 text-[9.5px] md:text-[10.5px] tabular-nums">
+                              {!editingTemplate.isOvertimeSchedule && (
+                                <span className="px-2 py-0.5 rounded bg-[#F0F5F4] text-[#2D4A49] border border-[#D4E4E3] font-medium">
+                                  เวลากะปกติ: {editingTemplate.checkInTime}–{editingTemplate.checkOutTime} น.
+                                </span>
+                              )}
+                              {sortedPreviewTiers.map((t, idx) => {
+                                const nextT = sortedPreviewTiers[idx + 1];
+                                const rangeLabel =
+                                  tierMode === 'clock_time'
+                                    ? nextT
+                                      ? `${t.startTime}–${nextT.startTime} น.`
+                                      : `ตั้งแต่ ${t.startTime} น. เป็นต้นไป`
+                                    : nextT
+                                      ? `ชม. ที่ ${(t.startAfterMinutes / 60).toFixed(1).replace(/\.0$/, '')}–${(nextT.startAfterMinutes / 60).toFixed(1).replace(/\.0$/, '')}`
+                                      : `ตั้งแต่ครบ ${(t.startAfterMinutes / 60).toFixed(1).replace(/\.0$/, '')} ชม. เป็นต้นไป`;
+                                const chipCls =
+                                  t.multiplier === 3
+                                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                    : t.multiplier === 2
+                                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                      : t.multiplier === 1
+                                        ? 'bg-sky-50 text-sky-800 border-sky-200'
+                                        : 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]';
+                                return (
+                                  <span
+                                    key={t.multiplier}
+                                    className={`px-2 py-0.5 rounded border font-bold whitespace-nowrap ${chipCls}`}
+                                  >
+                                    {getOtTypeLabel(t.multiplier)} ({rangeLabel})
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Early Check-in OT (matches Screenshot 2) */}
@@ -3532,7 +3987,8 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     </p>
                   </div>
                 </div>
-              )}
+                );
+              })()}
 
               {templateModalTab === 'advanced' && (
                 <div className="space-y-4">
@@ -3765,6 +4221,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                     }}
                     className={`${STANDARD_NATIVE_SELECT_CLASS} w-full sm:w-auto h-[38px] md:h-[32px] text-[10px] md:text-[11px]`}
                   >
+                    <option value="1">OT 1 เท่า (1 แรง)</option>
                     <option value="1.5">OT 1.5 เท่า</option>
                     <option value="2">OT 2 เท่า</option>
                     <option value="3">OT 3 เท่า</option>
