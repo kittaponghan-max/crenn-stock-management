@@ -22,15 +22,18 @@ import {
   AttendanceType,
   BranchGeofenceConfig,
   GpsPositionState,
+  OtBreakdownMap,
   OtMultiplier,
 } from '../../types/hellocrenn';
 import {
   calculateHaversineDistanceMeters,
-  calculateShiftOtMinutes,
+  calculateShiftOtBreakdown,
   formatDistanceMeters,
   formatMinutesDuration,
+  formatOtBreakdownText,
   formatOtDuration,
   formatOtHours,
+  getOrderedOtBreakdownEntries,
   getOtTypeLabel,
   getStatusLabelTH,
   resolveEmployeeShift,
@@ -210,19 +213,38 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
   const validCheckInDate =
     checkInDateObj && !Number.isNaN(checkInDateObj.getTime()) ? checkInDateObj : null;
 
-  const computedOtMinutes =
+  const computedOtResult =
     todayCheckIn &&
     isOtEnabled &&
     otReferenceDate &&
     !Number.isNaN(otReferenceDate.getTime())
-      ? calculateShiftOtMinutes({
+      ? calculateShiftOtBreakdown({
           checkOutDate: otReferenceDate,
           checkInDate: validCheckInDate,
           shift: employeeShift,
         })
-      : 0;
+      : {
+          totalMinutes: 0,
+          primaryMultiplier: employeeShift.otMultiplier,
+          breakdown: {} as OtBreakdownMap,
+        };
+  const computedOtMinutes = computedOtResult.totalMinutes;
+  const computedOtBreakdown = computedOtResult.breakdown;
+  const activeOtEntries = getOrderedOtBreakdownEntries(computedOtBreakdown);
   const activeOtMultiplier: OtMultiplier =
-    todayCheckOut?.otMultiplier ?? employeeShift.otMultiplier;
+    employeeShift.otTierEnabled && computedOtMinutes > 0
+      ? computedOtResult.primaryMultiplier
+      : (todayCheckOut?.otMultiplier ?? employeeShift.otMultiplier);
+  const enabledTierSummaryText = employeeShift.otTierEnabled
+    ? employeeShift.otRateTiers
+        .filter((t) => t.enabled)
+        .map((t) =>
+          employeeShift.otTierMode === 'worked_hours'
+            ? `${t.multiplier}x (> ${Number((t.startAfterMinutes / 60).toFixed(2))} ชม.)`
+            : `${t.multiplier}x (${t.startTime}+)`
+        )
+        .join(' · ')
+    : '';
   const isLiveOtAccruing = Boolean(todayCheckIn && !todayCheckOut && isOtEnabled);
   const workDurationText = todayCheckIn
     ? formatMinutesDuration(
@@ -587,7 +609,11 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
         branchLabel={geofenceConfig.branchLabel}
         subtitle={`กะ: ${employeeShift.shiftName} (${employeeShift.shiftStartTime} – ${employeeShift.shiftEndTime} น.) · อนุโลมสาย ${employeeShift.graceMinutes} นาที · ${
           isOtEnabled
-            ? `${getOtTypeLabel(employeeShift.otMultiplier)} (${
+            ? `${
+                employeeShift.otTierEnabled && enabledTierSummaryText
+                  ? `OT แยกเรท [${enabledTierSummaryText}]`
+                  : getOtTypeLabel(employeeShift.otMultiplier)
+              } (${
                 employeeShift.otCalculationMode === 'actual'
                   ? 'นับนาทีจริง'
                   : `ทุก ${employeeShift.otStepMinutes} นาที`
@@ -1090,14 +1116,19 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
               <div className="flex items-center justify-between pt-1">
                 <div>
                   <span className="text-[11px] md:text-[12px] font-semibold text-[#5A8A88] block">
-                    โอที (OT) · {getOtTypeLabel(activeOtMultiplier)}
+                    โอที (OT) ·{' '}
+                    {employeeShift.otTierEnabled && enabledTierSummaryText
+                      ? 'คิดแยกเรทตามช่วงเวลา'
+                      : getOtTypeLabel(activeOtMultiplier)}
                   </span>
                   <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
                     {isOtEnabled
                       ? `${employeeShift.shiftName} · ${
-                          employeeShift.isOvertimeSchedule || employeeShift.isDayOff
-                            ? 'คิดเวลาทำงานเป็น OT'
-                            : `เลิก ${employeeShift.shiftEndTime} น.`
+                          employeeShift.otTierEnabled && enabledTierSummaryText
+                            ? enabledTierSummaryText
+                            : employeeShift.isOvertimeSchedule || employeeShift.isDayOff
+                              ? 'คิดเวลาทำงานเป็น OT'
+                              : `เลิก ${employeeShift.shiftEndTime} น.`
                         } · ${
                           employeeShift.otCalculationMode === 'actual'
                             ? 'นับตามเวลาจริง'
@@ -1116,9 +1147,14 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                       <span className="text-[12px] md:text-[13px] font-bold text-emerald-700 tabular-nums block">
                         +{formatOtHours(computedOtMinutes)}
                       </span>
-                      <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
-                        {formatOtDuration(computedOtMinutes)} ·{' '}
-                        {isLiveOtAccruing ? 'สะสมขณะปฏิบัติงาน' : getOtTypeLabel(activeOtMultiplier)}
+                      <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums block">
+                        {activeOtEntries.length > 1
+                          ? formatOtBreakdownText(computedOtBreakdown, activeOtMultiplier, computedOtMinutes)
+                          : `${formatOtDuration(computedOtMinutes)} · ${
+                              isLiveOtAccruing
+                                ? 'สะสมขณะปฏิบัติงาน'
+                                : getOtTypeLabel(activeOtEntries[0]?.multiplier ?? activeOtMultiplier)
+                            }`}
                       </span>
                     </>
                   ) : (
@@ -1130,7 +1166,9 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                         {isLiveOtAccruing
                           ? employeeShift.isOvertimeSchedule || employeeShift.isDayOff
                             ? 'กำลังสะสม OT'
-                            : `เริ่มนับหลัง ${employeeShift.shiftEndTime} น.`
+                            : employeeShift.otTierEnabled && enabledTierSummaryText
+                              ? `เกณฑ์เรท: ${enabledTierSummaryText}`
+                              : `เริ่มนับหลัง ${employeeShift.shiftEndTime} น.`
                           : 'ไม่เข้าเกณฑ์โอที'}
                       </span>
                     </>
@@ -1180,15 +1218,21 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
               ) : (
                 myTodayRecords.map((rec) => {
                   const recDate = new Date(rec.recordedAt);
-                  const recOtMinutes =
+                  const recOtRes =
                     rec.type === 'check_out' && isOtEnabled && !Number.isNaN(recDate.getTime())
-                      ? calculateShiftOtMinutes({
+                      ? calculateShiftOtBreakdown({
                           checkOutDate: recDate,
                           checkInDate: validCheckInDate,
                           shift: employeeShift,
                         })
-                      : 0;
-                  const recOtMult = rec.otMultiplier ?? employeeShift.otMultiplier;
+                      : null;
+                  const recOtMinutes = recOtRes ? recOtRes.totalMinutes : 0;
+                  const recOtBreakdown = recOtRes && recOtRes.totalMinutes > 0 ? recOtRes.breakdown : rec.otBreakdown;
+                  const recOtEntries = getOrderedOtBreakdownEntries(recOtBreakdown);
+                  const recOtMult =
+                    employeeShift.otTierEnabled && recOtRes && recOtMinutes > 0
+                      ? recOtRes.primaryMultiplier
+                      : (rec.otMultiplier ?? employeeShift.otMultiplier);
                   return (
                     <StandardTr key={rec.id}>
                       <StandardTd nowrap className="tabular-nums font-semibold">
@@ -1247,9 +1291,15 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                           !isOtEnabled ? (
                             <span className="text-slate-400">ไม่คิดโอที</span>
                           ) : recOtMinutes > 0 ? (
-                            <span className="font-bold text-emerald-700 whitespace-nowrap">
-                              {getOtTypeLabel(recOtMult)} · +{formatOtHours(recOtMinutes)}
-                            </span>
+                            recOtEntries.length > 1 ? (
+                              <span className="font-bold text-emerald-700 whitespace-nowrap">
+                                {formatOtBreakdownText(recOtBreakdown, recOtMult, recOtMinutes)} (รวม +{formatOtHours(recOtMinutes)})
+                              </span>
+                            ) : (
+                              <span className="font-bold text-emerald-700 whitespace-nowrap">
+                                {getOtTypeLabel(recOtEntries[0]?.multiplier ?? recOtMult)} · +{formatOtHours(recOtMinutes)}
+                              </span>
+                            )
                           ) : (
                             <span className="text-[#6B8F8E]">0.00 ชม.</span>
                           )
