@@ -6,7 +6,10 @@ import {
   DayOffOtRule,
   EmployeeShiftConfig,
   HolidayOtOverride,
+  OtBreakdownMap,
   OtMultiplier,
+  OtRateTierRule,
+  OtTierStartMode,
   ShiftTemplate,
 } from '../types/hellocrenn';
 
@@ -101,6 +104,8 @@ export const pickTemplateForDay = (
   return { chosen: sorted[0], matchingCount: matching.length };
 };
 
+export const ALL_OT_MULTIPLIERS: OtMultiplier[] = [1, 1.5, 2, 3];
+
 export const OT_MULTIPLIER_OPTIONS: Array<{
   value: OtMultiplier;
   shortLabel: string;
@@ -108,10 +113,16 @@ export const OT_MULTIPLIER_OPTIONS: Array<{
   description: string;
 }> = [
   {
+    value: 1,
+    shortLabel: '1 เท่า (1 แรง)',
+    label: 'OT 1 เท่า (1 แรง)',
+    description: 'ล่วงเวลาอัตราปกติ 1 แรง (เช่น ชั่วโมงที่ 6–8 ของวันทำงาน 5 ชม.)',
+  },
+  {
     value: 1.5,
     shortLabel: '1.5 เท่า',
     label: 'OT 1.5 เท่า',
-    description: 'ล่วงเวลาในวันทำงานปกติ (หลังเลิกงาน / เข้าก่อนเวลา)',
+    description: 'ล่วงเวลาในวันทำงานปกติ (หลังครบชั่วโมงปกติ / หลังเลิกงาน)',
   },
   {
     value: 2,
@@ -129,7 +140,7 @@ export const OT_MULTIPLIER_OPTIONS: Array<{
 
 export const normalizeOtMultiplier = (val: any, fallback: OtMultiplier = 1.5): OtMultiplier => {
   const num = Number(val);
-  if (num === 1.5 || num === 2 || num === 3) return num;
+  if (num === 1 || num === 1.5 || num === 2 || num === 3) return num;
   return fallback;
 };
 
@@ -162,6 +173,7 @@ const toDateYMD = (date: Date): string => {
 
 export const getOtTypeLabel = (multiplier?: number | null): string => {
   const norm = normalizeOtMultiplier(multiplier, 1.5);
+  if (norm === 1) return 'OT 1 เท่า';
   if (norm === 2) return 'OT 2 เท่า';
   if (norm === 3) return 'OT 3 เท่า';
   return 'OT 1.5 เท่า';
@@ -179,6 +191,23 @@ const parseHHMMToMinutes = (hhmm: string): number => {
   return h * 60 + m;
 };
 
+export const addMinutesToHHMM = (hhmm: string, deltaMinutes: number): string => {
+  const base = parseHHMMToMinutes(hhmm || '08:00');
+  const wrapped = ((base + Math.round(deltaMinutes)) % 1440 + 1440) % 1440;
+  const h = Math.floor(wrapped / 60);
+  const m = wrapped % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+};
+
+export const computeMinutesFromShiftStart = (shiftStartTime: string, targetTime: string): number => {
+  const start = parseHHMMToMinutes(shiftStartTime || '08:00');
+  const target = parseHHMMToMinutes(targetTime || '08:00');
+  if (target < start && (start >= 720 || target <= Math.max(0, start - 240))) {
+    return target + 1440 - start;
+  }
+  return target - start;
+};
+
 export const computeShiftWorkMinutes = (
   checkInTime: string,
   checkOutTime: string,
@@ -189,6 +218,69 @@ export const computeShiftWorkMinutes = (
   if (end <= start) end += 24 * 60; // overnight shift support
   const gross = end - start;
   return Math.max(0, gross - Math.max(0, Number(breakMinutes) || 0));
+};
+
+export const createDefaultOtRateTiers = (
+  checkInTime: string = '08:00',
+  checkOutTime: string = '17:00'
+): OtRateTierRule[] => {
+  const shiftOut = /^\d{2}:\d{2}$/.test(checkOutTime) ? checkOutTime : '17:00';
+  const shiftIn = /^\d{2}:\d{2}$/.test(checkInTime) ? checkInTime : '08:00';
+  const shiftSpanMins = Math.max(60, computeShiftWorkMinutes(shiftIn, shiftOut, 0));
+  const isShortShift = shiftSpanMins <= 360; // e.g., <= 6h shift such as 5h shift
+  return [
+    {
+      multiplier: 1,
+      enabled: isShortShift,
+      startTime: shiftOut,
+      startAfterMinutes: isShortShift ? shiftSpanMins : 300,
+    },
+    {
+      multiplier: 1.5,
+      enabled: true,
+      startTime: isShortShift ? addMinutesToHHMM(shiftOut, 180) : shiftOut,
+      startAfterMinutes: 480,
+    },
+    {
+      multiplier: 2,
+      enabled: false,
+      startTime: isShortShift ? addMinutesToHHMM(shiftOut, 300) : addMinutesToHHMM(shiftOut, 240),
+      startAfterMinutes: 600,
+    },
+    {
+      multiplier: 3,
+      enabled: false,
+      startTime: '00:00',
+      startAfterMinutes: 720,
+    },
+  ];
+};
+
+export const normalizeOtRateTiers = (
+  rawTiers: any,
+  checkInTime: string = '08:00',
+  checkOutTime: string = '17:00'
+): OtRateTierRule[] => {
+  const defaults = createDefaultOtRateTiers(checkInTime, checkOutTime);
+  const rawArr = Array.isArray(rawTiers) ? rawTiers : [];
+  return defaults.map((def) => {
+    const found = rawArr.find((r: any) => Number(r?.multiplier) === def.multiplier);
+    if (!found || typeof found !== 'object') return def;
+    const startTime =
+      typeof found.startTime === 'string' && /^\d{2}:\d{2}$/.test(found.startTime)
+        ? found.startTime
+        : def.startTime;
+    const startAfterRaw = Number(found.startAfterMinutes);
+    return {
+      multiplier: def.multiplier,
+      enabled: Boolean(found.enabled),
+      startTime,
+      startAfterMinutes:
+        Number.isFinite(startAfterRaw) && startAfterRaw >= 0
+          ? Math.round(startAfterRaw)
+          : def.startAfterMinutes,
+    };
+  });
 };
 
 export const createDefaultShiftTemplate = (overrides?: Partial<ShiftTemplate>): ShiftTemplate => {
@@ -221,6 +313,9 @@ export const createDefaultShiftTemplate = (overrides?: Partial<ShiftTemplate>): 
     otCalculationMode: overrides?.otCalculationMode || 'step',
     otStepMinutes: overrides?.otStepMinutes ?? 30,
     otMultiplier: normalizeOtMultiplier(overrides?.otMultiplier, 1.5),
+    otTierEnabled: Boolean(overrides?.otTierEnabled),
+    otTierMode: overrides?.otTierMode === 'worked_hours' ? 'worked_hours' : 'clock_time',
+    otRateTiers: normalizeOtRateTiers(overrides?.otRateTiers, checkInTime, checkOutTime),
     applicableDays: normalizeApplicableDays(overrides?.applicableDays),
     requireMinDailyWorkForOt: Boolean(overrides?.requireMinDailyWorkForOt),
     minDailyWorkMinutesForOt: Number.isFinite(Number(overrides?.minDailyWorkMinutesForOt))
@@ -314,6 +409,9 @@ export const normalizeShiftTemplate = (
       ? Math.max(0, Number(raw.otStepMinutes))
       : fallbackDefaults?.otStepMinutes ?? 30,
     otMultiplier: normalizeOtMultiplier(raw?.otMultiplier, fallbackDefaults?.otMultiplier ?? 1.5),
+    otTierEnabled: Boolean(raw?.otTierEnabled),
+    otTierMode: raw?.otTierMode === 'worked_hours' ? 'worked_hours' : 'clock_time',
+    otRateTiers: normalizeOtRateTiers(raw?.otRateTiers, checkInTime, checkOutTime),
     applicableDays: normalizeApplicableDays(raw?.applicableDays),
     requireMinDailyWorkForOt: Boolean(raw?.requireMinDailyWorkForOt),
     minDailyWorkMinutesForOt: Number.isFinite(Number(raw?.minDailyWorkMinutesForOt))
@@ -663,6 +761,10 @@ export interface ResolvedEmployeeShift {
   graceMinutes: number;
   otStepMinutes: number;
   otMultiplier: OtMultiplier;
+  otTierEnabled: boolean;
+  otTierMode: OtTierStartMode;
+  otRateTiers: OtRateTierRule[];
+  empHasExplicitOtMultiplier?: boolean;
   shiftName: string;
   shiftTemplateId?: string;
   scheduleType: 'standard' | 'flexible' | 'overtime';
@@ -747,6 +849,10 @@ export const resolveEmployeeShift = (
       : opts.empOtMultiplier
         ? normalizeOtMultiplier(opts.empOtMultiplier, tpl.otMultiplier)
         : normalizeOtMultiplier(tpl.otMultiplier, baseMultiplier);
+    const hasExplicitEmpOverride = Boolean(!holidayOverride && !opts.isDayOff && opts.empOtMultiplier);
+    const useTiers = Boolean(
+      tpl.otTierEnabled && !holidayOverride && !opts.isDayOff && !hasExplicitEmpOverride
+    );
 
     return {
       shiftStartTime: tpl.checkInTime,
@@ -754,6 +860,10 @@ export const resolveEmployeeShift = (
       graceMinutes: tpl.graceMinutes,
       otStepMinutes: tpl.otStepMinutes,
       otMultiplier: resolvedMultiplier,
+      otTierEnabled: useTiers,
+      otTierMode: tpl.otTierMode === 'worked_hours' ? 'worked_hours' : 'clock_time',
+      otRateTiers: normalizeOtRateTiers(tpl.otRateTiers, tpl.checkInTime, tpl.checkOutTime),
+      empHasExplicitOtMultiplier: hasExplicitEmpOverride,
       shiftName: holidayOverride ? `${tpl.name} (${holidayOverride.label})` : tpl.name,
       shiftTemplateId: tpl.id,
       scheduleType: tpl.scheduleType,
@@ -794,9 +904,11 @@ export const resolveEmployeeShift = (
     Boolean(defaultTemplate) &&
     !normalizeApplicableDays(defaultTemplate!.applicableDays).includes(dayKey);
 
+  const fallbackStart = config.shiftStartTime || defaultTemplate?.checkInTime || '08:00';
+  const fallbackEnd = config.shiftEndTime || defaultTemplate?.checkOutTime || '17:00';
   const fallback: ResolvedEmployeeShift = {
-    shiftStartTime: config.shiftStartTime || defaultTemplate?.checkInTime || '08:00',
-    shiftEndTime: config.shiftEndTime || defaultTemplate?.checkOutTime || '17:00',
+    shiftStartTime: fallbackStart,
+    shiftEndTime: fallbackEnd,
     graceMinutes: config.graceMinutes ?? defaultTemplate?.graceMinutes ?? 15,
     otStepMinutes: config.otStepMinutes ?? defaultTemplate?.otStepMinutes ?? 30,
     otMultiplier: holidayOverride
@@ -804,6 +916,16 @@ export const resolveEmployeeShift = (
       : defaultDayExcluded
         ? branchDayOffMultiplier
         : baseMultiplier,
+    otTierEnabled: Boolean(
+      !holidayOverride && !defaultDayExcluded && defaultTemplate?.otTierEnabled
+    ),
+    otTierMode:
+      defaultTemplate?.otTierMode === 'worked_hours' ? 'worked_hours' : 'clock_time',
+    otRateTiers: normalizeOtRateTiers(
+      defaultTemplate?.otRateTiers,
+      fallbackStart,
+      fallbackEnd
+    ),
     shiftName: holidayOverride
       ? `${defaultDayExcluded ? 'วันหยุด' : defaultTemplate?.name || 'กะมาตรฐานสาขา'} (${holidayOverride.label})`
       : defaultDayExcluded
@@ -814,7 +936,7 @@ export const resolveEmployeeShift = (
     breakMinutes: defaultTemplate?.breakMinutes ?? 60,
     workMinutes:
       defaultTemplate?.workMinutes ??
-      computeShiftWorkMinutes(config.shiftStartTime || '08:00', config.shiftEndTime || '17:00', 60),
+      computeShiftWorkMinutes(fallbackStart, fallbackEnd, 60),
     earlyInRule: defaultTemplate?.earlyInRule || 'ignore',
     earlyInThresholdMinutes: defaultTemplate?.earlyInThresholdMinutes ?? 0,
     earlyInMinOtMinutes: defaultTemplate?.earlyInMinOtMinutes ?? 30,
@@ -1009,6 +1131,10 @@ export const resolveEmployeeShift = (
         : matched.otMultiplier
           ? normalizeOtMultiplier(matched.otMultiplier, baseMultiplier)
           : fallback.otMultiplier,
+      otTierEnabled: Boolean(
+        fallback.otTierEnabled && !holidayOverride && !matched.otMultiplier
+      ),
+      empHasExplicitOtMultiplier: Boolean(!holidayOverride && matched.otMultiplier),
       isCustom: Boolean(matched.otMultiplier),
       ignored: isIgnored,
       requireSelfie: empRequireSelfie,
@@ -1055,6 +1181,8 @@ export const resolveEmployeeShift = (
       : matched.otMultiplier
         ? normalizeOtMultiplier(matched.otMultiplier, fallback.otMultiplier)
         : fallback.otMultiplier,
+    otTierEnabled: false,
+    empHasExplicitOtMultiplier: Boolean(matched.otMultiplier),
     shiftName: isDiffFromDefault ? 'กะกำหนดเอง (Custom)' : fallback.shiftName,
     workMinutes: computeShiftWorkMinutes(resolvedStart, resolvedEnd, fallback.breakMinutes),
     isCustom: isDiffFromDefault,
@@ -1102,15 +1230,69 @@ const applyOtRoundingRule = (
   return Math.floor(afterThreshold / otStepMinutes) * otStepMinutes;
 };
 
-/**
- * Full OT calculation supporting:
- * - Overtime-only schedule / Day-off work
- * - Early check-in OT (with threshold & min duration)
- * - Late check-out OT (with threshold & min duration)
- * - Both 'actual' (like screenshot 2) and 'step' rounding modes
- * - Flexible / overnight shift support
- */
-export const calculateShiftOtMinutes = (params: {
+export interface OtCalculationResult {
+  totalMinutes: number;
+  primaryMultiplier: OtMultiplier;
+  breakdown: OtBreakdownMap;
+}
+
+const finalizeTieredSegments = (
+  rawSegments: Array<{ multiplier: OtMultiplier; rawMinutes: number }>,
+  minOtMinutes: number,
+  mode: 'step' | 'actual',
+  otStepMinutes: number,
+  fallbackMultiplier: OtMultiplier
+): OtCalculationResult => {
+  const totalRaw = rawSegments.reduce((acc, s) => acc + Math.max(0, s.rawMinutes), 0);
+  if (totalRaw <= 0) {
+    return { totalMinutes: 0, primaryMultiplier: fallbackMultiplier, breakdown: {} };
+  }
+
+  if (mode === 'step') {
+    if (!otStepMinutes || otStepMinutes <= 0) {
+      return { totalMinutes: 0, primaryMultiplier: fallbackMultiplier, breakdown: {} };
+    }
+    const effectiveMin = Math.max(minOtMinutes || 0, otStepMinutes);
+    if (totalRaw < effectiveMin) {
+      return { totalMinutes: 0, primaryMultiplier: fallbackMultiplier, breakdown: {} };
+    }
+  } else {
+    const minReq = Math.max(0, minOtMinutes || 0);
+    if (totalRaw < minReq) {
+      return { totalMinutes: 0, primaryMultiplier: fallbackMultiplier, breakdown: {} };
+    }
+  }
+
+  const breakdown: OtBreakdownMap = {};
+  let totalRounded = 0;
+
+  rawSegments.forEach((seg) => {
+    const raw = Math.max(0, Math.floor(seg.rawMinutes));
+    if (raw <= 0) return;
+    const rounded =
+      mode === 'step' ? Math.floor(raw / otStepMinutes) * otStepMinutes : raw;
+    if (rounded > 0) {
+      breakdown[seg.multiplier] = (breakdown[seg.multiplier] || 0) + rounded;
+      totalRounded += rounded;
+    }
+  });
+
+  if (totalRounded <= 0) {
+    return { totalMinutes: 0, primaryMultiplier: fallbackMultiplier, breakdown: {} };
+  }
+
+  const activeMults = ALL_OT_MULTIPLIERS.filter((m) => (breakdown[m] || 0) > 0);
+  const primaryMultiplier =
+    activeMults.length > 0 ? activeMults[activeMults.length - 1] : fallbackMultiplier;
+
+  return {
+    totalMinutes: totalRounded,
+    primaryMultiplier,
+    breakdown,
+  };
+};
+
+const calculateSingleRateOtMinutes = (params: {
   checkOutDate: Date;
   checkInDate?: Date | null;
   shift: ResolvedEmployeeShift;
@@ -1215,7 +1397,7 @@ export const calculateShiftOtMinutes = (params: {
     );
   }
 
-  // Standard shift with minimum daily net work hours check (e.g., must exceed 8 hours excluding break before counting OT)
+  // Standard shift with minimum daily net work hours check
   if (requireDailyMin) {
     if (!hasValidCheckIn) return 0;
     const grossWorked = Math.max(
@@ -1268,7 +1450,6 @@ export const calculateShiftOtMinutes = (params: {
 
   let totalOt = 0;
 
-  // 1. Early check-in OT (if configured)
   if (shift.earlyInRule === 'count_ot' && hasValidCheckIn) {
     const checkInMins = checkInDate!.getHours() * 60 + checkInDate!.getMinutes();
     const startMins = parseHHMMToMinutes(shift.shiftStartTime);
@@ -1282,13 +1463,11 @@ export const calculateShiftOtMinutes = (params: {
     );
   }
 
-  // 2. Late check-out OT (if configured)
   if (shift.lateOutRule === 'count_ot') {
     const startMins = parseHHMMToMinutes(shift.shiftStartTime);
     let endMins = parseHHMMToMinutes(shift.shiftEndTime);
     let currentMins = checkOutDate.getHours() * 60 + checkOutDate.getMinutes();
     if (endMins <= startMins) {
-      // overnight shift
       endMins += 24 * 60;
       if (currentMins < startMins) currentMins += 24 * 60;
     }
@@ -1305,6 +1484,277 @@ export const calculateShiftOtMinutes = (params: {
   return totalOt;
 };
 
+/**
+ * Computes OT breakdown across multiple rate tiers (1x, 1.5x, 2x, 3x) when enabled on the shift template,
+ * or falls back cleanly to single-rate OT calculation for day-off, holiday override, and legacy shifts.
+ */
+export const calculateShiftOtBreakdown = (params: {
+  checkOutDate: Date;
+  checkInDate?: Date | null;
+  shift: ResolvedEmployeeShift;
+}): OtCalculationResult => {
+  const { checkOutDate, checkInDate, shift } = params;
+
+  if (shift.otCalculationMode === 'step' && (!shift.otStepMinutes || shift.otStepMinutes <= 0)) {
+    return { totalMinutes: 0, primaryMultiplier: shift.otMultiplier, breakdown: {} };
+  }
+
+  const enabledTiers = (shift.otRateTiers || []).filter((t) => t.enabled);
+  const canUseTiered =
+    Boolean(shift.otTierEnabled) &&
+    enabledTiers.length > 0 &&
+    !shift.isDayOff &&
+    !shift.isHolidayOverride &&
+    !shift.empHasExplicitOtMultiplier;
+
+  if (!canUseTiered) {
+    const totalMinutes = calculateSingleRateOtMinutes(params);
+    return {
+      totalMinutes,
+      primaryMultiplier: shift.otMultiplier,
+      breakdown: totalMinutes > 0 ? { [shift.otMultiplier]: totalMinutes } : {},
+    };
+  }
+
+  const hasValidCheckIn = Boolean(checkInDate && !Number.isNaN(checkInDate.getTime()));
+  const requireDailyMin = Boolean(shift.requireMinDailyWorkForOt);
+  const dailyMinMinutes = Math.max(0, shift.minDailyWorkMinutesForOt ?? 480);
+
+  // Mode 1: Worked-hours threshold tiers (e.g., after 5h -> 1x, after 8h -> 1.5x)
+  if (shift.otTierMode === 'worked_hours') {
+    if (!hasValidCheckIn) {
+      return { totalMinutes: 0, primaryMultiplier: shift.otMultiplier, breakdown: {} };
+    }
+    if (!shift.isOvertimeSchedule && shift.lateOutRule === 'ignore' && shift.earlyInRule === 'ignore') {
+      return { totalMinutes: 0, primaryMultiplier: shift.otMultiplier, breakdown: {} };
+    }
+
+    const grossWorked = Math.max(
+      0,
+      Math.floor((checkOutDate.getTime() - checkInDate!.getTime()) / 60000)
+    );
+    const deductibleBreak =
+      shift.isOvertimeSchedule
+        ? grossWorked > 300 && shift.breakMinutes > 0
+          ? Math.min(shift.breakMinutes, grossWorked)
+          : 0
+        : Math.min(grossWorked, Math.max(0, shift.breakMinutes || 0));
+    const netWorked = Math.max(0, grossWorked - deductibleBreak);
+
+    const sorted = [...enabledTiers].sort((a, b) => {
+      if (a.startAfterMinutes !== b.startAfterMinutes) {
+        return a.startAfterMinutes - b.startAfterMinutes;
+      }
+      return a.multiplier - b.multiplier;
+    });
+
+    const minFloor = requireDailyMin ? dailyMinMinutes : 0;
+    const rawSegments: Array<{ multiplier: OtMultiplier; rawMinutes: number }> = [];
+
+    for (let i = 0; i < sorted.length; i++) {
+      const segStart = Math.max(minFloor, sorted[i].startAfterMinutes);
+      const segEnd =
+        i + 1 < sorted.length
+          ? Math.min(netWorked, sorted[i + 1].startAfterMinutes)
+          : netWorked;
+      if (segEnd > segStart) {
+        rawSegments.push({
+          multiplier: sorted[i].multiplier,
+          rawMinutes: segEnd - segStart,
+        });
+      }
+    }
+
+    return finalizeTieredSegments(
+      rawSegments,
+      shift.lateOutMinOtMinutes,
+      shift.otCalculationMode,
+      shift.otStepMinutes,
+      shift.otMultiplier
+    );
+  }
+
+  // Mode 2: Shift clock-time tiers (e.g., 13:00 -> 1x, 16:00 -> 1.5x, 22:00 -> 2x)
+  const shiftStartOffset = parseHHMMToMinutes(shift.shiftStartTime);
+  const shiftEndRaw = parseHHMMToMinutes(shift.shiftEndTime);
+  const isOvernightShift = shiftEndRaw <= shiftStartOffset;
+  const shiftEndAbs = isOvernightShift ? shiftEndRaw + 1440 : shiftEndRaw;
+
+  let actualInAbs = shiftStartOffset;
+  let actualOutAbs = 0;
+
+  if (hasValidCheckIn) {
+    const baseMidnight = new Date(checkInDate!);
+    baseMidnight.setHours(0, 0, 0, 0);
+    actualInAbs = Math.floor((checkInDate!.getTime() - baseMidnight.getTime()) / 60000);
+    actualOutAbs = Math.floor((checkOutDate.getTime() - baseMidnight.getTime()) / 60000);
+  } else {
+    let cur = checkOutDate.getHours() * 60 + checkOutDate.getMinutes();
+    if (isOvernightShift && cur < shiftStartOffset) cur += 1440;
+    actualOutAbs = cur;
+  }
+
+  const resolveTierAbsStart = (tierHHMM: string): number => {
+    const m = parseHHMMToMinutes(tierHHMM);
+    if (m < shiftStartOffset && (shiftStartOffset >= 720 || m <= Math.max(0, shiftStartOffset - 240))) {
+      return m + 1440;
+    }
+    return m;
+  };
+
+  const sortedTiers = enabledTiers
+    .map((t) => ({
+      multiplier: t.multiplier,
+      startAbs: resolveTierAbsStart(t.startTime),
+    }))
+    .sort((a, b) => {
+      if (a.startAbs !== b.startAbs) return a.startAbs - b.startAbs;
+      return a.multiplier - b.multiplier;
+    });
+
+  const earliestTierAbs = sortedTiers[0].startAbs;
+
+  // Determine late-out / main OT window [winStart, winEnd]
+  let winStart = 0;
+  let winEnd = actualOutAbs;
+  let shouldEvaluateMainWindow = false;
+
+  if (shift.isOvertimeSchedule) {
+    if (!hasValidCheckIn) {
+      return { totalMinutes: 0, primaryMultiplier: shift.otMultiplier, breakdown: {} };
+    }
+    const grossWorked = Math.max(0, actualOutAbs - actualInAbs);
+    const deductibleBreak =
+      grossWorked > 300 && shift.breakMinutes > 0 ? Math.min(shift.breakMinutes, grossWorked) : 0;
+    winStart = Math.max(actualInAbs + Math.max(0, shift.lateOutThresholdMinutes || 0), earliestTierAbs);
+    winEnd = Math.max(actualInAbs, actualOutAbs - deductibleBreak);
+    shouldEvaluateMainWindow = winEnd > winStart;
+  } else if (shift.scheduleType === 'flexible' && hasValidCheckIn) {
+    if (shift.lateOutRule !== 'ignore') {
+      const grossWorked = Math.max(0, actualOutAbs - actualInAbs);
+      const deductibleBreak = requireDailyMin
+        ? Math.max(0, shift.breakMinutes || 0)
+        : grossWorked > shift.workMinutes + shift.breakMinutes
+          ? shift.breakMinutes
+          : 0;
+      const netWorked = Math.max(0, grossWorked - deductibleBreak);
+      const targetMinutes = requireDailyMin
+        ? Math.max(shift.workMinutes, dailyMinMinutes)
+        : shift.workMinutes;
+      const extraMinutes = Math.max(0, netWorked - targetMinutes - (shift.lateOutThresholdMinutes || 0));
+      if (extraMinutes > 0) {
+        winStart = Math.max(actualOutAbs - extraMinutes, earliestTierAbs);
+        winEnd = actualOutAbs;
+        shouldEvaluateMainWindow = winEnd > winStart;
+      }
+    }
+  } else if (shift.lateOutRule === 'count_ot') {
+    const thresholdEnd = shiftEndAbs + Math.max(0, shift.lateOutThresholdMinutes || 0);
+    winStart = Math.max(thresholdEnd, earliestTierAbs);
+    winEnd = actualOutAbs;
+
+    if (requireDailyMin) {
+      if (!hasValidCheckIn) {
+        return { totalMinutes: 0, primaryMultiplier: shift.otMultiplier, breakdown: {} };
+      }
+      const grossWorked = Math.max(0, actualOutAbs - actualInAbs);
+      const netWorked = Math.max(0, grossWorked - Math.max(0, shift.breakMinutes || 0));
+      const excessOverDailyMin = netWorked - dailyMinMinutes;
+      if (excessOverDailyMin <= 0) {
+        winEnd = winStart;
+      } else {
+        winEnd = Math.min(winEnd, winStart + excessOverDailyMin);
+      }
+    }
+    shouldEvaluateMainWindow = winEnd > winStart;
+  }
+
+  const rawSegments: Array<{ multiplier: OtMultiplier; rawMinutes: number }> = [];
+
+  if (shouldEvaluateMainWindow) {
+    for (let i = 0; i < sortedTiers.length; i++) {
+      const segStart = Math.max(winStart, sortedTiers[i].startAbs);
+      const segEnd =
+        i + 1 < sortedTiers.length
+          ? Math.min(winEnd, sortedTiers[i + 1].startAbs)
+          : winEnd;
+      if (segEnd > segStart) {
+        rawSegments.push({
+          multiplier: sortedTiers[i].multiplier,
+          rawMinutes: segEnd - segStart,
+        });
+      }
+    }
+  }
+
+  const lateResult = finalizeTieredSegments(
+    rawSegments,
+    shift.lateOutMinOtMinutes,
+    shift.otCalculationMode,
+    shift.otStepMinutes,
+    shift.otMultiplier
+  );
+
+  // Add early-in OT if configured on non-OT standard shifts
+  let earlyOtMins = 0;
+  if (
+    !shift.isOvertimeSchedule &&
+    shift.scheduleType === 'standard' &&
+    shift.earlyInRule === 'count_ot' &&
+    hasValidCheckIn
+  ) {
+    const rawEarlyIn = Math.max(0, shiftStartOffset - actualInAbs);
+    let allowedEarly = rawEarlyIn;
+    if (requireDailyMin) {
+      const grossWorked = Math.max(0, actualOutAbs - actualInAbs);
+      const netWorked = Math.max(0, grossWorked - Math.max(0, shift.breakMinutes || 0));
+      const excess = Math.max(0, netWorked - dailyMinMinutes);
+      allowedEarly = Math.min(rawEarlyIn, Math.max(0, excess - lateResult.totalMinutes));
+    }
+    earlyOtMins = applyOtRoundingRule(
+      allowedEarly,
+      shift.earlyInThresholdMinutes,
+      shift.earlyInMinOtMinutes,
+      shift.otCalculationMode,
+      shift.otStepMinutes
+    );
+  }
+
+  if (earlyOtMins > 0) {
+    const earlyTier =
+      sortedTiers.find((t) => t.startAbs < shiftStartOffset)?.multiplier ??
+      shift.otMultiplier;
+    const merged: OtBreakdownMap = { ...lateResult.breakdown };
+    merged[earlyTier] = (merged[earlyTier] || 0) + earlyOtMins;
+    const activeMults = ALL_OT_MULTIPLIERS.filter((m) => (merged[m] || 0) > 0);
+    return {
+      totalMinutes: lateResult.totalMinutes + earlyOtMins,
+      primaryMultiplier:
+        activeMults.length > 0 ? activeMults[activeMults.length - 1] : earlyTier,
+      breakdown: merged,
+    };
+  }
+
+  return lateResult;
+};
+
+/**
+ * Full OT calculation supporting:
+ * - Multi-tier OT rates (1x, 1.5x, 2x, 3x) with configurable start times/hours
+ * - Overtime-only schedule / Day-off work
+ * - Early check-in OT (with threshold & min duration)
+ * - Late check-out OT (with threshold & min duration)
+ * - Both 'actual' and 'step' rounding modes
+ * - Flexible / overnight shift support
+ */
+export const calculateShiftOtMinutes = (params: {
+  checkOutDate: Date;
+  checkInDate?: Date | null;
+  shift: ResolvedEmployeeShift;
+}): number => {
+  return calculateShiftOtBreakdown(params).totalMinutes;
+};
+
 export const formatOtDuration = (otMinutes?: number): string => {
   if (!otMinutes || otMinutes <= 0) return '—';
   if (otMinutes < 60) return `${otMinutes} นาที`;
@@ -1318,6 +1768,32 @@ export const formatOtHours = (otMinutes?: number): string => {
   return `${(otMinutes / 60).toFixed(2)} ชม.`;
 };
 
+export const getOrderedOtBreakdownEntries = (
+  breakdown?: OtBreakdownMap | null
+): Array<{ multiplier: OtMultiplier; label: string; minutes: number }> => {
+  if (!breakdown) return [];
+  return ALL_OT_MULTIPLIERS.map((m) => ({
+    multiplier: m,
+    label: getOtTypeLabel(m),
+    minutes: Math.max(0, Number(breakdown[m]) || 0),
+  })).filter((item) => item.minutes > 0);
+};
+
+export const formatOtBreakdownText = (
+  breakdown?: OtBreakdownMap | null,
+  fallbackMultiplier?: OtMultiplier,
+  totalMinutes?: number
+): string => {
+  const entries = getOrderedOtBreakdownEntries(breakdown);
+  if (entries.length > 0) {
+    return entries.map((e) => `${e.label}: ${formatOtHours(e.minutes)}`).join(' · ');
+  }
+  if (totalMinutes && totalMinutes > 0) {
+    return `${getOtTypeLabel(fallbackMultiplier)}: ${formatOtHours(totalMinutes)}`;
+  }
+  return '-';
+};
+
 export interface OtTypeBucket {
   multiplier: OtMultiplier;
   label: string;
@@ -1327,7 +1803,11 @@ export interface OtTypeBucket {
 }
 
 export const summarizeOtByMultiplier = (
-  items: Array<{ otMinutes: number; otMultiplier?: OtMultiplier }>
+  items: Array<{
+    otMinutes: number;
+    otMultiplier?: OtMultiplier;
+    otBreakdown?: OtBreakdownMap;
+  }>
 ): {
   byType: Record<OtMultiplier, OtTypeBucket>;
   orderedTypes: OtTypeBucket[];
@@ -1335,6 +1815,7 @@ export const summarizeOtByMultiplier = (
   totalHours: number;
 } => {
   const byType: Record<OtMultiplier, OtTypeBucket> = {
+    1: { multiplier: 1, label: 'OT 1 เท่า', minutes: 0, hours: 0, count: 0 },
     1.5: { multiplier: 1.5, label: 'OT 1.5 เท่า', minutes: 0, hours: 0, count: 0 },
     2: { multiplier: 2, label: 'OT 2 เท่า', minutes: 0, hours: 0, count: 0 },
     3: { multiplier: 3, label: 'OT 3 เท่า', minutes: 0, hours: 0, count: 0 },
@@ -1343,6 +1824,16 @@ export const summarizeOtByMultiplier = (
   let totalMinutes = 0;
 
   items.forEach((item) => {
+    const entries = getOrderedOtBreakdownEntries(item.otBreakdown);
+    if (entries.length > 0) {
+      entries.forEach((entry) => {
+        byType[entry.multiplier].minutes += entry.minutes;
+        byType[entry.multiplier].count += 1;
+        totalMinutes += entry.minutes;
+      });
+      return;
+    }
+
     const mins = Number(item.otMinutes) || 0;
     if (mins <= 0) return;
     const mult = normalizeOtMultiplier(item.otMultiplier, 1.5);
@@ -1351,13 +1842,13 @@ export const summarizeOtByMultiplier = (
     totalMinutes += mins;
   });
 
-  ([1.5, 2, 3] as OtMultiplier[]).forEach((m) => {
+  ALL_OT_MULTIPLIERS.forEach((m) => {
     byType[m].hours = Number((byType[m].minutes / 60).toFixed(2));
   });
 
   return {
     byType,
-    orderedTypes: [byType[1.5], byType[2], byType[3]],
+    orderedTypes: [byType[1], byType[1.5], byType[2], byType[3]],
     totalMinutes,
     totalHours: Number((totalMinutes / 60).toFixed(2)),
   };
@@ -1374,6 +1865,7 @@ export const evaluateAttendanceStatus = (
   diffMinutes: number;
   otMinutes: number;
   otMultiplier: OtMultiplier;
+  otBreakdown?: OtBreakdownMap;
   shiftName: string;
 } => {
   const shift = resolveEmployeeShift(config, userName, now);
@@ -1419,23 +1911,25 @@ export const evaluateAttendanceStatus = (
     }
     if (adjCurrent < endMins) {
       // Early out, though early-in OT might still exist if configured
-      const otMinutes = calculateShiftOtMinutes({ checkOutDate: now, checkInDate, shift });
+      const otRes = calculateShiftOtBreakdown({ checkOutDate: now, checkInDate, shift });
       return {
         status: 'early_out',
         diffMinutes: endMins - adjCurrent,
-        otMinutes,
-        otMultiplier: shift.otMultiplier,
+        otMinutes: otRes.totalMinutes,
+        otMultiplier: otRes.primaryMultiplier,
+        otBreakdown: otRes.totalMinutes > 0 ? otRes.breakdown : undefined,
         shiftName: shift.shiftName,
       };
     }
   }
 
-  const otMinutes = calculateShiftOtMinutes({ checkOutDate: now, checkInDate, shift });
+  const otRes = calculateShiftOtBreakdown({ checkOutDate: now, checkInDate, shift });
   return {
     status: 'completed',
     diffMinutes: 0,
-    otMinutes,
-    otMultiplier: shift.otMultiplier,
+    otMinutes: otRes.totalMinutes,
+    otMultiplier: otRes.primaryMultiplier,
+    otBreakdown: otRes.totalMinutes > 0 ? otRes.breakdown : undefined,
     shiftName: shift.shiftName,
   };
 };
