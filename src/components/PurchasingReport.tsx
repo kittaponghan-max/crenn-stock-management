@@ -32,12 +32,17 @@ import { exportElementToPng, SaveButton, useSaveState } from './ui';
 import {
   useObsoleteIngredients,
   isIngredientActive,
-  setLocalObsoleteStatus,
-  getObsoleteMap,
+  reconcileObsoleteMapFromDb,
+  getObsoleteStorageKey,
   OBSOLETE_CHANGE_EVENT,
   OBSOLETE_STORAGE_KEY,
   ObsoleteIngredientsMap,
 } from '../utils/obsoleteIngredients';
+import {
+  computeRollingStockAsOf,
+  evaluateIngredientStockStatus,
+  normalizeStockDepartment,
+} from '../utils/stockStatus';
 
 export interface OrderRecord {
   id?: string;
@@ -89,30 +94,27 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
   const exportAreaRef = useRef<HTMLDivElement>(null);
 
   // Obsolete / hidden ingredients synchronization (matches StockTable & HomeScreen)
-  const obsoleteMap = useObsoleteIngredients();
+  const obsoleteMap = useObsoleteIngredients(currentBranch);
   const [dbActiveMap, setDbActiveMap] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let isMounted = true;
+    setDbActiveMap({});
     if (supabase) {
       supabase
         .from('ingredients')
-        .select('id, is_active, inactive_reason')
+        .select('id, is_active, inactive_reason, inactive_at')
         .eq('branch', currentBranch)
         .then(({ data, error }) => {
           if (isMounted && !error && data) {
             const map: Record<string, boolean> = {};
-            const currentLocal = getObsoleteMap();
             data.forEach(row => {
               if (row.is_active !== null && row.is_active !== undefined) {
-                const rowId = String(row.id);
-                map[rowId] = Boolean(row.is_active);
-                if (row.is_active === false && currentLocal[rowId]?.is_active !== false) {
-                  setLocalObsoleteStatus(rowId, false, row.inactive_reason);
-                }
+                map[String(row.id)] = Boolean(row.is_active);
               }
             });
             setDbActiveMap(map);
+            reconcileObsoleteMapFromDb(data, currentBranch);
           }
         });
     }
@@ -128,12 +130,20 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
     };
 
     const handleObsoleteChange = (e: Event) => {
-      const detail = (e as CustomEvent<ObsoleteIngredientsMap>).detail;
-      if (detail) syncFromMap(detail);
+      const detail = (e as CustomEvent<any>).detail;
+      if (!detail) return;
+      if (detail.map) {
+        if (!detail.branch || detail.branch === currentBranch) {
+          syncFromMap(detail.map);
+        }
+      } else {
+        syncFromMap(detail);
+      }
     };
 
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === OBSOLETE_STORAGE_KEY && e.newValue) {
+      const branchKey = getObsoleteStorageKey(currentBranch);
+      if ((e.key === branchKey || (currentBranch === 'Rayong' && e.key === OBSOLETE_STORAGE_KEY)) && e.newValue) {
         try {
           syncFromMap(JSON.parse(e.newValue));
         } catch {}
@@ -150,13 +160,13 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
     };
   }, [currentBranch]);
 
-  const isItemActive = useCallback((item: { id: string; is_active?: boolean }) => {
+  const isItemActive = useCallback((item: { id: string; is_active?: boolean; branch?: string }) => {
     const id = String(item.id);
     if (dbActiveMap[id] !== undefined) {
       return dbActiveMap[id];
     }
-    return isIngredientActive(item, obsoleteMap);
-  }, [dbActiveMap, obsoleteMap]);
+    return isIngredientActive(item, obsoleteMap, currentBranch);
+  }, [dbActiveMap, obsoleteMap, currentBranch]);
 
   // ─── PENDING DELIVERY STATE & HELPERS (STEP 1) ───
   const [pendingOrderMap, setPendingOrderMap] = useState<Record<string, {
@@ -1234,53 +1244,24 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
     ).filter(ing => isItemActive(ing));
 
     // 2. Filter ingredients by department
-    const allowedIngs = branchIngredients.filter(ing => allowedDepartments.includes(ing.department as any));
-    const departmentIngredients = activeDepartment === 'All' 
-      ? allowedIngs 
-      : allowedIngs.filter(ing => ing.department === activeDepartment);
-
-    const sortedDatesAsc = Object.keys(stockRecord).sort();
-    const currentRemaining: Record<string, number> = {};
-    sortedDatesAsc.forEach(dateKey => {
-      if (dateKey > selectedDate) return;
-      departmentIngredients.forEach(ing => {
-        const id = ing.id;
-        const val = stockRecord[dateKey]?.[id];
-        
-        if (typeof val === 'number') {
-          currentRemaining[id] = val;
-        } else if (val) {
-          const inVal = (val as any).in === null || (val as any).in === undefined ? undefined : (val as any).in;
-          const outVal = (val as any).out === null || (val as any).out === undefined ? undefined : (val as any).out;
-          const explicitRemaining = (val as any).remaining === null || (val as any).remaining === undefined ? undefined : (val as any).remaining;
-          if (explicitRemaining !== undefined) {
-             currentRemaining[id] = explicitRemaining;
-          } else {
-             if (currentRemaining[id] !== undefined || inVal !== undefined || outVal !== undefined) {
-               const prevRemaining = currentRemaining[id] || 0;
-               const added = inVal || 0;
-               const removed = outVal || 0;
-               currentRemaining[id] = prevRemaining + added - removed;
-             }
-          }
-        }
-      });
+    const allowedIngs = branchIngredients.filter(ing => {
+      const normDept = normalizeStockDepartment(ing.department);
+      return normDept === 'Other' ? true : allowedDepartments.includes(normDept);
     });
+    const departmentIngredients = activeDepartment === 'All'
+      ? allowedIngs
+      : allowedIngs.filter(ing => normalizeStockDepartment(ing.department) === activeDepartment);
+
+    const rollingMap = computeRollingStockAsOf(departmentIngredients, stockRecord as any, selectedDate);
 
     const toBuy: (Ingredient & { currentStock: number; suggestedOrder: number })[] = [];
     departmentIngredients.forEach(item => {
-      const hasRecord = currentRemaining[item.id] !== undefined;
-      const currentStock = hasRecord ? currentRemaining[item.id] : 0;
+      const entry = rollingMap[item.id] || { remaining: undefined, hasRecord: false, lastDate: null };
+      const currentStock = entry.hasRecord && entry.remaining !== undefined ? entry.remaining : 0;
       const minStock = item.minStock || 0;
+      const status = evaluateIngredientStockStatus(item, entry.remaining, entry.hasRecord);
 
-      // Status check: Only include items in "ใกล้หมด" (Low stock) or "หมดสต๊อก" (Out of stock)
-      // Must strictly match Home/Dashboard business rules:
-      // 1. Out of stock (หมดสต๊อก): currentStock <= 0 AND (minStock > 0 OR (hasRecord && (item.minOrder || 0) > 0))
-      // 2. Low stock (ใกล้หมด): minStock > 0 AND currentStock > 0 AND currentStock < minStock (strictly less than minStock)
-      const isOutOfStock = currentStock <= 0 && (minStock > 0 || (hasRecord && (item.minOrder || 0) > 0));
-      const isLowStock = minStock > 0 && currentStock > 0 && currentStock < minStock;
-
-      if (isOutOfStock || isLowStock) {
+      if (status === 'out_of_stock' || status === 'low_stock') {
         toBuy.push({
           ...item,
           currentStock,
@@ -1787,7 +1768,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                             {/* Category Row */}
                             <tr className="bg-[#F8FCFC] border-y border-[#E8F3F2]">
                               <td colSpan={9} className="px-2.5 py-1">
-                                <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-[#5A8A88]">
+                                <div className="flex items-center gap-1.5 text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88]">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88] shrink-0"></span>
                                   <span>{category}</span>
                                 </div>
@@ -1795,7 +1776,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                             </tr>
                             {/* Items */}
                             {items.map((item, index) => {
-                              const isLow = item.currentStock < item.minStock;
+                              const isLow = evaluateIngredientStockStatus(item, item.currentStock, true) !== 'normal';
                               const isEven = index % 2 === 1;
                               const isPending = isPendingDelivery(item.id);
                               const isEditingThisPending = isPending && editingPendingIds.has(item.id);
@@ -1989,7 +1970,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                         placeholder="เลือกวันที่"
                                         onChange={(e) => handleOrderFieldChange(item.id, 'order_date', e.target.value, item.unit, supplier)}
                                         className={cn(
-                                          "border rounded-[4px] px-1 py-0.5 h-[34px] md:h-[26px] w-full max-w-[94px] text-[9.5px] md:text-[10.5px] placeholder:text-[9px] text-[#2D4A49] focus:outline-none transition-colors text-center mx-auto block tabular-nums",
+                                          "border rounded-[4px] px-1 py-0.5 h-[26px] md:h-[28px] w-full max-w-[94px] text-[9.5px] md:text-[10.5px] placeholder:text-[9px] text-[#2D4A49] focus:outline-none transition-colors text-center mx-auto block tabular-nums",
                                           isReadOnly ? "bg-slate-50 border-[#D4E4E3] text-[#6B8F8E] cursor-not-allowed" : "cursor-pointer",
                                           !isReadOnly && isEditingThisPending
                                             ? "bg-[#FFFBEB] border-[#F59E0B] focus:border-[#D97706] ring-1 ring-[#F59E0B]/30 font-medium text-[#92400E]"
@@ -2027,7 +2008,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                                           placeholder="0"
                                           onChange={(e) => handleOrderFieldChange(item.id, 'order_qty', e.target.value === '' ? '' : Number(e.target.value), item.unit, supplier)}
                                           className={cn(
-                                            "border rounded-[4px] px-1 py-0.5 h-[34px] md:h-[26px] w-[40px] text-[9.5px] md:text-[10.5px] placeholder:text-[9px] text-[#2D4A49] text-center focus:outline-none transition-colors tabular-nums",
+                                            "border rounded-[4px] px-1 py-0.5 h-[26px] md:h-[28px] w-[40px] text-[9.5px] md:text-[10.5px] placeholder:text-[9px] text-[#2D4A49] text-center focus:outline-none transition-colors tabular-nums",
                                             isReadOnly ? "bg-slate-50 border-[#D4E4E3] text-[#6B8F8E] cursor-not-allowed" : "",
                                             !isReadOnly && isEditingThisPending
                                               ? "bg-[#FFFBEB] border-[#F59E0B] focus:border-[#D97706] ring-1 ring-[#F59E0B]/30 font-semibold text-[#92400E]"
