@@ -3562,7 +3562,7 @@ export default function App() {
               </p>
               
               <div className="border border-[#D4E4E3] rounded-xl overflow-x-auto scrollbar-thin isolate bg-white shadow-inner">
-                <table className="w-full text-left text-[11px] md:text-[12px] border-collapse min-w-[1100px]">
+                <table className="w-full text-left text-[9.5px] md:text-[10.5px] border-collapse min-w-[1100px]">
                   <thead className="bg-[#2D4A49] text-white sticky top-0 z-10 shadow-sm text-[10px] md:text-[11px] font-semibold">
                     <tr className="divide-x divide-[#3D6B69]/70">
                       <th className="py-2.5 px-3 min-w-[200px] whitespace-nowrap">รายการสินค้า</th>
@@ -3577,19 +3577,19 @@ export default function App() {
                       <th className="py-2.5 px-3 text-center min-w-[100px] sticky right-0 bg-[#2D4A49] shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.2)] whitespace-nowrap">การจัดการ</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E4EFEF] text-[#2D4A49]">
+                  <tbody className="divide-y divide-[#E4EFEF] text-[9px] md:text-[10px] text-[#2D4A49]">
                     {importPreviewData.slice(0, 100).map((ing, idx) => (
                       <tr key={idx} className="hover:bg-[#F4F9F8] transition-colors group">
-                        <td className="py-2.5 px-3 font-medium truncate max-w-[250px]" title={ing.name}>
+                        <td className="py-2.5 px-3 font-medium text-[9.5px] md:text-[10.5px] truncate max-w-[250px]" title={ing.name}>
                           {ing.name}
                         </td>
-                        <td className="py-2.5 px-3 text-[10px] md:text-[11px] text-[#6B8F8E] truncate max-w-[120px]" title={ing.brand || ''}>
+                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] truncate max-w-[120px]" title={ing.brand || ''}>
                           {ing.brand || <span className="text-slate-300">-</span>}
                         </td>
-                        <td className="py-2.5 px-3 text-[10px] md:text-[11px] text-[#6B8F8E]">
+                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
                           {ing.category}
                         </td>
-                        <td className="py-2.5 px-3 text-[10px] md:text-[11px] text-[#6B8F8E]">
+                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
                           {ing.sizePerUnit}
                         </td>
                         <td className="py-2.5 px-3 font-medium">
@@ -3601,11 +3601,11 @@ export default function App() {
                         <td className="py-2.5 px-3 text-right font-medium tabular-nums">
                           {ing.minOrder}
                         </td>
-                        <td className="py-2.5 px-3 text-[10px] md:text-[11px] text-[#6B8F8E] truncate max-w-[180px]" title={ing.supplier || ''}>
+                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] truncate max-w-[180px]" title={ing.supplier || ''}>
                           {ing.supplier || <span className="text-slate-300">-</span>}
                         </td>
                         <td className="py-2.5 px-3">
-                          <span className={`px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-semibold tracking-wide shadow-2xs border whitespace-nowrap shrink-0 ${
+                          <span className={`px-2 py-0.5 rounded-full text-[9px] md:text-[10px] font-semibold tracking-wide shadow-2xs border whitespace-nowrap shrink-0 ${
                             ing.department === 'Bar' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                             ing.department === 'Bakery' ? 'bg-amber-50 text-amber-700 border-amber-200' :
                             ing.department === 'Kitchen' ? 'bg-purple-50 text-purple-700 border-purple-200' :
@@ -3618,14 +3618,14 @@ export default function App() {
                           <div className="flex items-center justify-center gap-1.5">
                             <button
                               onClick={() => setEditingPreviewIngredientIdx(idx)}
-                              className="h-[32px] md:h-[28px] px-2 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center justify-center"
+                              className="h-[28px] w-[28px] md:h-[26px] md:w-[26px] text-blue-600 hover:bg-blue-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center justify-center"
                               title="แก้ไขรายละเอียด"
                             >
                               <Pencil size={14} />
                             </button>
                             <button
                               onClick={() => handleDeletePreviewItem(idx)}
-                              className="h-[32px] md:h-[28px] px-2 text-red-500 hover:bg-red-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center justify-center"
+                              className="h-[28px] w-[28px] md:h-[26px] md:w-[26px] text-red-500 hover:bg-red-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center justify-center"
                               title="ลบรายการนี้"
                             >
                               <Trash2 size={14} />
