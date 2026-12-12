@@ -629,7 +629,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                     <StandardTr key={emp.name}>
                       <StandardTd>
                         <div className="font-bold text-[#2D4A49]">{emp.name}</div>
-                        <div className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 flex flex-wrap items-center gap-1">
+                        <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] mt-0.5 flex flex-wrap items-center gap-1">
                           <span>{emp.role}</span>
                           <span>·</span>
                           <span className="font-semibold text-[#5A8A88]">{shift.shiftName}</span>
@@ -646,22 +646,22 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
 
                       <StandardTd>
                         {shift.ignored ? (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] md:text-[12px] font-medium text-amber-700">
+                          <span className="inline-flex items-center gap-1.5 text-[9.5px] md:text-[10.5px] font-medium text-amber-700">
                             <span className="w-2 h-2 rounded-full bg-amber-400" />
                             ไม่ต้อง Monitor (Ignore)
                           </span>
                         ) : statusGroup === 'not_scanned' ? (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] md:text-[12px] font-medium text-slate-400">
+                          <span className="inline-flex items-center gap-1.5 text-[9.5px] md:text-[10.5px] font-medium text-slate-400">
                             <span className="w-2 h-2 rounded-full bg-slate-300" />
                             ยังไม่สแกนเข้างาน
                           </span>
                         ) : statusGroup === 'working' ? (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] md:text-[12px] font-semibold text-emerald-700">
+                          <span className="inline-flex items-center gap-1.5 text-[9.5px] md:text-[10.5px] font-semibold text-emerald-700">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                             กำลังปฏิบัติงาน
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] md:text-[12px] font-semibold text-[#5A8A88]">
+                          <span className="inline-flex items-center gap-1.5 text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88]">
                             <span className="w-2 h-2 rounded-full bg-[#5A8A88]" />
                             ออกงานแล้ว
                           </span>
@@ -674,7 +674,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                             <div className="tabular-nums font-bold text-[#2D4A49]">
                               {checkIn.timeDisplay}
                             </div>
-                            <div className="text-[10px] md:text-[11px] mt-0.5">
+                            <div className="text-[9.5px] md:text-[10.5px] mt-0.5">
                               <span
                                 className={`font-semibold ${
                                   checkIn.status === 'late' ? 'text-amber-700' : 'text-emerald-700'
@@ -693,7 +693,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setPreviewSelfieRec(checkIn)}
-                                    className="h-[32px] md:h-[28px] px-2 rounded-[6px] border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                                    className="h-[28px] md:h-[26px] px-2 rounded-[6px] border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] text-[9px] md:text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                                   >
                                     <Camera size={10} />
                                     <span>ดูรูป</span>
@@ -731,7 +731,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                             )}
                           </div>
                         ) : (
-                          <span className="text-[11px] md:text-[12px] text-slate-400">—</span>
+                          <span className="text-[9px] md:text-[10px] text-slate-400">—</span>
                         )}
                       </StandardTd>
 
@@ -741,7 +741,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                             <div className="tabular-nums font-bold text-[#2D4A49]">
                               {checkOut.timeDisplay}
                             </div>
-                            <div className="text-[10px] md:text-[11px] mt-0.5">
+                            <div className="text-[9.5px] md:text-[10.5px] mt-0.5">
                               <span
                                 className={`font-semibold ${
                                   checkOut.status === 'early_out'
@@ -762,7 +762,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => setPreviewSelfieRec(checkOut)}
-                                    className="h-[32px] md:h-[28px] px-2 rounded-[6px] border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                                    className="h-[28px] md:h-[26px] px-2 rounded-[6px] border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] text-[9px] md:text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                                   >
                                     <Camera size={10} />
                                     <span>ดูรูป</span>
@@ -800,7 +800,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                             )}
                           </div>
                         ) : (
-                          <span className="text-[11px] md:text-[12px] text-slate-400">
+                          <span className="text-[9px] md:text-[10px] text-slate-400">
                             {checkIn ? 'รอออกงาน' : '—'}
                           </span>
                         )}
@@ -811,16 +811,16 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                           {workDurationDisplay}
                         </div>
                         {statusGroup === 'working' && (
-                          <div className="text-[10px] md:text-[11px] text-[#6B8F8E]">กำลังนับเวลา</div>
+                          <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">กำลังนับเวลา</div>
                         )}
                       </StandardTd>
 
                       <StandardTd align="right">
                         {!checkIn ? (
-                          <span className="text-[11px] md:text-[12px] text-slate-400">—</span>
+                          <span className="text-[9px] md:text-[10px] text-slate-400">—</span>
                         ) : otDisabled ? (
                           <div>
-                            <span className="text-[11px] md:text-[12px] text-slate-400">ไม่คิดโอที</span>
+                            <span className="text-[9px] md:text-[10px] text-slate-400">ไม่คิดโอที</span>
                           </div>
                         ) : (
                           <div className="flex flex-col items-end gap-0.5">
@@ -840,7 +840,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                                 {otMinutes > 0 ? `+${formatOtHours(otMinutes)}` : '0.00 ชม.'}
                               </span>
                             </div>
-                            <div className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
+                            <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums">
                               {otMinutes > 0 ? `${formatOtDuration(otMinutes)} · ` : ''}
                               {isLiveOt ? 'สะสมขณะนี้ · ' : ''}
                               {shift.otCalculationMode === 'actual'
