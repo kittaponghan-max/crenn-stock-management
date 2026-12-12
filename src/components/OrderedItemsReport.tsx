@@ -27,6 +27,11 @@ import { cn } from '../lib/utils';
 import { supabase } from '../lib/supabase';
 import { sendDiscordNotification } from '../lib/discordNotify';
 import { normalizeDateRange, exportElementToPng, SaveButton, useSaveState } from './ui';
+import {
+  computeRollingStockAsOf,
+  evaluateIngredientStockStatus,
+  normalizeStockDepartment,
+} from '../utils/stockStatus';
 
 export interface OrderRecord {
   id?: string;
@@ -512,40 +517,17 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
       ? ingredients.filter(ing => !ing.branch || ing.branch === currentBranch)
       : ingredients;
 
-    const allowedIngs = branchIngredients.filter(ing => allowedDepartments.includes(ing.department as any));
-    const departmentIngredients = activeDepartment === 'All' 
-      ? allowedIngs 
-      : allowedIngs.filter(ing => ing.department === activeDepartment);
+    const allowedIngs = branchIngredients.filter(ing => {
+      const normDept = normalizeStockDepartment(ing.department);
+      return normDept === 'Other' ? true : allowedDepartments.includes(normDept);
+    });
+    const departmentIngredients = activeDepartment === 'All'
+      ? allowedIngs
+      : allowedIngs.filter(ing => normalizeStockDepartment(ing.department) === activeDepartment);
 
     // Calculate current stock from stockRecord up to rangeEnd date
     const endStr = format(rangeEnd, 'yyyy-MM-dd');
-    const sortedDatesAsc = Object.keys(stockRecord).sort();
-    const currentRemaining: Record<string, number> = {};
-    sortedDatesAsc.forEach(dateKey => {
-      if (dateKey > endStr) return;
-      departmentIngredients.forEach(ing => {
-        const id = ing.id;
-        const val = stockRecord[dateKey]?.[id];
-        
-        if (typeof val === 'number') {
-          currentRemaining[id] = val;
-        } else if (val) {
-          const inVal = (val as any).in === null || (val as any).in === undefined ? undefined : (val as any).in;
-          const outVal = (val as any).out === null || (val as any).out === undefined ? undefined : (val as any).out;
-          const explicitRemaining = (val as any).remaining === null || (val as any).remaining === undefined ? undefined : (val as any).remaining;
-          if (explicitRemaining !== undefined) {
-             currentRemaining[id] = explicitRemaining;
-          } else {
-             if (currentRemaining[id] !== undefined || inVal !== undefined || outVal !== undefined) {
-               const prevRemaining = currentRemaining[id] || 0;
-               const added = inVal || 0;
-               const removed = outVal || 0;
-               currentRemaining[id] = prevRemaining + added - removed;
-             }
-          }
-        }
-      });
-    });
+    const rollingMap = computeRollingStockAsOf(departmentIngredients, stockRecord as any, endStr);
 
     // Match order records to ingredients
     const list: (Ingredient & { currentStock: number; suggestedOrder: number; order: OrderRecord })[] = [];
@@ -573,7 +555,8 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
           } as Ingredient : undefined);
 
       if (matchedIng) {
-        const currentStock = currentRemaining[matchedIng.id] !== undefined ? currentRemaining[matchedIng.id] : 0;
+        const entry = rollingMap[matchedIng.id];
+        const currentStock = entry?.hasRecord && entry.remaining !== undefined ? entry.remaining : 0;
         const suggestedOrder = matchedIng.minOrder || (matchedIng.minStock - currentStock > 0 ? matchedIng.minStock - currentStock : matchedIng.minStock || 1);
 
         list.push({
@@ -1158,7 +1141,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                             {/* Category Row */}
                             <tr className="bg-[#F8FCFC] border-y border-[#E8F3F2]">
                               <td colSpan={isReadOnly ? 9 : 10} className="px-2.5 py-1">
-                                <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-[#5A8A88]">
+                                <div className="flex items-center gap-1.5 text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88]">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88] shrink-0"></span>
                                   <span>{category}</span>
                                 </div>
@@ -1166,7 +1149,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                             </tr>
                             {/* Items */}
                             {items.map((item, index) => {
-                              const isLow = item.currentStock < item.minStock;
+                              const isLow = evaluateIngredientStockStatus(item, item.currentStock, true) !== 'normal';
                               const order = item.order;
                               const orderDate = order.order_date;
                               const orderQty = order.order_qty;
@@ -1310,7 +1293,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                                           type="button"
                                           onClick={() => openEditModal(order, item)}
                                           title="แก้ไขคำสั่งซื้อ"
-                                          className="h-[32px] md:h-[28px] w-[32px] md:w-[28px] rounded-[6px] flex items-center justify-center text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors cursor-pointer shrink-0"
+                                          className="h-[28px] md:h-[26px] w-[28px] md:w-[26px] rounded-[6px] flex items-center justify-center text-[#5A8A88] hover:bg-[#E8F3F2] transition-colors cursor-pointer shrink-0"
                                         >
                                           <Pencil size={13} />
                                         </button>
@@ -1320,7 +1303,7 @@ const deduplicateOrders = (orders: OrderRecord[]): OrderRecord[] => {
                                           type="button"
                                           onClick={() => openDeleteConfirm(order, item)}
                                           title="ลบคำสั่งซื้อ"
-                                          className="h-[32px] md:h-[28px] w-[32px] md:w-[28px] rounded-[6px] flex items-center justify-center text-[#EF4444] hover:bg-[#FEE2E2] transition-colors cursor-pointer shrink-0"
+                                          className="h-[28px] md:h-[26px] w-[28px] md:w-[26px] rounded-[6px] flex items-center justify-center text-[#EF4444] hover:bg-[#FEE2E2] transition-colors cursor-pointer shrink-0"
                                         >
                                           <Trash2 size={13} />
                                         </button>
