@@ -1210,7 +1210,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                             <button
                               type="button"
                               onClick={() => setPreviewSelfieRec(rec)}
-                              className="h-[32px] md:h-[28px] px-2 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                              className="h-[28px] md:h-[26px] px-2 rounded-[6px] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[9px] md:text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                             >
                               <Camera size={10} />
                               <span>ดูรูป</span>
@@ -1223,7 +1223,7 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                           )}
                         </div>
                         {rec.deviceShortId && (
-                          <div className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums mt-0.5">
+                          <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums mt-0.5">
                             {rec.deviceShortId}
                           </div>
                         )}
