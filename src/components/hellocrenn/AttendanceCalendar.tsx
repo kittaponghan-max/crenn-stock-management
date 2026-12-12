@@ -14,12 +14,15 @@ import {
   AttendanceRecord,
   BranchGeofenceConfig,
   EmployeeShiftConfig,
+  OtBreakdownMap,
   OtMultiplier,
 } from '../../types/hellocrenn';
 import {
-  calculateShiftOtMinutes,
+  calculateShiftOtBreakdown,
+  formatOtBreakdownText,
   formatOtDuration,
   formatOtHours,
+  getOrderedOtBreakdownEntries,
   getOtTypeLabel,
   getStatusLabelTH,
   resolveEmployeeShift,
@@ -59,6 +62,7 @@ interface DayEmployeeAttendance {
   isOnTime: boolean;
   otMinutes: number;
   otMultiplier: OtMultiplier;
+  otBreakdown?: OtBreakdownMap;
   isLiveOt: boolean;
 }
 
@@ -233,30 +237,40 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
             !shift.isOvertimeSchedule;
 
         let otMinutes = 0;
+        let otMultiplier: OtMultiplier = checkOut?.otMultiplier ?? shift.otMultiplier;
+        let otBreakdown: OtBreakdownMap | undefined = checkOut?.otBreakdown;
         let isLiveOt = false;
         if (!otDisabled) {
           if (checkOut) {
             const checkOutDate = new Date(checkOut.recordedAt);
             if (!Number.isNaN(checkOutDate.getTime())) {
-              otMinutes = calculateShiftOtMinutes({
+              const otRes = calculateShiftOtBreakdown({
                 checkOutDate,
                 checkInDate: validCheckInDate,
                 shift,
               });
+              otMinutes = otRes.totalMinutes;
+              otBreakdown = otRes.totalMinutes > 0 ? otRes.breakdown : undefined;
+              otMultiplier = shift.otTierEnabled
+                ? otRes.primaryMultiplier
+                : (checkOut.otMultiplier ?? otRes.primaryMultiplier);
             } else {
               otMinutes = checkOut.otMinutes ?? 0;
+              otBreakdown = checkOut.otBreakdown;
             }
           } else if (checkIn && dateStr === todayStr) {
-            otMinutes = calculateShiftOtMinutes({
+            const otRes = calculateShiftOtBreakdown({
               checkOutDate: referenceNow,
               checkInDate: validCheckInDate,
               shift,
             });
+            otMinutes = otRes.totalMinutes;
+            otBreakdown = otRes.totalMinutes > 0 ? otRes.breakdown : undefined;
+            otMultiplier = otRes.primaryMultiplier;
             if (otMinutes > 0) isLiveOt = true;
           }
         }
 
-        const otMultiplier: OtMultiplier = checkOut?.otMultiplier ?? shift.otMultiplier;
         const isLate = checkIn?.status === 'late';
         const isEarlyOut = checkOut?.status === 'early_out';
         const isOnTime = Boolean(checkIn && checkIn.status === 'on_time');
@@ -273,6 +287,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
           isOnTime,
           otMinutes,
           otMultiplier,
+          otBreakdown,
           isLiveOt,
         });
       });
@@ -336,7 +351,11 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
     let onTimeCount = 0;
     let lateCount = 0;
     let totalDaysWithRecords = 0;
-    const otItems: Array<{ otMinutes: number; otMultiplier?: OtMultiplier }> = [];
+    const otItems: Array<{
+      otMinutes: number;
+      otMultiplier?: OtMultiplier;
+      otBreakdown?: OtBreakdownMap;
+    }> = [];
 
     dailyAttendanceByDate.forEach((items) => {
       if (items.length > 0) totalDaysWithRecords += 1;
@@ -344,7 +363,11 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
         if (it.isLate) lateCount += 1;
         else if (it.isOnTime) onTimeCount += 1;
         if (it.otMinutes > 0) {
-          otItems.push({ otMinutes: it.otMinutes, otMultiplier: it.otMultiplier });
+          otItems.push({
+            otMinutes: it.otMinutes,
+            otMultiplier: it.otMultiplier,
+            otBreakdown: it.otBreakdown,
+          });
         }
       });
     });
@@ -377,7 +400,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
         onTimeCount: 0,
         lateCount: 0,
         otMinutes: 0,
-        otByMultiplier: { 1.5: 0, 2: 0, 3: 0 },
+        otByMultiplier: { 1: 0, 1.5: 0, 2: 0, 3: 0 },
         notableDates: [],
       });
     });
@@ -394,7 +417,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
             onTimeCount: 0,
             lateCount: 0,
             otMinutes: 0,
-            otByMultiplier: { 1.5: 0, 2: 0, 3: 0 },
+            otByMultiplier: { 1: 0, 1.5: 0, 2: 0, 3: 0 },
             notableDates: [],
           });
         }
@@ -404,8 +427,16 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
         else if (it.isOnTime) entry.onTimeCount += 1;
         if (it.otMinutes > 0) {
           entry.otMinutes += it.otMinutes;
-          entry.otByMultiplier[it.otMultiplier] =
-            (entry.otByMultiplier[it.otMultiplier] || 0) + it.otMinutes;
+          const entries = getOrderedOtBreakdownEntries(it.otBreakdown);
+          if (entries.length > 0) {
+            entries.forEach((b) => {
+              entry.otByMultiplier[b.multiplier] =
+                (entry.otByMultiplier[b.multiplier] || 0) + b.minutes;
+            });
+          } else {
+            entry.otByMultiplier[it.otMultiplier] =
+              (entry.otByMultiplier[it.otMultiplier] || 0) + it.otMinutes;
+          }
         }
         if (it.isLate || it.otMinutes > 0) {
           entry.notableDates.push({
@@ -606,13 +637,16 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                       };
                     }
                     if (it.otMinutes > 0) {
+                      const otText = formatOtBreakdownText(
+                        it.otBreakdown,
+                        it.otMultiplier,
+                        it.otMinutes
+                      );
                       return {
                         key: `${cell.dateStr}-${it.userName}`,
                         kind: 'ot',
                         label: `⏱ ${firstName} +${formatCompactHours(it.otMinutes)}h`,
-                        title: `${it.userName}: ${getOtTypeLabel(
-                          it.otMultiplier
-                        )} +${formatOtHours(it.otMinutes)}`,
+                        title: `${it.userName}: ${otText}`,
                       };
                     }
                     return {
@@ -645,9 +679,11 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                         key: `${cell.dateStr}-ot`,
                         kind: 'ot',
                         label: `⏱ OT +${formatCompactHours(it.otMinutes)}h`,
-                        title: `${getOtTypeLabel(it.otMultiplier)}: +${formatOtHours(
+                        title: formatOtBreakdownText(
+                          it.otBreakdown,
+                          it.otMultiplier,
                           it.otMinutes
-                        )}`,
+                        ),
                       });
                     } else if (it.checkOut) {
                       const outHhmm = it.checkOut.timeDisplay.slice(0, 5);
@@ -871,11 +907,18 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                               {item.isLate ? '⏳ มาสาย' : '✓ ตรงเวลา'}
                             </span>
                           )}
-                          {item.otMinutes > 0 && (
-                            <span className="px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold bg-sky-100 text-sky-800 border border-sky-300 whitespace-nowrap shrink-0 tabular-nums">
-                              ⏱ {getOtTypeLabel(item.otMultiplier)} +{formatOtHours(item.otMinutes)}
-                            </span>
-                          )}
+                          {item.otMinutes > 0 && (() => {
+                            const otEntries = getOrderedOtBreakdownEntries(item.otBreakdown);
+                            return otEntries.length > 1 ? (
+                              <span className="px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold bg-sky-100 text-sky-800 border border-sky-300 whitespace-nowrap shrink-0 tabular-nums">
+                                ⏱ OT รวม +{formatOtHours(item.otMinutes)}
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold bg-sky-100 text-sky-800 border border-sky-300 whitespace-nowrap shrink-0 tabular-nums">
+                                ⏱ {getOtTypeLabel(otEntries[0]?.multiplier ?? item.otMultiplier)} +{formatOtHours(item.otMinutes)}
+                              </span>
+                            );
+                          })()}
                         </div>
                       </div>
 
@@ -895,7 +938,9 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                           </span>
                           {item.otMinutes > 0 && (
                             <span className="text-sky-700 font-semibold">
-                              OT {formatOtDuration(item.otMinutes)}
+                              {getOrderedOtBreakdownEntries(item.otBreakdown).length > 1
+                                ? formatOtBreakdownText(item.otBreakdown, item.otMultiplier, item.otMinutes)
+                                : `OT ${formatOtDuration(item.otMinutes)}`}
                               {item.isLiveOt ? ' (สะสมขณะนี้)' : ''}
                             </span>
                           )}
@@ -1104,6 +1149,15 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                     >
                       OT {emp.otMinutes > 0 ? `+${formatOtHours(emp.otMinutes)}` : '0.00 ชม.'}
                     </span>
+                    {emp.otMinutes > 0 &&
+                      getOrderedOtBreakdownEntries(emp.otByMultiplier).map((tier) => (
+                        <span
+                          key={tier.multiplier}
+                          className="px-1.5 py-0.5 rounded-md bg-white text-sky-800 border border-sky-200 font-semibold whitespace-nowrap"
+                        >
+                          {tier.label} {formatOtHours(tier.minutes)}
+                        </span>
+                      ))}
                   </div>
 
                   {/* Clickable Recent Late / OT Dates */}
@@ -1208,7 +1262,9 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                     </span>
                     {day.otMinutes > 0 && (
                       <span className="text-sky-700 font-semibold">
-                        {getOtTypeLabel(day.otMultiplier)}
+                        {getOrderedOtBreakdownEntries(day.otBreakdown).length > 1
+                          ? formatOtBreakdownText(day.otBreakdown, day.otMultiplier, day.otMinutes)
+                          : getOtTypeLabel(day.otMultiplier)}
                       </span>
                     )}
                   </div>
