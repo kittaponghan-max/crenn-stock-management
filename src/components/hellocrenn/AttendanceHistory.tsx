@@ -16,8 +16,10 @@ import {
 import { AttendanceRecord, BranchGeofenceConfig, OtMultiplier } from '../../types/hellocrenn';
 import {
   formatDistanceMeters,
+  formatOtBreakdownText,
   formatOtDuration,
   formatOtHours,
+  getOrderedOtBreakdownEntries,
   getOtTypeLabel,
   getStatusLabelTH,
   normalizeOtMultiplier,
@@ -59,6 +61,7 @@ type RangeId = 'today' | '7d' | '30d' | 'custom';
 const getOtBadgeClass = (multiplier: OtMultiplier): string => {
   if (multiplier === 3) return 'bg-rose-50 text-rose-700 border-rose-200';
   if (multiplier === 2) return 'bg-amber-50 text-amber-800 border-amber-200';
+  if (multiplier === 1) return 'bg-sky-50 text-sky-800 border-sky-200';
   return 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]';
 };
 
@@ -167,6 +170,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
         otRecords.map((r) => ({
           otMinutes: r.otMinutes ?? 0,
           otMultiplier: resolveRecordOtMultiplier(r),
+          otBreakdown: r.otBreakdown,
         }))
       ),
     [otRecords, resolveRecordOtMultiplier]
@@ -178,6 +182,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
       {
         userName: string;
         userRole: string;
+        minutes1: number;
         minutes15: number;
         minutes2: number;
         minutes3: number;
@@ -190,19 +195,31 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
       const mins = rec.otMinutes ?? 0;
       if (mins <= 0) return;
       const key = rec.userName.trim().toLowerCase();
-      const mult = resolveRecordOtMultiplier(rec);
       const existing = map.get(key) || {
         userName: rec.userName,
         userRole: rec.userRole,
+        minutes1: 0,
         minutes15: 0,
         minutes2: 0,
         minutes3: 0,
         totalMinutes: 0,
         otDays: 0,
       };
-      if (mult === 2) existing.minutes2 += mins;
-      else if (mult === 3) existing.minutes3 += mins;
-      else existing.minutes15 += mins;
+      const entries = getOrderedOtBreakdownEntries(rec.otBreakdown);
+      if (entries.length > 0) {
+        entries.forEach((entry) => {
+          if (entry.multiplier === 1) existing.minutes1 += entry.minutes;
+          else if (entry.multiplier === 2) existing.minutes2 += entry.minutes;
+          else if (entry.multiplier === 3) existing.minutes3 += entry.minutes;
+          else existing.minutes15 += entry.minutes;
+        });
+      } else {
+        const mult = resolveRecordOtMultiplier(rec);
+        if (mult === 1) existing.minutes1 += mins;
+        else if (mult === 2) existing.minutes2 += mins;
+        else if (mult === 3) existing.minutes3 += mins;
+        else existing.minutes15 += mins;
+      }
       existing.totalMinutes += mins;
       existing.otDays += 1;
       map.set(key, existing);
@@ -221,6 +238,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
     const rows = filteredRecords.map((r) => {
       const hasOt = r.type === 'check_out' && (r.otMinutes ?? 0) > 0;
       const otMult = hasOt ? resolveRecordOtMultiplier(r) : null;
+      const otEntries = hasOt ? getOrderedOtBreakdownEntries(r.otBreakdown) : [];
       const sharedInfo = deviceAnalysis.sharedByRecordId.get(r.id);
       const flags: string[] = [];
       if (sharedInfo) flags.push(`เครื่องซ้ำกับ: ${sharedInfo.otherUsers.join(', ')}`);
@@ -235,7 +253,14 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
         ประเภท: r.type === 'check_in' ? 'เข้างาน' : 'ออกงาน',
         วิธีสแกน: r.mode === 'auto' ? 'Auto GPS' : 'Manual',
         สถานะ: getStatusLabelTH(r.status),
-        'ชนิด OT': otMult ? getOtTypeLabel(otMult) : '-',
+        'ชนิด OT': hasOt
+          ? otEntries.length > 1
+            ? otEntries.map((e) => e.label).join(' + ')
+            : getOtTypeLabel(otEntries[0]?.multiplier ?? otMult ?? 1.5)
+          : '-',
+        'รายละเอียด OT แยกเรท': hasOt
+          ? formatOtBreakdownText(r.otBreakdown, otMult ?? 1.5, r.otMinutes)
+          : '-',
         'OT (ชั่วโมง)': r.type === 'check_out' ? Number(((r.otMinutes ?? 0) / 60).toFixed(2)) : 0,
         'OT (นาที)': r.type === 'check_out' ? (r.otMinutes ?? 0) : 0,
         'ระยะห่าง (ม.)': r.distanceMeters,
@@ -268,7 +293,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
         icon={<History size={18} />}
         title="ประวัติเวลาเข้า-ออกงาน (Attendance History)"
         branchLabel={`สาขา: ${currentBranch}`}
-        subtitle="ตรวจสอบบันทึกเวลาเข้า-ออกงานและสรุปชั่วโมง OT แยกตามชนิด (1.5 เท่า / 2 เท่า / 3 เท่า) พร้อมส่งออก Excel / .png / PDF"
+        subtitle="ตรวจสอบบันทึกเวลาเข้า-ออกงานและสรุปชั่วโมง OT แยกตามชนิด (1 เท่า / 1.5 เท่า / 2 เท่า / 3 เท่า) พร้อมส่งออก Excel / .png / PDF"
         actions={
           <ExportButton
             disabled={filteredRecords.length === 0}
@@ -350,7 +375,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
         </div>
       </div>
 
-      {/* Overtime Summary by Multiplier (1.5x / 2x / 3x) */}
+      {/* Overtime Summary by Multiplier (1x / 1.5x / 2x / 3x) */}
       <section className="bg-white rounded-2xl border border-[#D4E4E3] p-4 shadow-[0_2px_8px_rgba(90,138,136,0.05)] space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -380,7 +405,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {otSummary.orderedTypes.map((bucket) => (
             <div
               key={bucket.multiplier}
@@ -408,10 +433,11 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
         {showStaffOtBreakdown && employeeOtBreakdown.length > 0 && (
           <div className="pt-2 border-t border-[#E8F3F2]">
             <StandardTableCard>
-              <StandardTable minWidthClassName="min-w-[700px]">
+              <StandardTable minWidthClassName="min-w-[780px]">
                 <StandardThead>
                   <StandardHeaderRow>
                     <StandardTh>พนักงาน</StandardTh>
+                    <StandardTh align="right">OT 1 เท่า</StandardTh>
                     <StandardTh align="right">OT 1.5 เท่า</StandardTh>
                     <StandardTh align="right">OT 2 เท่า</StandardTh>
                     <StandardTh align="right">OT 3 เท่า</StandardTh>
@@ -428,6 +454,15 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                           <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] ml-1.5">
                             ({item.userRole})
                           </span>
+                        )}
+                      </StandardTd>
+                      <StandardTd align="right" className="tabular-nums">
+                        {item.minutes1 > 0 ? (
+                          <span className="font-semibold text-sky-800">
+                            {formatOtHours(item.minutes1)}
+                          </span>
+                        ) : (
+                          <span className="text-[#A8BCBB]">—</span>
                         )}
                       </StandardTd>
                       <StandardTd align="right" className="tabular-nums">
@@ -500,6 +535,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
               filteredRecords.map((rec) => {
                 const hasOt = rec.type === 'check_out' && (rec.otMinutes ?? 0) > 0;
                 const otMult = hasOt ? resolveRecordOtMultiplier(rec) : null;
+                const otEntries = hasOt ? getOrderedOtBreakdownEntries(rec.otBreakdown) : [];
                 return (
                   <StandardTr key={rec.id}>
                     <StandardTd className="tabular-nums font-medium">
@@ -596,21 +632,44 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                     <StandardTd align="right" nowrap>
                       {hasOt && otMult ? (
                         <div className="flex flex-col items-end gap-0.5">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <span
-                              className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 ${getOtBadgeClass(
-                                otMult
-                              )}`}
-                            >
-                              {getOtTypeLabel(otMult)}
-                            </span>
-                            <span className="tabular-nums font-bold text-emerald-700 whitespace-nowrap">
-                              +{formatOtHours(rec.otMinutes)}
-                            </span>
-                          </div>
-                          <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
-                            {formatOtDuration(rec.otMinutes)}
-                          </span>
+                          {otEntries.length > 1 ? (
+                            <>
+                              <div className="flex flex-wrap items-center justify-end gap-1">
+                                {otEntries.map((entry) => (
+                                  <span
+                                    key={entry.multiplier}
+                                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 tabular-nums ${getOtBadgeClass(
+                                      entry.multiplier
+                                    )}`}
+                                  >
+                                    <span>{entry.label}</span>
+                                    <span>+{formatOtHours(entry.minutes)}</span>
+                                  </span>
+                                ))}
+                              </div>
+                              <span className="text-[9.5px] md:text-[10.5px] font-bold text-emerald-700 tabular-nums whitespace-nowrap">
+                                รวม +{formatOtHours(rec.otMinutes)} · {formatOtDuration(rec.otMinutes)}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <div className="flex items-center justify-end gap-1.5">
+                                <span
+                                  className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 ${getOtBadgeClass(
+                                    otEntries[0]?.multiplier ?? otMult
+                                  )}`}
+                                >
+                                  {getOtTypeLabel(otEntries[0]?.multiplier ?? otMult)}
+                                </span>
+                                <span className="tabular-nums font-bold text-emerald-700 whitespace-nowrap">
+                                  +{formatOtHours(rec.otMinutes)}
+                                </span>
+                              </div>
+                              <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
+                                {formatOtDuration(rec.otMinutes)}
+                              </span>
+                            </>
+                          )}
                         </div>
                       ) : (
                         <span className="text-[#A8BCBB]">—</span>
