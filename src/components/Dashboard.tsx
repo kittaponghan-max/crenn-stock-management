@@ -3,17 +3,28 @@ import { Ingredient, StockRecord } from '../types';
 import { format } from 'date-fns';
 import { AlertTriangle, Package, ShoppingCart, CheckCircle2, TrendingDown, AlertCircle, Filter, Coffee, ChefHat, LayoutGrid, ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { useObsoleteIngredients, isIngredientActive } from '../utils/obsoleteIngredients';
+import {
+  computeRollingStockAsOf,
+  evaluateIngredientStockStatus,
+  getTodayDateKey,
+  normalizeStockDepartment,
+  StockStatusType,
+} from '../utils/stockStatus';
 
 interface DashboardProps {
   ingredients: Ingredient[];
   stockRecord: StockRecord;
   allowedDepartments?: ('Bar' | 'Bakery')[];
+  branch?: string;
 }
 
 type FilterType = 'all' | 'outOfStock' | 'lowStock' | 'goodStock' | 'needsAttention';
 type DepartmentFilter = 'All' | 'Bar' | 'Bakery';
 
-export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar', 'Bakery'] }: DashboardProps) {
+export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar', 'Bakery'], branch }: DashboardProps) {
+  const currentBranch = branch || 'Rayong';
+  const obsoleteMap = useObsoleteIngredients(currentBranch);
   const [activeFilter, setActiveFilter] = useState<FilterType>('needsAttention');
   const initialDept = allowedDepartments.length === 2 ? 'All' : allowedDepartments[0] || 'All';
   const [activeDepartment, setActiveDepartment] = useState<DepartmentFilter>(initialDept);
@@ -30,58 +41,32 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
     }
   };
 
-  // Filter ingredients by department first
+  // Filter active (non-obsolete) ingredients by department first
   const departmentIngredients = useMemo(() => {
-    const allowedIngs = ingredients.filter(ing => allowedDepartments.includes(ing.department as any));
-    if (activeDepartment === 'All') return allowedIngs;
-    return allowedIngs.filter(ing => ing.department === activeDepartment);
-  }, [ingredients, activeDepartment, allowedDepartments]);
-
-  // Calculate latest stock for each ingredient using forward-rolling logic
-  const latestStock = useMemo(() => {
-    const stockMap: Record<string, { stock: number; date: string }> = {};
-    
-    // Get all available dates in the stock record and sort them ascending (oldest first)
-    const sortedDatesAsc = Object.keys(stockRecord).sort();
-    
-    // Create a tracker for the rolling stock
-    const currentRemaining: Record<string, number> = {};
-    const lastUpdateDate: Record<string, string> = {};
-
-    sortedDatesAsc.forEach(dateKey => {
-      departmentIngredients.forEach(ing => {
-        const id = ing.id;
-        const val = stockRecord[dateKey]?.[id];
-        
-        if (typeof val === 'number') {
-          currentRemaining[id] = val;
-          lastUpdateDate[id] = dateKey;
-        } else if (val) {
-          const inVal = val.in === null ? undefined : val.in;
-          const outVal = val.out === null ? undefined : val.out;
-          const explicitRemaining = val.remaining === null ? undefined : val.remaining;
-
-          if (explicitRemaining !== undefined) {
-             currentRemaining[id] = explicitRemaining;
-             lastUpdateDate[id] = dateKey;
-          } else {
-             if (currentRemaining[id] !== undefined || inVal !== undefined || outVal !== undefined) {
-               const prevRemaining = currentRemaining[id] || 0;
-               const added = inVal || 0;
-               const removed = outVal || 0;
-               currentRemaining[id] = prevRemaining + added - removed;
-               lastUpdateDate[id] = dateKey;
-             }
-          }
-        }
-      });
+    const allowedIngs = ingredients.filter(ing => {
+      if (!isIngredientActive(ing, obsoleteMap, currentBranch)) return false;
+      const normDept = normalizeStockDepartment(ing.department);
+      return normDept === 'Other' ? true : allowedDepartments.includes(normDept);
     });
+    if (activeDepartment === 'All') return allowedIngs;
+    return allowedIngs.filter(ing => normalizeStockDepartment(ing.department) === activeDepartment);
+  }, [ingredients, activeDepartment, allowedDepartments, obsoleteMap, currentBranch]);
+
+  // Calculate latest stock for each ingredient using forward-rolling logic up to today
+  const latestStock = useMemo(() => {
+    const stockMap: Record<string, { stock: number; hasRecord: boolean; date: string; status: StockStatusType }> = {};
+    const rollingMap = computeRollingStockAsOf(departmentIngredients, stockRecord, getTodayDateKey());
 
     departmentIngredients.forEach(ing => {
-       stockMap[ing.id] = { 
-         stock: currentRemaining[ing.id] || 0, 
-         date: lastUpdateDate[ing.id] || '-' 
-       };
+      const entry = rollingMap[ing.id] || { remaining: undefined, hasRecord: false, lastDate: null };
+      const stock = entry.hasRecord && entry.remaining !== undefined ? entry.remaining : 0;
+      const status = evaluateIngredientStockStatus(ing, entry.remaining, entry.hasRecord);
+      stockMap[ing.id] = {
+        stock,
+        hasRecord: entry.hasRecord,
+        date: entry.lastDate || '-',
+        status,
+      };
     });
 
     return stockMap;
@@ -95,9 +80,9 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
     departmentIngredients.forEach(ing => {
       const record = latestStock[ing.id];
       if (!record) return;
-      if (record.stock === 0) {
+      if (record.status === 'out_of_stock') {
         outOfStock++;
-      } else if (record.stock <= ing.minStock) {
+      } else if (record.status === 'low_stock') {
         lowStock++;
       } else {
         goodStock++;
@@ -109,23 +94,17 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
 
   const filteredIngredients = useMemo(() => {
     let filtered = departmentIngredients;
-    
+
     if (activeFilter === 'outOfStock') {
-      filtered = departmentIngredients.filter(ing => (latestStock[ing.id]?.stock || 0) === 0);
+      filtered = departmentIngredients.filter(ing => latestStock[ing.id]?.status === 'out_of_stock');
     } else if (activeFilter === 'lowStock') {
-      filtered = departmentIngredients.filter(ing => {
-        const stock = latestStock[ing.id]?.stock || 0;
-        return stock > 0 && stock <= ing.minStock;
-      });
+      filtered = departmentIngredients.filter(ing => latestStock[ing.id]?.status === 'low_stock');
     } else if (activeFilter === 'goodStock') {
-      filtered = departmentIngredients.filter(ing => {
-        const stock = latestStock[ing.id]?.stock || 0;
-        return stock > ing.minStock;
-      });
+      filtered = departmentIngredients.filter(ing => latestStock[ing.id]?.status === 'normal');
     } else if (activeFilter === 'needsAttention') {
       filtered = departmentIngredients.filter(ing => {
-        const stock = latestStock[ing.id]?.stock || 0;
-        return stock <= ing.minStock;
+        const status = latestStock[ing.id]?.status;
+        return status === 'out_of_stock' || status === 'low_stock';
       });
     }
 
@@ -134,7 +113,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
       const stockB = latestStock[b.id]?.stock || 0;
       return stockA - stockB;
     });
-  }, [ingredients, latestStock, activeFilter]);
+  }, [departmentIngredients, latestStock, activeFilter]);
 
   const tableHeaderInfo = useMemo(() => {
     switch (activeFilter) {
@@ -345,11 +324,11 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                   <th className="px-3 py-2 text-right bg-[#2D4A49] w-[100px]">อัปเดตล่าสุด</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4EFEF] text-[11px] md:text-[12px] text-[#2D4A49]">
+              <tbody className="divide-y divide-[#E4EFEF] text-[9px] md:text-[10px] text-[#2D4A49]">
                 {filteredIngredients.map(item => {
                   const record = latestStock[item.id];
-                  const isOut = record.stock === 0;
-                  const isLow = record.stock > 0 && record.stock < item.minStock;
+                  const isOut = record.status === 'out_of_stock';
+                  const isLow = record.status === 'low_stock';
                   
                   return (
                     <tr key={item.id} className="hover:bg-[#F4F9F8] transition-colors group">
@@ -363,8 +342,8 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                             )}
                           </div>
                           <div className="min-w-0 pr-2">
-                            <p className="font-semibold text-[11px] md:text-[12px] text-[#2D4A49] truncate" title={item.name}>{item.name}</p>
-                            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] truncate" title={item.brand || '-'}>{item.brand || '-'}</p>
+                            <p className="font-semibold text-[9.5px] md:text-[10.5px] text-[#2D4A49] truncate" title={item.name}>{item.name}</p>
+                            <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] truncate" title={item.brand || '-'}>{item.brand || '-'}</p>
                           </div>
                         </div>
                       </td>
@@ -388,10 +367,10 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
                           {record.stock} {item.unit}
                         </span>
                       </td>
-                      <td className="px-2 py-2 text-center text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums">
+                      <td className="px-2 py-2 text-center text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums">
                         {item.minStock}
                       </td>
-                      <td className="px-3 py-2 text-[10px] md:text-[11px] text-[#6B8F8E] text-right whitespace-nowrap tabular-nums">
+                      <td className="px-3 py-2 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] text-right whitespace-nowrap tabular-nums">
                         {record.date === format(new Date(), 'yyyy-MM-dd') ? 'วันนี้' : record.date}
                       </td>
                     </tr>
