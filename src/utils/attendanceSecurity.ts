@@ -16,9 +16,11 @@ import {
 import {
   evaluateAttendanceStatus,
   formatDistanceMeters,
+  formatOtBreakdownText,
   formatOtDuration,
   formatOtHours,
   getDefaultGeofenceConfig,
+  getOrderedOtBreakdownEntries,
   getOtTypeLabel,
   getStatusLabelTH,
   normalizeGeofenceConfig,
@@ -570,6 +572,7 @@ export const fetchBranchAttendanceState = async (
           mode: r.mode,
           otMinutes: Number(r.ot_minutes || 0),
           otMultiplier: meta?.otMultiplier,
+          otBreakdown: meta?.otBreakdown,
           shiftName: meta?.shiftName,
           note: r.note || undefined,
           deviceId: meta?.deviceId || r.device_id || undefined,
@@ -1550,6 +1553,7 @@ export const reviewCorrectionRequest = async (params: {
           status: evalRes.status,
           otMinutes: evalRes.otMinutes,
           otMultiplier: evalRes.otMultiplier,
+          otBreakdown: evalRes.otBreakdown,
           shiftName: evalRes.shiftName,
           correctedBy: params.reviewerName,
           correctedAt: nowIso,
@@ -1575,6 +1579,7 @@ export const reviewCorrectionRequest = async (params: {
           mode: 'manual',
           otMinutes: evalRes.otMinutes,
           otMultiplier: evalRes.otMultiplier,
+          otBreakdown: evalRes.otBreakdown,
           shiftName: evalRes.shiftName,
           note: `ลงเวลาย้อนหลัง (${params.reviewerName} อนุมัติ): ${req.reason}`,
           timeSource: 'server',
@@ -1617,6 +1622,7 @@ export const reviewCorrectionRequest = async (params: {
             status: coEval.status,
             otMinutes: coEval.otMinutes,
             otMultiplier: coEval.otMultiplier,
+            otBreakdown: coEval.otBreakdown,
             shiftName: coEval.shiftName,
           };
           nextRecords = nextRecords.map((r) =>
@@ -1876,6 +1882,7 @@ export const recordBranchAttendance = async (
     mode: input.mode,
     otMinutes: evalResult.otMinutes,
     otMultiplier: evalResult.otMultiplier,
+    otBreakdown: evalResult.otBreakdown,
     shiftName: evalResult.shiftName,
     note: input.note,
     deviceId: device.deviceId,
@@ -1941,9 +1948,12 @@ export const recordBranchAttendance = async (
   // Non-blocking Discord Notification synced 1:1 with User Security Setting (+ Selfie Attachment)
   const typeLabel = input.type === 'check_in' ? 'เข้างาน (Check-in)' : 'ออกงาน (Check-out)';
   const modeLabel = input.mode === 'auto' ? 'Auto GPS' : input.selfieBlob ? 'Manual GPS + Live Selfie' : 'Manual GPS';
+  const otBreakdownEntries = getOrderedOtBreakdownEntries(evalResult.otBreakdown);
   const otLine =
     input.type === 'check_out' && evalResult.otMinutes > 0
-      ? `\n⏱️ ${getOtTypeLabel(evalResult.otMultiplier)}: ${formatOtHours(evalResult.otMinutes)} (${formatOtDuration(evalResult.otMinutes)})`
+      ? otBreakdownEntries.length > 1
+        ? `\n⏱️ OT รวม ${formatOtHours(evalResult.otMinutes)} (${formatOtDuration(evalResult.otMinutes)}) — ${formatOtBreakdownText(evalResult.otBreakdown)}`
+        : `\n⏱️ ${getOtTypeLabel(evalResult.otMultiplier)}: ${formatOtHours(evalResult.otMinutes)} (${formatOtDuration(evalResult.otMinutes)})`
       : '';
   const timeSyncLabel =
     timeSource === 'server' ? 'เวลาเซิร์ฟเวอร์' : 'เวลาอุปกรณ์';
