@@ -1136,7 +1136,7 @@ export function DailySalesRecord({
 
           {/* Frozen Sticky Header (Change 1: Full Visibility & Wrapping) */}
           <thead className="sticky top-0 z-10 bg-[#2D4A49]">
-            <tr className="bg-[#2D4A49] text-white text-[9.5px] md:text-[10.5px] font-[600] border-b border-[#1E3A39]">
+            <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-[600] border-b border-[#1E3A39]">
               <th 
                 style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
                 className="sticky top-0 bg-[#2D4A49]"
@@ -1224,8 +1224,8 @@ export function DailySalesRecord({
                       value={row.openingCash === '' ? '' : row.openingCash}
                       onChange={(e) => handleChange(index, 'openingCash', e.target.value)}
                       placeholder="0"
-                      style={{ padding: '3px 5px', height: '28px' }}
-                      className="w-full bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                      style={{ padding: '3px 5px' }}
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
                     />
                   </td>
 
@@ -1239,8 +1239,8 @@ export function DailySalesRecord({
                       value={row.transfer === '' ? '' : row.transfer}
                       onChange={(e) => handleChange(index, 'transfer', e.target.value)}
                       placeholder="0"
-                      style={{ padding: '3px 5px', height: '28px' }}
-                      className="w-full bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                      style={{ padding: '3px 5px' }}
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
                     />
                   </td>
 
@@ -1254,8 +1254,8 @@ export function DailySalesRecord({
                       value={row.cash === '' ? '' : row.cash}
                       onChange={(e) => handleChange(index, 'cash', e.target.value)}
                       placeholder="0"
-                      style={{ padding: '3px 5px', height: '28px' }}
-                      className="w-full bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                      style={{ padding: '3px 5px' }}
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
                     />
                   </td>
 
@@ -1269,8 +1269,8 @@ export function DailySalesRecord({
                       value={row.creditCard === '' ? '' : row.creditCard}
                       onChange={(e) => handleChange(index, 'creditCard', e.target.value)}
                       placeholder="0.00"
-                      style={{ padding: '3px 5px', height: '28px' }}
-                      className="w-full bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                      style={{ padding: '3px 5px' }}
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
                     />
                   </td>
 
@@ -1284,8 +1284,8 @@ export function DailySalesRecord({
                       value={row.totalRevenue === '' ? '' : row.totalRevenue}
                       onChange={(e) => handleChange(index, 'totalRevenue', e.target.value)}
                       placeholder="0"
-                      style={{ padding: '3px 5px', height: '28px' }}
-                      className={`w-full border rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right placeholder-[#A8BCBB] transition-colors focus:outline-none focus:border-[#5A8A88] disabled:opacity-80 disabled:cursor-not-allowed ${
+                      style={{ padding: '3px 5px' }}
+                      className={`w-full h-[26px] md:h-[28px] border rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right placeholder-[#A8BCBB] transition-colors focus:outline-none focus:border-[#5A8A88] disabled:opacity-80 disabled:cursor-not-allowed ${
                         row.isAutoCalculated && row.totalRevenue !== ''
                           ? 'bg-[#E8F3F2] border-[#5A8A88] text-[#5A8A88] font-[600]'
                           : 'bg-white border-[#D4E4E3] text-[#2D4A49] focus:bg-[#E8F3F2]'
@@ -1304,8 +1304,8 @@ export function DailySalesRecord({
                       value={row.closingCash === '' ? '' : row.closingCash}
                       onChange={(e) => handleChange(index, 'closingCash', e.target.value)}
                       placeholder="0"
-                      style={{ padding: '3px 5px', height: '28px' }}
-                      className="w-full bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                      style={{ padding: '3px 5px' }}
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
                     />
                   </td>
 
