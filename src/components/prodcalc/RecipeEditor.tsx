@@ -519,7 +519,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 disabled={isReadOnly}
                                 value={item.ingredient_price_id}
                                 onChange={(e) => handleSelectIngredientOption(idx, e.target.value)}
-                                className="w-full h-[34px] md:h-[30px] px-2 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none bg-white focus:border-[#5A8A88] cursor-pointer disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                className="w-full h-[26px] md:h-[28px] px-2 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none bg-white focus:border-[#5A8A88] cursor-pointer disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                               >
                                 <option value="" disabled>-- เลือกวัตถุดิบ --</option>
                                 {availableIngredients.map(ing => (
@@ -538,7 +538,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 min="0.0001"
                                 value={item.qty || ''}
                                 onChange={(e) => handleUpdateIngredient(idx, { qty: Number(e.target.value) || 0 })}
-                                className="w-full h-[34px] md:h-[30px] text-center px-1 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                className="w-full h-[26px] md:h-[28px] text-center px-1 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                               />
                             </StandardTd>
 
@@ -559,7 +559,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteIngredient(idx)}
-                                  className="text-rose-500 hover:text-rose-700 p-0.5 cursor-pointer"
+                                  className="h-[28px] w-[28px] md:h-[26px] md:w-[26px] inline-flex items-center justify-center rounded-[6px] text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                                 >
                                   <Trash2 size={12} />
                                 </button>
@@ -567,7 +567,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                             )}
                           </StandardTr>
                         ))}
-                        <tr className="bg-[#E8F3F2] font-bold text-[#2D4A49] text-[10px] md:text-[11px]">
+                        <tr className="bg-[#E8F3F2] font-bold text-[#2D4A49] text-[9.5px] md:text-[10.5px]">
                           <td colSpan={4} className="py-2 px-2 text-right">รวมต้นทุนวัตถุดิบ:</td>
                           <td className="py-2 px-2 text-right tabular-nums whitespace-nowrap">฿{calculations.ingredientsCost.toFixed(2)}</td>
                           {!isReadOnly && <td></td>}
@@ -624,7 +624,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 placeholder="เช่น ผสมแป้ง, อบขนม, แต่งหน้าเค้ก"
                                 value={item.description}
                                 onChange={(e) => handleUpdateLabor(idx, { description: e.target.value })}
-                                className="w-full h-[34px] md:h-[30px] px-2 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                className="w-full h-[26px] md:h-[28px] px-2 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                               />
                             </StandardTd>
                             <StandardTd compact align="center">
@@ -635,7 +635,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 min="0"
                                 value={item.hours || ''}
                                 onChange={(e) => handleUpdateLabor(idx, { hours: Number(e.target.value) || 0 })}
-                                className="w-full h-[34px] md:h-[30px] text-center px-1 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                className="w-full h-[26px] md:h-[28px] text-center px-1 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                               />
                             </StandardTd>
                             <StandardTd compact align="right">
@@ -646,7 +646,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 min="0"
                                 value={item.rate_per_hour || ''}
                                 onChange={(e) => handleUpdateLabor(idx, { rate_per_hour: Number(e.target.value) || 0 })}
-                                className="w-full h-[34px] md:h-[30px] text-right px-1.5 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                className="w-full h-[26px] md:h-[28px] text-right px-1.5 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                               />
                             </StandardTd>
                             <StandardTd compact align="right" numeric nowrap className="font-bold text-[#2D4A49] text-[9.5px] md:text-[10.5px]">
@@ -657,7 +657,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 <button
                                   type="button"
                                   onClick={() => setLabor(labor.filter((_, i) => i !== idx))}
-                                  className="text-rose-500 hover:text-rose-700 p-0.5 cursor-pointer"
+                                  className="h-[28px] w-[28px] md:h-[26px] md:w-[26px] inline-flex items-center justify-center rounded-[6px] text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                                 >
                                   <Trash2 size={12} />
                                 </button>
@@ -665,7 +665,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                             )}
                           </StandardTr>
                         ))}
-                        <tr className="bg-[#E8F3F2] font-bold text-[#2D4A49] text-[10px] md:text-[11px]">
+                        <tr className="bg-[#E8F3F2] font-bold text-[#2D4A49] text-[9.5px] md:text-[10.5px]">
                           <td colSpan={3} className="py-2 px-2 text-right">รวมค่าแรง:</td>
                           <td className="py-2 px-2 text-right tabular-nums whitespace-nowrap">฿{calculations.laborCost.toFixed(2)}</td>
                           {!isReadOnly && <td></td>}
@@ -722,7 +722,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 placeholder="เช่น กล่องเบเกอรี่, แก๊ส, ค่าสติกเกอร์"
                                 value={item.description}
                                 onChange={(e) => handleUpdateOther(idx, { description: e.target.value })}
-                                className="w-full h-[34px] md:h-[30px] px-2 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                className="w-full h-[26px] md:h-[28px] px-2 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                               />
                             </StandardTd>
                             <StandardTd compact align="center">
@@ -733,7 +733,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 min="0"
                                 value={item.qty || ''}
                                 onChange={(e) => handleUpdateOther(idx, { qty: Number(e.target.value) || 0 })}
-                                className="w-full h-[34px] md:h-[30px] text-center px-1 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                className="w-full h-[26px] md:h-[28px] text-center px-1 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                               />
                             </StandardTd>
                             <StandardTd compact align="right">
@@ -744,7 +744,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 min="0"
                                 value={item.unit_cost || ''}
                                 onChange={(e) => handleUpdateOther(idx, { unit_cost: Number(e.target.value) || 0 })}
-                                className="w-full h-[34px] md:h-[30px] text-right px-1.5 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
+                                className="w-full h-[26px] md:h-[28px] text-right px-1.5 rounded-[7px] border border-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed"
                               />
                             </StandardTd>
                             <StandardTd compact align="right" numeric nowrap className="font-bold text-[#2D4A49] text-[9.5px] md:text-[10.5px]">
@@ -755,7 +755,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                                 <button
                                   type="button"
                                   onClick={() => setOther(other.filter((_, i) => i !== idx))}
-                                  className="text-rose-500 hover:text-rose-700 p-0.5 cursor-pointer"
+                                  className="h-[28px] w-[28px] md:h-[26px] md:w-[26px] inline-flex items-center justify-center rounded-[6px] text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition-colors cursor-pointer"
                                 >
                                   <Trash2 size={12} />
                                 </button>
@@ -763,7 +763,7 @@ export function RecipeEditor({ initialRecipe, availableIngredients, onSave, onCa
                             )}
                           </StandardTr>
                         ))}
-                        <tr className="bg-[#E8F3F2] font-bold text-[#2D4A49] text-[10px] md:text-[11px]">
+                        <tr className="bg-[#E8F3F2] font-bold text-[#2D4A49] text-[9.5px] md:text-[10.5px]">
                           <td colSpan={3} className="py-2 px-2 text-right">รวมค่าใช้จ่ายอื่นๆ:</td>
                           <td className="py-2 px-2 text-right tabular-nums whitespace-nowrap">฿{calculations.otherCost.toFixed(2)}</td>
                           {!isReadOnly && <td></td>}
