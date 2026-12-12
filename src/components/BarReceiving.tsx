@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useObsoleteIngredients, isIngredientActive } from '../utils/obsoleteIngredients';
+import { normalizeStockDepartment } from '../utils/stockStatus';
 import { SaveButton, useSaveState } from './ui';
 
 interface BarReceivingProps {
@@ -32,6 +33,7 @@ interface BarReceivingProps {
   onDeleteRecord: (id: string) => void;
   isReadOnly?: boolean;
   department?: 'Bar' | 'Bakery';
+  branch?: string;
 }
 
 type RowData = {
@@ -79,7 +81,7 @@ function SearchableIngredientSelect({
     <div className="relative w-full" ref={wrapperRef}>
       <div 
         className={cn(
-          "w-full h-[34px] md:h-[30px] px-2 border border-[#D4E4E3] rounded-[7px] outline-none text-[9.5px] md:text-[10.5px] bg-white flex justify-between items-center cursor-pointer transition-colors shadow-xs",
+          "w-full h-[26px] md:h-[28px] px-2 border border-[#D4E4E3] rounded-[7px] outline-none text-[9.5px] md:text-[10.5px] bg-white flex justify-between items-center cursor-pointer transition-colors shadow-xs",
           disabled ? "opacity-50 bg-[#F0F5F4] cursor-not-allowed" : "focus-within:border-[#5A8A88] focus-within:ring-2 focus-within:ring-[#5A8A88]/15 hover:border-[#5A8A88] hover:bg-[#F8FAF9]"
         )}
         onClick={() => !disabled && setIsOpen(!isOpen)}
@@ -149,7 +151,7 @@ function SearchableIngredientSelect({
   );
 }
 
-export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDeleteRecord, isReadOnly = false, department = 'Bar' }: BarReceivingProps) {
+export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDeleteRecord, isReadOnly = false, department = 'Bar', branch }: BarReceivingProps) {
   const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   
   const createEmptyRow = (): RowData => ({
@@ -178,15 +180,16 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
     };
   }, []);
 
-  const obsoleteMap = useObsoleteIngredients();
+  const obsoleteMap = useObsoleteIngredients(branch);
 
   // Filter ingredients for department (excluding obsolete items)
   const filteredIngredients = useMemo(() => {
-    return ingredients.filter(ing => 
-      (ing.department === department || (!ing.department && department === 'Bar')) &&
-      isIngredientActive(ing, obsoleteMap)
-    );
-  }, [ingredients, department, obsoleteMap]);
+    return ingredients.filter(ing => {
+      const normDept = normalizeStockDepartment(ing.department);
+      const matchesDept = department === 'Bar' ? (normDept === 'Bar' || !ing.department) : normDept === 'Bakery';
+      return matchesDept && isIngredientActive(ing, obsoleteMap, branch);
+    });
+  }, [ingredients, department, obsoleteMap, branch]);
   
   // Get unique suppliers from filtered ingredients
   const suppliers = Array.from(new Set(filteredIngredients.map(ing => ing.supplier).filter(Boolean))).sort();
@@ -197,7 +200,8 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
       .filter(record => {
         const ing = ingredients.find(i => i.id === record.ingredientId);
         if (!ing) return false;
-        return department === 'Bar' ? (ing.department === 'Bar' || !ing.department) : ing.department === 'Bakery';
+        const normDept = normalizeStockDepartment(ing.department);
+        return department === 'Bar' ? (normDept === 'Bar' || !ing.department) : normDept === 'Bakery';
       })
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [receivingRecords, ingredients, department]);
@@ -672,7 +676,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                     <th className="py-2.5 px-2 text-center w-[42px] whitespace-nowrap">ลบ</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D4E4E3] text-[11px] md:text-[12px] text-[#2D4A49]">
+                <tbody className="divide-y divide-[#D4E4E3] text-[9.5px] md:text-[10.5px] text-[#2D4A49]">
                   {rows.map((row, index) => (
                     <tr 
                       key={row.id} 
@@ -700,7 +704,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                         <select
                           value={row.supplier}
                           onChange={(e) => handleRowChange(row.id, 'supplier', e.target.value)}
-                          className="w-full h-[34px] md:h-[30px] px-2 py-1 border border-[#D4E4E3] rounded-[7px] text-[9.5px] md:text-[10.5px] font-medium text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] disabled:opacity-50 disabled:bg-[#F0F5F4] transition-all shadow-2xs truncate cursor-pointer"
+                          className="w-full h-[26px] md:h-[28px] px-2 py-1 border border-[#D4E4E3] rounded-[7px] text-[9.5px] md:text-[10.5px] font-medium text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] disabled:opacity-50 disabled:bg-[#F0F5F4] transition-all shadow-2xs truncate cursor-pointer"
                           disabled={isReadOnly}
                         >
                           <option value="" className="text-[#7A9E9C]">-- ผู้จัดจำหน่าย --</option>
@@ -719,7 +723,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                             step="1"
                             value={row.quantity}
                             onChange={(e) => handleRowChange(row.id, 'quantity', e.target.value)}
-                            className="w-16 h-[34px] md:h-[30px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-semibold text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] disabled:opacity-50 disabled:bg-[#F0F5F4] shadow-xs tabular-nums"
+                            className="w-16 h-[26px] md:h-[28px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-semibold text-[#2D4A49] bg-white focus:outline-none focus:border-[#5A8A88] disabled:opacity-50 disabled:bg-[#F0F5F4] shadow-xs tabular-nums"
                             placeholder="จำน."
                             disabled={isReadOnly}
                           />
@@ -735,7 +739,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                       <td className="py-2 px-1.5">
                         <div className="relative group/date">
                           <div className={cn(
-                            "w-full h-[34px] md:h-[30px] px-2 border border-[#D4E4E3] rounded-[7px] flex items-center justify-between text-[9.5px] md:text-[10.5px] bg-white transition-colors overflow-hidden shadow-xs",
+                            "w-full h-[26px] md:h-[28px] px-2 border border-[#D4E4E3] rounded-[7px] flex items-center justify-between text-[9.5px] md:text-[10.5px] bg-white transition-colors overflow-hidden shadow-xs",
                             isReadOnly ? 'opacity-50 bg-[#F0F5F4] cursor-not-allowed' : 'cursor-pointer group-hover/date:border-[#5A8A88] group-hover/date:bg-[#E8F3F2]/40'
                           )}>
                             <span className={cn("truncate text-[9.5px] md:text-[10.5px] tabular-nums", row.expiryDate ? "text-[#2D4A49] font-medium" : "text-[#7A9E9C]")}>
@@ -846,23 +850,23 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                   {!isReadOnly && <th className="py-2.5 px-2 text-center w-[42px] whitespace-nowrap">ลบ</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#D4E4E3] text-[11px] md:text-[12px] text-[#2D4A49]">
+              <tbody className="divide-y divide-[#D4E4E3] text-[9px] md:text-[10px] text-[#2D4A49]">
                 {departmentRecords.slice(0, 50).map((record) => {
                   const ing = ingredients.find(i => i.id === record.ingredientId);
                   return (
                     <tr key={record.id} className="hover:bg-[#F4F9F8] transition-colors">
-                      <td className="py-2 px-2.5 text-[10px] md:text-[11px] text-[#6B8F8E] whitespace-nowrap tabular-nums">
+                      <td className="py-2 px-2.5 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] whitespace-nowrap tabular-nums">
                         {format(new Date(record.date), 'dd/MM/yyyy')}
                       </td>
                       <td className="py-2 px-2.5 font-semibold text-[#2D4A49]">
                         {ing?.name || record.ingredientId}
-                        {ing?.brand && <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block font-normal">แบรนด์: {ing.brand}</span>}
+                        {ing?.brand && <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] block font-normal">แบรนด์: {ing.brand}</span>}
                       </td>
-                      <td className="py-2 px-2.5 text-[10px] md:text-[11px] text-[#6B8F8E]">{record.supplier}</td>
+                      <td className="py-2 px-2.5 text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">{record.supplier}</td>
                       <td className="py-2 px-2.5 text-center font-bold text-[#5A8A88] whitespace-nowrap tabular-nums">
                         {record.quantity} {ing?.unit || ''}
                       </td>
-                      <td className="py-2 px-2.5 text-center text-[10px] md:text-[11px] text-[#6B8F8E] whitespace-nowrap tabular-nums">
+                      <td className="py-2 px-2.5 text-center text-[9.5px] md:text-[10.5px] text-[#6B8F8E] whitespace-nowrap tabular-nums">
                         {record.expiryDate ? format(new Date(record.expiryDate), 'dd-MMM-yyyy') : '-'}
                       </td>
                       {!isReadOnly && (
