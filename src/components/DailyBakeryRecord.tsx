@@ -1759,7 +1759,7 @@ export function DailyBakeryRecord({
                   <tr className="bg-[#E8F3F2] border-y border-[#D4E4E3] group/cat">
                     <td 
                       colSpan={1 + displayedDays.length * 6}
-                      className="py-2 px-3 font-bold text-[#5A8A88] text-[10.5px] tracking-wide"
+                      className="py-2 px-3 font-bold text-[#5A8A88] text-[9.5px] md:text-[10.5px] tracking-wide"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -1872,7 +1872,7 @@ export function DailyBakeryRecord({
                                 value={rec.totalQty}
                                 onChange={(e) => handleChange(item.name, day.dateStr, 'totalQty', e.target.value)}
                                 placeholder="0"
-                                className="w-full min-w-[42px] bg-white border border-[#D4E4E3] rounded text-[9.5px] md:text-[10.5px] tabular-nums text-center px-1 py-1 text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                                className="w-full min-w-[42px] h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded text-[9.5px] md:text-[10.5px] tabular-nums text-center px-1 text-[#2D4A49] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
                               />
                             </td>
 
@@ -1884,7 +1884,7 @@ export function DailyBakeryRecord({
                                 value={rec.lineQty}
                                 onChange={(e) => handleChange(item.name, day.dateStr, 'lineQty', e.target.value)}
                                 placeholder="0"
-                                className={`w-full min-w-[42px] border rounded text-[9.5px] md:text-[10.5px] tabular-nums text-center px-1 py-1 focus:outline-none disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed ${
+                                className={`w-full min-w-[42px] h-[26px] md:h-[28px] border rounded text-[9.5px] md:text-[10.5px] tabular-nums text-center px-1 focus:outline-none disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed ${
                                   isActualUnderPlan
                                     ? 'bg-rose-50 border-rose-300 text-rose-700 font-semibold focus:border-rose-500'
                                     : 'bg-white border-[#D4E4E3] text-[#2D4A49] focus:border-[#5A8A88] focus:bg-[#E8F3F2]'
@@ -1901,7 +1901,7 @@ export function DailyBakeryRecord({
                                 value={rec.storeQty}
                                 onChange={(e) => handleChange(item.name, day.dateStr, 'storeQty', e.target.value)}
                                 placeholder="0"
-                                className="w-full min-w-[42px] bg-white border border-[#B8D4D2] rounded text-[9.5px] md:text-[10.5px] tabular-nums font-semibold text-center px-1 py-1 text-[#5A8A88] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                                className="w-full min-w-[42px] h-[26px] md:h-[28px] bg-white border border-[#B8D4D2] rounded text-[9.5px] md:text-[10.5px] tabular-nums font-semibold text-center px-1 text-[#5A8A88] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
                                 title="เบิก (คำนวณจาก ยอดวางแผน - ยอดจริง หรือกรอกแก้ไขเองได้)"
                               />
                             </td>
@@ -1914,7 +1914,7 @@ export function DailyBakeryRecord({
                                 value={rec.soldQty}
                                 onChange={(e) => handleChange(item.name, day.dateStr, 'soldQty', e.target.value)}
                                 placeholder="0"
-                                className={`w-full min-w-[42px] border rounded text-[9.5px] md:text-[10.5px] tabular-nums font-bold text-center px-1 py-1 focus:outline-none disabled:opacity-80 disabled:cursor-not-allowed ${
+                                className={`w-full min-w-[42px] h-[26px] md:h-[28px] border rounded text-[9.5px] md:text-[10.5px] tabular-nums font-bold text-center px-1 focus:outline-none disabled:opacity-80 disabled:cursor-not-allowed ${
                                   isUnderTarget
                                     ? 'bg-[#FEF3C7] border-amber-400 text-amber-900 focus:border-amber-600'
                                     : 'bg-white border-[#D4E4E3] text-[#2D4A49] focus:border-[#5A8A88] focus:bg-[#E8F3F2]'
@@ -1931,7 +1931,7 @@ export function DailyBakeryRecord({
                                 value={remainValue}
                                 onChange={(e) => handleChange(item.name, day.dateStr, 'remainingQty', e.target.value)}
                                 placeholder="0"
-                                className={`w-full min-w-[42px] border rounded text-[9.5px] md:text-[10.5px] tabular-nums font-semibold text-center px-1 py-1 focus:outline-none disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed ${
+                                className={`w-full min-w-[42px] h-[26px] md:h-[28px] border rounded text-[9.5px] md:text-[10.5px] tabular-nums font-semibold text-center px-1 focus:outline-none disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed ${
                                   isPositiveRemain
                                     ? 'bg-rose-50 border-rose-300 text-rose-700 font-bold focus:border-rose-500'
                                     : isNegativeRemain
