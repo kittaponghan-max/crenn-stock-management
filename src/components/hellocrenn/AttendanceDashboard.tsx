@@ -18,14 +18,16 @@ import {
   AttendanceRecord,
   BranchGeofenceConfig,
   EmployeeShiftConfig,
+  OtBreakdownMap,
   OtMultiplier,
 } from '../../types/hellocrenn';
 import {
-  calculateShiftOtMinutes,
+  calculateShiftOtBreakdown,
   formatDistanceMeters,
   formatMinutesDuration,
   formatOtDuration,
   formatOtHours,
+  getOrderedOtBreakdownEntries,
   getOtTypeLabel,
   getStatusLabelTH,
   resolveEmployeeShift,
@@ -78,6 +80,7 @@ interface AttendanceDashboardProps {
 const getOtBadgeClass = (multiplier: OtMultiplier): string => {
   if (multiplier === 3) return 'bg-rose-50 text-rose-700 border-rose-200';
   if (multiplier === 2) return 'bg-amber-50 text-amber-800 border-amber-200';
+  if (multiplier === 1) return 'bg-sky-50 text-sky-800 border-sky-200';
   return 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]';
 };
 
@@ -251,30 +254,39 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
           shift.otStepMinutes <= 0 &&
           !shift.isOvertimeSchedule;
       let otMinutes = 0;
+      let otMultiplier: OtMultiplier = checkOut?.otMultiplier ?? shift.otMultiplier;
+      let otBreakdown: OtBreakdownMap | undefined = checkOut?.otBreakdown;
       let isLiveOt = false;
       if (!otDisabled) {
         if (checkOut) {
           const checkOutDate = new Date(checkOut.recordedAt);
           if (!Number.isNaN(checkOutDate.getTime())) {
-            otMinutes = calculateShiftOtMinutes({
+            const otRes = calculateShiftOtBreakdown({
               checkOutDate,
               checkInDate: validCheckInDate,
               shift,
             });
+            otMinutes = otRes.totalMinutes;
+            otBreakdown = otRes.totalMinutes > 0 ? otRes.breakdown : undefined;
+            otMultiplier = shift.otTierEnabled
+              ? otRes.primaryMultiplier
+              : (checkOut.otMultiplier ?? otRes.primaryMultiplier);
           } else {
             otMinutes = checkOut.otMinutes ?? 0;
+            otBreakdown = checkOut.otBreakdown;
           }
         } else if (checkIn) {
-          otMinutes = calculateShiftOtMinutes({
+          const otRes = calculateShiftOtBreakdown({
             checkOutDate: now,
             checkInDate: validCheckInDate,
             shift,
           });
+          otMinutes = otRes.totalMinutes;
+          otBreakdown = otRes.totalMinutes > 0 ? otRes.breakdown : undefined;
+          otMultiplier = otRes.primaryMultiplier;
           isLiveOt = true;
         }
       }
-
-      const otMultiplier: OtMultiplier = checkOut?.otMultiplier ?? shift.otMultiplier;
 
       const workDurationDisplay = checkIn
         ? checkOut
@@ -295,6 +307,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
         checkOut,
         otMinutes,
         otMultiplier,
+        otBreakdown,
         otDisabled,
         isLiveOt,
         workDurationDisplay,
@@ -330,7 +343,11 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
     const notScannedCount = monitoredRows.filter((r) => r.statusGroup === 'not_scanned').length;
     const otRows = monitoredRows.filter((r) => r.otMinutes > 0);
     const otByType = summarizeOtByMultiplier(
-      otRows.map((r) => ({ otMinutes: r.otMinutes, otMultiplier: r.otMultiplier }))
+      otRows.map((r) => ({
+        otMinutes: r.otMinutes,
+        otMultiplier: r.otMultiplier,
+        otBreakdown: r.otBreakdown,
+      }))
     );
 
     return {
@@ -390,7 +407,7 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
         icon={<Users size={18} />}
         title="สแกนเวลา · ภาพรวมพนักงานทุกคน (Admin Dashboard)"
         branchLabel={geofenceConfig.branchLabel}
-        subtitle={`ติดตามสถานะเข้า-ออกงาน เวลาทำงานจริง และสรุป OT แยกตามชนิด (1.5 เท่า / 2 เท่า / 3 เท่า) รายบุคคล`}
+        subtitle={`ติดตามสถานะเข้า-ออกงาน เวลาทำงานจริง และสรุป OT แยกตามชนิด (1 เท่า / 1.5 เท่า / 2 เท่า / 3 เท่า) รายบุคคล`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#E8F3F2] border border-[#D4E4E3] flex items-center gap-1.5 text-[10px] md:text-[11px] font-bold text-[#2D4A49] tabular-nums">
@@ -621,11 +638,14 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                     checkOut,
                     otMinutes,
                     otMultiplier,
+                    otBreakdown,
                     otDisabled,
                     isLiveOt,
                     workDurationDisplay,
                     statusGroup,
-                  }) => (
+                  }) => {
+                    const breakdownEntries = getOrderedOtBreakdownEntries(otBreakdown);
+                    return (
                     <StandardTr key={emp.name}>
                       <StandardTd>
                         <div className="font-bold text-[#2D4A49]">{emp.name}</div>
@@ -824,22 +844,43 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                           </div>
                         ) : (
                           <div className="flex flex-col items-end gap-0.5">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <span
-                                className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 ${getOtBadgeClass(
-                                  otMultiplier
-                                )}`}
-                              >
-                                {getOtTypeLabel(otMultiplier)}
-                              </span>
-                              <span
-                                className={`tabular-nums font-bold whitespace-nowrap ${
-                                  otMinutes > 0 ? 'text-emerald-700' : 'text-[#6B8F8E]'
-                                }`}
-                              >
-                                {otMinutes > 0 ? `+${formatOtHours(otMinutes)}` : '0.00 ชม.'}
-                              </span>
-                            </div>
+                            {breakdownEntries.length > 1 ? (
+                              <>
+                                <div className="flex flex-wrap items-center justify-end gap-1">
+                                  {breakdownEntries.map((entry) => (
+                                    <span
+                                      key={entry.multiplier}
+                                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 tabular-nums ${getOtBadgeClass(
+                                        entry.multiplier
+                                      )}`}
+                                    >
+                                      <span>{entry.label}</span>
+                                      <span>+{formatOtHours(entry.minutes)}</span>
+                                    </span>
+                                  ))}
+                                </div>
+                                <div className="text-[9.5px] md:text-[10.5px] text-emerald-700 font-bold tabular-nums">
+                                  รวม +{formatOtHours(otMinutes)}
+                                </div>
+                              </>
+                            ) : (
+                              <div className="flex items-center justify-end gap-1.5">
+                                <span
+                                  className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 ${getOtBadgeClass(
+                                    breakdownEntries[0]?.multiplier ?? otMultiplier
+                                  )}`}
+                                >
+                                  {getOtTypeLabel(breakdownEntries[0]?.multiplier ?? otMultiplier)}
+                                </span>
+                                <span
+                                  className={`tabular-nums font-bold whitespace-nowrap ${
+                                    otMinutes > 0 ? 'text-emerald-700' : 'text-[#6B8F8E]'
+                                  }`}
+                                >
+                                  {otMinutes > 0 ? `+${formatOtHours(otMinutes)}` : '0.00 ชม.'}
+                                </span>
+                              </div>
+                            )}
                             <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums">
                               {otMinutes > 0 ? `${formatOtDuration(otMinutes)} · ` : ''}
                               {isLiveOt ? 'สะสมขณะนี้ · ' : ''}
@@ -851,7 +892,8 @@ export const AttendanceDashboard: React.FC<AttendanceDashboardProps> = ({
                         )}
                       </StandardTd>
                     </StandardTr>
-                  )
+                    );
+                  }
                 )
               )}
             </StandardTbody>
