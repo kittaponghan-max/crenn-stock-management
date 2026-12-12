@@ -3806,7 +3806,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             <div className="flex-1 overflow-y-auto p-3.5 scrollbar-thin" onChangeCapture={() => templateSave.markDirty()}>
               <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-xs">
                 <div className="overflow-x-auto scrollbar-thin isolate">
-                <table className="w-full text-left bg-white text-[10px] md:text-[11px]">
+                <table className="w-full text-left bg-white text-[9.5px] md:text-[10.5px]">
                   <thead>
                     <tr className="bg-[#2D4A49] border-b border-[#1E3A39] text-white text-[10px] md:text-[11px] font-semibold divide-x divide-[#3D6B69]">
                       <th className="p-2.5 w-full">ฟังก์ชันระบบ</th>
@@ -3815,11 +3815,11 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                       <th className="p-2.5 text-center w-20">Hidden</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F0F5F4]">
+                  <tbody className="divide-y divide-[#F0F5F4] text-[9px] md:text-[10px]">
                     {PERMISSION_GROUPS.map(group => (
                       <React.Fragment key={group.id}>
                         <tr className="bg-[#F8FAF9] border-y border-[#E2EAE9]">
-                          <td colSpan={4} className="px-3 py-1 font-bold text-[10.5px] text-[#2D4A49] uppercase tracking-[0.05em]">
+                          <td colSpan={4} className="px-3 py-1 font-bold text-[9.5px] md:text-[10.5px] text-[#2D4A49] uppercase tracking-[0.05em]">
                             {group.name}
                           </td>
                         </tr>
@@ -3833,16 +3833,16 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                             <td
                               className={`py-2 pr-2 font-medium text-[#2D4A49] flex items-center gap-2 ${
                                 func.isSubItem
-                                  ? 'pl-8 border-l-[3px] border-l-[#5A8A88]/45 text-[10px] md:text-[11px]'
-                                  : 'pl-4 text-[10px] md:text-[11px]'
+                                  ? 'pl-8 border-l-[3px] border-l-[#5A8A88]/45 text-[9.5px] md:text-[10.5px]'
+                                  : 'pl-4 text-[9.5px] md:text-[10.5px]'
                               }`}
                             >
                               {func.isSubItem && (
-                                <span className="text-[10px] md:text-[11px] font-bold text-[#5A8A88] shrink-0" aria-hidden="true">
+                                <span className="text-[9.5px] md:text-[10.5px] font-bold text-[#5A8A88] shrink-0" aria-hidden="true">
                                   ↳
                                 </span>
                               )}
-                              <span className="text-[12px] shrink-0">{func.icon}</span>
+                              <span className="text-[11px] shrink-0">{func.icon}</span>
                               <span>{func.name}</span>
                             </td>
                             <td className="p-2 text-center">
@@ -3886,7 +3886,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     {/* Special Option: canEditDateRange */}
                     <tr className="bg-[#F8FAF9] border-t border-[#E2EAE9]">
                       <td colSpan={4} className="p-2.5">
-                        <label className="flex items-center gap-2 text-[10px] md:text-[11px] font-semibold text-[#2D4A49] cursor-pointer">
+                        <label className="flex items-center gap-2 text-[9.5px] md:text-[10.5px] font-semibold text-[#2D4A49] cursor-pointer">
                           <input 
                             type="checkbox" 
                             checked={!!templateForm.canEditDateRange}
@@ -4153,7 +4153,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2EAE9] bg-white">
+                    <tbody className="divide-y divide-[#E2EAE9] bg-white text-[9px] md:text-[10px]">
                       {filteredQuotaUsers.map((emp, idx) => {
                         const q = getEmployeeQuotaForYear(leaveQuotaDraft, leaveQuotaYear, {
                           id: emp.id,
@@ -4174,14 +4174,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                             <td className="px-2.5 py-2">
                               <div className={`flex items-center gap-2 min-w-0 ${isIgnored ? 'opacity-65' : ''}`}>
                                 <div
-                                  className="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-[11px] md:text-[12px] shrink-0 shadow-2xs"
+                                  className="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-[9.5px] md:text-[10.5px] shrink-0 shadow-2xs"
                                   style={{ background: getAvatarGradient(emp.name, idx) }}
                                 >
                                   {(emp.name || 'U').charAt(0).toUpperCase()}
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center gap-1 min-w-0">
-                                    <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] truncate">
+                                    <span className="text-[9.5px] md:text-[10.5px] font-bold text-[#2D4A49] truncate">
                                       {emp.name}
                                     </span>
                                     {isIgnored && (
@@ -4213,7 +4213,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                 disabled={isIgnored}
                                 value={q.vacation}
                                 onChange={(e) => handleDraftQuotaChange(emp, leaveQuotaYear, 'vacation', e.target.value)}
-                                className="w-full max-w-[56px] h-[34px] md:h-[30px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-emerald-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                className="w-full max-w-[56px] h-[26px] md:h-[28px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-emerald-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
                               />
                             </td>
                             <td className="px-1 py-2 text-center">
@@ -4227,7 +4227,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                   value={isBirthdayPassed ? 0 : q.birthday}
                                   onChange={(e) => handleDraftQuotaChange(emp, leaveQuotaYear, 'birthday', e.target.value)}
                                   title={isBirthdayPassed ? 'เลยวันเกิดประจำปีนี้แล้ว ระบบปรับเป็น 0 อัตโนมัติ' : undefined}
-                                  className="w-full max-w-[56px] h-[34px] md:h-[30px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-amber-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-45 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                  className="w-full max-w-[56px] h-[26px] md:h-[28px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-amber-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-45 disabled:bg-slate-100 disabled:cursor-not-allowed"
                                 />
                                 {!isIgnored && isBirthdayPassed && (
                                   <span className="text-[9.5px] md:text-[10.5px] text-amber-600 font-medium leading-tight mt-0.5">
@@ -4245,7 +4245,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                 disabled={isIgnored}
                                 value={q.personal}
                                 onChange={(e) => handleDraftQuotaChange(emp, leaveQuotaYear, 'personal', e.target.value)}
-                                className="w-full max-w-[56px] h-[34px] md:h-[30px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-purple-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                className="w-full max-w-[56px] h-[26px] md:h-[28px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-purple-700 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
                               />
                             </td>
                             <td className="px-1 py-2 text-center">
@@ -4257,14 +4257,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                                 disabled={isIgnored}
                                 value={q.sick}
                                 onChange={(e) => handleDraftQuotaChange(emp, leaveQuotaYear, 'sick', e.target.value)}
-                                className="w-full max-w-[56px] h-[34px] md:h-[30px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-rose-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                className="w-full max-w-[56px] h-[26px] md:h-[28px] px-1.5 border border-[#D4E4E3] rounded-[7px] text-center text-[9.5px] md:text-[10.5px] font-bold tabular-nums text-rose-600 bg-[#F8FCFC] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/20 disabled:opacity-40 disabled:bg-slate-100 disabled:cursor-not-allowed"
                               />
                             </td>
                             <td className="px-1.5 py-2 text-center">
                               <button
                                 type="button"
                                 onClick={() => handleToggleIgnoreQuota(emp, leaveQuotaYear)}
-                                className={`inline-flex items-center justify-center gap-1 h-[32px] md:h-[28px] px-2 rounded-[7px] text-[10px] md:text-[11px] font-bold border transition-all cursor-pointer whitespace-nowrap ${
+                                className={`inline-flex items-center justify-center gap-1 h-[28px] md:h-[26px] px-2 rounded-[6px] text-[9px] md:text-[10px] font-bold border transition-all cursor-pointer whitespace-nowrap ${
                                   isIgnored
                                     ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-2xs'
                                     : 'bg-white hover:bg-amber-50 text-[#6B8F8E] hover:text-amber-700 border-[#D4E4E3] hover:border-amber-200'
