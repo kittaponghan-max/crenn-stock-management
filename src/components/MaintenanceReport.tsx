@@ -2270,7 +2270,7 @@ WITH CHECK (true);`;
                     <th className="py-2.5 px-3 w-24 text-right whitespace-nowrap">จัดการ</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E4EFEF] text-[11px] md:text-[12px] text-[#2D4A49]">
+                <tbody className="divide-y divide-[#E4EFEF] text-[9px] md:text-[10px] text-[#2D4A49]">
                   {filteredRecords.map(rec => {
                     const typeCfg = MAINTENANCE_TYPE_CONFIG[rec.maintenanceType] || MAINTENANCE_TYPE_CONFIG.Preventive;
                     const statusCfg = STATUS_CONFIG[rec.status] || STATUS_CONFIG.Completed;
@@ -2283,8 +2283,8 @@ WITH CHECK (true);`;
                       >
                         {/* Date & Time */}
                         <td className="py-2.5 px-3 align-middle whitespace-nowrap">
-                          <p className="font-bold text-[#2D4A49] text-[11px] md:text-[12px] leading-tight tabular-nums">{rec.date}</p>
-                          <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">{rec.time || 'ไม่ระบุเวลา'}</p>
+                          <p className="font-bold text-[#2D4A49] text-[9.5px] md:text-[10.5px] leading-tight tabular-nums">{rec.date}</p>
+                          <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] mt-0.5 tabular-nums">{rec.time || 'ไม่ระบุเวลา'}</p>
                           {rec.nextServiceDate && (
                             <div className="mt-1 flex items-center gap-1 text-[9.5px] md:text-[10.5px] text-[#5A8A88] font-medium tabular-nums" title="รอบถัดไป">
                               <Calendar size={10} />
@@ -2298,7 +2298,7 @@ WITH CHECK (true);`;
                           <span className="inline-block text-[9.5px] md:text-[10.5px] font-bold text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3]">
                             {rec.branch}
                           </span>
-                          <p className="text-[10px] md:text-[11px] font-semibold text-slate-600 mt-1 flex items-center gap-1">
+                          <p className="text-[9.5px] md:text-[10.5px] font-semibold text-slate-600 mt-1 flex items-center gap-1">
                             {rec.department === 'Bar' ? <Coffee size={11} className="text-amber-700" /> : rec.department === 'Bakery' ? <Cake size={11} className="text-rose-600" /> : <Building size={11} className="text-slate-600" />}
                             <span>{rec.department === 'Bar' ? 'บาร์' : rec.department === 'Bakery' ? 'ครัว' : 'ส่วนกลาง'}</span>
                           </p>
@@ -2306,16 +2306,16 @@ WITH CHECK (true);`;
 
                         {/* Equipment Name & Code */}
                         <td className="py-2.5 px-3 align-middle">
-                          <p className="font-bold text-[#2D4A49] leading-snug text-[11px] md:text-[12px]">
+                          <p className="font-bold text-[#2D4A49] leading-snug text-[9.5px] md:text-[10.5px]">
                             {rec.equipmentName}
                           </p>
-                          <div className="flex items-center gap-1.5 mt-0.5 text-[10px] md:text-[11px] text-[#6B8F8E] flex-wrap">
+                          <div className="flex items-center gap-1.5 mt-0.5 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] flex-wrap">
                             {rec.equipmentCode && (
                               <span className="tabular-nums bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[9.5px] md:text-[10.5px]">
                                 {rec.equipmentCode}
                               </span>
                             )}
-                            <span className="text-[10px] md:text-[11px]">{rec.category}</span>
+                            <span className="text-[9.5px] md:text-[10.5px]">{rec.category}</span>
                           </div>
                         </td>
 
@@ -2328,11 +2328,11 @@ WITH CHECK (true);`;
 
                         {/* Details & Parts */}
                         <td className="py-2.5 px-3 align-middle">
-                          <p className="text-[#2D4A49] line-clamp-2 leading-relaxed text-[10px] md:text-[11px]">
+                          <p className="text-[#2D4A49] line-clamp-2 leading-relaxed text-[9.5px] md:text-[10.5px]">
                             {rec.details}
                           </p>
                           {rec.partsReplaced && (
-                            <p className="text-[10px] md:text-[11px] text-amber-700 mt-0.5 flex items-center gap-1">
+                            <p className="text-[9.5px] md:text-[10.5px] text-amber-700 mt-0.5 flex items-center gap-1">
                               <Tag size={10} />
                               <span className="font-semibold">อะไหล่:</span> {rec.partsReplaced}
                             </p>
@@ -2341,7 +2341,7 @@ WITH CHECK (true);`;
                             <button
                               type="button"
                               onClick={() => setViewingRecord(rec)}
-                              className="mt-1 inline-flex items-center gap-1 text-[10px] md:text-[11px] text-[#5A8A88] font-bold hover:underline cursor-pointer"
+                              className="mt-1 inline-flex items-center gap-1 text-[9.5px] md:text-[10.5px] text-[#5A8A88] font-bold hover:underline cursor-pointer"
                             >
                               <Camera size={11} />
                               <span className="tabular-nums">ดูรูปถ่าย ({rec.imageUrls?.length})</span>
@@ -2352,21 +2352,21 @@ WITH CHECK (true);`;
                         {/* Cost */}
                         <td className="py-2.5 px-3 align-middle text-right whitespace-nowrap tabular-nums">
                           {rec.cost && rec.cost > 0 ? (
-                            <span className="font-bold text-[#2D4A49] text-[11px] md:text-[12px]">
+                            <span className="font-bold text-[#2D4A49] text-[9.5px] md:text-[10.5px]">
                               ฿{rec.cost.toLocaleString('th-TH')}
                             </span>
                           ) : (
-                            <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">-</span>
+                            <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">-</span>
                           )}
                         </td>
 
                         {/* Technician */}
                         <td className="py-2.5 px-3 align-middle">
-                          <p className="font-semibold text-[#2D4A49] truncate text-[11px] md:text-[12px]">
+                          <p className="font-semibold text-[#2D4A49] truncate text-[9.5px] md:text-[10.5px]">
                             {rec.technicianName || (rec.performedBy === 'Internal' ? 'ทีมงานภายใน' : 'ช่างบริการ')}
                           </p>
                           {rec.contactNumber && (
-                            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] flex items-center gap-1 mt-0.5 tabular-nums">
+                            <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] flex items-center gap-1 mt-0.5 tabular-nums">
                               <Phone size={10} />
                               <span>{rec.contactNumber}</span>
                             </p>
@@ -2390,7 +2390,7 @@ WITH CHECK (true);`;
                             <button
                               type="button"
                               onClick={() => setViewingRecord(rec)}
-                              className="p-1.5 text-slate-500 hover:text-[#2D4A49] hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+                              className="h-[28px] w-[28px] md:h-[26px] md:w-[26px] inline-flex items-center justify-center text-slate-500 hover:text-[#2D4A49] hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
                               title="ดูรายละเอียดฉบับเต็ม"
                             >
                               <Eye size={13} />
@@ -2401,7 +2401,7 @@ WITH CHECK (true);`;
                                 <button
                                   type="button"
                                   onClick={() => openEditForm(rec)}
-                                  className="p-1.5 text-[#5A8A88] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-md transition-colors cursor-pointer"
+                                  className="h-[28px] w-[28px] md:h-[26px] md:w-[26px] inline-flex items-center justify-center text-[#5A8A88] hover:text-[#2D4A49] hover:bg-[#E8F3F2] rounded-md transition-colors cursor-pointer"
                                   title="แก้ไขข้อมูล"
                                 >
                                   <Edit3 size={13} />
@@ -2409,7 +2409,7 @@ WITH CHECK (true);`;
                                 <button
                                   type="button"
                                   onClick={() => setRecordToDelete(rec)}
-                                  className="p-1.5 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
+                                  className="h-[28px] w-[28px] md:h-[26px] md:w-[26px] inline-flex items-center justify-center text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors cursor-pointer"
                                   title="ลบรายการ"
                                 >
                                   <Trash2 size={13} />
