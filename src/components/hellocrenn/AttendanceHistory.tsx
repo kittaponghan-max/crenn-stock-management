@@ -425,7 +425,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                       <StandardTd>
                         <span className="font-bold text-[#2D4A49]">{item.userName}</span>
                         {item.userRole && (
-                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] ml-1.5">
+                          <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] ml-1.5">
                             ({item.userRole})
                           </span>
                         )}
@@ -510,7 +510,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                     </StandardTd>
                     <StandardTd>
                       <div className="font-semibold text-[#2D4A49]">{rec.userName}</div>
-                      <div className="text-[10px] md:text-[11px] text-[#6B8F8E]">
+                      <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
                         {rec.userRole}
                         {rec.shiftName ? ` · ${rec.shiftName}` : ''}
                       </div>
@@ -534,7 +534,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                             <button
                               type="button"
                               onClick={() => setPreviewSelfieRec(rec)}
-                              className="h-[32px] md:h-[28px] px-2 rounded-[6px] border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                              className="h-[28px] md:h-[26px] px-2 rounded-[6px] border bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] border-[#D4E4E3] text-[9px] md:text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                             >
                               <Camera size={10} />
                               <span>ดูรูป</span>
@@ -574,7 +574,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                     <StandardTd align="right" className="tabular-nums">
                       {formatDistanceMeters(rec.distanceMeters)}
                     </StandardTd>
-                    <StandardTd className="tabular-nums text-[10px] md:text-[11px] text-[#6B8F8E]">
+                    <StandardTd className="tabular-nums text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
                       {rec.latitude.toFixed(5)}, {rec.longitude.toFixed(5)}
                     </StandardTd>
                     <StandardTd nowrap>
@@ -608,7 +608,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                               +{formatOtHours(rec.otMinutes)}
                             </span>
                           </div>
-                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
+                          <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums whitespace-nowrap">
                             {formatOtDuration(rec.otMinutes)}
                           </span>
                         </div>
