@@ -1657,7 +1657,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 <th className="py-2.5 px-3 text-center">สถานะ (Status)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4EFEF] text-[11px] md:text-[12px] text-[#2D4A49]">
+            <tbody className="divide-y divide-[#E4EFEF] text-[9px] md:text-[10px] text-[#2D4A49]">
               {filteredRecords.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-slate-400">
@@ -1702,10 +1702,10 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                     <td className="py-2.5 px-3 text-center font-bold text-[#5A8A88] whitespace-nowrap tabular-nums">
                       {item.totalDays} วัน
                     </td>
-                    <td className="py-2.5 px-3 text-[#6B8F8E] text-[10px] md:text-[11px] max-w-xs" title={item.description}>
+                    <td className="py-2.5 px-3 text-[#6B8F8E] text-[9.5px] md:text-[10.5px] max-w-xs" title={item.description}>
                       <div className="truncate">{item.description || '-'}</div>
                       {item.status === 'Cancelled' && (
-                        <div className="mt-1 text-[10px] md:text-[11px] text-slate-500 space-y-0.5">
+                        <div className="mt-1 text-[9.5px] md:text-[10.5px] text-slate-500 space-y-0.5">
                           <div className="truncate font-semibold text-rose-700">
                             เหตุผลยกเลิก: {item.cancelReason || '-'}
                           </div>
