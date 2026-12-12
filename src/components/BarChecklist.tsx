@@ -939,7 +939,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                                     <th className="py-2 px-3 text-right">น้ำหนักชั่งจริง</th>
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[#D4E4E3] text-[11px] md:text-[12px] text-[#2D4A49]">
+                                <tbody className="divide-y divide-[#D4E4E3] text-[9px] md:text-[10px] text-[#2D4A49]">
                                   {coffeeIngredients.map(ing => (
                                     <tr key={ing.id} className="bg-white hover:bg-[#F4F9F8] transition-colors">
                                       <td className="py-2 px-3">
@@ -947,7 +947,7 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                                           {ing.image && (
                                             <img src={ing.image} alt={ing.name} className="w-7 h-7 rounded-md object-cover border border-[#D4E4E3]" referrerPolicy="no-referrer" />
                                           )}
-                                          <span className="text-[11px] md:text-[12px] font-semibold text-[#2D4A49]">{ing.name}</span>
+                                          <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#2D4A49]">{ing.name}</span>
                                         </div>
                                       </td>
                                       <td className="py-2 px-3 text-right">
@@ -957,9 +957,9 @@ export function BarChecklist({ ingredients, onSave, user, checklistRecords = [],
                                             placeholder="0.00"
                                             value={coffeeWeights[ing.id] || ''}
                                             onChange={(e) => setCoffeeWeights(prev => ({ ...prev, [ing.id]: e.target.value }))}
-                                            className="w-24 h-[34px] md:h-[30px] px-2 py-1 bg-white border border-[#D4E4E3] rounded-[7px] text-right text-[11px] md:text-[12px] font-bold text-[#2D4A49] focus:border-[#5A8A88] outline-none tabular-nums"
+                                            className="w-24 h-[26px] md:h-[28px] px-2 py-1 bg-white border border-[#D4E4E3] rounded-[7px] text-right text-[9.5px] md:text-[10.5px] font-bold text-[#2D4A49] focus:border-[#5A8A88] outline-none tabular-nums"
                                           />
-                                          <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E]">กรัม</span>
+                                          <span className="text-[9.5px] md:text-[10.5px] font-medium text-[#6B8F8E]">กรัม</span>
                                         </div>
                                       </td>
                                     </tr>
