@@ -664,7 +664,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* ── DATA ENTRY TABLE (WITH MOBILE HORIZONTAL SCROLL BUDGET) ──────────────────── */}
           <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-            <div className="w-full overflow-x-auto scrollbar-thin">
+            <div className="w-full overflow-x-auto overscroll-x-none scrollbar-thin">
               <table className="w-full min-w-[680px] text-left border-collapse">
                 <thead>
                   <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold tracking-wide border-b border-[#1E3A39]">
@@ -838,7 +838,8 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
             ยังไม่มีรายการบันทึกรับวัตถุดิบสำหรับแผนกนี้
           </div>
         ) : (
-          <div className="w-full overflow-x-auto scrollbar-thin rounded-xl border border-[#D4E4E3]">
+          <div className="rounded-xl border border-[#D4E4E3] overflow-hidden">
+            <div className="w-full overflow-x-auto overscroll-x-none scrollbar-thin">
             <table className="w-full min-w-[660px] text-left border-collapse">
               <thead>
                 <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold tracking-wide border-b border-[#1E3A39]">
@@ -886,6 +887,7 @@ export function BarReceiving({ ingredients, receivingRecords, onAddRecord, onDel
                 })}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </div>
