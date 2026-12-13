@@ -309,6 +309,8 @@ export const canAccessPersonnelLeave = (
   return canViewPage(user, 'personnelLeave');
 };
 
+export type EmploymentStatus = 'Full Time' | 'Part Time' | 'Probation';
+
 export interface AppUser {
   id: string;
   name: string;
@@ -320,6 +322,10 @@ export interface AppUser {
   image?: string;
   birthDate?: string;
   birth_date?: string;
+  employmentStatus?: EmploymentStatus | string;
+  employment_status?: string;
+  startDate?: string;
+  start_date?: string;
 }
 
 export const BAR_CATEGORIES = [
