@@ -1645,7 +1645,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           MAIN CONTENT AREA (Table & Groups)
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <div className="flex-1 overflow-auto scrollbar-thin" id="purchasing-report-content">
+      <div className="flex-1 overflow-auto overscroll-none scrollbar-thin" id="purchasing-report-content">
         <div className="space-y-4 sm:space-y-5">
           {/* Printable Header */}
           <div className="hidden print:block text-center mb-6">
@@ -1736,7 +1736,7 @@ export const PurchasingReport: React.FC<PurchasingReportProps> = ({
                   </div>
 
                   {/* Table with Responsive Scroll */}
-                  <div className="isolate overflow-x-auto overflow-y-visible w-full scrollbar-thin">
+                  <div className="isolate overflow-x-auto overflow-y-visible overscroll-x-none w-full scrollbar-thin">
                     <table className="w-full text-left border-collapse table-fixed min-w-[732px]" style={{ tableLayout: 'fixed', width: '100%' }}>
                       <colgroup>
                         <col style={{ width: '36px' }} />
