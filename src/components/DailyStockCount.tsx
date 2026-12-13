@@ -48,7 +48,7 @@ export function DailyStockCount({ ingredients, stockRecord, onSubmit, isReadOnly
     activeIngredients.forEach(ing => {
       const val = stockRecord[dateKey]?.[ing.id];
       const remaining = typeof val === 'number' ? val : val?.remaining;
-      if (remaining !== undefined) {
+      if (remaining !== undefined && remaining !== null) {
         newCounts[ing.id] = remaining;
       }
     });
