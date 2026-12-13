@@ -29,7 +29,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { DEFAULT_DISCORD_NOTIFY_SETTINGS, normalizeDiscordSettings } from '../lib/discordNotify';
 import { UserRole } from './LoginForm';
-import { AppUser, AppPermissions, Branch } from '../types';
+import { AppUser, AppPermissions, Branch, EmploymentStatus } from '../types';
 import { SaveButton, useSaveState } from './ui';
 import {
   PagePermission,
@@ -306,6 +306,105 @@ const MAX_DAYS_BY_MONTH: Record<number, number> = {
   7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31,
 };
 
+const EMPLOYMENT_STATUS_OPTIONS: EmploymentStatus[] = ['Full Time', 'Part Time', 'Probation'];
+
+const USER_PROFILE_META_STORAGE_KEY = 'crenn_user_profile_meta_map';
+
+interface UserProfileMetaEntry {
+  employmentStatus?: EmploymentStatus | '';
+  startDate?: string;
+  birthDate?: string;
+}
+
+function normalizeEmploymentStatus(val?: string | null): EmploymentStatus | '' {
+  if (!val || typeof val !== 'string') return '';
+  const cleaned = val.trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+  if (cleaned === 'full time' || cleaned === 'fulltime') return 'Full Time';
+  if (cleaned === 'part time' || cleaned === 'parttime') return 'Part Time';
+  if (cleaned === 'probation') return 'Probation';
+  return '';
+}
+
+function normalizeStartDate(val?: string | null): string {
+  if (!val || typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  const match = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return match ? `${match[1]}-${match[2]}-${match[3]}` : '';
+}
+
+function formatStartDateDisplay(yyyyMmDd?: string | null): string {
+  const clean = normalizeStartDate(yyyyMmDd);
+  if (!clean) return '';
+  const [y, m, d] = clean.split('-').map(Number);
+  if (!y || !m || !d) return clean;
+  const dt = new Date(y, m - 1, d);
+  if (Number.isNaN(dt.getTime())) return clean;
+  return dt.toLocaleDateString('th-TH', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function calcTenureSummary(yyyyMmDd?: string | null): string {
+  const clean = normalizeStartDate(yyyyMmDd);
+  if (!clean) return '';
+  const [y, m, d] = clean.split('-').map(Number);
+  const start = new Date(y, m - 1, d);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (Number.isNaN(start.getTime())) return '';
+  if (start > today) return 'ยังไม่ถึงวันเริ่มงาน';
+
+  let months = (today.getFullYear() - start.getFullYear()) * 12 + (today.getMonth() - start.getMonth());
+  let days = today.getDate() - start.getDate();
+  if (days < 0) {
+    months -= 1;
+    const prevMonthLastDay = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+    days += prevMonthLastDay;
+  }
+  const years = Math.floor(months / 12);
+  const remMonths = months % 12;
+  const parts: string[] = [];
+  if (years > 0) parts.push(`${years} ปี`);
+  if (remMonths > 0) parts.push(`${remMonths} เดือน`);
+  if (years === 0 && remMonths === 0) parts.push(`${days} วัน`);
+  return `อายุงาน ${parts.join(' ')}`;
+}
+
+function readLocalProfileMetaMap(): Record<string, UserProfileMetaEntry> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(USER_PROFILE_META_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeLocalProfileMetaMap(map: Record<string, UserProfileMetaEntry>) {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(USER_PROFILE_META_STORAGE_KEY, JSON.stringify(map));
+  } catch {}
+}
+
+function renderEmploymentStatusBadge(status?: string | null) {
+  const normalized = normalizeEmploymentStatus(status);
+  if (!normalized) return null;
+  const baseClass =
+    'whitespace-nowrap inline-flex items-center justify-center font-bold px-1.5 py-0.5 rounded-[5px] text-[9.5px] md:text-[10.5px] leading-tight border';
+  if (normalized === 'Full Time') {
+    return <span className={`bg-[#E8F3F2] text-[#2D4A49] border-[#B8D4D2] ${baseClass}`}>Full Time</span>;
+  }
+  if (normalized === 'Part Time') {
+    return <span className={`bg-sky-50 text-sky-700 border-sky-200 ${baseClass}`}>Part Time</span>;
+  }
+  return <span className={`bg-amber-50 text-amber-700 border-amber-200 ${baseClass}`}>Probation</span>;
+}
+
 function BirthDayMonthPicker({
   value,
   onChange,
@@ -516,6 +615,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
     password: string;
     avatar: string;
     birthDate: string;
+    employmentStatus: EmploymentStatus | '';
+    startDate: string;
     permissions: UserPermissions;
   }>({
     name: '',
@@ -524,6 +625,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
     password: '',
     avatar: '',
     birthDate: '',
+    employmentStatus: '',
+    startDate: '',
     permissions: applyRoleDefaults('Barista')
   });
   
@@ -1236,6 +1339,24 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       console.warn(e);
     }
 
+    const localProfileMetaMap = readLocalProfileMetaMap();
+    const hydrateLocalUserMeta = (u: AppUser): AppUser => {
+      const meta = localProfileMetaMap[u.id] || localProfileMetaMap[u.name] || {};
+      const resolvedStatus = normalizeEmploymentStatus(
+        u.employment_status || u.employmentStatus || meta.employmentStatus
+      );
+      const resolvedStart = normalizeStartDate(
+        u.start_date || u.startDate || meta.startDate
+      );
+      const resolvedBirth = u.birth_date || u.birthDate || meta.birthDate || '';
+      return {
+        ...u,
+        ...(resolvedStatus ? { employmentStatus: resolvedStatus, employment_status: resolvedStatus } : {}),
+        ...(resolvedStart ? { startDate: resolvedStart, start_date: resolvedStart } : {}),
+        ...(resolvedBirth ? { birthDate: resolvedBirth, birth_date: resolvedBirth } : {}),
+      };
+    };
+
     if (supabase) {
       try {
         let query = supabase.from('app_users').select('*');
@@ -1244,28 +1365,43 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
         }
         const { data, error } = await query;
 
-        // Fetch cloud backup from app_settings if available
+        // Fetch cloud backups from app_settings if available (permissions map + profile meta map)
         let cloudPermissionsMap: Record<string, any> = {};
+        let cloudProfileMetaMap: Record<string, UserProfileMetaEntry> = {};
         try {
           const { data: settingsRows } = await supabase
             .from('app_settings')
-            .select('branch, setting_value')
-            .eq('setting_key', 'user_permissions_map');
+            .select('branch, setting_key, setting_value')
+            .in('setting_key', ['user_permissions_map', 'user_profile_meta_map']);
           if (settingsRows && settingsRows.length > 0) {
-            settingsRows.forEach((r: any) => {
+            const permRows = settingsRows.filter((r: any) => r.setting_key === 'user_permissions_map');
+            permRows.forEach((r: any) => {
               if (r.setting_value && typeof r.setting_value === 'object') {
                 Object.assign(cloudPermissionsMap, r.setting_value);
               }
             });
             if (activeBranch && activeBranch !== 'ALL') {
-              const branchRow = settingsRows.find((r: any) => r.branch === activeBranch);
+              const branchRow = permRows.find((r: any) => r.branch === activeBranch);
               if (branchRow?.setting_value && typeof branchRow.setting_value === 'object') {
                 Object.assign(cloudPermissionsMap, branchRow.setting_value);
               }
             }
+
+            const metaRows = settingsRows.filter((r: any) => r.setting_key === 'user_profile_meta_map');
+            metaRows.forEach((r: any) => {
+              if (r.setting_value && typeof r.setting_value === 'object') {
+                Object.assign(cloudProfileMetaMap, r.setting_value);
+              }
+            });
+            if (activeBranch && activeBranch !== 'ALL') {
+              const branchMetaRow = metaRows.find((r: any) => r.branch === activeBranch);
+              if (branchMetaRow?.setting_value && typeof branchMetaRow.setting_value === 'object') {
+                Object.assign(cloudProfileMetaMap, branchMetaRow.setting_value);
+              }
+            }
           }
         } catch (settingsErr) {
-          console.warn('Could not fetch cloud user_permissions_map:', settingsErr);
+          console.warn('Could not fetch cloud user settings maps:', settingsErr);
         }
 
         if (!error && data) {
@@ -1287,6 +1423,33 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             const perms = dbUser.permissions || cloudPermissionsMap[dbUser.id] || cloudPermissionsMap[dbUser.name] || userSpecificSaved || localUser?.permissions;
             const normalizedPerms = normalizePermissions(perms, dbUser.role, getRoleDefaults(dbUser.role));
 
+            const cloudMeta = cloudProfileMetaMap[dbUser.id] || cloudProfileMetaMap[dbUser.name];
+            const localMeta = localProfileMetaMap[dbUser.id] || localProfileMetaMap[dbUser.name];
+            const resolvedEmploymentStatus = normalizeEmploymentStatus(
+              dbUser.employment_status ||
+              dbUser.employmentStatus ||
+              cloudMeta?.employmentStatus ||
+              localMeta?.employmentStatus ||
+              localUser?.employment_status ||
+              localUser?.employmentStatus
+            );
+            const resolvedStartDate = normalizeStartDate(
+              dbUser.start_date ||
+              dbUser.startDate ||
+              cloudMeta?.startDate ||
+              localMeta?.startDate ||
+              localUser?.start_date ||
+              localUser?.startDate
+            );
+            const resolvedBirthDate =
+              dbUser.birth_date ||
+              dbUser.birthDate ||
+              cloudMeta?.birthDate ||
+              localMeta?.birthDate ||
+              localUser?.birth_date ||
+              localUser?.birthDate ||
+              '';
+
             // Auto-sync back to Supabase app_users table if permissions column is NULL or empty
             if (!dbUser.permissions && supabase) {
               const savePerms = buildSavePermissions(normalizedPerms);
@@ -1297,17 +1460,26 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
 
             return {
               ...dbUser,
-              permissions: normalizedPerms
+              permissions: normalizedPerms,
+              ...(resolvedEmploymentStatus
+                ? { employmentStatus: resolvedEmploymentStatus, employment_status: resolvedEmploymentStatus }
+                : { employmentStatus: undefined, employment_status: undefined }),
+              ...(resolvedStartDate
+                ? { startDate: resolvedStartDate, start_date: resolvedStartDate }
+                : { startDate: undefined, start_date: undefined }),
+              ...(resolvedBirthDate
+                ? { birthDate: resolvedBirthDate, birth_date: resolvedBirthDate }
+                : {}),
             };
           });
           setUsers(merged);
           syncUsersToLocalStorage(merged, activeBranch);
         } else {
-          setUsers(localSavedUsers);
+          setUsers(localSavedUsers.map(hydrateLocalUserMeta));
         }
       } catch (err) {
         console.warn('Error fetching users from Supabase:', err);
-        setUsers(localSavedUsers);
+        setUsers(localSavedUsers.map(hydrateLocalUserMeta));
       }
     } else {
       // Offline mock data
@@ -1844,6 +2016,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
         : (branch === 'Bangkok' || user?.branch === 'Bangkok' || currentUser?.branch === 'Bangkok' ? 'Bangkok' : 'Rayong'));
 
     const cleanBirthDate = (formData.birthDate || '').trim();
+    const cleanEmploymentStatus = normalizeEmploymentStatus(formData.employmentStatus);
+    const cleanStartDate = normalizeStartDate(formData.startDate);
     const payload: any = {
       id: targetUserId,
       name: formData.name.trim(),
@@ -1852,6 +2026,10 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       image: formData.avatar ? formData.avatar.trim() : undefined,
       birth_date: cleanBirthDate || undefined,
       birthDate: cleanBirthDate || undefined,
+      employment_status: cleanEmploymentStatus || undefined,
+      employmentStatus: cleanEmploymentStatus || undefined,
+      start_date: cleanStartDate || undefined,
+      startDate: cleanStartDate || undefined,
       permissions: savePerms,
       branch: targetBranch
     };
@@ -1872,7 +2050,9 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             role: payload.role,
             avatar: payload.avatar,
             image: payload.image,
-            birth_date: cleanBirthDate,
+            birth_date: cleanBirthDate || null,
+            employment_status: cleanEmploymentStatus || null,
+            start_date: cleanStartDate || null,
             permissions: payload.permissions,
             ...(payload.branch ? { branch: payload.branch } : {})
           };
@@ -1882,14 +2062,26 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             .eq('id', editingUser.id);
 
           if (updateError && (updateError.code === '42703' || updateError.code === 'PGRST204' || updateError.message?.includes('column'))) {
-            const coreUpdate: Record<string, any> = {
+            const avatarUpdate: Record<string, any> = {
               name: payload.name,
               role: payload.role,
+              avatar: payload.avatar,
+              image: payload.image,
               permissions: payload.permissions,
               ...(payload.branch ? { branch: payload.branch } : {})
             };
-            const retryRes = await supabase.from('app_users').update(coreUpdate).eq('id', editingUser.id);
-            updateError = retryRes.error;
+            const avatarRetry = await supabase.from('app_users').update(avatarUpdate).eq('id', editingUser.id);
+            updateError = avatarRetry.error;
+            if (updateError && (updateError.code === '42703' || updateError.code === 'PGRST204' || updateError.message?.includes('column'))) {
+              const coreUpdate: Record<string, any> = {
+                name: payload.name,
+                role: payload.role,
+                permissions: payload.permissions,
+                ...(payload.branch ? { branch: payload.branch } : {})
+              };
+              const retryRes = await supabase.from('app_users').update(coreUpdate).eq('id', editingUser.id);
+              updateError = retryRes.error;
+            }
           }
 
           if (updateError) {
@@ -1906,7 +2098,9 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             password: payload.password,
             avatar: payload.avatar,
             image: payload.image,
-            birth_date: cleanBirthDate,
+            birth_date: cleanBirthDate || null,
+            employment_status: cleanEmploymentStatus || null,
+            start_date: cleanStartDate || null,
             permissions: payload.permissions,
             branch: payload.branch
           };
@@ -1916,17 +2110,32 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             .select();
 
           if (insertError && (insertError.code === '42703' || insertError.code === 'PGRST204' || insertError.message?.includes('column'))) {
-            const corePayload: Record<string, any> = {
+            const avatarPayload: Record<string, any> = {
               id: payload.id,
               name: payload.name,
               role: payload.role,
               password: payload.password,
+              avatar: payload.avatar,
+              image: payload.image,
               permissions: payload.permissions,
               branch: payload.branch
             };
-            const retryRes = await supabase.from('app_users').insert(corePayload).select();
-            insertData = retryRes.data;
-            insertError = retryRes.error;
+            const avatarRetry = await supabase.from('app_users').insert(avatarPayload).select();
+            insertData = avatarRetry.data;
+            insertError = avatarRetry.error;
+            if (insertError && (insertError.code === '42703' || insertError.code === 'PGRST204' || insertError.message?.includes('column'))) {
+              const corePayload: Record<string, any> = {
+                id: payload.id,
+                name: payload.name,
+                role: payload.role,
+                password: payload.password,
+                permissions: payload.permissions,
+                branch: payload.branch
+              };
+              const retryRes = await supabase.from('app_users').insert(corePayload).select();
+              insertData = retryRes.data;
+              insertError = retryRes.error;
+            }
           }
 
           if (insertError) {
@@ -1940,34 +2149,57 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
           }
         }
 
-        // 2. Cloud Backup of permissions in app_settings (ensures permissions persist even if app_users column missing)
+        // 2. Cloud Backup of permissions & profile meta (employmentStatus, startDate, birthDate) in app_settings
         try {
           const { data: existingRows } = await supabase
             .from('app_settings')
-            .select('branch, setting_value')
-            .eq('setting_key', 'user_permissions_map');
+            .select('branch, setting_key, setting_value')
+            .in('setting_key', ['user_permissions_map', 'user_profile_meta_map']);
 
-          const branchRow = (existingRows || []).find((r: any) => r.branch === targetBranch);
-          const currentMap: Record<string, any> = (branchRow?.setting_value && typeof branchRow.setting_value === 'object')
-            ? { ...branchRow.setting_value }
+          const branchPermRow = (existingRows || []).find((r: any) => r.setting_key === 'user_permissions_map' && r.branch === targetBranch);
+          const currentMap: Record<string, any> = (branchPermRow?.setting_value && typeof branchPermRow.setting_value === 'object')
+            ? { ...branchPermRow.setting_value }
             : {};
           currentMap[payload.id] = savePerms;
           currentMap[payload.name] = savePerms;
 
+          const branchMetaRow = (existingRows || []).find((r: any) => r.setting_key === 'user_profile_meta_map' && r.branch === targetBranch);
+          const currentMetaMap: Record<string, UserProfileMetaEntry> = (branchMetaRow?.setting_value && typeof branchMetaRow.setting_value === 'object')
+            ? { ...branchMetaRow.setting_value }
+            : {};
+          const nextMetaEntry: UserProfileMetaEntry = {
+            employmentStatus: cleanEmploymentStatus,
+            startDate: cleanStartDate,
+            birthDate: cleanBirthDate,
+          };
+          currentMetaMap[payload.id] = nextMetaEntry;
+          currentMetaMap[payload.name] = nextMetaEntry;
+
           await supabase
             .from('app_settings')
-            .upsert({
-              branch: targetBranch,
-              setting_key: 'user_permissions_map',
-              setting_value: currentMap
-            }, { onConflict: 'branch,setting_key' });
+            .upsert([
+              {
+                branch: targetBranch,
+                setting_key: 'user_permissions_map',
+                setting_value: currentMap
+              },
+              {
+                branch: targetBranch,
+                setting_key: 'user_profile_meta_map',
+                setting_value: currentMetaMap
+              }
+            ], { onConflict: 'branch,setting_key' });
         } catch (cloudBackupErr) {
-          console.warn('Cloud permissions map backup notice:', cloudBackupErr);
+          console.warn('Cloud permissions/profile meta backup notice:', cloudBackupErr);
         }
 
         // 3. Record to Supabase audit_logs
         try {
           const logId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 15);
+          const metaSuffix = [
+            cleanEmploymentStatus ? `สถานะ: ${cleanEmploymentStatus}` : '',
+            cleanStartDate ? `เริ่มงาน: ${cleanStartDate}` : '',
+          ].filter(Boolean).join(', ');
           await supabase.from('audit_logs').insert({
             id: logId,
             branch: targetBranch,
@@ -1975,7 +2207,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             user_email: currentUser?.name || 'Admin',
             user_role: currentUser?.role || 'Admin',
             action: editingUser ? 'UPDATE_USER_PERMISSIONS' : 'CREATE_USER',
-            details: `${editingUser ? 'แก้ไขผู้ใช้และสิทธิ์การเข้าถึง' : 'เพิ่มผู้ใช้งานใหม่'}: ${formData.name} (${formData.role}) [สาขา: ${targetBranch}]`
+            details: `${editingUser ? 'แก้ไขผู้ใช้และสิทธิ์การเข้าถึง' : 'เพิ่มผู้ใช้งานใหม่'}: ${formData.name} (${formData.role}) [สาขา: ${targetBranch}${metaSuffix ? `, ${metaSuffix}` : ''}]`
           });
         } catch (logErr) {
           console.warn('Audit log recording error:', logErr);
@@ -1986,10 +2218,19 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       }
     }
 
-    // 4. Always save user-specific permissions to LocalStorage for instant and reliable persistence
+    // 4. Always save user-specific permissions & profile meta to LocalStorage for instant and reliable persistence
     try {
       localStorage.setItem(`cafe_user_permissions_${payload.id}`, JSON.stringify(savePerms));
       localStorage.setItem(`cafe_user_permissions_${payload.name}`, JSON.stringify(savePerms));
+      const localMetaMap = readLocalProfileMetaMap();
+      const metaEntry: UserProfileMetaEntry = {
+        employmentStatus: cleanEmploymentStatus,
+        startDate: cleanStartDate,
+        birthDate: cleanBirthDate,
+      };
+      localMetaMap[payload.id] = metaEntry;
+      localMetaMap[payload.name] = metaEntry;
+      writeLocalProfileMetaMap(localMetaMap);
     } catch (e) {
       console.warn(e);
     }
@@ -2099,7 +2340,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
           : selectedBranchFilter === 'Rayong'
             ? 'Rayong'
             : (branch === 'Bangkok' || user?.branch === 'Bangkok' || currentUser?.branch === 'Bangkok' ? 'Bangkok' : 'Rayong');
-      setFormData({ name: '', role: 'Barista', branch: resetBranch, password: '', avatar: '', birthDate: '', permissions: defaultPerms });
+      setFormData({ name: '', role: 'Barista', branch: resetBranch, password: '', avatar: '', birthDate: '', employmentStatus: '', startDate: '', permissions: defaultPerms });
       fetchUsers();
     }, 1200);
   };
@@ -2165,6 +2406,14 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
     }
     const normalized = normalizePermissions(existingPermissions, user.role, getRoleDefaults(user.role));
     const existingBirthDate = getEmployeeBirthDate(annualLeaveQuotas, user);
+    const localMeta = readLocalProfileMetaMap();
+    const fallbackMeta = localMeta[user.id] || localMeta[user.name];
+    const existingEmploymentStatus = normalizeEmploymentStatus(
+      user.employmentStatus || user.employment_status || fallbackMeta?.employmentStatus
+    );
+    const existingStartDate = normalizeStartDate(
+      user.startDate || user.start_date || fallbackMeta?.startDate
+    );
     const existingBranch: Branch =
       normalizeBranchKey(user.branch) === 'bangkok'
         ? 'Bangkok'
@@ -2180,6 +2429,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
       password: '',
       avatar: user.avatar || user.image || '',
       birthDate: existingBirthDate,
+      employmentStatus: existingEmploymentStatus,
+      startDate: existingStartDate,
       permissions: normalized
     });
     const draftQuotas: Record<string, EmployeeAnnualLeaveQuota> = {};
@@ -2328,7 +2579,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                       : selectedBranchFilter === 'Rayong'
                         ? 'Rayong'
                         : (branch === 'Bangkok' || user?.branch === 'Bangkok' || currentUser?.branch === 'Bangkok' ? 'Bangkok' : 'Rayong');
-                  setFormData({ name: '', role: 'Barista', branch: defaultBranch, password: '', avatar: '', birthDate: '', permissions: defaultPerms });
+                  setFormData({ name: '', role: 'Barista', branch: defaultBranch, password: '', avatar: '', birthDate: '', employmentStatus: '', startDate: '', permissions: defaultPerms });
                   const newDraft: Record<string, EmployeeAnnualLeaveQuota> = {};
                   leaveQuotaYearOptions.forEach((yr) => {
                     newDraft[yr] = { ...DEFAULT_ANNUAL_LEAVE_QUOTA };
@@ -2418,8 +2669,9 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             <h3 className="font-extrabold text-[17px] sm:text-[19px] text-[#2D4A49] leading-tight tracking-tight">
               {formData.name || (editingUser ? editingUser.name : 'เพิ่มผู้ใช้งานใหม่')}
             </h3>
-            <div className="flex items-center gap-2 mt-1.5 flex-wrap justify-center">
+            <div className="flex items-center gap-1.5 mt-1.5 flex-wrap justify-center">
               {renderRoleBadge(formData.role)}
+              {renderEmploymentStatusBadge(formData.employmentStatus)}
               <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium">
                 {formData.name ? `${formData.name.toLowerCase().replace(/\s+/g, '')}@crenn.cafe` : 'member@crenn.cafe'}
               </span>
@@ -2531,6 +2783,51 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                       setFormData(prev => ({ ...prev, avatar: e.target.value }));
                     }}
                   />
+                </div>
+                <div>
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                    สถานะพนักงาน (Employment Status)
+                  </label>
+                  <select
+                    className="w-full h-[38px] md:h-[32px] px-2.5 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none bg-white text-[10px] md:text-[11px] font-medium text-[#2D4A49] transition-all cursor-pointer"
+                    value={formData.employmentStatus}
+                    onChange={(e) => {
+                      setIsUserFormDirty(true);
+                      setFormData(prev => ({
+                        ...prev,
+                        employmentStatus: normalizeEmploymentStatus(e.target.value)
+                      }));
+                    }}
+                  >
+                    <option value="">-- เลือกสถานะพนักงาน --</option>
+                    {EMPLOYMENT_STATUS_OPTIONS.map((status) => (
+                      <option key={status} value={status}>
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                    วันที่เริ่มเข้าทำงาน (Start Date)
+                  </label>
+                  <input
+                    type="date"
+                    className="w-full h-[38px] md:h-[32px] px-3 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#5A8A88]/20 focus:border-[#5A8A88] outline-none text-[10px] md:text-[11px] font-medium text-[#2D4A49] bg-white transition-all tabular-nums cursor-pointer"
+                    value={formData.startDate}
+                    onChange={(e) => {
+                      setIsUserFormDirty(true);
+                      setFormData(prev => ({
+                        ...prev,
+                        startDate: normalizeStartDate(e.target.value)
+                      }));
+                    }}
+                  />
+                  {formData.startDate && (
+                    <p className="text-[10px] md:text-[11px] text-[#5A8A88] font-medium mt-1 tabular-nums">
+                      เริ่มงาน: {formatStartDateDisplay(formData.startDate)} • {calcTenureSummary(formData.startDate)}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
@@ -3198,10 +3495,18 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     </span>
                   )}
 
-                  {/* 2. Position / Role */}
-                  <div className="mb-2.5">
+                  {/* 2. Position / Role & Employment Status */}
+                  <div className="flex items-center justify-center gap-1 flex-wrap mb-1.5">
                     {renderRoleBadge(user.role)}
+                    {renderEmploymentStatusBadge(user.employmentStatus || user.employment_status)}
                   </div>
+
+                  {/* Start Date */}
+                  {normalizeStartDate(user.startDate || user.start_date) && (
+                    <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-medium mb-2 tabular-nums">
+                      เริ่มงาน: {formatStartDateDisplay(user.startDate || user.start_date)}
+                    </div>
+                  )}
 
                   {/* 3. Action Buttons (view password, change password, edit, delete) */}
                   {!effectiveReadOnly && (
@@ -3805,7 +4110,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
 
             <div className="flex-1 overflow-y-auto p-3.5 scrollbar-thin" onChangeCapture={() => templateSave.markDirty()}>
               <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-xs">
-                <div className="overflow-x-auto scrollbar-thin isolate">
+                <div className="overflow-x-auto overscroll-x-none scrollbar-thin isolate">
                 <table className="w-full text-left bg-white text-[9.5px] md:text-[10.5px]">
                   <thead>
                     <tr className="bg-[#2D4A49] border-b border-[#1E3A39] text-white text-[10px] md:text-[11px] font-semibold divide-x divide-[#3D6B69]">
@@ -4114,7 +4419,8 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                   <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1">ลองล้างคำค้นหาหรือตรวจสอบรายชื่อผู้ใช้ในสาขานี้</p>
                 </div>
               ) : (
-                <div className="rounded-xl border border-[#D4E4E3] overflow-x-auto scrollbar-thin isolate">
+                <div className="rounded-xl border border-[#D4E4E3] overflow-hidden">
+                  <div className="overflow-x-auto overscroll-x-none scrollbar-thin isolate">
                   <table className="w-full min-w-[680px] table-fixed text-left border-collapse">
                     <thead>
                       <tr className="bg-[#2D4A49] border-b border-[#1E3A39] text-white text-[10px] md:text-[11px] font-semibold divide-x divide-[#3D6B69]">
@@ -4280,6 +4586,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                       })}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               )}
             </div>
