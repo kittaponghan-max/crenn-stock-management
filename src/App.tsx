@@ -2798,7 +2798,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans">
+    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans overflow-x-clip">
       {/* Print Header */}
       <div className="print-header">
         <h1>Cafe Management - Weekly Report</h1>
@@ -2849,7 +2849,7 @@ export default function App() {
       )}
 
       {/* Main Content */}
-      <main className={activeTab === 'home' ? "w-full pb-28" : "max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-6 md:py-8 pb-28"}>
+      <main className={activeTab === 'home' ? "w-full pb-28 overflow-x-clip" : "max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-6 md:py-8 pb-28 overflow-x-clip"}>
 
         {activeTab === 'home' ? (
           !canAccessTab(user, 'home', roleTemplates) ? (
@@ -3598,7 +3598,8 @@ export default function App() {
                 พบรายการวัตถุดิบทั้งหมด <span className="font-bold text-emerald-600 tabular-nums">{importPreviewData.length}</span> รายการ ตรวจสอบความถูกต้องและปรับแต่งข้อมูลก่อนยืนยันนำเข้า
               </p>
               
-              <div className="border border-[#D4E4E3] rounded-xl overflow-x-auto scrollbar-thin isolate bg-white shadow-inner">
+              <div className="border border-[#D4E4E3] rounded-xl overflow-hidden bg-white shadow-inner">
+                <div className="overflow-x-auto overscroll-x-none scrollbar-thin isolate">
                 <table className="w-full text-left text-[9.5px] md:text-[10.5px] border-collapse min-w-[1100px]">
                   <thead className="bg-[#2D4A49] text-white sticky top-0 z-10 shadow-sm text-[10px] md:text-[11px] font-semibold">
                     <tr className="divide-x divide-[#3D6B69]/70">
@@ -3673,6 +3674,7 @@ export default function App() {
                     ))}
                   </tbody>
                 </table>
+                </div>
                 {importPreviewData.length > 100 && (
                   <div className="p-3 text-center text-[10px] md:text-[11px] text-[#6B8F8E] bg-[#F8FCFC] border-t border-[#E4EFEF] tabular-nums">
                     ... และอีก {importPreviewData.length - 100} รายการ (แสดงตัวอย่าง 100 รายการแรก)
