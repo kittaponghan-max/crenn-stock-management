@@ -1680,7 +1680,7 @@ export function DailyBakeryRecord({
 
       {/* TABLE CARD */}
       <div className="bg-white rounded-xl border border-[#D4E4E3] overflow-hidden shadow-[0_2px_8px_rgba(90,138,136,0.06)]">
-        <div className={viewMode === '1day' ? 'overflow-x-visible md:overflow-x-hidden overflow-y-visible' : 'overflow-x-auto'}>
+        <div className={viewMode === '1day' ? 'overflow-x-visible md:overflow-x-hidden overflow-y-visible' : 'overflow-x-auto overscroll-x-none'}>
           <table className={`w-full text-left border-collapse ${viewMode === '1day' ? 'table-fixed' : ''}`}>
             {viewMode === '1day' && (
               <colgroup>
