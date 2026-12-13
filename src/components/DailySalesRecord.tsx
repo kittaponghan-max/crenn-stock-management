@@ -1121,12 +1121,9 @@ export function DailySalesRecord({
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       <div 
         style={{
-          maxHeight: 'calc(100vh - 280px)',
-          overflowY: 'auto',
-          overflowX: 'hidden',
           position: 'relative',
         }}
-        className="bg-white rounded-xl border border-[#D4E4E3] shadow-[0_2px_8px_rgba(90,138,136,0.06)] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#A8BCBB] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#7A9E9C]"
+        className="max-h-[58dvh] md:max-h-[calc(100vh-280px)] overflow-y-auto overflow-x-hidden overscroll-none bg-white rounded-xl border border-[#D4E4E3] shadow-[0_2px_8px_rgba(90,138,136,0.06)] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#A8BCBB] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#7A9E9C]"
       >
         <table 
           style={{ tableLayout: 'fixed', width: '100%' }} 
