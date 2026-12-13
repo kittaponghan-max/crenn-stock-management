@@ -350,10 +350,11 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
       )}
 
       {/* Table Container */}
-      <div 
-        ref={tableContainerRef} 
-        className="isolate overflow-y-auto overflow-x-auto max-h-[550px] md:max-h-[68vh] border border-[#D4E4E3] rounded-xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] bg-white scrollbar-thin"
-      >
+      <div className="border border-[#D4E4E3] rounded-xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] bg-white overflow-hidden">
+        <div 
+          ref={tableContainerRef} 
+          className="isolate overflow-auto overscroll-none max-h-[58dvh] md:max-h-[68vh] scrollbar-thin"
+        >
       <table className={cn("border-collapse relative table-fixed", isSingleDay ? cn("w-full", singleDayMinWidthClass) : "w-max min-w-full")}>
         <thead className="sticky top-0 z-40 shadow-sm">
           <tr className="bg-[#2D4A49] text-white border-b-2 border-[#5A8A88]">
@@ -718,6 +719,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
           )}
         </tbody>
       </table>
+        </div>
       </div>
 
       {/* SECTION: Hidden / Obsolete Ingredients Collapsible List */}
