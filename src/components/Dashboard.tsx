@@ -312,7 +312,7 @@ export function Dashboard({ ingredients, stockRecord, allowedDepartments = ['Bar
 
             <div 
               ref={tableContainerRef}
-              className="isolate overflow-auto max-h-[480px] relative scrollbar-thin border-t border-[#E4EFEF]"
+              className="isolate overflow-auto overscroll-none max-h-[56dvh] md:max-h-[480px] relative scrollbar-thin border-t border-[#E4EFEF]"
             >
               <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 z-20 shadow-sm">
