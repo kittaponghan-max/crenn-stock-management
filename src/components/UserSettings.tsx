@@ -1450,12 +1450,26 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               localUser?.birthDate ||
               '';
 
-            // Auto-sync back to Supabase app_users table if permissions column is NULL or empty
-            if (!dbUser.permissions && supabase) {
-              const savePerms = buildSavePermissions(normalizedPerms);
-              supabase.from('app_users').update({ permissions: savePerms }).eq('id', dbUser.id).then(({ error }) => {
-                if (error) console.warn('Auto-repair null permissions in app_users error:', error);
-              });
+            // Auto-sync back to Supabase app_users table if permissions or profile columns are NULL/empty
+            if (supabase) {
+              const repairFields: Record<string, any> = {};
+              if (!dbUser.permissions) {
+                repairFields.permissions = buildSavePermissions(normalizedPerms);
+              }
+              if (!normalizeEmploymentStatus(dbUser.employment_status) && resolvedEmploymentStatus) {
+                repairFields.employment_status = resolvedEmploymentStatus;
+              }
+              if (!normalizeStartDate(dbUser.start_date) && resolvedStartDate) {
+                repairFields.start_date = resolvedStartDate;
+              }
+              if (!dbUser.birth_date && resolvedBirthDate) {
+                repairFields.birth_date = resolvedBirthDate;
+              }
+              if (Object.keys(repairFields).length > 0) {
+                supabase.from('app_users').update(repairFields).eq('id', dbUser.id).then(({ error: repairErr }) => {
+                  if (repairErr) console.warn('Auto-repair app_users fields notice:', repairErr);
+                });
+              }
             }
 
             return {
