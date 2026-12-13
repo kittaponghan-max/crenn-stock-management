@@ -47,7 +47,7 @@ import { DEFAULT_LINE_NOTIFY_SETTINGS, sendLineNotification } from './lib/lineNo
 import { DEFAULT_DISCORD_NOTIFY_SETTINGS, sendDiscordNotification } from './lib/discordNotify';
 import { freeUpLocalStorageSpace } from './utils/safeStorage';
 import { useObsoleteIngredients, isIngredientActive, reconcileObsoleteMapFromDb } from './utils/obsoleteIngredients';
-import { getTodayDateKey, normalizeStockDepartment, summarizeIngredientsStock } from './utils/stockStatus';
+import { computeStockTableMatrix, getTodayDateKey, normalizeStockDepartment, roundStockQty, summarizeIngredientsStock } from './utils/stockStatus';
 
 import { Logo } from './components/Logo';
 import { HomeScreen } from './components/HomeScreen';
@@ -745,9 +745,9 @@ export default function App() {
           stockData.forEach(record => {
             if (!newStockRecord[record.record_date]) newStockRecord[record.record_date] = {};
             newStockRecord[record.record_date][record.ingredient_id] = {
-              in: record.stock_in,
-              out: record.stock_out,
-              remaining: record.remaining
+              in: record.stock_in ?? undefined,
+              out: record.stock_out ?? undefined,
+              remaining: record.remaining ?? undefined
             };
           });
           setStockRecord(newStockRecord);
@@ -1431,7 +1431,7 @@ export default function App() {
     const ingredient = ingredients.find(i => i.id === record.ingredientId);
     addLog('บันทึกการรับวัตถุดิบ', `รับ ${ingredient?.name || 'ไม่ทราบชื่อ'} จำนวน ${record.quantity} ${ingredient?.unit || ''} (วันที่ ${record.date})`);
 
-    // Update stock record "in" field
+    // Update stock record "in" field (Condition 2: if daily count was submitted first, add incoming qty to existing counted remaining)
     setStockRecord(prev => {
       const dateKey = record.date;
       const dayRecord = prev[dateKey] || {};
@@ -1441,31 +1441,39 @@ export default function App() {
       if (typeof currentVal === 'number') {
         currentObj = { in: undefined, out: undefined, remaining: currentVal };
       } else if (currentVal) {
-        currentObj = { ...currentVal };
+        currentObj = {
+          in: currentVal.in ?? undefined,
+          out: currentVal.out ?? undefined,
+          remaining: currentVal.remaining ?? undefined,
+        };
       }
 
-      currentObj.in = (currentObj.in || 0) + record.quantity;
-      if (currentObj.remaining !== undefined) {
-        currentObj.remaining += record.quantity;
+      currentObj.in = roundStockQty((currentObj.in ?? 0) + record.quantity);
+      if (currentObj.remaining !== undefined && currentObj.remaining !== null) {
+        currentObj.remaining = roundStockQty(currentObj.remaining + record.quantity);
       }
 
-      if (supabase) {
-        supabase.from('stock_records').upsert({ branch: user?.branch || 'Rayong',
-          record_date: dateKey,
-          ingredient_id: record.ingredientId,
-          stock_in: currentObj.in,
-          stock_out: currentObj.out ?? null,
-          remaining: currentObj.remaining ?? null
-        }, { onConflict: 'record_date,ingredient_id,branch' }).then();
-      }
-
-      return {
+      const nextRecord: StockRecord = {
         ...prev,
         [dateKey]: {
           ...dayRecord,
           [record.ingredientId]: currentObj
         }
       };
+      const computedOut = computeStockTableMatrix([{ id: record.ingredientId }], nextRecord, [dateKey])[dateKey]?.[record.ingredientId]?.out;
+      currentObj.out = computedOut;
+
+      if (supabase) {
+        supabase.from('stock_records').upsert({ branch: user?.branch || 'Rayong',
+          record_date: dateKey,
+          ingredient_id: record.ingredientId,
+          stock_in: currentObj.in,
+          stock_out: computedOut ?? null,
+          remaining: currentObj.remaining ?? null
+        }, { onConflict: 'record_date,ingredient_id,branch' }).then();
+      }
+
+      return nextRecord;
     });
 
     alert('บันทึกการรับวัตถุดิบเรียบร้อยแล้ว ข้อมูลถูกอัปเดตในตารางหลัก');
@@ -1521,36 +1529,27 @@ export default function App() {
       if (typeof currentVal === 'number') {
         currentObj = { in: undefined, out: undefined, remaining: currentVal };
       } else if (currentVal) {
-        currentObj = { ...currentVal };
+        currentObj = {
+          in: currentVal.in ?? undefined,
+          out: currentVal.out ?? undefined,
+          remaining: currentVal.remaining ?? undefined,
+        };
       }
 
       // Reverse the quantity
-      if (currentObj.in !== undefined) {
-        currentObj.in = Math.max(0, currentObj.in - record.quantity);
+      if (currentObj.in !== undefined && currentObj.in !== null) {
+        currentObj.in = roundStockQty(Math.max(0, currentObj.in - record.quantity));
         if (currentObj.in === 0) currentObj.in = undefined;
       }
-      if (currentObj.remaining !== undefined) {
-        currentObj.remaining = Math.max(0, currentObj.remaining - record.quantity);
-        if (currentObj.remaining === 0 && currentObj.in === undefined && currentObj.out === undefined) {
-          currentObj.remaining = undefined;
-        }
+      if (currentObj.remaining !== undefined && currentObj.remaining !== null) {
+        currentObj.remaining = roundStockQty(Math.max(0, currentObj.remaining - record.quantity));
       }
 
-      if (supabase) {
-        if (currentObj.in === undefined && currentObj.out === undefined && currentObj.remaining === undefined) {
-           supabase.from('stock_records').delete().match({ record_date: dateKey, ingredient_id: record.ingredientId, branch: user?.branch || 'Rayong' }).then();
-        } else {
-           supabase.from('stock_records').upsert({ branch: user?.branch || 'Rayong',
-            record_date: dateKey,
-            ingredient_id: record.ingredientId,
-            stock_in: currentObj.in ?? null,
-            stock_out: currentObj.out ?? null,
-            remaining: currentObj.remaining ?? null
-        }, { onConflict: 'record_date,ingredient_id,branch' }).then();
+      const isEmptyCell = currentObj.in === undefined && currentObj.remaining === undefined;
+      if (isEmptyCell) {
+        if (supabase) {
+          supabase.from('stock_records').delete().match({ record_date: dateKey, ingredient_id: record.ingredientId, branch: user?.branch || 'Rayong' }).then();
         }
-      }
-
-      if (currentObj.in === undefined && currentObj.out === undefined && currentObj.remaining === undefined) {
         const { [record.ingredientId]: _, ...rest } = dayRecord;
         if (Object.keys(rest).length === 0) {
           const { [dateKey]: __, ...restDays } = prev;
@@ -1562,13 +1561,27 @@ export default function App() {
         };
       }
 
-      return {
+      const nextRecord: StockRecord = {
         ...prev,
         [dateKey]: {
           ...dayRecord,
           [record.ingredientId]: currentObj
         }
       };
+      const computedOut = computeStockTableMatrix([{ id: record.ingredientId }], nextRecord, [dateKey])[dateKey]?.[record.ingredientId]?.out;
+      currentObj.out = computedOut;
+
+      if (supabase) {
+        supabase.from('stock_records').upsert({ branch: user?.branch || 'Rayong',
+          record_date: dateKey,
+          ingredient_id: record.ingredientId,
+          stock_in: currentObj.in ?? null,
+          stock_out: computedOut ?? null,
+          remaining: currentObj.remaining ?? null
+        }, { onConflict: 'record_date,ingredient_id,branch' }).then();
+      }
+
+      return nextRecord;
     });
 
     if (supabase) {
@@ -1780,13 +1793,12 @@ export default function App() {
             const dayAbbrevEng = format(day, 'EEE').toUpperCase(); // e.g. "MON"
 
             let inValue: number | undefined = undefined;
-            let outValue: number | undefined = undefined;
             let remainingValue: number | undefined = undefined;
 
             rowKeys.forEach(key => {
               const cleanKey = key.trim().toUpperCase();
               
-              // Column headers are usually: "MON 27/7 เข้า", "27/7 เบิก", etc.
+              // Column headers are usually: "MON 27/7 เข้า", "27/7 คงเหลือ", etc. (ยอดเบิกคำนวณจากสูตรอัตโนมัติ)
               const matchesDate = cleanKey.includes(dayFormatted_dM) || cleanKey.includes(dayFormatted_ddMM);
               const matchesDayName = cleanKey.includes(dayAbbrevEng);
 
@@ -1797,8 +1809,6 @@ export default function App() {
                 if (!isNaN(numVal)) {
                   if (cleanKey.includes('เข้า') || cleanKey.includes('IN')) {
                     inValue = numVal;
-                  } else if (cleanKey.includes('เบิก') || cleanKey.includes('OUT')) {
-                    outValue = numVal;
                   } else if (cleanKey.includes('คงเหลือ') || cleanKey.includes('เหลือ') || cleanKey.includes('REMAINING') || cleanKey.includes('REMAIN')) {
                     remainingValue = numVal;
                   }
@@ -1806,15 +1816,18 @@ export default function App() {
               }
             });
 
-            if (inValue !== undefined || outValue !== undefined || remainingValue !== undefined) {
+            if (inValue !== undefined || remainingValue !== undefined) {
               if (!updatedStockRecords[dateKey]) {
                 updatedStockRecords[dateKey] = {};
               }
 
-              const currentObj = { ...(updatedStockRecords[dateKey][matchedIngredient.id] || {}) };
+              const existingVal = updatedStockRecords[dateKey][matchedIngredient.id];
+              const currentObj =
+                typeof existingVal === 'number'
+                  ? { remaining: existingVal as number | undefined }
+                  : { ...(existingVal || {}) };
               
               if (inValue !== undefined) currentObj.in = inValue;
-              if (outValue !== undefined) currentObj.out = outValue;
               if (remainingValue !== undefined) currentObj.remaining = remainingValue;
 
               updatedStockRecords[dateKey][matchedIngredient.id] = currentObj;
@@ -1825,7 +1838,7 @@ export default function App() {
                 record_date: dateKey,
                 ingredient_id: matchedIngredient.id,
                 stock_in: currentObj.in ?? null,
-                stock_out: currentObj.out ?? null,
+                stock_out: null,
                 remaining: currentObj.remaining ?? null
               });
             }
@@ -2013,12 +2026,14 @@ export default function App() {
   };
 
   const handleUpdateStock = async (ingredientId: string, date: Date, field: 'in' | 'out' | 'remaining', value: number | undefined) => {
+    // ยอดเบิก (out) ไม่อนุญาตให้คีย์เอง ต้องคำนวณจากสูตรเท่านั้น
+    if (field === 'out') return;
     const stockPermKey = activeTab === 'bakeryStock' ? 'kitchen_stock' : 'bar_stock';
     if (!canEditPage(user, stockPermKey, roleTemplates)) return;
     setIsStockDirty(true);
     const dateKey = format(date, 'yyyy-MM-dd');
     const ingredient = ingredients.find(i => i.id === ingredientId);
-    const fieldLabel = field === 'in' ? 'เข้า' : field === 'out' ? 'เบิก' : 'คงเหลือ';
+    const fieldLabel = field === 'in' ? 'เข้า' : 'คงเหลือ';
     addLog('แก้ไขสต็อกรายช่อง', `แก้ไข ${ingredient?.name || 'ไม่ทราบชื่อ'} ช่อง ${fieldLabel} เป็น ${value ?? 'ว่าง'} (วันที่ ${dateKey})`);
     
     // Save current state to history before updating
@@ -2033,32 +2048,19 @@ export default function App() {
       if (typeof currentVal === 'number') {
         currentObj = { in: undefined, out: undefined, remaining: currentVal };
       } else if (currentVal) {
-        currentObj = { ...currentVal };
+        currentObj = {
+          in: currentVal.in ?? undefined,
+          out: currentVal.out ?? undefined,
+          remaining: currentVal.remaining ?? undefined,
+        };
       }
 
       currentObj[field] = value;
 
-      // ล้างยอดนับเอง (remaining) อัตโนมัติ หากผู้ใช้อัพเดท in หรือ out เพื่อให้ระบบคำนวณใหม่
-      if (field === 'in' || field === 'out') {
-        currentObj.remaining = undefined;
-      }
-
-      if (supabase) {
-        if (currentObj.in === undefined && currentObj.out === undefined && currentObj.remaining === undefined) {
+      if (currentObj.in === undefined && currentObj.remaining === undefined) {
+        if (supabase) {
           supabase.from('stock_records').delete().match({ record_date: dateKey, ingredient_id: ingredientId, branch: user?.branch || 'Rayong' }).then();
-        } else {
-          supabase.from('stock_records').upsert({ branch: user?.branch || 'Rayong',
-            record_date: dateKey,
-            ingredient_id: ingredientId,
-            stock_in: currentObj.in ?? null,
-            stock_out: currentObj.out ?? null,
-            remaining: currentObj.remaining ?? null
-        }, { onConflict: 'record_date,ingredient_id,branch' }).then();
         }
-      }
-
-      // If all fields are undefined, remove the entry
-      if (currentObj.in === undefined && currentObj.out === undefined && currentObj.remaining === undefined) {
         const { [ingredientId]: _, ...rest } = dayRecord;
         if (Object.keys(rest).length === 0) {
           const { [dateKey]: __, ...restDays } = prev;
@@ -2067,13 +2069,27 @@ export default function App() {
         return { ...prev, [dateKey]: rest };
       }
 
-      return {
+      const nextRecord: StockRecord = {
         ...prev,
         [dateKey]: {
           ...dayRecord,
           [ingredientId]: currentObj
         }
       };
+      const computedOut = computeStockTableMatrix([{ id: ingredientId }], nextRecord, [dateKey])[dateKey]?.[ingredientId]?.out;
+      currentObj.out = computedOut;
+
+      if (supabase) {
+        supabase.from('stock_records').upsert({ branch: user?.branch || 'Rayong',
+          record_date: dateKey,
+          ingredient_id: ingredientId,
+          stock_in: currentObj.in ?? null,
+          stock_out: computedOut ?? null,
+          remaining: currentObj.remaining ?? null
+        }, { onConflict: 'record_date,ingredient_id,branch' }).then();
+      }
+
+      return nextRecord;
     });
   };
 
@@ -2180,49 +2196,58 @@ export default function App() {
     setHistory(prev => [...prev, stockRecord].slice(-20));
     setFuture([]);
 
-    setStockRecord(prev => {
-      const newRecord = { ...prev };
-      const dayRecord = { ...(newRecord[dateKey] || {}) };
-      
-      Object.entries(counts).forEach(([ingredientId, count]) => {
-        const currentVal = dayRecord[ingredientId];
-        let currentObj: { in?: number; out?: number; remaining?: number } = {};
-        
-        if (typeof currentVal === 'number') {
-          currentObj = { remaining: currentVal };
-        } else if (currentVal) {
-          currentObj = { ...currentVal };
-        }
-        
-        currentObj.remaining = count;
-        dayRecord[ingredientId] = currentObj;
-      });
-      
-      newRecord[dateKey] = dayRecord;
-      return newRecord;
+    // Condition 3 & Condition 2 base: Daily Stock Count explicitly sets remaining to the counted quantity
+    const nextStockRecord: StockRecord = { ...stockRecord };
+    const nextDayRecord = { ...(nextStockRecord[dateKey] || {}) };
+    Object.entries(counts).forEach(([ingredientId, count]) => {
+      const currentVal = nextDayRecord[ingredientId];
+      let currentObj: { in?: number; out?: number; remaining?: number } = {};
+      if (typeof currentVal === 'number') {
+        currentObj = { remaining: currentVal };
+      } else if (currentVal) {
+        currentObj = {
+          in: currentVal.in ?? undefined,
+          out: currentVal.out ?? undefined,
+          remaining: currentVal.remaining ?? undefined,
+        };
+      }
+      currentObj.remaining = count;
+      nextDayRecord[ingredientId] = currentObj;
     });
+    nextStockRecord[dateKey] = nextDayRecord;
+
+    const computedMatrix = computeStockTableMatrix(
+      Object.keys(counts).map(id => ({ id })),
+      nextStockRecord,
+      [dateKey]
+    );
+    Object.keys(counts).forEach(ingredientId => {
+      const entry = nextDayRecord[ingredientId];
+      if (entry && typeof entry === 'object') {
+        entry.out = computedMatrix[dateKey]?.[ingredientId]?.out ?? 0;
+      }
+    });
+
+    setStockRecord(nextStockRecord);
     
     if (supabase) {
       const upserts = Object.entries(counts).map(([ingredientId, count]) => {
-        const currentVal = stockRecord[dateKey]?.[ingredientId];
-        let currentIn = 0;
-        let currentOut = 0;
-        if (typeof currentVal !== 'number' && currentVal) {
-          currentIn = currentVal.in || 0;
-          currentOut = currentVal.out || 0;
-        }
-        return { branch: user?.branch || 'Rayong',
+        const entry = nextDayRecord[ingredientId];
+        const currentIn = typeof entry !== 'number' && entry ? (entry.in ?? null) : null;
+        const computedOut = computedMatrix[dateKey]?.[ingredientId]?.out ?? 0;
+        return {
+          branch: user?.branch || 'Rayong',
           record_date: dateKey,
           ingredient_id: ingredientId,
           stock_in: currentIn,
-          stock_out: currentOut,
+          stock_out: computedOut,
           remaining: count
         };
       });
       
       if (upserts.length > 0) {
         const { error } = await supabase.from('stock_records').upsert(
-          upserts.map(u => ({ ...u, branch: user?.branch || 'Rayong' })), 
+          upserts, 
           { onConflict: 'record_date,ingredient_id,branch' }
         );
         if (error) {
@@ -2342,18 +2367,27 @@ export default function App() {
   const syncStockRecordToSupabase = async (newStockRecord: StockRecord) => {
     if (!supabase) return;
     
+    const computedMatrix = computeStockTableMatrix(ingredients, newStockRecord);
     const stockInserts: any[] = [];
     for (const dateKey in newStockRecord) {
       for (const ingId in newStockRecord[dateKey]) {
         const val = newStockRecord[dateKey][ingId];
+        const computedOut = computedMatrix[dateKey]?.[ingId]?.out;
         if (typeof val === 'number') {
-          stockInserts.push({ branch: user?.branch || 'Rayong', record_date: dateKey, ingredient_id: ingId, remaining: val });
+          stockInserts.push({
+            branch: user?.branch || 'Rayong',
+            record_date: dateKey,
+            ingredient_id: ingId,
+            stock_out: computedOut ?? null,
+            remaining: val
+          });
         } else if (val) {
-          stockInserts.push({ branch: user?.branch || 'Rayong', 
+          stockInserts.push({
+            branch: user?.branch || 'Rayong', 
             record_date: dateKey, 
             ingredient_id: ingId, 
             stock_in: val.in ?? null, 
-            stock_out: val.out ?? null, 
+            stock_out: computedOut ?? val.out ?? null, 
             remaining: val.remaining ?? null 
           });
         }
@@ -2454,6 +2488,11 @@ export default function App() {
     
     const dept = activeTab === 'barStock' ? 'Bar' : 'Bakery';
     const deptIngredients = ingredients.filter(item => normalizeStockDepartment(item.department) === dept);
+    const computedMatrix = computeStockTableMatrix(
+      deptIngredients,
+      stockRecord,
+      weekDays.map(day => format(day, 'yyyy-MM-dd'))
+    );
 
     const data = deptIngredients.map(item => {
       const row: any = {
@@ -2468,13 +2507,11 @@ export default function App() {
 
       weekDays.forEach(day => {
         const dateKey = format(day, 'yyyy-MM-dd');
-        const val = stockRecord[dateKey]?.[item.id];
-        let currentStockObj = { in: undefined as number | undefined, out: undefined as number | undefined, remaining: undefined as number | undefined };
-        if (typeof val === 'number') {
-          currentStockObj = { in: undefined, out: undefined, remaining: val };
-        } else if (val) {
-          currentStockObj = { ...val };
-        }
+        const currentStockObj = computedMatrix[dateKey]?.[item.id] || {
+          in: undefined,
+          out: undefined,
+          remaining: undefined,
+        };
         
         row[`${format(day, 'EEE d/M')} เข้า`] = currentStockObj.in !== undefined ? currentStockObj.in : '-';
         row[`${format(day, 'EEE d/M')} เบิก`] = currentStockObj.out !== undefined ? currentStockObj.out : '-';
