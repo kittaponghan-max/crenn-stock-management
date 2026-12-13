@@ -29,7 +29,7 @@ import {
   reconcileObsoleteMapFromDb,
   SCHEMA_MISSING_MESSAGE 
 } from '../utils/obsoleteIngredients';
-import { isStockCellAlert } from '../utils/stockStatus';
+import { computeStockTableMatrix, isStockCellAlert } from '../utils/stockStatus';
 
 import { UserRole } from './LoginForm';
 
@@ -190,55 +190,14 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
     setItemToRestore(null);
   };
 
-  // Auto-calculate remaining logic
+  // Auto-calculate remaining & formula-derived withdrawal logic
   const computedStock = React.useMemo(() => {
-    const datesSet = new Set<string>(Object.keys(stockRecord));
-    weekDays.forEach(d => datesSet.add(format(d, 'yyyy-MM-dd')));
-    const allDates = Array.from(datesSet).sort();
-    
-    const currentRemaining: Record<string, number> = {};
-    const computed: Record<string, Record<string, { in?: number; out?: number; remaining?: number; isAutoCalculated?: boolean }>> = {};
-
-    allDates.forEach(dateKey => {
-      computed[dateKey] = {};
-      const dayData = stockRecord[dateKey] || {};
-      
-      ingredients.forEach(ing => {
-        const id = ing.id;
-        const val = dayData[id];
-        let obj = { in: undefined as number | undefined, out: undefined as number | undefined, remaining: undefined as number | undefined, isAutoCalculated: false };
-
-        if (typeof val === 'number') {
-          obj.remaining = val;
-        } else if (val) {
-          obj.in = val.in === null ? undefined : val.in;
-          obj.out = val.out === null ? undefined : val.out;
-          obj.remaining = val.remaining === null ? undefined : val.remaining;
-        }
-
-        if (obj.remaining !== undefined) {
-           // Explicit override
-           currentRemaining[id] = obj.remaining;
-           obj.isAutoCalculated = false;
-        } else {
-           // Auto Calculate
-           if (currentRemaining[id] !== undefined || obj.in !== undefined || obj.out !== undefined) {
-             const prevRemaining = currentRemaining[id] || 0;
-             const inVal = obj.in || 0;
-             const outVal = obj.out || 0;
-             const calc = prevRemaining + inVal - outVal;
-             obj.remaining = calc;
-             currentRemaining[id] = calc;
-             obj.isAutoCalculated = true;
-           }
-        }
-        
-        computed[dateKey][id] = obj;
-      });
-    });
-
-    return computed;
-  }, [stockRecord, ingredients, dateRange]);
+    return computeStockTableMatrix(
+      ingredients,
+      stockRecord,
+      weekDays.map(d => format(d, 'yyyy-MM-dd'))
+    );
+  }, [stockRecord, ingredients, weekDays]);
 
   // Group ingredients by category (excluding obsolete unless showObsolete is checked)
   const groupedIngredients = useMemo<Record<string, Ingredient[]>>(() => {
@@ -689,21 +648,19 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                             }}
                             disabled={isReadOnly}
                           />
-                          <input
-                            type="number"
-                            min="0"
+                          <div
                             className={cn(
-                              "w-full text-center focus:outline-none tabular-nums text-[9.5px] md:text-[10.5px] font-medium rounded-md border border-[#D4E4E3] bg-white text-[#2D4A49] p-0.5 focus:bg-white focus:border-[#5A8A88] focus:ring-1 focus:ring-[#5A8A88]/20 disabled:opacity-50 disabled:bg-[#F0F5F4] disabled:cursor-not-allowed",
+                              "w-full flex items-center justify-center tabular-nums text-[9.5px] md:text-[10.5px] font-medium rounded-md border border-[#E4EFEF] bg-[#F8FAFA] p-0.5 select-none cursor-default",
+                              currentStockObj.out !== undefined && currentStockObj.out > 0
+                                ? "text-[#2D4A49] font-semibold"
+                                : "text-[#6B8F8E]",
                               isSingleDay ? "h-[26px]" : "h-[26px] md:h-[28px]"
                             )}
-                            placeholder="0"
-                            value={currentStockObj.out ?? ''}
-                            onChange={(e) => {
-                              const val = e.target.value === '' ? undefined : Number(e.target.value);
-                              onUpdateStock(item.id, day, 'out', val);
-                            }}
-                            disabled={isReadOnly}
-                          />
+                            aria-readonly="true"
+                            title="คำนวณอัตโนมัติ: (ยอดยกมาของวันก่อนหน้า + ยอดเข้า) - ยอดเหลือ"
+                          >
+                            {currentStockObj.out ?? 0}
+                          </div>
                           <div className="relative flex items-center justify-center">
                             <input
                               type="number"
@@ -725,7 +682,7 @@ export function StockTable({ ingredients, stockRecord, dateRange, onUpdateStock,
                                 const val = e.target.value === '' ? undefined : Number(e.target.value);
                                 onUpdateStock(item.id, day, 'remaining', val);
                               }}
-                              title={currentStockObj.isAutoCalculated ? "คำนวณอัตโนมัติ" : "ระบุเอง"}
+                              title={currentStockObj.isAutoCalculated ? "คำนวณอัตโนมัติ (ยอดยกมา + เข้า)" : "ยอดตรวจนับ / ระบุเอง"}
                               disabled={isReadOnly}
                             />
                             {isLowStock && (
