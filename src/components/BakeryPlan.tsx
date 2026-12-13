@@ -2643,7 +2643,8 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
     const list = data[section];
     
     return (
-      <div className="overflow-x-auto scrollbar-thin shadow-xs rounded-xl border border-[#D4E4E3] border-t-2 border-t-[#5A8A88] max-h-[70vh] bg-white isolate">
+      <div className="shadow-xs rounded-xl border border-[#D4E4E3] border-t-2 border-t-[#5A8A88] bg-white overflow-hidden">
+        <div className="overflow-auto overscroll-none scrollbar-thin max-h-[58dvh] md:max-h-[70vh] isolate">
         <table className="min-w-full divide-y divide-[#D4E4E3] relative table-fixed">
           <thead className="bg-[#2D4A49] sticky top-0 z-20">
             <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold tracking-wide">
@@ -2961,13 +2962,15 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             )}
           </tbody>
         </table>
+        </div>
       </div>
     );
   };
 
   const renderSalesTable = () => {
     return (
-      <div className="overflow-x-auto scrollbar-thin shadow-xs rounded-xl border border-[#D4E4E3] border-t-2 border-t-[#5A8A88] max-h-[70vh] bg-white isolate">
+      <div className="shadow-xs rounded-xl border border-[#D4E4E3] border-t-2 border-t-[#5A8A88] bg-white overflow-hidden">
+        <div className="overflow-auto overscroll-none scrollbar-thin max-h-[58dvh] md:max-h-[70vh] isolate">
         <table className="min-w-full divide-y divide-[#D4E4E3] relative table-fixed">
           <thead className="bg-[#2D4A49] sticky top-0 z-20">
             <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold tracking-wide">
@@ -3087,6 +3090,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
             )}
           </tbody>
         </table>
+        </div>
       </div>
     );
   };
@@ -4622,7 +4626,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
 
                 {/* Comparison Table */}
                 <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
-                  <div className="max-h-[300px] overflow-y-auto overflow-x-auto scrollbar-thin">
+                  <div className="max-h-[300px] overflow-auto overscroll-none scrollbar-thin">
                     <table className="w-full text-[9.5px] md:text-[10.5px] text-left">
                       <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold sticky top-0 z-10 whitespace-nowrap">
                         <tr>
@@ -5122,7 +5126,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                           เลือกใหม่ {selMix} / {unifiedImportPreview.mixing.length}
                         </span>
                       </div>
-                      <div className="overflow-x-auto max-h-[200px] scrollbar-thin">
+                      <div className="overflow-auto overscroll-none max-h-[200px] scrollbar-thin">
                         <table className="w-full text-[9.5px] md:text-[10.5px] text-left">
                           <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold sticky top-0 z-10 whitespace-nowrap">
                             <tr>
@@ -5190,7 +5194,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                           เลือกใหม่ {selCut} / {unifiedImportPreview.cutting.length}
                         </span>
                       </div>
-                      <div className="overflow-x-auto max-h-[200px] scrollbar-thin">
+                      <div className="overflow-auto overscroll-none max-h-[200px] scrollbar-thin">
                         <table className="w-full text-[9.5px] md:text-[10.5px] text-left">
                           <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold sticky top-0 z-10 whitespace-nowrap">
                             <tr>
@@ -5260,7 +5264,7 @@ export function BakeryPlan({ isReadOnly = false, subTabPermissions, historyData,
                           เลือกใหม่ {selItm} / {unifiedImportPreview.items.length}
                         </span>
                       </div>
-                      <div className="overflow-x-auto max-h-[220px] scrollbar-thin">
+                      <div className="overflow-auto overscroll-none max-h-[220px] scrollbar-thin">
                         <table className="w-full text-[9.5px] md:text-[10.5px] text-left">
                           <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold sticky top-0 z-10 whitespace-nowrap">
                             <tr>
