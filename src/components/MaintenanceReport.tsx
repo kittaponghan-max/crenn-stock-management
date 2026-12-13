@@ -2250,7 +2250,7 @@ WITH CHECK (true);`;
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto scrollbar-thin">
+            <div className="overflow-x-auto overscroll-x-none scrollbar-thin">
               <table className="w-full min-w-[920px] text-left border-collapse">
                 <thead>
                   <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold tracking-wide border-b border-[#1E3A39]">
