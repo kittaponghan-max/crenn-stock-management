@@ -1801,7 +1801,7 @@ export function IngredientPricing({ currentBranch, isReadOnly = false }: Ingredi
 
                 {/* Comparison Table */}
                 <div className="bg-white border border-[#D4E4E3] rounded-xl overflow-hidden shadow-2xs">
-                  <div className="max-h-[320px] overflow-auto scrollbar-thin isolate">
+                  <div className="max-h-[320px] overflow-auto overscroll-none scrollbar-thin isolate">
                     <table className="w-full text-[9.5px] md:text-[10.5px] text-left min-w-[700px]">
                       <thead className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold sticky top-0 z-10 whitespace-nowrap">
                         <tr>
