@@ -193,7 +193,7 @@ export function LeavePortalApp({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-28">
+    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-28 overflow-x-clip">
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 1: TOP NAVIGATION BAR (Matches Main App TopNav & DESIGN_STANDARD §8) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
