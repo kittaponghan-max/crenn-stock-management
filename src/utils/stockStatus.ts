@@ -9,6 +9,15 @@ export interface RollingStockEntry {
   lastDate: string | null;
 }
 
+export interface ComputedStockCell {
+  in: number | undefined;
+  out: number | undefined;
+  remaining: number | undefined;
+  isAutoCalculated: boolean;
+}
+
+export const roundStockQty = (n: number): number => Math.round(n * 10000) / 10000;
+
 export interface EvaluatedIngredientStock {
   ing: Ingredient;
   remaining: number;
@@ -40,6 +49,84 @@ export function normalizeStockDepartment(dept?: string | null): 'Bar' | 'Bakery'
     return 'Bakery';
   }
   return 'Other';
+}
+
+/**
+ * Single Source of Truth for daily Stock Summary calculations:
+ * - Remaining:
+ *   1) No daily stock count and no receiving on that day => carries forward previous day's remaining.
+ *   2) Daily stock count submitted first, receiving submitted later => count + received qty (stored in explicitRemaining by handlers).
+ *   3) Receiving submitted first, daily stock count submitted later => daily stock count overrides remaining.
+ *   (Receiving before count temporarily displays prevRemaining + in until count arrives.)
+ * - Withdrawal (out):
+ *   Never manually keyed; always derived as max(0, (prevRemaining + in) - remaining).
+ */
+export function computeStockTableMatrix(
+  ingredients: Pick<Ingredient, 'id'>[],
+  stockRecord: StockRecord,
+  extraDateKeys: string[] = []
+): Record<string, Record<string, ComputedStockCell>> {
+  const datesSet = new Set<string>(Object.keys(stockRecord || {}));
+  extraDateKeys.forEach(dateKey => {
+    if (dateKey) datesSet.add(dateKey);
+  });
+  const allDates = Array.from(datesSet).sort();
+
+  const currentRemaining: Record<string, number | undefined> = {};
+  const computed: Record<string, Record<string, ComputedStockCell>> = {};
+
+  allDates.forEach(dateKey => {
+    computed[dateKey] = {};
+    const dayData = stockRecord?.[dateKey] || {};
+
+    ingredients.forEach(ing => {
+      const id = ing.id;
+      const val = dayData[id];
+
+      let inVal: number | undefined = undefined;
+      let explicitRemaining: number | undefined = undefined;
+
+      if (typeof val === 'number') {
+        if (!Number.isNaN(val)) {
+          explicitRemaining = val;
+        }
+      } else if (val && typeof val === 'object') {
+        if (val.in !== null && val.in !== undefined && !Number.isNaN(Number(val.in))) {
+          inVal = Number(val.in);
+        }
+        if (val.remaining !== null && val.remaining !== undefined && !Number.isNaN(Number(val.remaining))) {
+          explicitRemaining = Number(val.remaining);
+        }
+      }
+
+      const prevRemaining = currentRemaining[id];
+      let remaining: number | undefined = undefined;
+      let outVal: number | undefined = undefined;
+      let isAutoCalculated = false;
+
+      if (explicitRemaining !== undefined) {
+        remaining = explicitRemaining;
+        currentRemaining[id] = remaining;
+        isAutoCalculated = false;
+        const available = roundStockQty((prevRemaining ?? 0) + (inVal ?? 0));
+        outVal = Math.max(0, roundStockQty(available - remaining));
+      } else if (prevRemaining !== undefined || inVal !== undefined) {
+        remaining = roundStockQty((prevRemaining ?? 0) + (inVal ?? 0));
+        currentRemaining[id] = remaining;
+        isAutoCalculated = true;
+        outVal = 0;
+      }
+
+      computed[dateKey][id] = {
+        in: inVal,
+        out: outVal,
+        remaining,
+        isAutoCalculated,
+      };
+    });
+  });
+
+  return computed;
 }
 
 /**
@@ -84,10 +171,6 @@ export function computeRollingStockAsOf(
         val.in === null || val.in === undefined || Number.isNaN(Number(val.in))
           ? undefined
           : Number(val.in);
-      const outVal =
-        val.out === null || val.out === undefined || Number.isNaN(Number(val.out))
-          ? undefined
-          : Number(val.out);
       const explicitRemaining =
         val.remaining === null || val.remaining === undefined || Number.isNaN(Number(val.remaining))
           ? undefined
@@ -97,11 +180,9 @@ export function computeRollingStockAsOf(
         entry.remaining = explicitRemaining;
         entry.hasRecord = true;
         entry.lastDate = dateKey;
-      } else if (entry.remaining !== undefined || inVal !== undefined || outVal !== undefined) {
+      } else if (inVal !== undefined) {
         const prevRemaining = entry.remaining ?? 0;
-        const added = inVal ?? 0;
-        const removed = outVal ?? 0;
-        entry.remaining = prevRemaining + added - removed;
+        entry.remaining = roundStockQty(prevRemaining + inVal);
         entry.hasRecord = true;
         entry.lastDate = dateKey;
       }
