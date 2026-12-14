@@ -83,6 +83,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [typeFilter, setTypeFilter] = useState<string>('ALL');
   const [showStaffOtBreakdown, setShowStaffOtBreakdown] = useState<boolean>(true);
+  const [selectedOtEmployee, setSelectedOtEmployee] = useState<string | null>(null);
   const [previewSelfieRec, setPreviewSelfieRec] = useState<AttendanceRecord | null>(null);
   const exportAreaRef = useRef<HTMLDivElement>(null);
 
@@ -228,6 +229,28 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
     return Array.from(map.values()).sort((a, b) => b.totalMinutes - a.totalMinutes);
   }, [otRecords, resolveRecordOtMultiplier]);
 
+  const maxEmployeeOtMinutes = useMemo(
+    () => Math.max(...employeeOtBreakdown.map((item) => item.totalMinutes), 1),
+    [employeeOtBreakdown]
+  );
+
+  const effectiveSelectedOtEmployee = useMemo(() => {
+    if (!selectedOtEmployee) return null;
+    const targetKey = selectedOtEmployee.trim().toLowerCase();
+    const stillExists = employeeOtBreakdown.some(
+      (item) => item.userName.trim().toLowerCase() === targetKey
+    );
+    return stillExists ? selectedOtEmployee : null;
+  }, [selectedOtEmployee, employeeOtBreakdown]);
+
+  const displayedRecords = useMemo(() => {
+    if (!effectiveSelectedOtEmployee) return filteredRecords;
+    const targetKey = effectiveSelectedOtEmployee.trim().toLowerCase();
+    return filteredRecords.filter(
+      (r) => r.userName.trim().toLowerCase() === targetKey
+    );
+  }, [filteredRecords, effectiveSelectedOtEmployee]);
+
   const typeOptions = [
     { value: 'ALL', label: 'ทุกประเภท', count: records.filter((r) => r.branch === currentBranch).length },
     { value: 'check_in', label: 'เข้างาน (Check-in)' },
@@ -235,7 +258,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
   ];
 
   const handleExportExcel = () => {
-    const rows = filteredRecords.map((r) => {
+    const rows = displayedRecords.map((r) => {
       const hasOt = r.type === 'check_out' && (r.otMinutes ?? 0) > 0;
       const otMult = hasOt ? resolveRecordOtMultiplier(r) : null;
       const otEntries = hasOt ? getOrderedOtBreakdownEntries(r.otBreakdown) : [];
@@ -296,7 +319,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
         subtitle="ตรวจสอบบันทึกเวลาเข้า-ออกงานและสรุปชั่วโมง OT แยกตามชนิด (1 เท่า / 1.5 เท่า / 2 เท่า / 3 เท่า) พร้อมส่งออก Excel / .png / PDF"
         actions={
           <ExportButton
-            disabled={filteredRecords.length === 0}
+            disabled={displayedRecords.length === 0}
             onExportExcel={handleExportExcel}
             pngConfig={{
               targetRef: exportAreaRef,
@@ -431,81 +454,199 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
         </div>
 
         {showStaffOtBreakdown && employeeOtBreakdown.length > 0 && (
-          <div className="pt-2 border-t border-[#E8F3F2]">
-            <StandardTableCard>
-              <StandardTable minWidthClassName="min-w-[780px]">
-                <StandardThead>
-                  <StandardHeaderRow>
-                    <StandardTh>พนักงาน</StandardTh>
-                    <StandardTh align="right">OT 1 เท่า</StandardTh>
-                    <StandardTh align="right">OT 1.5 เท่า</StandardTh>
-                    <StandardTh align="right">OT 2 เท่า</StandardTh>
-                    <StandardTh align="right">OT 3 เท่า</StandardTh>
-                    <StandardTh align="right">รวม OT ทั้งหมด</StandardTh>
-                    <StandardTh align="right">จำนวนวันมี OT</StandardTh>
-                  </StandardHeaderRow>
-                </StandardThead>
-                <StandardTbody>
-                  {employeeOtBreakdown.map((item) => (
-                    <StandardTr key={item.userName}>
-                      <StandardTd>
-                        <span className="font-bold text-[#2D4A49]">{item.userName}</span>
-                        {item.userRole && (
-                          <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] ml-1.5">
-                            ({item.userRole})
-                          </span>
-                        )}
-                      </StandardTd>
-                      <StandardTd align="right" className="tabular-nums">
-                        {item.minutes1 > 0 ? (
-                          <span className="font-semibold text-sky-800">
-                            {formatOtHours(item.minutes1)}
-                          </span>
-                        ) : (
-                          <span className="text-[#A8BCBB]">—</span>
-                        )}
-                      </StandardTd>
-                      <StandardTd align="right" className="tabular-nums">
-                        {item.minutes15 > 0 ? (
-                          <span className="font-semibold text-[#2D4A49]">
-                            {formatOtHours(item.minutes15)}
-                          </span>
-                        ) : (
-                          <span className="text-[#A8BCBB]">—</span>
-                        )}
-                      </StandardTd>
-                      <StandardTd align="right" className="tabular-nums">
-                        {item.minutes2 > 0 ? (
-                          <span className="font-semibold text-amber-800">
-                            {formatOtHours(item.minutes2)}
-                          </span>
-                        ) : (
-                          <span className="text-[#A8BCBB]">—</span>
-                        )}
-                      </StandardTd>
-                      <StandardTd align="right" className="tabular-nums">
-                        {item.minutes3 > 0 ? (
-                          <span className="font-semibold text-rose-700">
-                            {formatOtHours(item.minutes3)}
-                          </span>
-                        ) : (
-                          <span className="text-[#A8BCBB]">—</span>
-                        )}
-                      </StandardTd>
-                      <StandardTd align="right" className="tabular-nums font-bold text-emerald-700">
-                        {formatOtHours(item.totalMinutes)}
-                      </StandardTd>
-                      <StandardTd align="right" className="tabular-nums text-[#6B8F8E]">
-                        {item.otDays} ครั้ง
-                      </StandardTd>
-                    </StandardTr>
-                  ))}
-                </StandardTbody>
-              </StandardTable>
-            </StandardTableCard>
+          <div className="pt-3 border-t border-[#E4EFEF] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] md:text-[11px] text-[#6B8F8E]">
+                <span className="font-bold text-[#2D4A49]">สรุป OT รายพนักงาน</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{employeeOtBreakdown.length} คน (เรียงจากชั่วโมงสูงสุด)</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <span className="hidden sm:inline">คลิกการ์ดเพื่อดูเฉพาะพนักงานคนนั้นในตาราง</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-[2px] bg-sky-500 inline-block" aria-hidden="true" />
+                  <span>1x</span>
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-[2px] bg-[#5A8A88] inline-block" aria-hidden="true" />
+                  <span>1.5x</span>
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-[2px] bg-amber-500 inline-block" aria-hidden="true" />
+                  <span>2x</span>
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-[2px] bg-rose-500 inline-block" aria-hidden="true" />
+                  <span>3x</span>
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-3">
+              {employeeOtBreakdown.map((item, idx) => {
+                const isSelected =
+                  effectiveSelectedOtEmployee?.trim().toLowerCase() ===
+                  item.userName.trim().toLowerCase();
+                const barWidthPct = Math.max(
+                  4,
+                  Math.round((item.totalMinutes / maxEmployeeOtMinutes) * 100)
+                );
+                const teamSharePct =
+                  otSummary.totalMinutes > 0
+                    ? (item.totalMinutes / otSummary.totalMinutes) * 100
+                    : 0;
+                const avgMinutesPerDay =
+                  item.otDays > 0 ? Math.round(item.totalMinutes / item.otDays) : 0;
+
+                const seg1 = item.totalMinutes > 0 ? (item.minutes1 / item.totalMinutes) * 100 : 0;
+                const seg15 = item.totalMinutes > 0 ? (item.minutes15 / item.totalMinutes) * 100 : 0;
+                const seg2 = item.totalMinutes > 0 ? (item.minutes2 / item.totalMinutes) * 100 : 0;
+                const seg3 = item.totalMinutes > 0 ? (item.minutes3 / item.totalMinutes) * 100 : 0;
+
+                const rateCells = [
+                  {
+                    label: 'OT 1x',
+                    minutes: item.minutes1,
+                    activeClass: 'text-sky-800',
+                    dotClass: 'bg-sky-500',
+                  },
+                  {
+                    label: 'OT 1.5x',
+                    minutes: item.minutes15,
+                    activeClass: 'text-[#2D4A49]',
+                    dotClass: 'bg-[#5A8A88]',
+                  },
+                  {
+                    label: 'OT 2x',
+                    minutes: item.minutes2,
+                    activeClass: 'text-amber-800',
+                    dotClass: 'bg-amber-500',
+                  },
+                  {
+                    label: 'OT 3x',
+                    minutes: item.minutes3,
+                    activeClass: 'text-rose-700',
+                    dotClass: 'bg-rose-500',
+                  },
+                ];
+
+                return (
+                  <button
+                    key={item.userName}
+                    type="button"
+                    onClick={() =>
+                      setSelectedOtEmployee((prev) =>
+                        prev?.trim().toLowerCase() === item.userName.trim().toLowerCase()
+                          ? null
+                          : item.userName
+                      )
+                    }
+                    aria-pressed={isSelected}
+                    className={`w-full text-left rounded-xl border p-3.5 transition-all cursor-pointer space-y-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A8A88] ${
+                      isSelected
+                        ? 'bg-[#E8F3F2]/80 border-[#5A8A88] ring-1 ring-[#5A8A88]/40'
+                        : 'bg-[#F8FCFC] border-[#D4E4E3] hover:bg-[#F4F9F8] hover:border-[#5A8A88]/60'
+                    }`}
+                  >
+                    {/* Header: Employee identity & total OT */}
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`w-8 h-8 rounded-[8px] flex items-center justify-center text-[11px] font-bold shrink-0 ${
+                            idx === 0
+                              ? 'bg-[#2D4A49] text-white'
+                              : 'bg-[#E8F3F2] text-[#2D4A49] border border-[#D4E4E3]'
+                          }`}
+                        >
+                          {item.userName.trim().charAt(0).toUpperCase() || 'U'}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] truncate leading-snug">
+                            {item.userName}
+                          </div>
+                          <div className="text-[10px] md:text-[11px] text-[#6B8F8E] truncate tabular-nums">
+                            {item.userRole || 'พนักงาน'} · {item.otDays} ครั้ง
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <div className="text-[15px] md:text-[16px] font-extrabold text-emerald-700 tabular-nums leading-tight whitespace-nowrap">
+                          {formatOtHours(item.totalMinutes)}
+                        </div>
+                        <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums whitespace-nowrap mt-0.5">
+                          {formatOtDuration(item.totalMinutes)}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Visual proportion bar & share context */}
+                    <div className="space-y-1.5">
+                      <div className="h-2 w-full rounded-full bg-[#E8F3F2] overflow-hidden">
+                        <div
+                          className="h-full flex rounded-full overflow-hidden transition-all duration-300"
+                          style={{ width: `${barWidthPct}%` }}
+                        >
+                          {seg1 > 0 && <div className="h-full bg-sky-500" style={{ width: `${seg1}%` }} />}
+                          {seg15 > 0 && <div className="h-full bg-[#5A8A88]" style={{ width: `${seg15}%` }} />}
+                          {seg2 > 0 && <div className="h-full bg-amber-500" style={{ width: `${seg2}%` }} />}
+                          {seg3 > 0 && <div className="h-full bg-rose-500" style={{ width: `${seg3}%` }} />}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums">
+                        <span>สัดส่วน {teamSharePct.toFixed(1)}% ของ OT ทีม</span>
+                        <span className={isSelected ? 'text-[#5A8A88] font-semibold' : ''}>
+                          {isSelected ? 'กำลังกรองตารางอยู่' : `เฉลี่ย ${formatOtHours(avgMinutesPerDay)}/ครั้ง`}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 4-rate breakdown strip */}
+                    <div className="grid grid-cols-4 gap-1.5 pt-2.5 border-t border-[#E4EFEF]">
+                      {rateCells.map((cell) => (
+                        <div key={cell.label} className="min-w-0">
+                          <div className="flex items-center gap-1 text-[9.5px] md:text-[10px] text-[#6B8F8E] whitespace-nowrap">
+                            <span
+                              className={`w-1.5 h-1.5 rounded-[2px] shrink-0 ${
+                                cell.minutes > 0 ? cell.dotClass : 'bg-[#D4E4E3]'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span>{cell.label}</span>
+                          </div>
+                          <div
+                            className={`text-[10.5px] md:text-[11px] font-bold tabular-nums whitespace-nowrap mt-0.5 ${
+                              cell.minutes > 0 ? cell.activeClass : 'text-[#A8BCBB] font-normal'
+                            }`}
+                          >
+                            {cell.minutes > 0 ? formatOtHours(cell.minutes) : '—'}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </section>
+
+      {effectiveSelectedOtEmployee && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#E8F3F2] border border-[#D4E4E3] rounded-xl text-[10px] md:text-[11px] text-[#2D4A49]">
+          <span className="tabular-nums">
+            กำลังแสดงประวัติเฉพาะพนักงาน: <strong>{effectiveSelectedOtEmployee}</strong> ({displayedRecords.length} รายการ)
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedOtEmployee(null)}
+            className="h-[30px] md:h-[26px] px-2.5 rounded-[7px] bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors"
+          >
+            แสดงพนักงานทั้งหมด
+          </button>
+        </div>
+      )}
 
       <StandardTableCard>
         <StandardTable minWidthClassName="min-w-[960px]">
@@ -524,7 +665,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
             </StandardHeaderRow>
           </StandardThead>
           <StandardTbody>
-            {filteredRecords.length === 0 ? (
+            {displayedRecords.length === 0 ? (
               <StandardTableEmpty
                 colSpan={10}
                 icon={<Clock size={20} />}
@@ -532,7 +673,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                 description="ลองปรับช่วงวันที่หรือคำค้นหาเพื่อดูรายการย้อนหลัง"
               />
             ) : (
-              filteredRecords.map((rec) => {
+              displayedRecords.map((rec) => {
                 const hasOt = rec.type === 'check_out' && (rec.otMinutes ?? 0) > 0;
                 const otMult = hasOt ? resolveRecordOtMultiplier(rec) : null;
                 const otEntries = hasOt ? getOrderedOtBreakdownEntries(rec.otBreakdown) : [];
