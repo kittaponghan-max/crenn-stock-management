@@ -7,7 +7,6 @@ import {
   CheckSquare, 
   ShoppingCart, 
   Cake, 
-  FlaskConical,
   ChevronDown,
   ChevronRight
 } from 'lucide-react';
@@ -114,9 +113,6 @@ export const TopNavCenterIcons: React.FC<TopNavCenterIconsProps> = ({
     }
     if (id === 'bakery') {
       return ['bakeryPlan', 'bakeryPlanHistory', 'bakery'].includes(currentTab);
-    }
-    if (id === 'rnd') {
-      return ['rndReport', 'rnd'].includes(currentTab);
     }
     return currentTab === id;
   };
@@ -268,14 +264,6 @@ export const TopNavCenterIcons: React.FC<TopNavCenterIconsProps> = ({
           ],
         },
       ],
-    },
-    {
-      id: 'rnd',
-      label: 'R&D',
-      icon: FlaskConical,
-      route: 'rndReport',
-      showBadge: false,
-      hasDropdown: false,
     },
   ];
 
