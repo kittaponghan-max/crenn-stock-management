@@ -27,7 +27,7 @@ export interface DiscordNotifySettings {
   notifyOnOrderedItems: boolean;
   // 7. Bakery
   notifyOnBakeryPlan: boolean;
-  // 8. R&D
+  // Sub-app: SOP (R&D & Standard Operating Procedure)
   notifyOnRnD: boolean;
   // 9. Sub-app: ProdCalc
   notifyOnProdCalcIngredients: boolean;
