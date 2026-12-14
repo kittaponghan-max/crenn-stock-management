@@ -6,7 +6,6 @@ import {
   CheckSquare, 
   ShoppingCart, 
   Cake, 
-  FlaskConical, 
   MoreHorizontal, 
   Settings, 
   LogOut, 
@@ -558,7 +557,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   }).format(new Date());
 
   const handleNavClick = (
-    key: 'stock' | 'reports' | 'checkin' | 'bakery' | 'more' | 'home' | 'purchasing' | 'rnd'
+    key: 'stock' | 'reports' | 'checkin' | 'bakery' | 'more' | 'home' | 'purchasing'
   ) => {
     if (key === 'home') {
       setActiveFlyout(null);
@@ -569,12 +568,6 @@ export const HomePage: React.FC<HomePageProps> = ({
       setActiveFlyout(null);
       setIsMobileMenuOpen(false);
       onNavigate('barPurchasing');
-      return;
-    }
-    if (key === 'rnd') {
-      setActiveFlyout(null);
-      setIsMobileMenuOpen(false);
-      onNavigate('rndReport');
       return;
     }
 
@@ -1059,21 +1052,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
               )}
             </div>
-
-            {/* 7. 🔬 R&D (Single Page) */}
-            <button
-              type="button"
-              onClick={() => handleNavClick('rnd')}
-              className="w-full min-h-[56px] px-3.5 flex items-center rounded-xl text-white/60 hover:bg-white/8 hover:text-white transition-all cursor-pointer text-left"
-              title="R&D Report"
-            >
-              <div className="w-8 h-8 flex items-center justify-center shrink-0">
-                <FlaskConical size={20} />
-              </div>
-              <span className={`ml-3 text-[14px] font-medium tracking-wide truncate ${isRailExpanded ? 'inline' : 'md:hidden'}`}>
-                R&D
-              </span>
-            </button>
 
             {/* ─── Divider ─── */}
             <div className="py-2">
