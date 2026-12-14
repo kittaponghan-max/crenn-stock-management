@@ -47,10 +47,10 @@ export const APP_OPTIONS = [
   {
     id          : 'sop',
     label       : 'SOP - Standard Operating Procedure',
-    description : 'ขั้นตอนการปฏิบัติงานมาตรฐาน',
+    description : 'ขั้นตอนปฏิบัติงานมาตรฐาน และรายงานพัฒนาเมนู (R&D)',
     icon        : '📋',
     color       : '#5BA4C8',
-    isExisting  : false,
+    isExisting  : true,
   },
   {
     id          : 'prodcalc',
@@ -433,11 +433,13 @@ export function LoginForm({ onLogin }: LoginFormProps) {
           break;
 
         case 'sop':
-          // Show "coming soon" for now
-          setInfoModal('📋 SOP - Standard Operating Procedure\nกำลังพัฒนา จะเปิดให้ใช้งานเร็วๆ นี้');
-          try {
-            alert('SOP - Standard Operating Procedure\nกำลังพัฒนา จะเปิดให้ใช้งานเร็วๆ นี้');
-          } catch {}
+          onLogin({
+            name: matchedUser.name,
+            role: matchedUser.role,
+            permissions: resolvedPerms,
+            branch: selectedBranch,
+            app: 'sop'
+          });
           break;
 
         case 'prodcalc':
