@@ -6,6 +6,7 @@ export interface SupabaseStatusBarProps {
   onSwitchApp?: () => void;
   onSwitchToHelloCrenn?: () => void;
   onSwitchToLeavePortal?: () => void;
+  onSwitchToSop?: () => void;
 }
 
 export const SupabaseStatusBar: React.FC<SupabaseStatusBarProps> = ({
@@ -13,6 +14,7 @@ export const SupabaseStatusBar: React.FC<SupabaseStatusBarProps> = ({
   onSwitchApp,
   onSwitchToHelloCrenn,
   onSwitchToLeavePortal,
+  onSwitchToSop,
 }) => {
   return (
     <section className="w-full relative bg-white/80 backdrop-blur-xs border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-2 z-10 shrink-0">
@@ -50,6 +52,17 @@ export const SupabaseStatusBar: React.FC<SupabaseStatusBarProps> = ({
             >
               <span className="text-sm">🗓️</span>
               <span>Leave Portal</span>
+            </button>
+          )}
+          {onSwitchToSop && (
+            <button
+              type="button"
+              onClick={onSwitchToSop}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F7FB] hover:bg-[#E1EEF8] border border-[#5BA4C8] text-[#1E4E6D] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+              title="เปิดแอปพลิเคชัน SOP (คู่มือมาตรฐานการทำงานและรายงาน R&D)"
+            >
+              <span className="text-sm">📋</span>
+              <span>SOP</span>
             </button>
           )}
         </div>
