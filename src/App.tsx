@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import * as XLSX from 'xlsx';
-import { Ingredient, StockRecord, ReceivingRecord, LogEntry, AppPermissions, WasteLogEntry, RnDReportEntry, Branch, canAccessProdCalc, canAccessHelloCrenn, canAccessLeavePortal } from './types';
+import { Ingredient, StockRecord, ReceivingRecord, LogEntry, AppPermissions, WasteLogEntry, RnDReportEntry, Branch, canAccessProdCalc, canAccessHelloCrenn, canAccessLeavePortal, canAccessSop } from './types';
 import {
   PagePermission,
   RoleTemplateMap,
@@ -31,7 +31,6 @@ import { BakeryPlan } from './components/BakeryPlan';
 import { BakeryPlanHistory } from './components/BakeryPlanHistory';
 import { BarWasteReport } from './components/BarWasteReport';
 import { WasteReport } from './components/WasteReport';
-import { RnDReport } from './components/RnDReport';
 import { MaintenanceReport } from './components/MaintenanceReport';
 import { PurchasingReport } from './components/PurchasingReport';
 import { OrderedItemsReport } from './components/OrderedItemsReport';
@@ -58,6 +57,7 @@ import { ProdCalcApp } from './components/prodcalc/ProdCalcApp';
 import { HelloCrennApp } from './components/hellocrenn/HelloCrennApp';
 import { GlobalAttendanceReminder } from './components/hellocrenn/GlobalAttendanceReminder';
 import { LeavePortalApp } from './components/leaveportal/LeavePortalApp';
+import { SopApp } from './components/sop/SopApp';
 import { LeaveRequestModal } from './components/LeaveRequestModal';
 import { exportElementToPng, SaveButton, useSaveState } from './components/ui';
 
@@ -348,7 +348,7 @@ function AccessDeniedPage({
 export default function App() {
   const [user, setUser] = useState<{ name: string; role: UserRole; permissions?: AppPermissions; branch?: 'Rayong' | 'Bangkok'; app?: string } | null>(null);
   const [roleTemplates, setRoleTemplates] = useState<RoleTemplateMap>(() => getCachedRoleTemplates());
-  const [currentApp, setCurrentApp] = useState<'cafe' | 'prodcalc' | 'hellocrenn' | 'leaveportal'>('cafe');
+  const [currentApp, setCurrentApp] = useState<'cafe' | 'prodcalc' | 'hellocrenn' | 'leaveportal' | 'sop'>('cafe');
 
   // Sync user object to cafe-user in localStorage so all components share the active branch
   useEffect(() => {
@@ -438,7 +438,7 @@ export default function App() {
   }, [stockViewMode, stockWeek, stockActiveChunkIdx]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingIngredient, setEditingIngredient] = useState<Ingredient | null>(null);
-  const [activeTab, setActiveTab] = useState<'home' | 'dashboard' | 'barStock' | 'bakeryStock' | 'bakeryPlan' | 'barReceiving' | 'bakeryReceiving' | 'barDailyCount' | 'bakeryDailyCount' | 'logs' | 'barChecklist' | 'bakeryChecklist' | 'barWaste' | 'barWasteLog' | 'bakeryWasteLog' | 'checklistHistory' | 'barPurchasing' | 'rndReport' | 'orderedItems' | 'maintenanceReport' | 'userSettings' | 'leaveRequest'>('home');
+  const [activeTab, setActiveTab] = useState<'home' | 'dashboard' | 'barStock' | 'bakeryStock' | 'bakeryPlan' | 'barReceiving' | 'bakeryReceiving' | 'barDailyCount' | 'bakeryDailyCount' | 'logs' | 'barChecklist' | 'bakeryChecklist' | 'barWaste' | 'barWasteLog' | 'bakeryWasteLog' | 'checklistHistory' | 'barPurchasing' | 'orderedItems' | 'maintenanceReport' | 'userSettings' | 'leaveRequest'>('home');
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   
@@ -509,7 +509,7 @@ export default function App() {
   };
 
   // App Switcher Interceptor
-  const requestSwitchApp = (targetApp: 'cafe' | 'prodcalc' | 'hellocrenn' | 'leaveportal') => {
+  const requestSwitchApp = (targetApp: 'cafe' | 'prodcalc' | 'hellocrenn' | 'leaveportal' | 'sop') => {
     if (currentApp === targetApp) return;
 
     if (
@@ -2583,6 +2583,13 @@ export default function App() {
               alert('ขออภัย คุณไม่มีสิทธิ์เข้าใช้งาน Leave Portal (ต้องได้รับสิทธิ์ใน User Security Settings)');
               setCurrentApp('cafe');
             }
+          } else if (userData.app === 'sop') {
+            if (canAccessSop(userData, latestTemplates)) {
+              setCurrentApp('sop');
+            } else {
+              alert('ขออภัย คุณไม่มีสิทธิ์เข้าใช้งาน SOP (ต้องได้รับสิทธิ์ใน User Security Settings)');
+              setCurrentApp('cafe');
+            }
           } else {
             setCurrentApp('cafe');
           }
@@ -2647,6 +2654,7 @@ export default function App() {
         onSwitchToCafe={() => setCurrentApp('cafe')}
         onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
         onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
+        onSwitchToSop={canAccessSop(user, roleTemplates) ? () => setCurrentApp('sop') : undefined}
         onLogout={() => {
           setUser(null);
           setCurrentApp('cafe');
@@ -2734,6 +2742,7 @@ export default function App() {
         onSwitchToCafe={() => setCurrentApp('cafe')}
         onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
         onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
+        onSwitchToSop={canAccessSop(user, roleTemplates) ? () => setCurrentApp('sop') : undefined}
         onLogout={() => {
           setUser(null);
           setCurrentApp('cafe');
@@ -2789,6 +2798,59 @@ export default function App() {
         onSwitchToCafe={() => setCurrentApp('cafe')}
         onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
         onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
+        onSwitchToSop={canAccessSop(user, roleTemplates) ? () => setCurrentApp('sop') : undefined}
+        onLogout={() => {
+          setUser(null);
+          setCurrentApp('cafe');
+        }}
+      />
+    );
+  }
+
+  // SOP Standalone Sub-app Mode (Standard Operating Procedure & R&D)
+  if (currentApp === 'sop') {
+    const sopTabPerms: {
+      rndReport: PagePermission;
+    } = {
+      rndReport: getPermissionLevel(user, 'rndReport', roleTemplates),
+    };
+    const hasAnySopTab = sopTabPerms.rndReport !== 'hidden';
+
+    if (!canViewPage(user, 'sop', roleTemplates) || !hasAnySopTab) {
+      return (
+        <div className="min-h-screen bg-[#F0F5F4] flex flex-col items-center justify-center p-4">
+          <div className="bg-white p-6 rounded-2xl shadow-md border border-[#D4E4E3] max-w-md w-full text-center space-y-4">
+            <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">⚠️</div>
+            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">ไม่มีสิทธิ์เข้าถึง SOP</h2>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed">ฟังก์ชันนี้สงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
+            <button
+              onClick={() => setCurrentApp('cafe')}
+              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
+            >
+              กลับสู่ Cafe Management
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <SopApp
+        currentUser={{
+          name: user.name,
+          role: user.role,
+          branch: user.branch || 'Rayong',
+          permissions: user.permissions,
+        }}
+        reports={rndReports}
+        onSaveRnD={addRnDReport}
+        onUpdateRnD={updateRnDReport}
+        isReadOnly={isReadOnlyPage(user, 'sop', roleTemplates)}
+        tabPermissions={sopTabPerms}
+        onSwitchToCafe={() => setCurrentApp('cafe')}
+        onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
+        onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
+        onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
         onLogout={() => {
           setUser(null);
           setCurrentApp('cafe');
@@ -2826,9 +2888,10 @@ export default function App() {
           />
           <SupabaseStatusBar 
             dbStatus={dbStatus} 
-            onSwitchApp={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
-            onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
-            onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
+            onSwitchApp={canAccessProdCalc(user, roleTemplates) ? () => requestSwitchApp('prodcalc') : undefined}
+            onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => requestSwitchApp('hellocrenn') : undefined}
+            onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => requestSwitchApp('leaveportal') : undefined}
+            onSwitchToSop={canAccessSop(user, roleTemplates) ? () => requestSwitchApp('sop') : undefined}
           />
         </>
       )}
@@ -2867,14 +2930,16 @@ export default function App() {
               onNavigate={(tab) => setActiveTab(tab)}
               onLogout={() => setUser(null)}
               onSwitchApp={
-                (app?: 'prodcalc' | 'hellocrenn' | 'leaveportal') => {
+                (app?: 'prodcalc' | 'hellocrenn' | 'leaveportal' | 'sop') => {
                   const target = app || 'prodcalc';
                   const allowed =
                     target === 'prodcalc'
                       ? canAccessProdCalc(user, roleTemplates)
                       : target === 'hellocrenn'
                         ? canAccessHelloCrenn(user, roleTemplates)
-                        : canAccessLeavePortal(user, roleTemplates);
+                        : target === 'leaveportal'
+                          ? canAccessLeavePortal(user, roleTemplates)
+                          : canAccessSop(user, roleTemplates);
                   if (allowed) {
                     setCurrentApp(target);
                   }
@@ -3021,12 +3086,6 @@ export default function App() {
             <AccessDeniedPage onNavigate={handleTabNavigate} fallbackRoute={fallbackRoute} pageName="รายงาน Waste ครัว" />
           ) : (
             <WasteReport department="Bakery" ingredients={ingredients} wasteLogs={wasteLogs} currentUser={user?.name || 'Unknown'} onSave={addWasteLog} onUpdate={updateWasteLog} onBack={() => setActiveTab('home')} branch={user?.branch || 'Rayong'} isReadOnly={isReadOnlyPage(user, 'kitchen_waste', roleTemplates)} />
-          )
-        ) : activeTab === 'rndReport' ? (
-          !canViewPage(user, 'rndReport', roleTemplates) ? (
-            <AccessDeniedPage onNavigate={handleTabNavigate} fallbackRoute={fallbackRoute} pageName="รายงาน R&D" />
-          ) : (
-            <RnDReport reports={rndReports} currentUser={user?.name || 'Unknown'} onSave={addRnDReport} onUpdate={updateRnDReport} onBack={() => setActiveTab('home')} branch={user?.branch || 'Rayong'} isReadOnly={isReadOnlyPage(user, 'rndReport', roleTemplates)} />
           )
         ) : activeTab === 'maintenanceReport' ? (
           !canViewPage(user, 'maintenanceReport', roleTemplates) ? (
