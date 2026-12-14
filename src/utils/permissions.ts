@@ -48,7 +48,8 @@ export type PagePermKey =
   | 'hellocrenn_shifts_employees'
   | 'hellocrenn_shifts_holidays'
   | 'hellocrenn_settings'
-  | 'leaveportal';
+  | 'leaveportal'
+  | 'sop';
 
 export const resolveChildPermission = (
   parent: PagePermission,
@@ -122,6 +123,7 @@ export interface UserPermissions {
   hellocrenn_shifts_holidays: PagePermission;
   hellocrenn_settings: PagePermission;
   leaveportal: PagePermission;
+  sop: PagePermission;
 
   [key: string]: any;
 }
@@ -181,6 +183,7 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_shifts_holidays: 'edit',
       hellocrenn_settings: 'edit',
       leaveportal: 'edit',
+      sop: 'edit',
     };
   }
   if (r === 'BRANCH MANAGER' || r === 'BRANCHMANAGER') {
@@ -234,6 +237,7 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_shifts_holidays: 'edit',
       hellocrenn_settings: 'edit',
       leaveportal: 'edit',
+      sop: 'edit',
     };
   }
   if (r === 'SENIOR BAKER' || r === 'HEAD BAKER') {
@@ -287,6 +291,7 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_shifts_holidays: 'hidden',
       hellocrenn_settings: 'hidden',
       leaveportal: 'edit',
+      sop: 'edit',
     };
   }
   if (r === 'BARISTA' || r === 'BARISTA ASSISTANCE' || r === 'BARISTA ASSISTANT') {
@@ -340,6 +345,7 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_shifts_holidays: 'hidden',
       hellocrenn_settings: 'hidden',
       leaveportal: 'edit',
+      sop: 'read',
     };
   }
   // BAKER / JUNIOR BAKER / STAFF / CASHIER / SERVER / CLEANER / custom roles fallback:
@@ -393,6 +399,7 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
     hellocrenn_shifts_holidays: 'hidden',
     hellocrenn_settings: 'hidden',
     leaveportal: 'edit',
+    sop: 'hidden',
   };
 };
 
@@ -609,6 +616,18 @@ export const normalizePermissions = (
               ? 'hidden'
               : undefined,
           baseDefaults.leaveportal
+        ),
+        sop: toLevel(
+          customDefaults.sop !== undefined
+            ? customDefaults.sop
+            : customDefaults.rndReport === 'hidden'
+              ? 'hidden'
+              : customDefaults.rndReport === 'read'
+                ? 'read'
+                : customDefaults.rndReport === 'edit'
+                  ? 'edit'
+                  : undefined,
+          baseDefaults.sop
         ),
       }
     : baseDefaults;
@@ -922,6 +941,16 @@ export const normalizePermissions = (
             : undefined,
       defaults.leaveportal || 'edit'
     ),
+    sop: toLevel(
+      parsed.sop !== undefined
+        ? parsed.sop
+        : parsed.SOP !== undefined
+          ? parsed.SOP
+          : parsed.rndReport !== undefined
+            ? parsed.rndReport
+            : undefined,
+      defaults.sop || 'hidden'
+    ),
   };
 };
 
@@ -984,6 +1013,7 @@ export const buildSavePermissions = (perms: UserPermissions) => {
       perms.hellocrenn_shifts_holidays ?? perms.hellocrenn_shifts ?? perms.hellocrenn_settings ?? 'hidden',
     hellocrenn_settings: perms.hellocrenn_settings ?? 'hidden',
     leaveportal: perms.leaveportal || 'edit',
+    sop: perms.sop || 'hidden',
 
     // Legacy fields for backward compatibility
     dailyRecord: perms.dailySales,
@@ -1100,6 +1130,7 @@ const LEGACY_KEY_MAP: Record<string, PagePermKey> = {
   ProdCalc: 'prodcalc',
   prodCalc: 'prodcalc',
   dailyRecord: 'dailySales',
+  SOP: 'sop',
 };
 
 export interface PermissionUserLike {
@@ -1214,6 +1245,7 @@ export const TAB_TO_PERMISSION: Record<string, PagePermKey> = {
   hellocrenn_shifts_holidays: 'hellocrenn_shifts_holidays',
   hellocrenn_settings: 'hellocrenn_settings',
   leaveportal: 'leaveportal',
+  sop: 'sop',
 };
 
 export const canAccessTab = (
@@ -1258,7 +1290,6 @@ const ROUTE_PRIORITY: string[] = [
   'barWasteLog',
   'bakeryWasteLog',
   'barWaste',
-  'rndReport',
   'maintenanceReport',
   'logs',
   'stockSubmitHistory',
