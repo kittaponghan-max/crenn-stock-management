@@ -7,7 +7,6 @@ import {
   CheckSquare, 
   ShoppingCart, 
   Cake, 
-  ChefHat, 
   MoreHorizontal,
   ChevronUp,
   ChevronRight, 
@@ -113,7 +112,6 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
     if (tabId === 'checkin') return activeTab === 'barChecklist' || activeTab === 'bakeryChecklist' || activeTab === 'checklistHistory';
     if (tabId === 'purchasing') return activeTab === 'barPurchasing' || activeTab === 'orderedItems';
     if (tabId === 'bakery') return activeTab === 'bakeryPlan' || activeTab === 'bakeryPlanHistory';
-    if (tabId === 'rnd') return activeTab === 'rndReport';
     if (tabId === 'more') return activeTab === 'userSettings';
     return false;
   };
@@ -260,12 +258,6 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
       ],
     },
     { 
-      id: 'rnd', 
-      label: 'R&D', 
-      icon: ChefHat, 
-      hasDropdown: false 
-    },
-    { 
       id: 'more', 
       label: 'เพิ่มเติม', 
       icon: MoreHorizontal, 
@@ -298,7 +290,6 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
   const visibleNavTabs: NavTabConfig[] = NAV_TABS.map((tab) => {
     if (!tab.hasDropdown) {
       if (tab.id === 'home' && !canAccessTab(user, 'home')) return null;
-      if (tab.id === 'rnd' && !canAccessTab(user, 'rndReport')) return null;
       return tab;
     }
     const filteredGroups = (tab.groups || [])
@@ -338,7 +329,6 @@ export function BottomNav({ activeTab, onNavigate, onLogout, user }: BottomNavPr
       setOpenTab(null);
       if (tab.id === 'home') onNavigate('home');
       else if (tab.id === 'purchasing') onNavigate('barPurchasing');
-      else if (tab.id === 'rnd') onNavigate('rndReport');
     }
   };
 
