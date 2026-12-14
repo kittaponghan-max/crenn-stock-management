@@ -235,6 +235,7 @@ export interface AppPermissions {
   hellocrenn_shifts_holidays?: PermissionLevel;
   hellocrenn_settings?: PermissionLevel;
   leaveportal?: PermissionLevel;
+  sop?: PermissionLevel;
 }
 
 export const canAccessProdCalc = (
@@ -295,6 +296,14 @@ export const canAccessLeavePortal = (
     canViewPage(user, 'personnelLeave', roleTemplates) ||
     canViewPage(user, 'leaveHistory', roleTemplates)
   );
+};
+
+export const canAccessSop = (
+  user: { name?: string; role?: any; permissions?: any; branch?: string } | null | undefined,
+  roleTemplates?: Record<string, any> | null
+): boolean => {
+  if (!canViewPage(user, 'sop', roleTemplates)) return false;
+  return canViewPage(user, 'rndReport', roleTemplates);
 };
 
 export const canAccessLeaveDashboard = (
