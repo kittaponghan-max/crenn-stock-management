@@ -113,7 +113,6 @@ const PERMISSION_GROUPS: PermissionGroup[] = [
     items: [
       { key: 'purchasing', name: 'Purchasing (รายการวัตถุดิบที่ต้องสั่งซื้อ)', icon: '🛒' },
       { key: 'orderedItems', name: 'Ordered Items (รายการวัตถุดิบที่สั่งซื้อแล้ว)', icon: '✅' },
-      { key: 'rndReport', name: 'R&D Report (เทสเมนูใหม่)', icon: '🔬' },
       { key: 'maintenanceReport', name: 'รายงานบำรุงรักษาเครื่องมือ (Maintenance)', icon: '🔧' },
     ]
   },
@@ -173,6 +172,14 @@ const PERMISSION_GROUPS: PermissionGroup[] = [
       { key: 'personnelLeave', name: 'Personnel Leave (ภาพรวมการลาส่วนตัว)', icon: '👤', isSubItem: true },
       { key: 'leaveHistory', name: 'ประวัติการลาทั้งหมดของทีม (Team Leave History)', icon: '📋', isSubItem: true },
     ]
+  },
+  {
+    id: 'sop',
+    name: 'GROUP 10: 📋 Sub-app: SOP (คู่มือมาตรฐานและพัฒนาเมนู)',
+    items: [
+      { key: 'sop', name: 'เปิดใช้งาน Sub-app SOP (Master Switch)', icon: '📋' },
+      { key: 'rndReport', name: 'R&D Report (เทสสูตรและพัฒนาเมนูใหม่)', icon: '🔬', isSubItem: true },
+    ]
   }
 ];
 
@@ -195,7 +202,6 @@ const APP_FUNCTIONS: { id: keyof AppPermissions; name: string }[] = [
   { id: 'dailyStockCountBakery', name: 'รายงานนับสต็อกครัวรายวัน' },
   { id: 'checklistsBar', name: 'เช็คลิสต์เตรียมความพร้อม บาร์' },
   { id: 'checklistsBakery', name: 'เช็คลิสต์เตรียมความพร้อม ครัว' },
-  { id: 'rndReport', name: 'R&D Report (เทสเมนูใหม่)' },
   { id: 'purchasingReport', name: 'สรุปยอดสั่งซื้อ (Purchasing)' },
   { id: 'orderedItems', name: 'รายการวัตถุดิบที่สั่งซื้อแล้ว (Ordered Items)' },
   { id: 'historyLogs', name: 'ประวัติการแก้ไขข้อมูล (Audit Logs)' },
@@ -224,7 +230,9 @@ const APP_FUNCTIONS: { id: keyof AppPermissions; name: string }[] = [
   { id: 'leaveportal' as any, name: 'ระบบบริหารจัดการการลา (Leave Portal)' },
   { id: 'leaveDashboard' as any, name: 'Leave Dashboard (ภาพรวมการลาทุกคน)' },
   { id: 'personnelLeave' as any, name: 'Personnel Leave (ภาพรวมการลาส่วนตัว)' },
-  { id: 'leaveHistory' as any, name: 'ประวัติการลาทั้งหมดของทีม (Team Leave History)' }
+  { id: 'leaveHistory' as any, name: 'ประวัติการลาทั้งหมดของทีม (Team Leave History)' },
+  { id: 'sop' as any, name: 'Sub-app: SOP (คู่มือมาตรฐานและพัฒนาเมนู)' },
+  { id: 'rndReport', name: 'SOP: R&D Report (เทสสูตรและพัฒนาเมนูใหม่)' }
 ];
 
 const DEFAULT_PERMISSIONS: AppPermissions = {
@@ -270,7 +278,8 @@ const DEFAULT_PERMISSIONS: AppPermissions = {
   leaveportal: 'Edit',
   leaveDashboard: 'Review',
   personnelLeave: 'Edit',
-  leaveHistory: 'Review'
+  leaveHistory: 'Review',
+  sop: 'Edit'
 };
 
 // Helper for sorting users by official position hierarchy
@@ -3727,7 +3736,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 หัวข้อรายงานที่ต้องการส่งไป Discord แยกตามเครื่องมือและหน้าบน Top Navigation Bar (1:1 Mapping)
               </h4>
               <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2 py-0.5 rounded-[5px] border border-[#D4E4E3] tabular-nums whitespace-nowrap">
-                24 รายการ (18 ระบบหลัก + 6 Sub-app)
+                26 รายการ (17 ระบบหลัก + 9 Sub-app)
               </span>
             </div>
 
@@ -3779,11 +3788,10 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 ],
               },
               {
-                groupTitle: '7. Bakery & 8. R&D',
+                groupTitle: '7. Bakery',
                 isSubApp: false,
                 items: [
                   { id: 'notifyOnBakeryPlan', title: '🧁 แผนงาน Bakery (Bakery Plan)', desc: 'ส่งสรุปการวางแผนเป้าหมายสัปดาห์ใหม่และยอดขายจริงท้ายสัปดาห์' },
-                  { id: 'notifyOnRnD', title: '🧪 R&D Report (การเทสสูตรและเมนูใหม่)', desc: 'แชร์สูตรพัฒนา รสชาติ การประเมิน และแผนจำหน่ายเมนู R&D' },
                 ],
               },
               {
@@ -3810,6 +3818,13 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                 items: [
                   { id: 'notifyOnLeaveApproval', title: '📊 Leave Dashboard (ภาพรวมและอนุมัติการลา)', desc: 'Leave Portal → ส่งแจ้งเตือนเมื่อผู้จัดการหรือแอดมิน อนุมัติ / ไม่อนุมัติคำขอลาหยุดพนักงาน' },
                   { id: 'notifyOnLeaveRequest', title: '👤 Personnel Leave (ยื่นคำขอลาหยุดส่วนตัว)', desc: 'Leave Portal → ส่งแจ้งเตือนเมื่อพนักงานส่งคำขอลาหยุดใหม่เข้าระบบ' },
+                ],
+              },
+              {
+                groupTitle: '12. Sub-app: SOP (คู่มือมาตรฐานและพัฒนาเมนู)',
+                isSubApp: true,
+                items: [
+                  { id: 'notifyOnRnD', title: '🧪 R&D Report (การเทสสูตรและเมนูใหม่)', desc: 'SOP → แชร์สูตรพัฒนา รสชาติ การประเมิน และแผนจำหน่ายเมนู R&D' },
                 ],
               },
             ].map((group) => (
