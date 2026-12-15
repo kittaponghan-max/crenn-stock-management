@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Loader2,
   FileClock,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { sendDiscordNotification } from '../../lib/discordNotify';
@@ -29,6 +30,7 @@ import {
   fetchBranchAttendanceState,
   fetchCorrectionRequests,
   fetchDeviceChangeRequests,
+  fetchShiftSwapRequests,
   getAttendanceStorageKey,
   getGeofenceStorageKey,
   recordBranchAttendance,
@@ -41,6 +43,7 @@ import { AttendanceHistory } from './AttendanceHistory';
 import { GeofenceSettings } from './GeofenceSettings';
 import { ShiftSettings } from './ShiftSettings';
 import { CorrectionAndDevicePanel } from './CorrectionAndDevicePanel';
+import { ShiftSwapAndRosterPanel } from './ShiftSwapAndRosterPanel';
 
 interface HelloCrennAppProps {
   currentUser: {
@@ -135,7 +138,14 @@ export function HelloCrennApp({
     settings: tabPermissions?.settings ?? (canEditGeofence ? 'edit' : 'read'),
   };
 
-  type HelloCrennTab = 'dashboard' | 'scan' | 'history' | 'corrections' | 'settings' | 'shifts';
+  type HelloCrennTab =
+    | 'dashboard'
+    | 'scan'
+    | 'history'
+    | 'corrections'
+    | 'roster'
+    | 'settings'
+    | 'shifts';
 
   const hasVisibleCorrectionsSub =
     effectivePerms.corrections !== 'hidden' &&
@@ -148,11 +158,39 @@ export function HelloCrennApp({
       effectivePerms.shiftsEmployees !== 'hidden' ||
       effectivePerms.shiftsHolidays !== 'hidden');
 
+  const canAccessCorrections = hasVisibleCorrectionsSub;
+  const canViewShifts = hasVisibleShiftsSub;
+  const isCorrectionsReadOnly = isReadOnly || effectivePerms.corrections !== 'edit';
+  const canModifyShifts =
+    !isReadOnly &&
+    effectivePerms.shifts === 'edit' &&
+    (effectivePerms.shiftsTemplates === 'edit' ||
+      effectivePerms.shiftsEmployees === 'edit' ||
+      effectivePerms.shiftsHolidays === 'edit');
+
+  const canApproveRequests =
+    !isCorrectionsReadOnly &&
+    (effectivePerms.dashboard === 'edit' ||
+      effectivePerms.settings === 'edit' ||
+      effectivePerms.shifts === 'edit');
+
+  const canViewRoster =
+    effectivePerms.scan !== 'hidden' ||
+    canAccessCorrections ||
+    canViewShifts ||
+    effectivePerms.dashboard !== 'hidden';
+  const isRosterReadOnly =
+    isReadOnly ||
+    (effectivePerms.scan === 'read' &&
+      effectivePerms.corrections === 'read' &&
+      !canApproveRequests);
+
   const getFirstVisibleTab = useCallback((): HelloCrennTab => {
     if (effectivePerms.dashboard !== 'hidden') return 'dashboard';
     if (effectivePerms.scan !== 'hidden') return 'scan';
     if (effectivePerms.history !== 'hidden') return 'history';
     if (hasVisibleCorrectionsSub) return 'corrections';
+    if (canViewRoster) return 'roster';
     if (hasVisibleShiftsSub) return 'shifts';
     return 'settings';
   }, [
@@ -160,6 +198,7 @@ export function HelloCrennApp({
     effectivePerms.scan,
     effectivePerms.history,
     hasVisibleCorrectionsSub,
+    canViewRoster,
     hasVisibleShiftsSub,
   ]);
 
@@ -173,6 +212,7 @@ export function HelloCrennApp({
           : 'audit'
   );
   const [pendingRequestCount, setPendingRequestCount] = useState<number>(0);
+  const [pendingSwapCount, setPendingSwapCount] = useState<number>(0);
 
   useEffect(() => {
     if (currentTab === 'dashboard' && effectivePerms.dashboard === 'hidden') {
@@ -182,6 +222,8 @@ export function HelloCrennApp({
     } else if (currentTab === 'history' && effectivePerms.history === 'hidden') {
       setCurrentTab(getFirstVisibleTab());
     } else if (currentTab === 'corrections' && !hasVisibleCorrectionsSub) {
+      setCurrentTab(getFirstVisibleTab());
+    } else if (currentTab === 'roster' && !canViewRoster) {
       setCurrentTab(getFirstVisibleTab());
     } else if (currentTab === 'shifts' && !hasVisibleShiftsSub) {
       setCurrentTab(getFirstVisibleTab());
@@ -194,6 +236,7 @@ export function HelloCrennApp({
     effectivePerms.scan,
     effectivePerms.history,
     hasVisibleCorrectionsSub,
+    canViewRoster,
     hasVisibleShiftsSub,
     effectivePerms.settings,
     getFirstVisibleTab,
@@ -278,10 +321,11 @@ export function HelloCrennApp({
 
     const loadFromSupabase = async () => {
       await syncServerTime(false);
-      const [state, corrList, devReqList] = await Promise.all([
+      const [state, corrList, devReqList, swapList] = await Promise.all([
         fetchBranchAttendanceState(currentUser.branch),
         fetchCorrectionRequests(currentUser.branch),
         fetchDeviceChangeRequests(currentUser.branch),
+        fetchShiftSwapRequests(currentUser.branch),
       ]);
       if (!isMounted) return;
 
@@ -293,6 +337,19 @@ export function HelloCrennApp({
         corrList.filter((r) => r.status === 'pending').length +
         devReqList.filter((r) => r.status === 'pending').length;
       setPendingRequestCount(pendingCount);
+
+      const userLower = currentUser.name.trim().toLowerCase();
+      const myPeerPending = swapList.filter(
+        (r) =>
+          r.status === 'pending_peer' &&
+          r.peerName?.trim().toLowerCase() === userLower
+      );
+      const managerPending = canApproveRequests
+        ? swapList.filter((r) => r.status === 'pending_manager')
+        : [];
+      setPendingSwapCount(
+        new Set([...myPeerPending.map((r) => r.id), ...managerPending.map((r) => r.id)]).size
+      );
 
       await runMissingAttendanceAlertCheck({
         branch: currentUser.branch,
@@ -310,7 +367,7 @@ export function HelloCrennApp({
       isMounted = false;
       clearInterval(interval);
     };
-  }, [currentUser.branch]);
+  }, [currentUser.branch, currentUser.name, canApproveRequests]);
 
   const handleRecordAttendance = useCallback(
     async (payload: {
@@ -364,6 +421,7 @@ export function HelloCrennApp({
     }
     const enriched: BranchGeofenceConfig = {
       ...nextConfig,
+      shiftOverrides: nextConfig.shiftOverrides ?? geofenceConfig.shiftOverrides ?? [],
       branch: currentUser.branch,
       updatedBy: currentUser.name,
       updatedAt: new Date().toISOString(),
@@ -491,22 +549,6 @@ export function HelloCrennApp({
 
   const isScanGroupActive = currentTab === 'dashboard' || currentTab === 'scan';
 
-  const canAccessCorrections = hasVisibleCorrectionsSub;
-  const canViewShifts = hasVisibleShiftsSub;
-  const isCorrectionsReadOnly = isReadOnly || effectivePerms.corrections !== 'edit';
-  const canModifyShifts =
-    !isReadOnly &&
-    effectivePerms.shifts === 'edit' &&
-    (effectivePerms.shiftsTemplates === 'edit' ||
-      effectivePerms.shiftsEmployees === 'edit' ||
-      effectivePerms.shiftsHolidays === 'edit');
-
-  const canApproveRequests =
-    !isCorrectionsReadOnly &&
-    (effectivePerms.dashboard === 'edit' ||
-      effectivePerms.settings === 'edit' ||
-      effectivePerms.shifts === 'edit');
-
   const openCorrectionsTab = useCallback(
     (subTab: 'corrections' | 'devices' | 'audit' = 'corrections') => {
       if (!canAccessCorrections) return;
@@ -530,7 +572,7 @@ export function HelloCrennApp({
   );
 
   const singleNavItems: Array<{
-    id: 'history' | 'corrections' | 'shifts' | 'settings';
+    id: 'history' | 'corrections' | 'roster' | 'shifts' | 'settings';
     label: string;
     badgeCount?: number;
     icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
@@ -545,6 +587,16 @@ export function HelloCrennApp({
             label: 'ขอแก้เวลา',
             badgeCount: canApproveRequests && pendingRequestCount > 0 ? pendingRequestCount : undefined,
             icon: FileClock,
+          },
+        ]
+      : []),
+    ...(canViewRoster
+      ? [
+          {
+            id: 'roster' as const,
+            label: 'ตารางเวร/แลกเวร',
+            badgeCount: pendingSwapCount > 0 ? pendingSwapCount : undefined,
+            icon: ArrowLeftRight,
           },
         ]
       : []),
@@ -1008,6 +1060,21 @@ export function HelloCrennApp({
             }}
             onRecordsUpdated={setAttendanceRecords}
             onPendingCountChange={setPendingRequestCount}
+          />
+        )}
+
+        {currentTab === 'roster' && canViewRoster && (
+          <ShiftSwapAndRosterPanel
+            currentUser={currentUser}
+            geofenceConfig={geofenceConfig}
+            attendanceRecords={attendanceRecords}
+            canApproveRequests={canApproveRequests}
+            isReadOnly={isRosterReadOnly}
+            onShiftOverridesUpdated={(nextConfig, nextRecords) => {
+              setGeofenceConfig(nextConfig);
+              setAttendanceRecords(nextRecords);
+            }}
+            onPendingSwapCountChange={setPendingSwapCount}
           />
         )}
 
