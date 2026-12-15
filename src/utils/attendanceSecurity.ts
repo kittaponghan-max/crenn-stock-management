@@ -13,6 +13,9 @@ import {
   DeviceChangeRequest,
   EmployeeDeviceBinding,
   EmployeeShiftConfig,
+  ShiftDateOverride,
+  ShiftSwapRequest,
+  ShiftSwapType,
 } from '../types/hellocrenn';
 import {
   evaluateAttendanceStatus,
@@ -35,6 +38,8 @@ export const getDeviceBindingsStorageKey = (branch: string) => `hellocrenn-devic
 export const getDeviceRequestsStorageKey = (branch: string) => `hellocrenn-device-requests-${branch}`;
 export const getCorrectionRequestsStorageKey = (branch: string) => `hellocrenn-corrections-${branch}`;
 export const getAuditLogsStorageKey = (branch: string) => `hellocrenn-audit-logs-${branch}`;
+export const getShiftSwapRequestsStorageKey = (branch: string) => `hellocrenn-shift-swaps-${branch}`;
+export const getShiftDateOverridesStorageKey = (branch: string) => `hellocrenn-shift-overrides-${branch}`;
 
 const DEVICE_ID_STORAGE_KEY = 'crenn_device_id_v1';
 const DEVICE_ID_COOKIE_KEY = 'crenn_did';
@@ -383,7 +388,24 @@ export const analyzeDeviceSharing = (
 export const loadLocalGeofenceConfig = (branch: string): BranchGeofenceConfig => {
   try {
     const saved = localStorage.getItem(getGeofenceStorageKey(branch));
-    if (saved) return normalizeGeofenceConfig(JSON.parse(saved), branch);
+    const localOverrides = readLocalArray<ShiftDateOverride>(getShiftDateOverridesStorageKey(branch));
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return normalizeGeofenceConfig(
+        {
+          ...parsed,
+          shiftOverrides:
+            localOverrides.length > 0 ? localOverrides : parsed?.shiftOverrides,
+        },
+        branch
+      );
+    }
+    if (localOverrides.length > 0) {
+      return normalizeGeofenceConfig(
+        { ...getDefaultGeofenceConfig(branch), shiftOverrides: localOverrides },
+        branch
+      );
+    }
   } catch {}
   return getDefaultGeofenceConfig(branch);
 };
@@ -418,7 +440,7 @@ export const fetchBranchAttendanceState = async (
   }
 
   try {
-    const [geoTableRes, logsTableRes, settingsRes] = await Promise.all([
+    const [geoTableRes, logsTableRes, settingsRes, overridesTableRes] = await Promise.all([
       supabase.from('branch_geofences').select('*').eq('branch', branch).maybeSingle(),
       supabase
         .from('attendance_logs')
@@ -434,7 +456,14 @@ export const fetchBranchAttendanceState = async (
           'hellocrenn_geofence_config',
           'hellocrenn_attendance_logs',
           'hellocrenn_shift_config',
+          'hellocrenn_shift_date_overrides',
         ]),
+      supabase
+        .from('shift_date_overrides')
+        .select('*')
+        .eq('branch', branch)
+        .order('target_date', { ascending: false })
+        .limit(500),
     ]);
 
     const hasTableConnection = !geoTableRes.error || !logsTableRes.error;
@@ -458,6 +487,44 @@ export const fetchBranchAttendanceState = async (
     const logsSettingsRow = settingsList.find(
       (r: any) => r.setting_key === 'hellocrenn_attendance_logs'
     );
+    const overridesSettingsRow = settingsList.find(
+      (r: any) => r.setting_key === 'hellocrenn_shift_date_overrides'
+    );
+
+    const resolvedShiftOverrides: ShiftDateOverride[] = (() => {
+      const map = new Map<string, ShiftDateOverride>();
+      const registerOverride = (o: ShiftDateOverride) => {
+        if (!o || !o.userName || !o.targetDate) return;
+        const key = `${o.userName.trim().toLowerCase()}|${o.targetDate}`;
+        if (!map.has(key)) map.set(key, o);
+      };
+      if (!overridesTableRes.error && Array.isArray(overridesTableRes.data)) {
+        overridesTableRes.data.forEach((r: any) =>
+          registerOverride({
+            id: r.id,
+            branch: r.branch || branch,
+            userName: r.user_name,
+            targetDate: String(r.target_date).slice(0, 10),
+            overrideKind: r.override_kind,
+            shiftTemplateId: r.shift_template_id || undefined,
+            shiftStartTime: r.shift_start_time || undefined,
+            shiftEndTime: r.shift_end_time || undefined,
+            label: r.label || undefined,
+            sourceSwapId: r.source_swap_id || undefined,
+            createdBy: r.created_by || undefined,
+            createdAt: r.created_at || new Date().toISOString(),
+          })
+        );
+      }
+      if (!overridesSettingsRow?.setting_value && localConfig.shiftOverrides?.length) {
+        localConfig.shiftOverrides.forEach(registerOverride);
+      } else if (Array.isArray(overridesSettingsRow?.setting_value)) {
+        (overridesSettingsRow.setting_value as ShiftDateOverride[]).forEach(registerOverride);
+      }
+      const list = Array.from(map.values());
+      writeLocalArray(getShiftDateOverridesStorageKey(branch), list);
+      return list;
+    })();
 
     const shiftExtras = (shiftSettingsRow?.setting_value ||
       geoSettingsRow?.setting_value ||
@@ -505,6 +572,7 @@ export const fetchBranchAttendanceState = async (
           defaultOtMultiplier: shiftExtras?.defaultOtMultiplier,
           shiftTemplates: shiftExtras?.shiftTemplates,
           holidayOverrides: shiftExtras?.holidayOverrides,
+          shiftOverrides: resolvedShiftOverrides,
           employeeShifts: mergedEmployeeShifts,
           autoCheckinEnabled: r.auto_checkin_enabled,
           autoCheckoutEnabled: r.auto_checkout_enabled,
@@ -527,13 +595,17 @@ export const fetchBranchAttendanceState = async (
       const combined = {
         ...(geoSettingsRow?.setting_value || {}),
         ...(shiftSettingsRow?.setting_value || {}),
+        shiftOverrides: resolvedShiftOverrides,
       };
       resolvedConfig = normalizeGeofenceConfig(combined, branch);
       try {
         localStorage.setItem(getGeofenceStorageKey(branch), JSON.stringify(resolvedConfig));
       } catch {}
     } else if (!settingsRes.error) {
-      resolvedConfig = getDefaultGeofenceConfig(branch);
+      resolvedConfig = normalizeGeofenceConfig(
+        { ...getDefaultGeofenceConfig(branch), shiftOverrides: resolvedShiftOverrides },
+        branch
+      );
     }
 
     let resolvedRecords = localRecords;
@@ -2357,3 +2429,797 @@ export const runMissingAttendanceAlertCheck = async (params: {
     'notifyOnHelloCrennMissingAlert'
   );
 };
+
+// =========================================================================
+// 6. APPROVED LEAVE RANGE LOOKUP & 2-STEP SHIFT / DAY-OFF SWAP WORKFLOW
+// =========================================================================
+
+export interface ApprovedLeaveSpan {
+  userName: string;
+  fromDate: string;
+  toDate: string;
+  leaveType?: string;
+}
+
+export const fetchApprovedLeaveRangesForBranch = async (
+  branch: string,
+  startDate: string,
+  endDate: string
+): Promise<ApprovedLeaveSpan[]> => {
+  const seen = new Set<string>();
+  const spans: ApprovedLeaveSpan[] = [];
+
+  const consider = (raw: {
+    userName?: string;
+    status?: string;
+    fromDate?: string;
+    toDate?: string;
+    branch?: string;
+    leaveType?: string;
+  }) => {
+    const status = String(raw.status || '').trim().toLowerCase();
+    if (status !== 'approved') return;
+    if (!raw.userName || !raw.fromDate) return;
+    if (!isBranchEqual(raw.branch, branch)) return;
+    const fromDate = String(raw.fromDate).slice(0, 10);
+    const toDate = String(raw.toDate || raw.fromDate).slice(0, 10);
+    if (toDate < startDate || fromDate > endDate) return;
+    const key = `${raw.userName.trim().toLowerCase()}|${fromDate}|${toDate}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    spans.push({
+      userName: raw.userName.trim(),
+      fromDate,
+      toDate,
+      leaveType: raw.leaveType ? String(raw.leaveType) : undefined,
+    });
+  };
+
+  try {
+    const saved = localStorage.getItem('crenn_leave_requests');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        parsed.forEach((item: any) =>
+          consider({
+            userName: item.userName || item.user_name,
+            status: item.status,
+            fromDate: item.fromDate || item.from_date,
+            toDate: item.toDate || item.to_date,
+            branch: item.userBranch || item.branch,
+            leaveType: item.leaveType || item.leave_type,
+          })
+        );
+      }
+    }
+  } catch {}
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('leave_requests')
+        .select('user_name, status, from_date, to_date, branch, leave_type')
+        .lte('from_date', endDate)
+        .gte('to_date', startDate);
+      if (!error && Array.isArray(data)) {
+        data.forEach((item: any) =>
+          consider({
+            userName: item.user_name,
+            status: item.status,
+            fromDate: item.from_date,
+            toDate: item.to_date,
+            branch: item.branch,
+            leaveType: item.leave_type,
+          })
+        );
+      }
+    } catch {}
+  }
+
+  return spans;
+};
+
+export const fetchShiftDateOverrides = async (
+  branch: string
+): Promise<ShiftDateOverride[]> => {
+  const localKey = getShiftDateOverridesStorageKey(branch);
+  const localItems = readLocalArray<ShiftDateOverride>(localKey);
+  if (!supabase) return localItems;
+
+  try {
+    const [settingRes, tableRes] = await Promise.all([
+      supabase
+        .from('app_settings')
+        .select('setting_value')
+        .eq('branch', branch)
+        .eq('setting_key', 'hellocrenn_shift_date_overrides')
+        .maybeSingle(),
+      supabase
+        .from('shift_date_overrides')
+        .select('*')
+        .eq('branch', branch)
+        .order('target_date', { ascending: false })
+        .limit(500),
+    ]);
+
+    const merged = new Map<string, ShiftDateOverride>();
+    const put = (o: ShiftDateOverride) => {
+      if (!o?.userName || !o?.targetDate) return;
+      const key = `${o.userName.trim().toLowerCase()}|${o.targetDate}`;
+      if (!merged.has(key)) merged.set(key, o);
+    };
+
+    if (!tableRes.error && Array.isArray(tableRes.data)) {
+      tableRes.data.forEach((r: any) =>
+        put({
+          id: r.id,
+          branch: r.branch || branch,
+          userName: r.user_name,
+          targetDate: String(r.target_date).slice(0, 10),
+          overrideKind: r.override_kind,
+          shiftTemplateId: r.shift_template_id || undefined,
+          shiftStartTime: r.shift_start_time || undefined,
+          shiftEndTime: r.shift_end_time || undefined,
+          label: r.label || undefined,
+          sourceSwapId: r.source_swap_id || undefined,
+          createdBy: r.created_by || undefined,
+          createdAt: r.created_at || new Date().toISOString(),
+        })
+      );
+    }
+
+    if (!settingRes.error && Array.isArray(settingRes.data?.setting_value)) {
+      (settingRes.data.setting_value as ShiftDateOverride[]).forEach(put);
+    }
+
+    if (merged.size === 0 && localItems.length > 0) return localItems;
+    const list = Array.from(merged.values());
+    writeLocalArray(localKey, list);
+    return list;
+  } catch {
+    return localItems;
+  }
+};
+
+export const fetchShiftSwapRequests = async (
+  branch: string
+): Promise<ShiftSwapRequest[]> => {
+  const localKey = getShiftSwapRequestsStorageKey(branch);
+  const localItems = readLocalArray<ShiftSwapRequest>(localKey);
+  if (!supabase) return localItems;
+
+  try {
+    const [settingRes, tableRes] = await Promise.all([
+      supabase
+        .from('app_settings')
+        .select('setting_value')
+        .eq('branch', branch)
+        .eq('setting_key', 'hellocrenn_shift_swap_requests')
+        .maybeSingle(),
+      supabase
+        .from('shift_swap_requests')
+        .select('*')
+        .eq('branch', branch)
+        .order('requested_at', { ascending: false })
+        .limit(300),
+    ]);
+
+    const merged = new Map<string, ShiftSwapRequest>();
+    if (!tableRes.error && Array.isArray(tableRes.data)) {
+      tableRes.data.forEach((r: any) => {
+        merged.set(r.id, {
+          id: r.id,
+          branch: r.branch || branch,
+          swapType: r.swap_type === 'self_reschedule' ? 'self_reschedule' : 'peer_swap',
+          requesterName: r.requester_name,
+          requesterRole: r.requester_role || '',
+          requesterOffDate: String(r.requester_off_date).slice(0, 10),
+          requesterWorkDate: String(r.requester_work_date).slice(0, 10),
+          peerName: r.peer_name || undefined,
+          peerRole: r.peer_role || undefined,
+          requesterTargetShiftId: r.requester_target_shift_id || undefined,
+          peerTargetShiftId: r.peer_target_shift_id || undefined,
+          reason: r.reason || '',
+          status: r.status,
+          peerDecision: r.peer_decision || undefined,
+          peerRespondedBy: r.peer_responded_by || undefined,
+          peerRespondedAt: r.peer_responded_at || undefined,
+          peerNote: r.peer_note || undefined,
+          bypassedPeer: Boolean(r.bypassed_peer),
+          reviewedBy: r.reviewed_by || undefined,
+          reviewedAt: r.reviewed_at || undefined,
+          reviewNote: r.review_note || undefined,
+          requestedAt: r.requested_at || new Date().toISOString(),
+        });
+      });
+    }
+
+    if (!settingRes.error && Array.isArray(settingRes.data?.setting_value)) {
+      (settingRes.data.setting_value as ShiftSwapRequest[]).forEach((item) => {
+        if (item?.id && !merged.has(item.id)) {
+          merged.set(item.id, item);
+        }
+      });
+    }
+
+    if (merged.size === 0 && localItems.length > 0) return localItems;
+    const sorted = Array.from(merged.values()).sort(
+      (a, b) => new Date(b.requestedAt).getTime() - new Date(a.requestedAt).getTime()
+    );
+    writeLocalArray(localKey, sorted);
+    return sorted;
+  } catch {
+    return localItems;
+  }
+};
+
+export const submitShiftSwapRequest = async (params: {
+  branch: string;
+  swapType: ShiftSwapType;
+  requesterName: string;
+  requesterRole: string;
+  requesterOffDate: string;
+  requesterWorkDate: string;
+  peerName?: string;
+  peerRole?: string;
+  requesterTargetShiftId?: string;
+  peerTargetShiftId?: string;
+  reason: string;
+}): Promise<{ requests: ShiftSwapRequest[]; created: ShiftSwapRequest }> => {
+  const existing = await fetchShiftSwapRequests(params.branch);
+  const nowIso = new Date().toISOString();
+  const initialStatus =
+    params.swapType === 'peer_swap' ? 'pending_peer' : 'pending_manager';
+
+  const req: ShiftSwapRequest = {
+    id: generateUUID(),
+    branch: params.branch,
+    swapType: params.swapType,
+    requesterName: params.requesterName.trim(),
+    requesterRole: params.requesterRole.trim(),
+    requesterOffDate: params.requesterOffDate,
+    requesterWorkDate: params.requesterWorkDate,
+    peerName: params.swapType === 'peer_swap' ? params.peerName?.trim() : undefined,
+    peerRole: params.swapType === 'peer_swap' ? params.peerRole?.trim() : undefined,
+    requesterTargetShiftId: params.requesterTargetShiftId || undefined,
+    peerTargetShiftId: params.peerTargetShiftId || undefined,
+    reason: params.reason.trim(),
+    status: initialStatus,
+    requestedAt: nowIso,
+  };
+
+  const next = [req, ...existing].slice(0, 300);
+  await saveBranchSettingArray(
+    params.branch,
+    'hellocrenn_shift_swap_requests',
+    getShiftSwapRequestsStorageKey(params.branch),
+    next
+  );
+
+  if (supabase) {
+    try {
+      await supabase.from('shift_swap_requests').insert({
+        id: req.id,
+        branch: req.branch,
+        swap_type: req.swapType,
+        requester_name: req.requesterName,
+        requester_role: req.requesterRole,
+        requester_off_date: req.requesterOffDate,
+        requester_work_date: req.requesterWorkDate,
+        peer_name: req.peerName || null,
+        peer_role: req.peerRole || null,
+        requester_target_shift_id: req.requesterTargetShiftId || null,
+        peer_target_shift_id: req.peerTargetShiftId || null,
+        reason: req.reason,
+        status: req.status,
+        requested_at: req.requestedAt,
+      });
+    } catch {}
+  }
+
+  const swapSummary =
+    req.swapType === 'peer_swap'
+      ? `ขอแลกเวรกับ ${req.peerName}: หยุด ${formatThaiNumericDate(req.requesterOffDate)} ↔ มาทำแทน ${formatThaiNumericDate(req.requesterWorkDate)}`
+      : `ขอเลื่อนวันหยุด: หยุด ${formatThaiNumericDate(req.requesterOffDate)} ↔ มาทำงานชดเชย ${formatThaiNumericDate(req.requesterWorkDate)}`;
+
+  await appendAuditLog({
+    branch: params.branch,
+    actionType: 'shift_swap_requested',
+    actorName: req.requesterName,
+    actorRole: req.requesterRole,
+    targetUserName: req.peerName || req.requesterName,
+    targetDate: req.requesterOffDate,
+    summary: swapSummary,
+    beforeValue: `หยุดเดิม: ${formatThaiNumericDate(req.requesterWorkDate)}`,
+    afterValue: `หยุดใหม่: ${formatThaiNumericDate(req.requesterOffDate)}`,
+    reason: req.reason,
+  });
+
+  sendDiscordNotification(
+    `🔄 **[Hello, Crenn — คำขอ${req.swapType === 'peer_swap' ? 'แลกเวรวันหยุด' : 'เลื่อนวันหยุด'} · สาขา ${params.branch}]**\n` +
+      `👤 ผู้ขอ: **${req.requesterName}** (${req.requesterRole})` +
+      (req.peerName ? ` ↔ คู่แลก: **${req.peerName}** (${req.peerRole || 'Staff'})` : '') +
+      `\n📅 ขอหยุด: **${formatThaiNumericDate(req.requesterOffDate)}** | มาทำแทน: **${formatThaiNumericDate(req.requesterWorkDate)}**\n` +
+      `💬 เหตุผล: ${req.reason}\n` +
+      `⏳ สถานะ: ${
+        req.status === 'pending_peer'
+          ? `ขั้นที่ 1/2 — รอ ${req.peerName} กดยืนยันรับแลกเวร`
+          : 'รอผู้จัดการสาขา / Admin อนุมัติ'
+      }`,
+    'notifyOnHelloCrennCorrection'
+  );
+
+  return { requests: next, created: req };
+};
+
+export const respondPeerShiftSwap = async (params: {
+  branch: string;
+  requestId: string;
+  decision: 'accepted' | 'declined';
+  actorName: string;
+  actorRole: string;
+  note?: string;
+}): Promise<ShiftSwapRequest[]> => {
+  const existing = await fetchShiftSwapRequests(params.branch);
+  const target = existing.find((r) => r.id === params.requestId);
+  if (!target || target.status !== 'pending_peer') return existing;
+
+  const nowIso = new Date().toISOString();
+  const nextStatus = params.decision === 'accepted' ? 'pending_manager' : 'rejected';
+
+  const next = existing.map((r) =>
+    r.id === params.requestId
+      ? {
+          ...r,
+          status: nextStatus as ShiftSwapRequest['status'],
+          peerDecision: params.decision,
+          peerRespondedBy: params.actorName,
+          peerRespondedAt: nowIso,
+          peerNote: params.note?.trim() || undefined,
+        }
+      : r
+  );
+
+  await saveBranchSettingArray(
+    params.branch,
+    'hellocrenn_shift_swap_requests',
+    getShiftSwapRequestsStorageKey(params.branch),
+    next
+  );
+
+  if (supabase) {
+    try {
+      await supabase
+        .from('shift_swap_requests')
+        .update({
+          status: nextStatus,
+          peer_decision: params.decision,
+          peer_responded_by: params.actorName,
+          peer_responded_at: nowIso,
+          peer_note: params.note?.trim() || null,
+        })
+        .eq('id', params.requestId);
+    } catch {}
+  }
+
+  await appendAuditLog({
+    branch: params.branch,
+    actionType:
+      params.decision === 'accepted' ? 'shift_swap_peer_accepted' : 'shift_swap_peer_declined',
+    actorName: params.actorName,
+    actorRole: params.actorRole,
+    targetUserName: target.requesterName,
+    targetDate: target.requesterOffDate,
+    summary:
+      params.decision === 'accepted'
+        ? `${params.actorName} ยืนยันรับแลกเวรกับ ${target.requesterName} (${formatThaiNumericDate(target.requesterOffDate)} ↔ ${formatThaiNumericDate(target.requesterWorkDate)})`
+        : `${params.actorName} ปฏิเสธคำขอแลกเวรของ ${target.requesterName}`,
+    reason: params.note?.trim() || target.reason,
+  });
+
+  sendDiscordNotification(
+    `${params.decision === 'accepted' ? '🤝' : '❌'} **[Hello, Crenn — คู่แลก${
+      params.decision === 'accepted' ? 'ยืนยันรับแลกเวรแล้ว' : 'ปฏิเสธคำขอแลกเวร'
+    } · สาขา ${params.branch}]**\n` +
+      `👥 ${target.requesterName} ↔ **${params.actorName}**\n` +
+      `📅 ${formatThaiNumericDate(target.requesterOffDate)} ↔ ${formatThaiNumericDate(target.requesterWorkDate)}\n` +
+      (params.note ? `💬 หมายเหตุ: ${params.note}\n` : '') +
+      (params.decision === 'accepted'
+        ? `⏳ ขั้นที่ 2/2 — รอผู้จัดการสาขา / Admin อนุมัติขั้นสุดท้าย`
+        : `🛑 คำขอถูกปิดเนื่องจากคู่แลกไม่สะดวก`),
+    'notifyOnHelloCrennCorrection'
+  );
+
+  return next;
+};
+
+export const cancelShiftSwapRequest = async (params: {
+  branch: string;
+  requestId: string;
+  actorName: string;
+  actorRole: string;
+}): Promise<ShiftSwapRequest[]> => {
+  const existing = await fetchShiftSwapRequests(params.branch);
+  const target = existing.find((r) => r.id === params.requestId);
+  if (!target || (target.status !== 'pending_peer' && target.status !== 'pending_manager')) {
+    return existing;
+  }
+
+  const nowIso = new Date().toISOString();
+  const next = existing.map((r) =>
+    r.id === params.requestId
+      ? {
+          ...r,
+          status: 'cancelled' as const,
+          reviewedBy: params.actorName,
+          reviewedAt: nowIso,
+          reviewNote: 'ผู้ขอยกเลิกคำขอ',
+        }
+      : r
+  );
+
+  await saveBranchSettingArray(
+    params.branch,
+    'hellocrenn_shift_swap_requests',
+    getShiftSwapRequestsStorageKey(params.branch),
+    next
+  );
+
+  if (supabase) {
+    try {
+      await supabase
+        .from('shift_swap_requests')
+        .update({
+          status: 'cancelled',
+          reviewed_by: params.actorName,
+          reviewed_at: nowIso,
+          review_note: 'ผู้ขอยกเลิกคำขอ',
+        })
+        .eq('id', params.requestId);
+    } catch {}
+  }
+
+  await appendAuditLog({
+    branch: params.branch,
+    actionType: 'shift_swap_cancelled',
+    actorName: params.actorName,
+    actorRole: params.actorRole,
+    targetUserName: target.peerName || target.requesterName,
+    targetDate: target.requesterOffDate,
+    summary: `ยกเลิกคำขอแลกเวรวันที่ ${formatThaiNumericDate(target.requesterOffDate)} ↔ ${formatThaiNumericDate(target.requesterWorkDate)}`,
+    reason: target.reason,
+  });
+
+  return next;
+};
+
+export const reviewManagerShiftSwap = async (params: {
+  branch: string;
+  requestId: string;
+  decision: 'approved' | 'rejected';
+  reviewerName: string;
+  reviewerRole: string;
+  reviewNote?: string;
+  geofenceConfig: BranchGeofenceConfig;
+  attendanceRecords: AttendanceRecord[];
+}): Promise<{
+  requests: ShiftSwapRequest[];
+  nextConfig: BranchGeofenceConfig;
+  nextRecords: AttendanceRecord[];
+}> => {
+  const existing = await fetchShiftSwapRequests(params.branch);
+  const req = existing.find((r) => r.id === params.requestId);
+  if (!req) {
+    return {
+      requests: existing,
+      nextConfig: params.geofenceConfig,
+      nextRecords: params.attendanceRecords,
+    };
+  }
+
+  const nowIso = new Date().toISOString();
+  const bypassedPeer =
+    params.decision === 'approved' &&
+    req.swapType === 'peer_swap' &&
+    req.status === 'pending_peer';
+
+  const nextRequests = existing.map((r) =>
+    r.id === params.requestId
+      ? {
+          ...r,
+          status: params.decision,
+          bypassedPeer: r.bypassedPeer || bypassedPeer,
+          reviewedBy: params.reviewerName,
+          reviewedAt: nowIso,
+          reviewNote: params.reviewNote?.trim() || undefined,
+        }
+      : r
+  );
+
+  await saveBranchSettingArray(
+    params.branch,
+    'hellocrenn_shift_swap_requests',
+    getShiftSwapRequestsStorageKey(params.branch),
+    nextRequests
+  );
+
+  if (supabase) {
+    try {
+      await supabase
+        .from('shift_swap_requests')
+        .update({
+          status: params.decision,
+          bypassed_peer: req.bypassedPeer || bypassedPeer,
+          reviewed_by: params.reviewerName,
+          reviewed_at: nowIso,
+          review_note: params.reviewNote?.trim() || null,
+        })
+        .eq('id', params.requestId);
+    } catch {}
+  }
+
+  let nextConfig = params.geofenceConfig;
+  let nextRecords = [...params.attendanceRecords];
+
+  if (params.decision === 'approved') {
+    const currentOverrides = await fetchShiftDateOverrides(params.branch);
+    const createdOverrides: ShiftDateOverride[] = [];
+
+    const makeOverride = (
+      userName: string,
+      targetDate: string,
+      overrideKind: ShiftDateOverride['overrideKind'],
+      label: string,
+      shiftTemplateId?: string
+    ): ShiftDateOverride => ({
+      id: generateUUID(),
+      branch: params.branch,
+      userName,
+      targetDate,
+      overrideKind,
+      shiftTemplateId,
+      label,
+      sourceSwapId: req.id,
+      createdBy: params.reviewerName,
+      createdAt: nowIso,
+    });
+
+    if (req.swapType === 'peer_swap' && req.peerName) {
+      if (req.requesterOffDate === req.requesterWorkDate) {
+        createdOverrides.push(
+          makeOverride(
+            req.requesterName,
+            req.requesterOffDate,
+            'shift_template',
+            `สลับกะกับ ${req.peerName}`,
+            req.requesterTargetShiftId
+          ),
+          makeOverride(
+            req.peerName,
+            req.requesterOffDate,
+            'shift_template',
+            `สลับกะกับ ${req.requesterName}`,
+            req.peerTargetShiftId
+          )
+        );
+      } else {
+        createdOverrides.push(
+          makeOverride(
+            req.requesterName,
+            req.requesterOffDate,
+            'day_off',
+            `หยุดสลับเวร (กับ ${req.peerName})`
+          ),
+          makeOverride(
+            req.requesterName,
+            req.requesterWorkDate,
+            'work_day',
+            `มาทำแทน ${req.peerName}`,
+            req.requesterTargetShiftId
+          ),
+          makeOverride(
+            req.peerName,
+            req.requesterOffDate,
+            'work_day',
+            `มาทำแทน ${req.requesterName}`,
+            req.peerTargetShiftId
+          ),
+          makeOverride(
+            req.peerName,
+            req.requesterWorkDate,
+            'day_off',
+            `หยุดสลับเวร (กับ ${req.requesterName})`
+          )
+        );
+      }
+    } else {
+      createdOverrides.push(
+        makeOverride(
+          req.requesterName,
+          req.requesterOffDate,
+          'day_off',
+          'ย้ายวันหยุด (อนุมัติแล้ว)'
+        ),
+        makeOverride(
+          req.requesterName,
+          req.requesterWorkDate,
+          'work_day',
+          'ทำงานชดเชยวันหยุด',
+          req.requesterTargetShiftId
+        )
+      );
+    }
+
+    const overrideMap = new Map<string, ShiftDateOverride>();
+    currentOverrides.forEach((o) => {
+      overrideMap.set(`${o.userName.trim().toLowerCase()}|${o.targetDate}`, o);
+    });
+    createdOverrides.forEach((o) => {
+      overrideMap.set(`${o.userName.trim().toLowerCase()}|${o.targetDate}`, o);
+    });
+
+    const nextOverrides = Array.from(overrideMap.values());
+    await saveBranchSettingArray(
+      params.branch,
+      'hellocrenn_shift_date_overrides',
+      getShiftDateOverridesStorageKey(params.branch),
+      nextOverrides
+    );
+
+    if (supabase) {
+      for (const ovr of createdOverrides) {
+        try {
+          await supabase.from('shift_date_overrides').upsert(
+            {
+              id: ovr.id,
+              branch: ovr.branch,
+              user_name: ovr.userName,
+              target_date: ovr.targetDate,
+              override_kind: ovr.overrideKind,
+              shift_template_id: ovr.shiftTemplateId || null,
+              shift_start_time: ovr.shiftStartTime || null,
+              shift_end_time: ovr.shiftEndTime || null,
+              label: ovr.label || null,
+              source_swap_id: ovr.sourceSwapId || null,
+              created_by: ovr.createdBy || null,
+              created_at: ovr.createdAt,
+            },
+            { onConflict: 'branch,user_name,target_date' }
+          );
+        } catch {}
+      }
+    }
+
+    nextConfig = normalizeGeofenceConfig(
+      {
+        ...params.geofenceConfig,
+        shiftOverrides: nextOverrides,
+      },
+      params.branch
+    );
+    try {
+      localStorage.setItem(getGeofenceStorageKey(params.branch), JSON.stringify(nextConfig));
+    } catch {}
+
+    // Retroactively re-evaluate any attendance records on affected dates so OT & late status stay 100% accurate
+    const affectedPairs = createdOverrides.map((o) => ({
+      userLower: o.userName.trim().toLowerCase(),
+      date: o.targetDate,
+    }));
+    const updatedAttRecords: AttendanceRecord[] = [];
+
+    nextRecords = nextRecords.map((rec) => {
+      if (rec.branch !== params.branch) return rec;
+      const recUserLower = rec.userName.trim().toLowerCase();
+      const isAffected = affectedPairs.some(
+        (p) => p.userLower === recUserLower && p.date === rec.date
+      );
+      if (!isAffected) return rec;
+
+      const recDate = new Date(rec.recordedAt);
+      if (Number.isNaN(recDate.getTime())) return rec;
+
+      const checkInRec =
+        rec.type === 'check_out'
+          ? nextRecords.find(
+              (c) =>
+                c.branch === params.branch &&
+                c.date === rec.date &&
+                c.userName.trim().toLowerCase() === recUserLower &&
+                c.type === 'check_in'
+            )
+          : null;
+      const validCheckInDate =
+        checkInRec && !Number.isNaN(new Date(checkInRec.recordedAt).getTime())
+          ? new Date(checkInRec.recordedAt)
+          : null;
+
+      const reEval = evaluateAttendanceStatus(
+        rec.type,
+        recDate,
+        nextConfig,
+        rec.userName,
+        validCheckInDate
+      );
+      const updatedRec: AttendanceRecord = {
+        ...rec,
+        status: reEval.status,
+        otMinutes: reEval.otMinutes,
+        otMultiplier: reEval.otMultiplier,
+        otBreakdown: reEval.otBreakdown,
+        shiftName: reEval.shiftName,
+      };
+      updatedAttRecords.push(updatedRec);
+      return updatedRec;
+    });
+
+    if (updatedAttRecords.length > 0) {
+      writeLocalArray(getAttendanceStorageKey(params.branch), nextRecords);
+      if (supabase) {
+        for (const uRec of updatedAttRecords) {
+          try {
+            await supabase
+              .from('attendance_logs')
+              .update({
+                status: uRec.status,
+                ot_minutes: uRec.otMinutes ?? 0,
+              })
+              .eq('id', uRec.id);
+          } catch {}
+        }
+        try {
+          await supabase.from('app_settings').upsert(
+            {
+              branch: params.branch,
+              setting_key: 'hellocrenn_attendance_logs',
+              setting_value: nextRecords,
+            },
+            { onConflict: 'branch,setting_key' }
+          );
+        } catch {}
+      }
+    }
+
+    await appendAuditLog({
+      branch: params.branch,
+      actionType: 'shift_swap_approved',
+      actorName: params.reviewerName,
+      actorRole: params.reviewerRole,
+      targetUserName: req.peerName ? `${req.requesterName} ↔ ${req.peerName}` : req.requesterName,
+      targetDate: req.requesterOffDate,
+      summary: `อนุมัติ${req.swapType === 'peer_swap' ? 'แลกเวรวันหยุด' : 'เลื่อนวันหยุด'}: ${req.requesterName} (${formatThaiNumericDate(req.requesterOffDate)} ↔ ${formatThaiNumericDate(req.requesterWorkDate)})${bypassedPeer ? ' [อนุมัติข้ามขั้นเพื่อน]' : ''}`,
+      reason: params.reviewNote?.trim() || req.reason,
+    });
+  } else {
+    await appendAuditLog({
+      branch: params.branch,
+      actionType: 'shift_swap_rejected',
+      actorName: params.reviewerName,
+      actorRole: params.reviewerRole,
+      targetUserName: req.peerName ? `${req.requesterName} ↔ ${req.peerName}` : req.requesterName,
+      targetDate: req.requesterOffDate,
+      summary: `ปฏิเสธคำขอ${req.swapType === 'peer_swap' ? 'แลกเวรวันหยุด' : 'เลื่อนวันหยุด'}ของ ${req.requesterName}`,
+      reason: params.reviewNote?.trim() || req.reason,
+    });
+  }
+
+  sendDiscordNotification(
+    `${params.decision === 'approved' ? '✅' : '❌'} **[Hello, Crenn — ${
+      params.decision === 'approved' ? 'อนุมัติ' : 'ปฏิเสธ'
+    }คำขอ${req.swapType === 'peer_swap' ? 'แลกเวรวันหยุด' : 'เลื่อนวันหยุด'} · สาขา ${params.branch}]**\n` +
+      `👥 ${req.requesterName}${req.peerName ? ` ↔ ${req.peerName}` : ''} | ผู้อนุมัติ: ${params.reviewerName}\n` +
+      `📅 วันหยุดใหม่: **${formatThaiNumericDate(req.requesterOffDate)}** | วันมาทำแทน: **${formatThaiNumericDate(req.requesterWorkDate)}**\n` +
+      (params.decision === 'approved'
+        ? `⚙️ อัปเดตตารางกะรายวันและการคำนวณ OT เรียบร้อยแล้ว`
+        : '') +
+      (params.reviewNote ? `\n💬 หมายเหตุ: ${params.reviewNote}` : `\n📝 เหตุผล: ${req.reason}`),
+    'notifyOnHelloCrennCorrection'
+  );
+
+  return {
+    requests: nextRequests,
+    nextConfig,
+    nextRecords,
+  };
+};
+
