@@ -27,7 +27,20 @@ import {
   Check
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { DEFAULT_DISCORD_NOTIFY_SETTINGS, normalizeDiscordSettings } from '../lib/discordNotify';
+import {
+  DEFAULT_DISCORD_NOTIFY_SETTINGS,
+  normalizeDiscordSettings,
+  NOTIFICATION_EVENT_GROUPS,
+} from '../lib/discordNotify';
+import {
+  DEFAULT_TELEGRAM_NOTIFY_SETTINGS,
+  TELEGRAM_STORAGE_KEY,
+  TelegramNotifySettings,
+  TelegramDetectedChat,
+  normalizeTelegramSettings,
+  sendTelegramTestMessage,
+  detectTelegramChats,
+} from '../lib/telegramNotify';
 import { UserRole } from './LoginForm';
 import { AppUser, AppPermissions, Branch, EmploymentStatus } from '../types';
 import { SaveButton, useSaveState } from './ui';
@@ -2009,6 +2022,163 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
     }
   };
 
+  // Telegram Bot Integration States & Handlers
+  const [telegramSettings, setTelegramSettings] = useState<TelegramNotifySettings>({ ...DEFAULT_TELEGRAM_NOTIFY_SETTINGS });
+  const [isSavingTelegram, setIsSavingTelegram] = useState(false);
+  const [telegramSaveStatus, setTelegramSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [isTestingTelegram, setIsTestingTelegram] = useState(false);
+  const [telegramTestResult, setTelegramTestResult] = useState<{ status: 'success' | 'error'; message: string } | null>(null);
+  const [showTelegramToken, setShowTelegramToken] = useState(false);
+  const [isDetectingTelegramChats, setIsDetectingTelegramChats] = useState(false);
+  const [detectedTelegramChats, setDetectedTelegramChats] = useState<TelegramDetectedChat[] | null>(null);
+  const [telegramDetectError, setTelegramDetectError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDetectedTelegramChats(null);
+    setTelegramDetectError(null);
+    setTelegramTestResult(null);
+    setTelegramSaveStatus(null);
+
+    const saved = localStorage.getItem(TELEGRAM_STORAGE_KEY);
+    if (saved) {
+      try {
+        setTelegramSettings(normalizeTelegramSettings(JSON.parse(saved)));
+      } catch (e) {
+        console.warn(e);
+      }
+    } else {
+      setTelegramSettings({ ...DEFAULT_TELEGRAM_NOTIFY_SETTINGS });
+    }
+
+    if (supabase) {
+      const targetBr = branch || 'Rayong';
+      supabase
+        .from('app_settings')
+        .select('setting_value')
+        .eq('setting_key', 'telegram_notify_settings')
+        .eq('branch', targetBr)
+        .maybeSingle()
+        .then(({ data }) => {
+          if (data?.setting_value && typeof data.setting_value === 'object') {
+            const merged = normalizeTelegramSettings(data.setting_value);
+            setTelegramSettings(merged);
+            try { localStorage.setItem(TELEGRAM_STORAGE_KEY, JSON.stringify(merged)); } catch {}
+          }
+        }, () => {});
+    }
+  }, [branch]);
+
+  const handleSaveTelegramSettings = async () => {
+    if (effectiveReadOnly) return;
+    setIsSavingTelegram(true);
+    setTelegramTestResult(null);
+    setTelegramSaveStatus(null);
+    try {
+      const normalized = normalizeTelegramSettings(telegramSettings);
+      setTelegramSettings(normalized);
+      localStorage.setItem(TELEGRAM_STORAGE_KEY, JSON.stringify(normalized));
+
+      if (supabase) {
+        const { error } = await supabase.from('app_settings').upsert(
+          {
+            branch: branch || 'Rayong',
+            setting_key: 'telegram_notify_settings',
+            setting_value: normalized,
+          },
+          { onConflict: 'branch,setting_key' }
+        );
+        if (error) {
+          throw new Error(error.message);
+        }
+      }
+
+      setTelegramSaveStatus({
+        type: 'success',
+        message: `บันทึกการตั้งค่า Telegram Notify (สาขา ${branch || 'Rayong'}) เรียบร้อยแล้ว!`,
+      });
+    } catch (e: any) {
+      setTelegramSaveStatus({
+        type: 'error',
+        message: 'มีข้อผิดพลาดในการบันทึก: ' + (e?.message || 'Unknown error'),
+      });
+    } finally {
+      setIsSavingTelegram(false);
+    }
+  };
+
+  const handleTestTelegramNotify = async () => {
+    setIsTestingTelegram(true);
+    setTelegramTestResult(null);
+    try {
+      const token = telegramSettings.botToken.trim();
+      const chatId = telegramSettings.chatId.trim();
+      if (!token) {
+        setTelegramTestResult({ status: 'error', message: 'กรุณากรอก Telegram Bot Token ก่อนทดสอบ' });
+        return;
+      }
+      if (!chatId) {
+        setTelegramTestResult({ status: 'error', message: 'กรุณากรอก Chat ID ก่อนทดสอบ' });
+        return;
+      }
+
+      const res = await sendTelegramTestMessage(token, chatId);
+      if (res.success) {
+        setTelegramTestResult({
+          status: 'success',
+          message: 'เชื่อมต่อและส่งข้อความทดสอบไปยัง Telegram สำเร็จแล้ว!',
+        });
+      } else {
+        setTelegramTestResult({
+          status: 'error',
+          message: res.error || 'ส่งข้อความทดสอบไม่สำเร็จ',
+        });
+      }
+    } finally {
+      setIsTestingTelegram(false);
+    }
+  };
+
+  const handleDetectTelegramChats = async () => {
+    setIsDetectingTelegramChats(true);
+    setTelegramDetectError(null);
+    setDetectedTelegramChats(null);
+    try {
+      const token = telegramSettings.botToken.trim();
+      if (!token) {
+        setTelegramDetectError('กรุณากรอก Bot Token ก่อนค้นหา Chat ID');
+        return;
+      }
+      const res = await detectTelegramChats(token);
+      if (!res.success) {
+        setTelegramDetectError(res.error || 'ไม่สามารถค้นหา Chat ID ได้');
+        return;
+      }
+      setDetectedTelegramChats(res.chats);
+      if (res.chats.length === 0) {
+        setTelegramDetectError(
+          'ยังไม่พบแชตล่าสุด — กรุณาส่งข้อความ /start ให้ Bot หรือพิมพ์ข้อความในกลุ่มที่มี Bot อยู่ แล้วกดค้นหาอีกครั้ง'
+        );
+      } else if (res.chats.length === 1 && !telegramSettings.chatId.trim()) {
+        setTelegramSettings((prev) => ({ ...prev, chatId: res.chats[0].id }));
+      }
+    } finally {
+      setIsDetectingTelegramChats(false);
+    }
+  };
+
+  const handleToggleAllTelegramEvents = (enabled: boolean) => {
+    if (effectiveReadOnly) return;
+    setTelegramSettings((prev) => {
+      const next = { ...prev };
+      NOTIFICATION_EVENT_GROUPS.forEach((group) => {
+        group.items.forEach((item) => {
+          next[item.id] = enabled;
+        });
+      });
+      return next;
+    });
+  };
+
   const handleSaveUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (effectiveReadOnly) return;
@@ -3664,7 +3834,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
             <div>
               <h3 className="text-[14px] md:text-[15px] font-bold text-white leading-snug">Discord Webhook Integration Settings</h3>
               <p className="text-white/75 text-[10px] md:text-[11px] max-w-2xl mt-0.5 leading-relaxed">
-                ตั้งค่าระบบการแจ้งเตือนรายงานจากทุกเครื่องมือบน Top Navigation Bar และ Sub-app (ProdCalc, Hello, Crenn, Leave Portal) ไปยังเซิร์ฟเวอร์ Discord
+                ตั้งค่าระบบการแจ้งเตือนรายงานจากทุกเครื่องมือบน Top Navigation Bar และ Sub-app (ProdCalc, Hello, Crenn, Leave Portal, SOP) ไปยังเซิร์ฟเวอร์ Discord
               </p>
             </div>
           </div>
@@ -3740,94 +3910,7 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               </span>
             </div>
 
-            {[
-              {
-                groupTitle: '2. Daily Rec.',
-                isSubApp: false,
-                items: [
-                  { id: 'notifyOnDailySales', title: '💰 บันทึกยอดขายประจำวัน (Daily Sales)', desc: 'ส่งสรุปรายงานเมื่อมีการบันทึกหรือแก้ไขยอดขายประจำวัน' },
-                  { id: 'notifyOnDailyBakery', title: '🧁 บันทึกจำนวนขนมประจำวัน (Daily Bakery)', desc: 'ส่งสรุปยอดส่ง หน้าร้าน ในสต็อก และยอดขายขนมประจำวัน' },
-                ],
-              },
-              {
-                groupTitle: '3. สต็อก (Stock)',
-                isSubApp: false,
-                items: [
-                  { id: 'notifyOnBarStock', title: '📦 สรุป Stock บาร์ (Bar Stock)', desc: 'ส่งแจ้งเตือนเมื่อกดบันทึกข้อมูลตารางสต็อกวัตถุดิบฝั่งบาร์' },
-                  { id: 'notifyOnBakeryStock', title: '🍳 สรุป Stock ครัว (Kitchen/Bakery Stock)', desc: 'ส่งแจ้งเตือนเมื่อกดบันทึกข้อมูลตารางสต็อกวัตถุดิบฝั่งครัวเบเกอรี่' },
-                ],
-              },
-              {
-                groupTitle: '4. รายงาน (Reports)',
-                isSubApp: false,
-                items: [
-                  { id: 'notifyOnBarReceiving', title: '📦 รายงานตรวจรับวัตถุดิบ (บาร์)', desc: 'ส่งความเคลื่อนไหวเมื่อมีการตรวจรับวัตถุดิบนำเข้าฝั่งบาร์' },
-                  { id: 'notifyOnBakeryReceiving', title: '📦 รายงานตรวจรับวัตถุดิบ (ครัว)', desc: 'ส่งความเคลื่อนไหวเมื่อมีการตรวจรับวัตถุดิบนำเข้าฝั่งครัว' },
-                  { id: 'notifyOnBarDailyCount', title: '📋 รายงานตรวจนับสต็อก (บาร์)', desc: 'ส่งสรุปยอดตรวจนับสต็อกประจำวันของฝั่งบาร์' },
-                  { id: 'notifyOnBakeryDailyCount', title: '📋 รายงานตรวจนับสต็อก (ครัว)', desc: 'ส่งสรุปยอดตรวจนับสต็อกประจำวันของฝั่งครัว' },
-                  { id: 'notifyOnBarWaste', title: '🗑️ รายงาน Waste/ของเสีย (บาร์)', desc: 'ส่งรายงานขยะและวัตถุดิบเสียที่บันทึกจากฝ่ายบาร์' },
-                  { id: 'notifyOnBakeryWaste', title: '🗑️ รายงาน Waste/ของเสีย (ครัว)', desc: 'ส่งรายงานขยะและวัตถุดิบเสียที่บันทึกจากฝ่ายครัวเบเกอรี่' },
-                  { id: 'notifyOnCoffeeWaste', title: '☕ รายงาน Waste เมล็ดกาแฟ', desc: 'ส่งสรุปปริมาณเมล็ดกาแฟที่สูญเสียจากรายงานชั่งน้ำหนัก/Dial-in' },
-                  { id: 'notifyOnMaintenance', title: '🔧 รายงานบำรุงรักษาเครื่องมือ (Maintenance)', desc: 'ส่งแจ้งเตือนเมื่อมีการบันทึกหรืออัปเดตงานซ่อมบำรุงเครื่องมือและอุปกรณ์' },
-                ],
-              },
-              {
-                groupTitle: '5. Check-in',
-                isSubApp: false,
-                items: [
-                  { id: 'notifyOnBarChecklist', title: '✅ Check-in & Check-out (บาร์)', desc: 'ส่งรายงานผลการทำเช็คลิสต์เตรียมความพร้อมเปิด-ปิดร้านฝั่งบาร์' },
-                  { id: 'notifyOnBakeryChecklist', title: '✅ Check-in & Check-out (ครัว)', desc: 'ส่งรายงานผลการทำเช็คลิสต์เตรียมความพร้อมเปิด-ปิดร้านฝั่งครัว' },
-                ],
-              },
-              {
-                groupTitle: '6. Purchasing',
-                isSubApp: false,
-                items: [
-                  { id: 'notifyOnPurchasing', title: '🛒 รายการวัตถุดิบที่ต้องสั่งซื้อ (Purchasing)', desc: 'ส่งแจ้งเตือนเมื่อมีการบันทึกคำสั่งซื้อวัตถุดิบถึงผู้จัดจำหน่าย' },
-                  { id: 'notifyOnOrderedItems', title: '✅ รายการวัตถุดิบที่สั่งซื้อแล้ว (Ordered Items)', desc: 'ส่งแจ้งเตือนเมื่อมีการแก้ไขหรือลบรายการคำสั่งซื้อที่สั่งไปแล้ว' },
-                ],
-              },
-              {
-                groupTitle: '7. Bakery',
-                isSubApp: false,
-                items: [
-                  { id: 'notifyOnBakeryPlan', title: '🧁 แผนงาน Bakery (Bakery Plan)', desc: 'ส่งสรุปการวางแผนเป้าหมายสัปดาห์ใหม่และยอดขายจริงท้ายสัปดาห์' },
-                ],
-              },
-              {
-                groupTitle: '9. Sub-app: ProdCalc (คำนวณต้นทุนการผลิต)',
-                isSubApp: true,
-                items: [
-                  { id: 'notifyOnProdCalcIngredients', title: '🧪 วัตถุดิบ & Yield (Ingredient Pricing)', desc: 'ProdCalc → แจ้งเตือนเมื่อกดบันทึกราคาแหล่งจัดซื้อหรือปรับปรุง Yield วัตถุดิบ' },
-                  { id: 'notifyOnProdCalcRecipes', title: '📖 สูตรอาหาร / สินค้า (Recipes & Costing)', desc: 'ProdCalc → แจ้งเตือนเมื่อสร้างหรืออัปเดตสูตรอาหาร ต้นทุนต่อชิ้น และราคาขาย' },
-                ],
-              },
-              {
-                groupTitle: '10. Sub-app: Hello, Crenn (GPS ลงเวลาเข้า-ออกงาน)',
-                isSubApp: true,
-                items: [
-                  { id: 'notifyOnHelloCrennCheckin', title: '📍 สแกนเวลาเข้า-ออกงาน (Auto/Manual GPS Check-in)', desc: 'Hello, Crenn → แจ้งเตือนเมื่อพนักงานสแกนเข้างานหรือออกงานด้วยพิกัด GPS' },
-                  { id: 'notifyOnHelloCrennGeofence', title: '🛰️ ตั้งค่าพิกัดสาขาและกะงาน (Branch Geofence)', desc: 'Hello, Crenn → แจ้งเตือนเมื่อผู้ดูแลอัปเดตพิกัด GPS ร้าน รัศมี หรือเวลากะงาน' },
-                  { id: 'notifyOnHelloCrennMissingAlert', title: '⏰ แจ้งเตือนลืมสแกนเวลา & ความปลอดภัยอุปกรณ์', desc: 'Hello, Crenn → แจ้งเตือนอัตโนมัติเมื่อเลยเวลาเข้า-ออกงานแล้วยังไม่สแกน หรือพบการใช้เครื่องเดียวกันสแกนแทนกัน' },
-                  { id: 'notifyOnHelloCrennCorrection', title: '📝 คำขอแก้เวลาย้อนหลัง & เปลี่ยนอุปกรณ์ (Correction & Device)', desc: 'Hello, Crenn → แจ้งเตือนเมื่อพนักงานขอแก้เวลาหรือขอเปลี่ยนเครื่อง และเมื่อผู้ดูแลอนุมัติ/ปฏิเสธคำขอ' },
-                ],
-              },
-              {
-                groupTitle: '11. Sub-app: Leave Portal (ระบบบริหารจัดการการลา)',
-                isSubApp: true,
-                items: [
-                  { id: 'notifyOnLeaveApproval', title: '📊 Leave Dashboard (ภาพรวมและอนุมัติการลา)', desc: 'Leave Portal → ส่งแจ้งเตือนเมื่อผู้จัดการหรือแอดมิน อนุมัติ / ไม่อนุมัติคำขอลาหยุดพนักงาน' },
-                  { id: 'notifyOnLeaveRequest', title: '👤 Personnel Leave (ยื่นคำขอลาหยุดส่วนตัว)', desc: 'Leave Portal → ส่งแจ้งเตือนเมื่อพนักงานส่งคำขอลาหยุดใหม่เข้าระบบ' },
-                ],
-              },
-              {
-                groupTitle: '12. Sub-app: SOP (คู่มือมาตรฐานและพัฒนาเมนู)',
-                isSubApp: true,
-                items: [
-                  { id: 'notifyOnRnD', title: '🧪 R&D Report (การเทสสูตรและเมนูใหม่)', desc: 'SOP → แชร์สูตรพัฒนา รสชาติ การประเมิน และแผนจำหน่ายเมนู R&D' },
-                ],
-              },
-            ].map((group) => (
+            {NOTIFICATION_EVENT_GROUPS.map((group) => (
               <div key={group.groupTitle} className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] tracking-tight">{group.groupTitle}</span>
@@ -3895,6 +3978,318 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
               <span>{isSavingDiscord ? 'กำลังบันทึก...' : 'บันทึกการตั้งค่า Discord Notify'}</span>
             </button>
           </div>
+          )}
+        </div>
+      </div>
+
+      {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+          TELEGRAM BOT INTEGRATION CARD
+          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
+      <div className="bg-white rounded-2xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] border border-[#D4E4E3] overflow-hidden mt-6">
+        <div className="p-4 sm:p-5 text-white bg-gradient-to-br from-[#234B5E] to-[#2B6B84]">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-white/15 border border-white/20 rounded-xl flex items-center justify-center text-[#E8F3F2] shrink-0">
+                <Send size={17} />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-[14px] md:text-[15px] font-bold text-white leading-snug">
+                    Telegram Bot Integration Settings
+                  </h3>
+                  <span className="text-[9.5px] font-semibold px-2 py-0.5 rounded-[5px] bg-white/15 text-white/90 border border-white/20">
+                    สาขา {branch || 'Rayong'}
+                  </span>
+                </div>
+                <p className="text-white/80 text-[10px] md:text-[11px] max-w-2xl mt-0.5 leading-relaxed">
+                  ส่งการแจ้งเตือนและภาพถ่าย (เช่น Selfie เข้า-ออกงาน) จากทุกระบบหลักและ Sub-app (ProdCalc, Hello, Crenn, Leave Portal, SOP) เข้าแชตหรือกลุ่ม Telegram
+                </p>
+              </div>
+            </div>
+            <span
+              className={`text-[10px] font-semibold px-2.5 py-1 rounded-[6px] border ${
+                telegramSettings.enabled
+                  ? 'bg-emerald-400/20 text-emerald-100 border-emerald-300/30'
+                  : 'bg-white/10 text-white/75 border-white/20'
+              }`}
+            >
+              {telegramSettings.enabled ? 'เปิดใช้งานอยู่' : 'ปิดใช้งาน'}
+            </span>
+          </div>
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2 space-y-3.5">
+              {/* Bot Token Input */}
+              <div>
+                <label className="text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1 flex items-center justify-between gap-2">
+                  <span>Telegram Bot Token (จาก @BotFather)</span>
+                  <a
+                    href="https://t.me/BotFather"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#2B6B84] hover:text-[#234B5E] font-medium text-[10px] md:text-[11px] underline"
+                  >
+                    เปิด @BotFather ↗
+                  </a>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showTelegramToken ? 'text' : 'password'}
+                    disabled={effectiveReadOnly}
+                    autoComplete="off"
+                    placeholder="เช่น 1234567890:AAHxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                    className="w-full h-[38px] md:h-[32px] pl-3 pr-9 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#2B6B84] focus:border-[#2B6B84] outline-none text-[10px] md:text-[11px] text-[#2D4A49] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed font-mono"
+                    value={telegramSettings.botToken}
+                    onChange={(e) => setTelegramSettings({ ...telegramSettings, botToken: e.target.value })}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowTelegramToken((prev) => !prev)}
+                    aria-label={showTelegramToken ? 'ซ่อน Bot Token' : 'แสดง Bot Token'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6B8F8E] hover:text-[#2D4A49] p-1 cursor-pointer"
+                  >
+                    {showTelegramToken ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Chat ID Input + Auto Detect */}
+              <div>
+                <label className="text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1 flex items-center justify-between gap-2">
+                  <span>Telegram Chat ID (แชตส่วนตัว หรือ Group/Channel ID)</span>
+                  <span className="text-[#6B8F8E] text-[9.5px] md:text-[10px]">
+                    กลุ่มมักขึ้นต้นด้วยเครื่องหมายลบ เช่น -100...
+                  </span>
+                </label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    disabled={effectiveReadOnly}
+                    placeholder="เช่น -1001234567890 หรือ 123456789"
+                    className="flex-1 h-[38px] md:h-[32px] px-3 border border-[#D4E4E3] rounded-[8px] focus:ring-2 focus:ring-[#2B6B84] focus:border-[#2B6B84] outline-none text-[10px] md:text-[11px] text-[#2D4A49] bg-white disabled:bg-[#F0F5F4] disabled:cursor-not-allowed font-mono"
+                    value={telegramSettings.chatId}
+                    onChange={(e) => setTelegramSettings({ ...telegramSettings, chatId: e.target.value })}
+                  />
+                  {!effectiveReadOnly && (
+                    <button
+                      type="button"
+                      onClick={handleDetectTelegramChats}
+                      disabled={isDetectingTelegramChats || !telegramSettings.botToken.trim()}
+                      className="flex items-center justify-center gap-1.5 h-[38px] md:h-[32px] px-3 rounded-[8px] border border-[#2B6B84]/30 bg-[#EEF6F9] hover:bg-[#E1F0F5] text-[#234B5E] text-[10px] md:text-[11px] font-semibold transition-all disabled:opacity-50 cursor-pointer shrink-0"
+                    >
+                      {isDetectingTelegramChats ? (
+                        <Loader2 size={13} className="animate-spin" />
+                      ) : (
+                        <Search size={13} />
+                      )}
+                      <span>{isDetectingTelegramChats ? 'กำลังค้นหา...' : 'ค้นหา Chat ID อัตโนมัติ'}</span>
+                    </button>
+                  )}
+                </div>
+
+                {telegramDetectError && (
+                  <p className="mt-1.5 text-[10px] md:text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-relaxed">
+                    {telegramDetectError}
+                  </p>
+                )}
+
+                {detectedTelegramChats && detectedTelegramChats.length > 0 && (
+                  <div className="mt-2 p-2.5 rounded-xl border border-[#C7DCE3] bg-[#F4FAFC] space-y-1.5">
+                    <p className="text-[10px] font-semibold text-[#234B5E]">
+                      พบแชตล่าสุดที่ Bot มองเห็น ({detectedTelegramChats.length} รายการ) — คลิกเพื่อเลือก:
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      {detectedTelegramChats.map((chat) => {
+                        const isSelected = telegramSettings.chatId.trim() === chat.id;
+                        return (
+                          <button
+                            key={chat.id}
+                            type="button"
+                            onClick={() => {
+                              setTelegramSettings((prev) => ({ ...prev, chatId: chat.id }));
+                              setTelegramDetectError(null);
+                            }}
+                            className={`text-left px-2.5 py-2 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                              isSelected
+                                ? 'bg-[#2B6B84] text-white border-[#234B5E]'
+                                : 'bg-white hover:bg-[#E8F3F7] text-[#2D4A49] border-[#D4E4E3]'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="text-[11px] font-bold truncate">{chat.title}</div>
+                              <div className={`text-[9.5px] font-mono truncate ${isSelected ? 'text-white/80' : 'text-[#6B8F8E]'}`}>
+                                {chat.id} · {chat.type}
+                              </div>
+                            </div>
+                            {isSelected && <Check size={14} className="shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Toggle Enable Telegram Notification */}
+              <div className="flex items-center justify-between p-3 bg-[#F0F5F4] rounded-xl border border-[#D4E4E3]">
+                <div>
+                  <h4 className="font-bold text-[11px] md:text-[12px] text-[#2D4A49]">เปิดใช้งาน Telegram Notify</h4>
+                  <p className="text-[#6B8F8E] text-[10px] md:text-[11px] mt-0.5">
+                    ทำงานควบคู่กับ Discord ได้อิสระ (เปิดใช้อย่างใดอย่างหนึ่ง หรือทั้งสองช่องทางพร้อมกัน)
+                  </p>
+                </div>
+                <label className={`relative inline-flex items-center ${effectiveReadOnly ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+                  <input
+                    type="checkbox"
+                    disabled={effectiveReadOnly}
+                    className="sr-only peer"
+                    checked={telegramSettings.enabled}
+                    onChange={(e) => setTelegramSettings({ ...telegramSettings, enabled: e.target.checked })}
+                  />
+                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#2B6B84]"></div>
+                </label>
+              </div>
+            </div>
+
+            {/* Telegram Setup Guide */}
+            <div className="bg-[#EEF6F9] text-[#234B5E] p-3.5 rounded-xl border border-[#C7DCE3] text-[11px] md:text-[12px] space-y-1.5 self-start">
+              <h5 className="font-bold flex items-center gap-1 text-[#234B5E] text-[11px] md:text-[12px]">
+                <AlertCircle size={13} className="text-[#2B6B84]" /> วิธีการเชื่อมต่อ Telegram Bot
+              </h5>
+              <ol className="list-decimal list-inside space-y-1 text-[#3E6374] leading-relaxed text-[10px] md:text-[11px]">
+                <li>เปิด Telegram ค้นหา <b>@BotFather</b> แล้วพิมพ์ <b>/newbot</b> เพื่อสร้าง Bot ใหม่</li>
+                <li>คัดลอก <b>Bot Token</b> (ตัวเลขและตัวอักษร) มาวางในช่องด้านซ้าย</li>
+                <li>ดึง Bot เข้า <b>Group</b> ที่ต้องการรับแจ้งเตือน (หรือทักแชตส่วนตัวกด <b>Start</b>)</li>
+                <li>ส่งข้อความอะไรก็ได้ในแชตนั้น 1 ครั้ง แล้วกดปุ่ม <b>ค้นหา Chat ID อัตโนมัติ</b></li>
+                <li>กด <b>ส่งข้อความทดสอบ</b> และกด <b>บันทึกการตั้งค่า</b></li>
+              </ol>
+            </div>
+          </div>
+
+          <div className="border-t border-[#E2EAE9] pt-4 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-semibold text-[11px] md:text-[12px] text-[#2D4A49] flex items-center gap-1.5">
+                <Bell size={14} className="text-[#2B6B84]" />
+                หัวข้อรายงานที่ต้องการส่งไป Telegram แยกตามเครื่องมือและหน้าบน Top Navigation Bar (1:1 Mapping)
+              </h4>
+              <div className="flex items-center gap-2 flex-wrap">
+                {!effectiveReadOnly && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleAllTelegramEvents(true)}
+                      className="text-[10px] font-semibold text-[#2B6B84] hover:text-[#234B5E] bg-[#EEF6F9] hover:bg-[#E1F0F5] px-2 py-0.5 rounded-[5px] border border-[#C7DCE3] cursor-pointer transition-colors"
+                    >
+                      เลือกทั้งหมด
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleAllTelegramEvents(false)}
+                      className="text-[10px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-[#F0F5F4] hover:bg-[#E2EAE9] px-2 py-0.5 rounded-[5px] border border-[#D4E4E3] cursor-pointer transition-colors"
+                    >
+                      ปิดทั้งหมด
+                    </button>
+                  </div>
+                )}
+                <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#234B5E] bg-[#EEF6F9] px-2 py-0.5 rounded-[5px] border border-[#C7DCE3] tabular-nums whitespace-nowrap">
+                  26 รายการ (17 ระบบหลัก + 9 Sub-app)
+                </span>
+              </div>
+            </div>
+
+            {NOTIFICATION_EVENT_GROUPS.map((group) => (
+              <div key={`tg-${group.groupTitle}`} className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] tracking-tight">{group.groupTitle}</span>
+                  <div className="h-[1px] flex-1 bg-[#E8F3F2]" />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {group.items.map((sub) => (
+                    <label
+                      key={`tg-${sub.id}`}
+                      className={`flex items-start gap-2.5 p-2.5 border border-[#D4E4E3] rounded-xl transition-colors shadow-2xs ${
+                        group.isSubApp ? 'bg-[#F8FCFC]' : 'bg-white'
+                      } ${
+                        effectiveReadOnly
+                          ? 'opacity-70 cursor-not-allowed'
+                          : group.isSubApp
+                            ? 'hover:bg-[#E8F3F2]/60 cursor-pointer'
+                            : 'hover:bg-[#F0F5F4] cursor-pointer'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        disabled={effectiveReadOnly}
+                        className="mt-0.5 rounded text-[#2B6B84] focus:ring-[#2B6B84] w-3.5 h-3.5 cursor-pointer accent-[#2B6B84] disabled:cursor-not-allowed"
+                        checked={Boolean(telegramSettings[sub.id])}
+                        onChange={(e) => setTelegramSettings({ ...telegramSettings, [sub.id]: e.target.checked })}
+                      />
+                      <div>
+                        <h5 className="font-bold text-[#2D4A49] text-[11px] md:text-[12px]">{sub.title}</h5>
+                        <p className="text-[#6B8F8E] text-[10px] md:text-[11px] mt-0.5 leading-tight">{sub.desc}</p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {!effectiveReadOnly && (
+            <div className="border-t border-[#E2EAE9] pt-3.5 space-y-2.5">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={handleTestTelegramNotify}
+                    disabled={isTestingTelegram || !telegramSettings.botToken.trim() || !telegramSettings.chatId.trim()}
+                    className="flex items-center justify-center gap-1.5 h-[38px] md:h-[32px] w-full sm:w-auto border border-[#C7DCE3] hover:bg-[#EEF6F9] bg-white text-[#234B5E] px-3 rounded-[8px] text-[10px] md:text-[11px] font-medium transition-all disabled:opacity-50 cursor-pointer shadow-2xs"
+                  >
+                    <Send size={12} className="text-[#2B6B84]" />
+                    <span>{isTestingTelegram ? 'กำลังส่งทดสอบ...' : 'ส่งข้อความทดสอบ'}</span>
+                  </button>
+
+                  {telegramTestResult && (
+                    <span
+                      className={`text-[10px] md:text-[11px] font-semibold ${
+                        telegramTestResult.status === 'success' ? 'text-emerald-600' : 'text-[#EF4444]'
+                      }`}
+                    >
+                      {telegramTestResult.message}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSaveTelegramSettings}
+                  disabled={isSavingTelegram}
+                  className="flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 md:h-[32px] w-full sm:w-auto bg-[#234B5E] hover:bg-[#1B3A49] text-white px-3.5 rounded-[8px] text-[12px] md:text-[11px] font-[600] transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                >
+                  <Save size={13} />
+                  <span>{isSavingTelegram ? 'กำลังบันทึก...' : 'บันทึกการตั้งค่า Telegram Notify'}</span>
+                </button>
+              </div>
+
+              {telegramSaveStatus && (
+                <div
+                  className={`flex items-center gap-1.5 text-[10.5px] md:text-[11px] font-semibold px-3 py-2 rounded-lg border ${
+                    telegramSaveStatus.type === 'success'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-red-50 text-[#EF4444] border-red-200'
+                  }`}
+                >
+                  {telegramSaveStatus.type === 'success' ? (
+                    <CheckCircle2 size={14} className="shrink-0" />
+                  ) : (
+                    <AlertCircle size={14} className="shrink-0" />
+                  )}
+                  <span>{telegramSaveStatus.message}</span>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>
