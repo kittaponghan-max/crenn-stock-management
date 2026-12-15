@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { sendDiscordNotification, normalizeDiscordSettings } from '../lib/discordNotify';
+import { getSavedTelegramSettings, isTelegramEventEnabled } from '../lib/telegramNotify';
 import { generateUUID } from '../lib/utils';
 import {
   AttendanceAuditLog,
@@ -1989,17 +1990,30 @@ export const recordBranchAttendance = async (
   // If duplicate device detected & missing/security alert flag enabled separately while check-in alert is off, notify security channel too
   if (otherDeviceUsers.length > 0) {
     try {
+      let shouldSendSecurityFallback = false;
       const savedDiscord = localStorage.getItem('discordNotifySettings');
       if (savedDiscord) {
         const ds = normalizeDiscordSettings(JSON.parse(savedDiscord));
-        if (!ds.notifyOnHelloCrennCheckin && ds.notifyOnHelloCrennMissingAlert) {
-          sendDiscordNotification(
-            `🚨 **[Hello, Crenn — แจ้งเตือนความปลอดภัยอุปกรณ์ · สาขา ${currentUser.branch}]**\n` +
-              `📱 อุปกรณ์ \`${device.deviceShortId}\` (${device.deviceLabel}) ถูกใช้ลงเวลาซ้ำในวันเดียวกัน (${formatThaiNumericDate(dateStr)})\n` +
-              `👥 พนักงานที่ใช้เครื่องนี้: ${[...otherDeviceUsers, currentUser.name].join(', ')}`,
-            'notifyOnHelloCrennMissingAlert'
-          );
+        if (ds.enabled && ds.webhookUrl.trim() && !ds.notifyOnHelloCrennCheckin && ds.notifyOnHelloCrennMissingAlert) {
+          shouldSendSecurityFallback = true;
         }
+      }
+      const ts = getSavedTelegramSettings();
+      if (
+        ts &&
+        !isTelegramEventEnabled(ts, 'notifyOnHelloCrennCheckin') &&
+        isTelegramEventEnabled(ts, 'notifyOnHelloCrennMissingAlert')
+      ) {
+        shouldSendSecurityFallback = true;
+      }
+
+      if (shouldSendSecurityFallback) {
+        sendDiscordNotification(
+          `🚨 **[Hello, Crenn — แจ้งเตือนความปลอดภัยอุปกรณ์ · สาขา ${currentUser.branch}]**\n` +
+            `📱 อุปกรณ์ \`${device.deviceShortId}\` (${device.deviceLabel}) ถูกใช้ลงเวลาซ้ำในวันเดียวกัน (${formatThaiNumericDate(dateStr)})\n` +
+            `👥 พนักงานที่ใช้เครื่องนี้: ${[...otherDeviceUsers, currentUser.name].join(', ')}`,
+          'notifyOnHelloCrennMissingAlert'
+        );
       }
     } catch {}
   }
@@ -2149,12 +2163,22 @@ export const runMissingAttendanceAlertCheck = async (params: {
   const { branch, geofenceConfig, attendanceRecords } = params;
   if (typeof window === 'undefined') return;
 
-  // Check if Discord Notify + missing attendance alerts are enabled
+  // Check if Discord or Telegram Notify + missing attendance alerts are enabled
   try {
+    let discordMissingEnabled = false;
     const savedDiscord = localStorage.getItem('discordNotifySettings');
-    if (!savedDiscord) return;
-    const settings = normalizeDiscordSettings(JSON.parse(savedDiscord));
-    if (!settings.enabled || !settings.webhookUrl.trim() || !settings.notifyOnHelloCrennMissingAlert) {
+    if (savedDiscord) {
+      const settings = normalizeDiscordSettings(JSON.parse(savedDiscord));
+      discordMissingEnabled = Boolean(
+        settings.enabled && settings.webhookUrl.trim() && settings.notifyOnHelloCrennMissingAlert
+      );
+    }
+    const ts = getSavedTelegramSettings();
+    const telegramMissingEnabled = Boolean(
+      ts && isTelegramEventEnabled(ts, 'notifyOnHelloCrennMissingAlert')
+    );
+
+    if (!discordMissingEnabled && !telegramMissingEnabled) {
       return;
     }
   } catch {
