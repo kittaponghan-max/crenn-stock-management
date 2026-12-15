@@ -44,6 +44,7 @@ import { cn, generateUUID, isValidUUID } from './lib/utils';
 import { supabase } from './lib/supabase';
 import { DEFAULT_LINE_NOTIFY_SETTINGS, sendLineNotification } from './lib/lineNotify';
 import { DEFAULT_DISCORD_NOTIFY_SETTINGS, sendDiscordNotification } from './lib/discordNotify';
+import { DEFAULT_TELEGRAM_NOTIFY_SETTINGS, TELEGRAM_STORAGE_KEY } from './lib/telegramNotify';
 import { freeUpLocalStorageSpace } from './utils/safeStorage';
 import { useObsoleteIngredients, isIngredientActive, reconcileObsoleteMapFromDb } from './utils/obsoleteIngredients';
 import { computeStockTableMatrix, getTodayDateKey, normalizeStockDepartment, roundStockQty, summarizeIngredientsStock } from './utils/stockStatus';
@@ -968,6 +969,7 @@ export default function App() {
         // Sync & Load app_settings (Bakery formulas, notify settings, & Role Templates)
         let hasLineSettings = false;
         let hasDiscordSettings = false;
+        let hasTelegramSettings = false;
         const branchSettingsData = (settingsData || []).filter((s: any) => s.branch === branch || !s.branch);
         const branchRoleTplRow = (settingsData || []).find((s: any) => s.setting_key === 'role_permissions_templates' && s.branch === branch);
         const globalRoleTplRow = (settingsData || []).find((s: any) => s.setting_key === 'role_permissions_templates' && s.branch === 'GLOBAL');
@@ -998,6 +1000,9 @@ export default function App() {
             } else if (setting.setting_key === 'discord_notify_settings') {
               try { localStorage.setItem('discordNotifySettings', JSON.stringify(setting.setting_value)); } catch (e) { console.warn('localStorage error', e); }
               hasDiscordSettings = true;
+            } else if (setting.setting_key === 'telegram_notify_settings') {
+              try { localStorage.setItem(TELEGRAM_STORAGE_KEY, JSON.stringify(setting.setting_value)); } catch (e) { console.warn('localStorage error', e); }
+              hasTelegramSettings = true;
             }
           });
         }
@@ -1026,6 +1031,15 @@ export default function App() {
                settingsInserts.push({ setting_key: 'discord_notify_settings', setting_value: DEFAULT_DISCORD_NOTIFY_SETTINGS });
              }
           }
+          if (!hasTelegramSettings) {
+             const savedTelegram = localStorage.getItem(TELEGRAM_STORAGE_KEY);
+             if (savedTelegram) {
+               try { settingsInserts.push({ setting_key: 'telegram_notify_settings', setting_value: JSON.parse(savedTelegram) }); } catch(e) {}
+             } else {
+               try { localStorage.setItem(TELEGRAM_STORAGE_KEY, JSON.stringify(DEFAULT_TELEGRAM_NOTIFY_SETTINGS)); } catch (e) { console.warn('localStorage error', e); }
+               settingsInserts.push({ setting_key: 'telegram_notify_settings', setting_value: DEFAULT_TELEGRAM_NOTIFY_SETTINGS });
+             }
+          }
         } else {
           // Push local settings to Supabase if Supabase settings are empty
           if (savedMixing) {
@@ -1045,6 +1059,10 @@ export default function App() {
           const savedDiscord = localStorage.getItem('discordNotifySettings') || JSON.stringify(DEFAULT_DISCORD_NOTIFY_SETTINGS);
           try { localStorage.setItem('discordNotifySettings', savedDiscord); } catch (e) { console.warn('localStorage error', e); }
           try { settingsInserts.push({ setting_key: 'discord_notify_settings', setting_value: JSON.parse(savedDiscord) }); } catch(e) {}
+
+          const savedTelegram = localStorage.getItem(TELEGRAM_STORAGE_KEY) || JSON.stringify(DEFAULT_TELEGRAM_NOTIFY_SETTINGS);
+          try { localStorage.setItem(TELEGRAM_STORAGE_KEY, savedTelegram); } catch (e) { console.warn('localStorage error', e); }
+          try { settingsInserts.push({ setting_key: 'telegram_notify_settings', setting_value: JSON.parse(savedTelegram) }); } catch(e) {}
         }
         
         if (settingsInserts.length > 0 && supabase) {
