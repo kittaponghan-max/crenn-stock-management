@@ -115,6 +115,7 @@ export interface BranchGeofenceConfig {
   defaultDayOffDeductBreak?: boolean; // branch default deduct break on Day Off (default true)
   shiftTemplates?: ShiftTemplate[];
   holidayOverrides?: HolidayOtOverride[];
+  shiftOverrides?: ShiftDateOverride[];
   employeeShifts?: Record<string, EmployeeShiftConfig>;
   autoCheckinEnabled: boolean;
   autoCheckoutEnabled: boolean;
@@ -235,7 +236,13 @@ export type AuditActionType =
   | 'device_revoked'
   | 'correction_requested'
   | 'correction_approved'
-  | 'correction_rejected';
+  | 'correction_rejected'
+  | 'shift_swap_requested'
+  | 'shift_swap_peer_accepted'
+  | 'shift_swap_peer_declined'
+  | 'shift_swap_approved'
+  | 'shift_swap_rejected'
+  | 'shift_swap_cancelled';
 
 export interface AttendanceAuditLog {
   id: string;
@@ -249,5 +256,56 @@ export interface AttendanceAuditLog {
   beforeValue?: string;
   afterValue?: string;
   reason?: string;
+  createdAt: string;
+}
+
+export type ShiftSwapType = 'peer_swap' | 'self_reschedule';
+
+export type ShiftSwapStatus =
+  | 'pending_peer'
+  | 'pending_manager'
+  | 'approved'
+  | 'rejected'
+  | 'cancelled';
+
+export interface ShiftSwapRequest {
+  id: string;
+  branch: string;
+  swapType: ShiftSwapType;
+  requesterName: string;
+  requesterRole: string;
+  requesterOffDate: string;   // YYYY-MM-DD: วันทำงานเดิมที่ผู้ขอหยุด (เพื่อนมาทำแทน)
+  requesterWorkDate: string;  // YYYY-MM-DD: วันหยุดเดิมที่ผู้ขอมาทำงานแทน/ชดเชย
+  peerName?: string;
+  peerRole?: string;
+  requesterTargetShiftId?: string;
+  peerTargetShiftId?: string;
+  reason: string;
+  status: ShiftSwapStatus;
+  peerDecision?: 'accepted' | 'declined';
+  peerRespondedBy?: string;
+  peerRespondedAt?: string;
+  peerNote?: string;
+  bypassedPeer?: boolean;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+  requestedAt: string;
+}
+
+export type ShiftOverrideKind = 'work_day' | 'day_off' | 'shift_template';
+
+export interface ShiftDateOverride {
+  id: string;
+  branch: string;
+  userName: string;
+  targetDate: string; // YYYY-MM-DD
+  overrideKind: ShiftOverrideKind;
+  shiftTemplateId?: string;
+  shiftStartTime?: string;
+  shiftEndTime?: string;
+  label?: string;
+  sourceSwapId?: string;
+  createdBy?: string;
   createdAt: string;
 }
