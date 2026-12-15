@@ -1,3 +1,5 @@
+import { sendTelegramNotification } from './telegramNotify';
+
 export interface DiscordNotifySettings {
   webhookUrl: string;
   enabled: boolean;
@@ -138,6 +140,107 @@ export interface DiscordFileAttachment {
   filename?: string;
 }
 
+export interface NotificationEventGroupItem {
+  id: DiscordNotifyEventKey;
+  title: string;
+  desc: string;
+}
+
+export interface NotificationEventGroup {
+  groupTitle: string;
+  isSubApp: boolean;
+  items: NotificationEventGroupItem[];
+}
+
+export const NOTIFICATION_EVENT_GROUPS: NotificationEventGroup[] = [
+  {
+    groupTitle: '2. Daily Rec.',
+    isSubApp: false,
+    items: [
+      { id: 'notifyOnDailySales', title: '💰 บันทึกยอดขายประจำวัน (Daily Sales)', desc: 'ส่งสรุปรายงานเมื่อมีการบันทึกหรือแก้ไขยอดขายประจำวัน' },
+      { id: 'notifyOnDailyBakery', title: '🧁 บันทึกจำนวนขนมประจำวัน (Daily Bakery)', desc: 'ส่งสรุปยอดส่ง หน้าร้าน ในสต็อก และยอดขายขนมประจำวัน' },
+    ],
+  },
+  {
+    groupTitle: '3. สต็อก (Stock)',
+    isSubApp: false,
+    items: [
+      { id: 'notifyOnBarStock', title: '📦 สรุป Stock บาร์ (Bar Stock)', desc: 'ส่งแจ้งเตือนเมื่อกดบันทึกข้อมูลตารางสต็อกวัตถุดิบฝั่งบาร์' },
+      { id: 'notifyOnBakeryStock', title: '🍳 สรุป Stock ครัว (Kitchen/Bakery Stock)', desc: 'ส่งแจ้งเตือนเมื่อกดบันทึกข้อมูลตารางสต็อกวัตถุดิบฝั่งครัวเบเกอรี่' },
+    ],
+  },
+  {
+    groupTitle: '4. รายงาน (Reports)',
+    isSubApp: false,
+    items: [
+      { id: 'notifyOnBarReceiving', title: '📦 รายงานตรวจรับวัตถุดิบ (บาร์)', desc: 'ส่งความเคลื่อนไหวเมื่อมีการตรวจรับวัตถุดิบนำเข้าฝั่งบาร์' },
+      { id: 'notifyOnBakeryReceiving', title: '📦 รายงานตรวจรับวัตถุดิบ (ครัว)', desc: 'ส่งความเคลื่อนไหวเมื่อมีการตรวจรับวัตถุดิบนำเข้าฝั่งครัว' },
+      { id: 'notifyOnBarDailyCount', title: '📋 รายงานตรวจนับสต็อก (บาร์)', desc: 'ส่งสรุปยอดตรวจนับสต็อกประจำวันของฝั่งบาร์' },
+      { id: 'notifyOnBakeryDailyCount', title: '📋 รายงานตรวจนับสต็อก (ครัว)', desc: 'ส่งสรุปยอดตรวจนับสต็อกประจำวันของฝั่งครัว' },
+      { id: 'notifyOnBarWaste', title: '🗑️ รายงาน Waste/ของเสีย (บาร์)', desc: 'ส่งรายงานขยะและวัตถุดิบเสียที่บันทึกจากฝ่ายบาร์' },
+      { id: 'notifyOnBakeryWaste', title: '🗑️ รายงาน Waste/ของเสีย (ครัว)', desc: 'ส่งรายงานขยะและวัตถุดิบเสียที่บันทึกจากฝ่ายครัวเบเกอรี่' },
+      { id: 'notifyOnCoffeeWaste', title: '☕ รายงาน Waste เมล็ดกาแฟ', desc: 'ส่งสรุปปริมาณเมล็ดกาแฟที่สูญเสียจากรายงานชั่งน้ำหนัก/Dial-in' },
+      { id: 'notifyOnMaintenance', title: '🔧 รายงานบำรุงรักษาเครื่องมือ (Maintenance)', desc: 'ส่งแจ้งเตือนเมื่อมีการบันทึกหรืออัปเดตงานซ่อมบำรุงเครื่องมือและอุปกรณ์' },
+    ],
+  },
+  {
+    groupTitle: '5. Check-in',
+    isSubApp: false,
+    items: [
+      { id: 'notifyOnBarChecklist', title: '✅ Check-in & Check-out (บาร์)', desc: 'ส่งรายงานผลการทำเช็คลิสต์เตรียมความพร้อมเปิด-ปิดร้านฝั่งบาร์' },
+      { id: 'notifyOnBakeryChecklist', title: '✅ Check-in & Check-out (ครัว)', desc: 'ส่งรายงานผลการทำเช็คลิสต์เตรียมความพร้อมเปิด-ปิดร้านฝั่งครัว' },
+    ],
+  },
+  {
+    groupTitle: '6. Purchasing',
+    isSubApp: false,
+    items: [
+      { id: 'notifyOnPurchasing', title: '🛒 รายการวัตถุดิบที่ต้องสั่งซื้อ (Purchasing)', desc: 'ส่งแจ้งเตือนเมื่อมีการบันทึกคำสั่งซื้อวัตถุดิบถึงผู้จัดจำหน่าย' },
+      { id: 'notifyOnOrderedItems', title: '✅ รายการวัตถุดิบที่สั่งซื้อแล้ว (Ordered Items)', desc: 'ส่งแจ้งเตือนเมื่อมีการแก้ไขหรือลบรายการคำสั่งซื้อที่สั่งไปแล้ว' },
+    ],
+  },
+  {
+    groupTitle: '7. Bakery',
+    isSubApp: false,
+    items: [
+      { id: 'notifyOnBakeryPlan', title: '🧁 แผนงาน Bakery (Bakery Plan)', desc: 'ส่งสรุปการวางแผนเป้าหมายสัปดาห์ใหม่และยอดขายจริงท้ายสัปดาห์' },
+    ],
+  },
+  {
+    groupTitle: '9. Sub-app: ProdCalc (คำนวณต้นทุนการผลิต)',
+    isSubApp: true,
+    items: [
+      { id: 'notifyOnProdCalcIngredients', title: '🧪 วัตถุดิบ & Yield (Ingredient Pricing)', desc: 'ProdCalc → แจ้งเตือนเมื่อกดบันทึกราคาแหล่งจัดซื้อหรือปรับปรุง Yield วัตถุดิบ' },
+      { id: 'notifyOnProdCalcRecipes', title: '📖 สูตรอาหาร / สินค้า (Recipes & Costing)', desc: 'ProdCalc → แจ้งเตือนเมื่อสร้างหรืออัปเดตสูตรอาหาร ต้นทุนต่อชิ้น และราคาขาย' },
+    ],
+  },
+  {
+    groupTitle: '10. Sub-app: Hello, Crenn (GPS ลงเวลาเข้า-ออกงาน)',
+    isSubApp: true,
+    items: [
+      { id: 'notifyOnHelloCrennCheckin', title: '📍 สแกนเวลาเข้า-ออกงาน (Auto/Manual GPS Check-in)', desc: 'Hello, Crenn → แจ้งเตือนเมื่อพนักงานสแกนเข้างานหรือออกงานด้วยพิกัด GPS' },
+      { id: 'notifyOnHelloCrennGeofence', title: '🛰️ ตั้งค่าพิกัดสาขาและกะงาน (Branch Geofence)', desc: 'Hello, Crenn → แจ้งเตือนเมื่อผู้ดูแลอัปเดตพิกัด GPS ร้าน รัศมี หรือเวลากะงาน' },
+      { id: 'notifyOnHelloCrennMissingAlert', title: '⏰ แจ้งเตือนลืมสแกนเวลา & ความปลอดภัยอุปกรณ์', desc: 'Hello, Crenn → แจ้งเตือนอัตโนมัติเมื่อเลยเวลาเข้า-ออกงานแล้วยังไม่สแกน หรือพบการใช้เครื่องเดียวกันสแกนแทนกัน' },
+      { id: 'notifyOnHelloCrennCorrection', title: '📝 คำขอแก้เวลาย้อนหลัง & เปลี่ยนอุปกรณ์ (Correction & Device)', desc: 'Hello, Crenn → แจ้งเตือนเมื่อพนักงานขอแก้เวลาหรือขอเปลี่ยนเครื่อง และเมื่อผู้ดูแลอนุมัติ/ปฏิเสธคำขอ' },
+    ],
+  },
+  {
+    groupTitle: '11. Sub-app: Leave Portal (ระบบบริหารจัดการการลา)',
+    isSubApp: true,
+    items: [
+      { id: 'notifyOnLeaveApproval', title: '📊 Leave Dashboard (ภาพรวมและอนุมัติการลา)', desc: 'Leave Portal → ส่งแจ้งเตือนเมื่อผู้จัดการหรือแอดมิน อนุมัติ / ไม่อนุมัติคำขอลาหยุดพนักงาน' },
+      { id: 'notifyOnLeaveRequest', title: '👤 Personnel Leave (ยื่นคำขอลาหยุดส่วนตัว)', desc: 'Leave Portal → ส่งแจ้งเตือนเมื่อพนักงานส่งคำขอลาหยุดใหม่เข้าระบบ' },
+    ],
+  },
+  {
+    groupTitle: '12. Sub-app: SOP (คู่มือมาตรฐานและพัฒนาเมนู)',
+    isSubApp: true,
+    items: [
+      { id: 'notifyOnRnD', title: '🧪 R&D Report (การเทสสูตรและเมนูใหม่)', desc: 'SOP → แชร์สูตรพัฒนา รสชาติ การประเมิน และแผนจำหน่ายเมนู R&D' },
+    ],
+  },
+];
+
 export const sendDiscordNotification = async (
   message: string,
   eventType?:
@@ -150,9 +253,16 @@ export const sendDiscordNotification = async (
     | 'notifyOnProdCalc',
   attachment?: DiscordFileAttachment
 ) => {
+  // Dispatch independently to Telegram Bot if configured & enabled for this event
+  const telegramDispatch = sendTelegramNotification(message, eventType, attachment).catch((err) => {
+    console.warn('Telegram notification dispatch error:', err);
+    return { success: false, error: 'Telegram dispatch failed' };
+  });
+
   try {
     const saved = localStorage.getItem('discordNotifySettings');
     if (!saved) {
+      await telegramDispatch;
       return { success: false, error: 'Discord Notify settings not found' };
     }
 
@@ -160,12 +270,14 @@ export const sendDiscordNotification = async (
     const settings = normalizeDiscordSettings(parsed);
 
     if (!settings.enabled || !settings.webhookUrl.trim()) {
+      await telegramDispatch;
       return { success: false, error: 'Discord Notify is disabled or Webhook URL is empty' };
     }
 
     if (eventType) {
       const normalizedKey = eventType as keyof DiscordNotifySettings;
       if (normalizedKey in settings && !settings[normalizedKey]) {
+        await telegramDispatch;
         return { success: false, error: 'Notification type disabled' };
       }
     }
@@ -199,8 +311,10 @@ export const sendDiscordNotification = async (
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
+    await telegramDispatch;
     return { success: true };
   } catch (error: any) {
+    await telegramDispatch;
     console.error('Failed to send Discord notification:', error);
     return { success: false, error: error.message || 'Unknown error occurred' };
   }
