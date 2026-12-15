@@ -10,6 +10,8 @@ import {
   OtMultiplier,
   OtRateTierRule,
   OtTierStartMode,
+  ShiftDateOverride,
+  ShiftOverrideKind,
   ShiftTemplate,
 } from '../types/hellocrenn';
 
@@ -696,6 +698,48 @@ export const normalizeGeofenceConfig = (
         }))
     : [];
 
+  const shiftOverrides: ShiftDateOverride[] = Array.isArray(raw.shiftOverrides)
+    ? raw.shiftOverrides
+        .filter(
+          (o: any) =>
+            o &&
+            typeof o.targetDate === 'string' &&
+            /^\d{4}-\d{2}-\d{2}$/.test(o.targetDate) &&
+            typeof o.userName === 'string' &&
+            o.userName.trim() &&
+            (o.overrideKind === 'work_day' ||
+              o.overrideKind === 'day_off' ||
+              o.overrideKind === 'shift_template')
+        )
+        .map((o: any, idx: number) => ({
+          id: typeof o.id === 'string' && o.id.trim() ? o.id : `ovr_${idx}_${o.targetDate}`,
+          branch: typeof o.branch === 'string' && o.branch.trim() ? o.branch : branch,
+          userName: o.userName.trim(),
+          targetDate: o.targetDate,
+          overrideKind: o.overrideKind as ShiftOverrideKind,
+          shiftTemplateId:
+            typeof o.shiftTemplateId === 'string' && o.shiftTemplateId.trim()
+              ? o.shiftTemplateId.trim()
+              : undefined,
+          shiftStartTime:
+            typeof o.shiftStartTime === 'string' && /^\d{2}:\d{2}$/.test(o.shiftStartTime)
+              ? o.shiftStartTime
+              : undefined,
+          shiftEndTime:
+            typeof o.shiftEndTime === 'string' && /^\d{2}:\d{2}$/.test(o.shiftEndTime)
+              ? o.shiftEndTime
+              : undefined,
+          label: typeof o.label === 'string' && o.label.trim() ? o.label.trim() : undefined,
+          sourceSwapId:
+            typeof o.sourceSwapId === 'string' && o.sourceSwapId.trim()
+              ? o.sourceSwapId.trim()
+              : undefined,
+          createdBy: typeof o.createdBy === 'string' ? o.createdBy : undefined,
+          createdAt:
+            typeof o.createdAt === 'string' && o.createdAt ? o.createdAt : new Date().toISOString(),
+        }))
+    : [];
+
   const normalizedShifts: Record<string, EmployeeShiftConfig> = {};
   if (raw.employeeShifts && typeof raw.employeeShifts === 'object' && !Array.isArray(raw.employeeShifts)) {
     Object.entries(raw.employeeShifts).forEach(([k, val]) => {
@@ -732,6 +776,7 @@ export const normalizeGeofenceConfig = (
     defaultDayOffDeductBreak,
     shiftTemplates,
     holidayOverrides,
+    shiftOverrides,
     employeeShifts: normalizedShifts,
     autoCheckinEnabled:
       typeof raw.autoCheckinEnabled === 'boolean'
@@ -786,6 +831,9 @@ export interface ResolvedEmployeeShift {
   isDayOff: boolean;
   isHolidayOverride: boolean;
   holidayLabel?: string;
+  isSwapOverride?: boolean;
+  swapKind?: ShiftOverrideKind;
+  swapLabel?: string;
   isCustom: boolean;
   ignored: boolean;
   requireSelfie: boolean;
@@ -965,22 +1013,30 @@ export const resolveEmployeeShift = (
     bypassDeviceBinding: false,
   };
 
-  if (!userName || !config.employeeShifts) return fallback;
-  const target = userName.trim().toLowerCase();
+  const target = userName ? userName.trim().toLowerCase() : '';
   const matched =
-    config.employeeShifts[userName] ||
-    Object.values(config.employeeShifts).find(
-      (s) => s.userName.trim().toLowerCase() === target
-    );
+    target && config.employeeShifts
+      ? config.employeeShifts[userName!] ||
+        Object.values(config.employeeShifts).find(
+          (s) => s.userName.trim().toLowerCase() === target
+        )
+      : undefined;
 
-  if (!matched) return fallback;
+  const matchedShiftOverride =
+    target && Array.isArray(config.shiftOverrides)
+      ? config.shiftOverrides.find(
+          (o) => o.targetDate === dateYMD && o.userName.trim().toLowerCase() === target
+        )
+      : undefined;
 
-  const isIgnored = Boolean(matched.ignored);
+  if (!matched && !matchedShiftOverride) return fallback;
+
+  const isIgnored = Boolean(matched?.ignored);
   const empRequireSelfie =
-    typeof matched.requireSelfie === 'boolean' ? matched.requireSelfie : branchSelfieDefault;
-  const empBypassBinding = Boolean(matched.bypassDeviceBinding);
+    typeof matched?.requireSelfie === 'boolean' ? matched.requireSelfie : branchSelfieDefault;
+  const empBypassBinding = Boolean(matched?.bypassDeviceBinding);
   const templates = config.shiftTemplates || [];
-  const empDayOffDays = normalizeDayOffDays(matched.dayOffDays) || [];
+  const empDayOffDays = matched ? normalizeDayOffDays(matched.dayOffDays) || [] : [];
   const isExplicitEmployeeDayOff = empDayOffDays.includes(dayKey);
 
   const buildDayOffShift = (
@@ -1003,7 +1059,7 @@ export const resolveEmployeeShift = (
         : branchDayOffDeductBreak;
     const offRate = holidayOverride
       ? holidayOverride.otMultiplier
-      : matched.dayOffOtMultiplier
+      : matched?.dayOffOtMultiplier
         ? normalizeOtMultiplier(matched.dayOffOtMultiplier, 2)
         : refTpl?.dayOffOtMultiplier
           ? normalizeOtMultiplier(refTpl.dayOffOtMultiplier, 2)
@@ -1046,6 +1102,138 @@ export const resolveEmployeeShift = (
       bypassDeviceBinding: empBypassBinding,
     };
   };
+
+  // Layer 2 Priority: Approved Date-Specific Shift / Day-Off Swap Override
+  if (matchedShiftOverride) {
+    const pickEmployeeWorkingTemplate = (): ShiftTemplate | undefined => {
+      if (matchedShiftOverride.shiftTemplateId) {
+        const explicitTpl = templates.find((t) => t.id === matchedShiftOverride.shiftTemplateId);
+        if (explicitTpl) return explicitTpl;
+      }
+      if (matched?.assignmentMode === 'weekly' && matched.weeklySchedule) {
+        const dayAssign = matched.weeklySchedule[dayKey];
+        if (dayAssign && dayAssign !== 'OFF' && dayAssign !== 'BRANCH_DEFAULT') {
+          const found = templates.find((t) => t.id === dayAssign);
+          if (found) return found;
+        }
+        const firstId = Object.values(matched.weeklySchedule).find(
+          (v) => v && v !== 'OFF' && v !== 'BRANCH_DEFAULT'
+        );
+        if (firstId) {
+          const found = templates.find((t) => t.id === firstId);
+          if (found) return found;
+        }
+      }
+      const empBoundIds =
+        matched?.shiftTemplateIds && matched.shiftTemplateIds.length > 0
+          ? matched.shiftTemplateIds
+          : matched?.shiftTemplateId && matched.shiftTemplateId !== 'BRANCH_DEFAULT'
+            ? [matched.shiftTemplateId]
+            : [];
+      if (empBoundIds.length > 0) {
+        const found = templates.find((t) => t.id === empBoundIds[0]);
+        if (found) return found;
+      }
+      return defaultTemplate;
+    };
+
+    const targetTpl = pickEmployeeWorkingTemplate();
+    if (matchedShiftOverride.overrideKind === 'day_off') {
+      const swapDayOff = buildDayOffShift(
+        matchedShiftOverride.label || 'วันหยุดสลับเวร (ทำงานคิด OT)',
+        targetTpl
+      );
+      return {
+        ...swapDayOff,
+        isSwapOverride: true,
+        swapKind: 'day_off',
+        swapLabel: matchedShiftOverride.label || 'วันหยุดสลับเวร',
+      };
+    }
+
+    // overrideKind === 'work_day' | 'shift_template' -> Normal scheduled working shift (regular OT rules, NOT day-off 2x!)
+    const swapTag = matchedShiftOverride.label || 'สลับเวร';
+    if (!matchedShiftOverride.shiftTemplateId && matched?.assignmentMode === 'custom') {
+      const resolvedStart = matched.shiftStartTime || fallback.shiftStartTime;
+      const resolvedEnd = matched.shiftEndTime || fallback.shiftEndTime;
+      const resolvedGrace =
+        typeof matched.graceMinutes === 'number' && matched.graceMinutes >= 0
+          ? matched.graceMinutes
+          : fallback.graceMinutes;
+      const resolvedStep =
+        typeof matched.otStepMinutes === 'number' && matched.otStepMinutes >= 0
+          ? matched.otStepMinutes
+          : fallback.otStepMinutes;
+      return {
+        ...fallback,
+        shiftStartTime: resolvedStart,
+        shiftEndTime: resolvedEnd,
+        graceMinutes: resolvedGrace,
+        otStepMinutes: resolvedStep,
+        otMultiplier: holidayOverride
+          ? holidayOverride.otMultiplier
+          : matched.otMultiplier
+            ? normalizeOtMultiplier(matched.otMultiplier, fallback.otMultiplier)
+            : fallback.otMultiplier,
+        otTierEnabled: false,
+        empHasExplicitOtMultiplier: Boolean(matched.otMultiplier),
+        shiftName: `กะกำหนดเอง (${swapTag})`,
+        workMinutes: computeShiftWorkMinutes(resolvedStart, resolvedEnd, fallback.breakMinutes),
+        isDayOff: false,
+        isOvertimeSchedule: false,
+        isSwapOverride: true,
+        swapKind: matchedShiftOverride.overrideKind,
+        swapLabel: swapTag,
+        isCustom: true,
+        ignored: isIgnored,
+        requireSelfie: empRequireSelfie,
+        bypassDeviceBinding: empBypassBinding,
+      };
+    }
+
+    if (targetTpl) {
+      const built = buildFromTemplate(targetTpl, {
+        isCustom: true,
+        ignored: isIgnored,
+        empOtMultiplier: matched?.otMultiplier,
+        isDayOff: false,
+        requireSelfie: empRequireSelfie,
+        bypassDeviceBinding: empBypassBinding,
+      });
+      return {
+        ...built,
+        shiftName: `${targetTpl.name} (${swapTag})`,
+        isDayOff: false,
+        isOvertimeSchedule: Boolean(targetTpl.isOvertimeSchedule || targetTpl.scheduleType === 'overtime'),
+        isSwapOverride: true,
+        swapKind: matchedShiftOverride.overrideKind,
+        swapLabel: swapTag,
+      };
+    }
+
+    return {
+      ...fallback,
+      shiftStartTime: matchedShiftOverride.shiftStartTime || fallback.shiftStartTime,
+      shiftEndTime: matchedShiftOverride.shiftEndTime || fallback.shiftEndTime,
+      otMultiplier: holidayOverride
+        ? holidayOverride.otMultiplier
+        : matched?.otMultiplier
+          ? normalizeOtMultiplier(matched.otMultiplier, fallback.otMultiplier)
+          : fallback.otMultiplier,
+      shiftName: `${fallback.shiftName} (${swapTag})`,
+      isDayOff: false,
+      isOvertimeSchedule: false,
+      isSwapOverride: true,
+      swapKind: matchedShiftOverride.overrideKind,
+      swapLabel: swapTag,
+      isCustom: true,
+      ignored: isIgnored,
+      requireSelfie: empRequireSelfie,
+      bypassDeviceBinding: empBypassBinding,
+    };
+  }
+
+  if (!matched) return fallback;
 
   // 1. Weekly schedule mode (e.g., Mon-Fri Bar shift, Sat Bar shift, Sun OFF)
   if (matched.assignmentMode === 'weekly' && matched.weeklySchedule) {
