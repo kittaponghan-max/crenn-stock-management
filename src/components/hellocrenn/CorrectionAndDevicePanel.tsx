@@ -100,6 +100,8 @@ const getAuditActionBadge = (
       return { label: 'อนุมัติแก้เวลา', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
     case 'correction_rejected':
       return { label: 'ปฏิเสธแก้เวลา', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
+    case 'admin_checkout':
+      return { label: 'Admin Check-out แทน', cls: 'bg-teal-50 text-teal-800 border-teal-200' };
     case 'shift_swap_requested':
       return { label: 'ขอแลกเวร/วันหยุด', cls: 'bg-sky-50 text-sky-700 border-sky-200' };
     case 'shift_swap_peer_accepted':
