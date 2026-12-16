@@ -65,6 +65,7 @@ export interface ShiftTemplate {
   dayOffOtMultiplier?: OtMultiplier;     // อัตรา OT ในวันหยุด (ค่าเริ่มต้น 2 เท่า)
   dayOffOtMinMinutes?: number;           // ระยะเวลาล่วงเวลาขั้นต่ำในวันหยุด (นาที, ค่าเริ่มต้น 30)
   dayOffDeductBreak?: boolean;           // หักเวลาพักระหว่างวันในวันหยุด (ค่าเริ่มต้น true)
+  staleCheckoutOtCutoffHours?: number;   // หยุดนับ OT สะสมเมื่อเลยเวลาเลิกกะเกินกี่ชม. (default: 2)
   color?: string;
 }
 
@@ -122,6 +123,8 @@ export interface BranchGeofenceConfig {
   // Phase 2 branch security defaults
   requireSelfieDefault?: boolean;    // default: true
   deviceBindingEnabled?: boolean;    // default: true
+  // Stale missing check-out guardrail
+  staleCheckoutOtCutoffHours?: number; // หยุดนับ OT สะสมเมื่อเลยเวลาเลิกกะเกินกี่ชม. (default: 2)
   isConfigured: boolean;
   updatedBy?: string;
   updatedAt?: string;
@@ -159,6 +162,7 @@ export interface AttendanceRecord {
   correctedBy?: string;
   correctedAt?: string;
   correctionReason?: string;
+  adminBypassCheckout?: boolean;
 }
 
 export interface GpsPositionState {
@@ -237,6 +241,7 @@ export type AuditActionType =
   | 'correction_requested'
   | 'correction_approved'
   | 'correction_rejected'
+  | 'admin_checkout'
   | 'shift_swap_requested'
   | 'shift_swap_peer_accepted'
   | 'shift_swap_peer_declined'
