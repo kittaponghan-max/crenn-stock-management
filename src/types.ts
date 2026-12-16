@@ -67,6 +67,57 @@ export interface LogEntry {
   branch?: Branch;
 }
 
+export type StockCountAnomalyType = 'increase_without_in' | 'extreme_spike' | 'drop_to_zero';
+
+export interface StockAnomalyItem {
+  ingredientId: string;
+  ingredientName: string;
+  unit: string;
+  category: string;
+  type: StockCountAnomalyType;
+  severity: 'critical' | 'warning';
+  enteredVal: number;
+  prevVal: number | null;
+  currentDayOldVal: number | null;
+  stockIn: number;
+  message: string;
+}
+
+export interface StockSubmitChangeItem {
+  ingredientId: string;
+  ingredientName: string;
+  oldVal: number | string;
+  newVal: number;
+  unit: string;
+}
+
+export interface StockCorrectionItem {
+  ingredientId: string;
+  ingredientName: string;
+  unit: string;
+  currentVal: number | null;
+  requestedVal: number;
+}
+
+export type StockCorrectionStatus = 'pending' | 'approved' | 'rejected';
+
+export interface StockCorrectionRequest {
+  id: string;
+  branch: string;
+  department: 'Bar' | 'Bakery';
+  targetDate: string;
+  requestedBy: string;
+  requestedByRole?: string;
+  requestedAt: string;
+  reason: string;
+  items: StockCorrectionItem[];
+  status: StockCorrectionStatus;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+  sourceLogId?: string;
+}
+
 export interface WasteLogEntry {
   id: string;
   timestamp: string;
