@@ -9,6 +9,7 @@ import {
   Users,
   AlertTriangle,
   CheckCircle2,
+  LogOut,
 } from 'lucide-react';
 import {
   AttendanceRecord,
@@ -19,12 +20,14 @@ import {
 } from '../../types/hellocrenn';
 import {
   calculateShiftOtBreakdown,
+  evaluateMissingCheckoutState,
   formatOtBreakdownText,
   formatOtDuration,
   formatOtHours,
   getOrderedOtBreakdownEntries,
   getOtTypeLabel,
   getStatusLabelTH,
+  normalizeStaleCheckoutCutoffHours,
   resolveEmployeeShift,
   summarizeOtByMultiplier,
 } from '../../utils/gpsUtils';
@@ -48,6 +51,13 @@ interface AttendanceCalendarProps {
   staffMembers?: CalendarStaffMember[];
   now?: Date;
   onPreviewSelfie?: (record: AttendanceRecord) => void;
+  canAdminCheckout?: boolean;
+  onOpenAdminCheckout?: (target: {
+    userName: string;
+    userRole: string;
+    dateStr: string;
+    checkIn: AttendanceRecord;
+  }) => void;
 }
 
 interface DayEmployeeAttendance {
@@ -60,6 +70,9 @@ interface DayEmployeeAttendance {
   isLate: boolean;
   isEarlyOut: boolean;
   isOnTime: boolean;
+  isStaleMissingOut: boolean;
+  cutoffHoursUsed: number;
+  minutesPastShiftEnd: number;
   otMinutes: number;
   otMultiplier: OtMultiplier;
   otBreakdown?: OtBreakdownMap;
@@ -117,9 +130,15 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
   staffMembers = [],
   now: nowProp,
   onPreviewSelfie,
+  canAdminCheckout = false,
+  onOpenAdminCheckout,
 }) => {
   const referenceNow = nowProp ?? getSyncedNow().date;
   const todayStr = toLocalDateStr(referenceNow);
+  const cutoffHours = normalizeStaleCheckoutCutoffHours(
+    geofenceConfig.staleCheckoutOtCutoffHours,
+    2
+  );
 
   const [selectedMonth, setSelectedMonth] = useState<Date>(() => {
     const d = getSyncedNow().date;
@@ -236,6 +255,20 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
             shift.otStepMinutes <= 0 &&
             !shift.isOvertimeSchedule;
 
+        const itemCutoffHours = shift.staleCheckoutOtCutoffHours ?? cutoffHours;
+        const missingState =
+          checkIn && !checkOut
+            ? evaluateMissingCheckoutState({
+                dateStr,
+                checkInDate: validCheckInDate,
+                shift,
+                now: referenceNow,
+                cutoffHours: itemCutoffHours,
+              })
+            : null;
+        const isStaleMissingOut = Boolean(missingState?.isStaleMissingCheckout);
+        const minutesPastShiftEnd = missingState?.minutesPastShiftEnd ?? 0;
+
         let otMinutes = 0;
         let otMultiplier: OtMultiplier = checkOut?.otMultiplier ?? shift.otMultiplier;
         let otBreakdown: OtBreakdownMap | undefined = checkOut?.otBreakdown;
@@ -258,7 +291,13 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
               otMinutes = checkOut.otMinutes ?? 0;
               otBreakdown = checkOut.otBreakdown;
             }
-          } else if (checkIn && dateStr === todayStr) {
+          } else if (
+            checkIn &&
+            !isStaleMissingOut &&
+            (dateStr === todayStr ||
+              (validCheckInDate !== null &&
+                referenceNow.getTime() - validCheckInDate.getTime() < 24 * 3600000))
+          ) {
             const otRes = calculateShiftOtBreakdown({
               checkOutDate: referenceNow,
               checkInDate: validCheckInDate,
@@ -285,6 +324,9 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
           isLate,
           isEarlyOut,
           isOnTime,
+          isStaleMissingOut,
+          cutoffHoursUsed: itemCutoffHours,
+          minutesPastShiftEnd,
           otMinutes,
           otMultiplier,
           otBreakdown,
@@ -292,10 +334,10 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
         });
       });
 
-      // Sort within a day: Late first -> Has OT -> On time -> alphabetical
+      // Sort within a day: Stale missing check-out / Late first -> Has OT -> On time -> alphabetical
       items.sort((a, b) => {
         const score = (x: DayEmployeeAttendance) =>
-          x.isLate ? 3 : x.otMinutes > 0 ? 2 : 1;
+          x.isStaleMissingOut ? 4 : x.isLate ? 3 : x.otMinutes > 0 ? 2 : 1;
         const diff = score(b) - score(a);
         if (diff !== 0) return diff;
         return a.userName.localeCompare(b.userName, 'th');
@@ -591,6 +633,8 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
             }
 
             const hasLate = cell.items.some((it) => it.isLate);
+            const hasStaleMissingOut = cell.items.some((it) => it.isStaleMissingOut);
+            const hasWarning = hasLate || hasStaleMissingOut;
             const hasOnTime = cell.items.some((it) => it.isOnTime);
             const hasOt = cell.items.some((it) => it.otMinutes > 0);
             const isSelected = selectedDateFilter === cell.dateStr;
@@ -598,11 +642,11 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
 
             const cellSurfaceClass = isSelected
               ? 'bg-[#2D4A49] text-white border-[#2D4A49] shadow-md ring-2 ring-[#5A8A88]/40'
-              : hasLate && (hasOnTime || hasOt)
+              : hasWarning && (hasOnTime || hasOt)
                 ? `bg-gradient-to-br from-amber-50 to-emerald-50 border-amber-300 text-slate-800 hover:brightness-95 ${
                     isToday ? 'ring-2 ring-[#5A8A88]' : ''
                   }`
-                : hasLate
+                : hasWarning
                   ? `bg-amber-50/90 border-amber-300 text-amber-950 hover:bg-amber-100/75 ${
                       isToday ? 'ring-2 ring-[#5A8A88]' : ''
                     }`
@@ -623,6 +667,14 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
               mode === 'team'
                 ? cell.items.map((it) => {
                     const firstName = it.userName.split(' ')[0];
+                    if (it.isStaleMissingOut) {
+                      return {
+                        key: `${cell.dateStr}-${it.userName}`,
+                        kind: 'late',
+                        label: `⚠ ${firstName} ค้างออก`,
+                        title: `${it.userName}: ค้างสแกนออก (หยุดนับ OT หลังเลิกกะ ${it.cutoffHoursUsed} ชม.)`,
+                      };
+                    }
                     if (it.isLate) {
                       return {
                         key: `${cell.dateStr}-${it.userName}`,
@@ -674,7 +726,14 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                         )})`,
                       });
                     }
-                    if (it.otMinutes > 0) {
+                    if (it.isStaleMissingOut) {
+                      arr.push({
+                        key: `${cell.dateStr}-stale`,
+                        kind: 'late',
+                        label: '⚠ ค้างสแกนออก',
+                        title: `ลืมสแกนออกงาน — หยุดนับ OT แล้ว`,
+                      });
+                    } else if (it.otMinutes > 0) {
                       arr.push({
                         key: `${cell.dateStr}-ot`,
                         kind: 'ot',
@@ -728,12 +787,14 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                   </span>
 
                   <div className="flex items-center gap-0.5 shrink-0">
-                    {hasLate && (
+                    {(hasLate || hasStaleMissingOut) && (
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
                           isSelected ? 'bg-amber-300' : 'bg-amber-500'
                         }`}
-                        title="มีรายการมาสาย"
+                        title={
+                          hasStaleMissingOut ? 'มีรายการมาสาย / ค้างสแกนออก' : 'มีรายการมาสาย'
+                        }
                       />
                     )}
                     {hasOt && (
@@ -865,7 +926,8 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
             ) : (
               <div className="space-y-1.5 max-h-[260px] overflow-y-auto pr-1 scrollbar-thin">
                 {selectedDayDetails.items.map((item) => {
-                  const needsWarning = item.isLate || item.isEarlyOut;
+                  const needsWarning =
+                    item.isLate || item.isEarlyOut || item.isStaleMissingOut;
                   const selfieRec =
                     item.checkIn?.selfieUrl
                       ? item.checkIn
@@ -895,7 +957,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                           {item.checkIn && (
                             <span
                               className={`px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold whitespace-nowrap shrink-0 ${
@@ -905,6 +967,11 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                               }`}
                             >
                               {item.isLate ? '⏳ มาสาย' : '✓ ตรงเวลา'}
+                            </span>
+                          )}
+                          {item.isStaleMissingOut && (
+                            <span className="px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap shrink-0">
+                              ⚠ ค้างสแกนออก (หยุดนับ OT)
                             </span>
                           )}
                           {item.otMinutes > 0 && (() => {
@@ -932,8 +999,16 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                           </span>
                           <span>
                             ออก:{' '}
-                            <strong className="text-[#2D4A49]">
-                              {item.checkOut ? item.checkOut.timeDisplay : 'ยังไม่สแกนออก'}
+                            <strong
+                              className={
+                                item.isStaleMissingOut ? 'text-amber-800' : 'text-[#2D4A49]'
+                              }
+                            >
+                              {item.checkOut
+                                ? item.checkOut.timeDisplay
+                                : item.isStaleMissingOut
+                                  ? 'ค้างสแกนออก (หยุดนับ OT)'
+                                  : 'ยังไม่สแกนออก'}
                             </strong>
                           </span>
                           {item.otMinutes > 0 && (
@@ -946,11 +1021,34 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                           )}
                         </div>
 
-                        <div className="flex items-center gap-1.5">
-                          {(item.checkIn?.correctedBy || item.checkOut?.correctedBy) && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {item.checkOut?.adminBypassCheckout && (
+                            <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-semibold whitespace-nowrap">
+                              Admin Check-out โดย {item.checkOut.correctedBy || 'Admin'}
+                            </span>
+                          )}
+                          {(item.checkIn?.correctedBy ||
+                            (item.checkOut?.correctedBy && !item.checkOut?.adminBypassCheckout)) && (
                             <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-semibold whitespace-nowrap">
                               แก้เวลาโดย {item.checkIn?.correctedBy || item.checkOut?.correctedBy}
                             </span>
+                          )}
+                          {canAdminCheckout && onOpenAdminCheckout && item.checkIn && !item.checkOut && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenAdminCheckout({
+                                  userName: item.userName,
+                                  userRole: item.userRole,
+                                  dateStr: item.dateStr,
+                                  checkIn: item.checkIn!,
+                                })
+                              }
+                              className="h-[32px] md:h-[28px] px-2.5 rounded-[7px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[10px] md:text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                            >
+                              <LogOut size={11} />
+                              <span>Check-out แทน</span>
+                            </button>
                           )}
                           {selfieRec && onPreviewSelfie && (
                             <button
