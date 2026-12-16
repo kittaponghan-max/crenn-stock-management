@@ -477,6 +477,7 @@ export function HelloCrennApp({
               shiftEndTime: enriched.shiftEndTime,
               graceMinutes: enriched.graceMinutes,
               otStepMinutes: enriched.otStepMinutes ?? 30,
+              staleCheckoutOtCutoffHours: enriched.staleCheckoutOtCutoffHours ?? 2,
               requireSelfieDefault: enriched.requireSelfieDefault ?? true,
               deviceBindingEnabled: enriched.deviceBindingEnabled ?? true,
               employeeShifts: enriched.employeeShifts || {},
@@ -502,7 +503,7 @@ export function HelloCrennApp({
       `🛰️ **[Hello, Crenn — อัปเดตพิกัดสาขาและกะงาน · สาขา ${currentUser.branch}]**\n` +
         `👤 ผู้ตั้งค่า: ${currentUser.name}\n` +
         `📌 พิกัดร้าน: ${enriched.latitude.toFixed(6)}, ${enriched.longitude.toFixed(6)} (รัศมี ${enriched.radiusMeters} ม.)\n` +
-        `⏰ กะมาตรฐาน: ${enriched.shiftStartTime} – ${enriched.shiftEndTime} น. (อนุโลมสาย ${enriched.graceMinutes} นาที | ${otRuleLabel})\n` +
+        `⏰ กะมาตรฐาน: ${enriched.shiftStartTime} – ${enriched.shiftEndTime} น. (อนุโลมสาย ${enriched.graceMinutes} นาที | ${otRuleLabel} | หยุดนับ OT ค้างสแกนออกหลังเลิกกะ ${enriched.staleCheckoutOtCutoffHours ?? 2} ชม.)\n` +
         `📅 ตารางเวลากะงาน: ${templateCount} รูปแบบ | ผูกกะพนักงาน: ${customStaffCount} คน\n` +
         `📸 Live Selfie: ${enriched.requireSelfieDefault ?? true ? 'บังคับเป็นค่าเริ่มต้น' : 'ไม่บังคับ (เลือกเปิดรายคน)'} | 📱 Device Binding: ${enriched.deviceBindingEnabled ?? true ? 'เปิดใช้งาน' : 'ปิด'}\n` +
         `🤖 Auto Check-in: ${enriched.autoCheckinEnabled ? 'เปิด' : 'ปิด'} | Auto Check-out: ${enriched.autoCheckoutEnabled ? 'เปิด' : 'ปิด'}`,
@@ -1004,11 +1005,18 @@ export function HelloCrennApp({
         {currentTab === 'dashboard' && effectivePerms.dashboard !== 'hidden' && (
           <AttendanceDashboard
             currentBranch={currentUser.branch}
+            currentUser={{
+              name: currentUser.name,
+              role: currentUser.role,
+              branch: currentUser.branch,
+            }}
             geofenceConfig={geofenceConfig}
             attendanceRecords={attendanceRecords}
             canScanSelf={effectivePerms.scan !== 'hidden'}
             onOpenSelfScan={() => setCurrentTab('scan')}
             canEditGeofence={canModifyGeofence}
+            canAdminCheckout={canApproveRequests}
+            onRecordsUpdated={setAttendanceRecords}
             onOpenGeofenceSettings={
               effectivePerms.settings !== 'hidden' ? () => setCurrentTab('settings') : undefined
             }
