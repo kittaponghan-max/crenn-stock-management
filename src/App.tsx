@@ -5,7 +5,23 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import * as XLSX from 'xlsx';
-import { Ingredient, StockRecord, ReceivingRecord, LogEntry, AppPermissions, WasteLogEntry, RnDReportEntry, Branch, canAccessProdCalc, canAccessHelloCrenn, canAccessLeavePortal, canAccessSop } from './types';
+import {
+  Ingredient,
+  StockRecord,
+  ReceivingRecord,
+  LogEntry,
+  AppPermissions,
+  WasteLogEntry,
+  RnDReportEntry,
+  Branch,
+  StockCorrectionRequest,
+  StockCorrectionItem,
+  StockSubmitChangeItem,
+  canAccessProdCalc,
+  canAccessHelloCrenn,
+  canAccessLeavePortal,
+  canAccessSop,
+} from './types';
 import {
   PagePermission,
   RoleTemplateMap,
@@ -48,6 +64,12 @@ import { DEFAULT_TELEGRAM_NOTIFY_SETTINGS, TELEGRAM_STORAGE_KEY } from './lib/te
 import { freeUpLocalStorageSpace } from './utils/safeStorage';
 import { useObsoleteIngredients, isIngredientActive, reconcileObsoleteMapFromDb } from './utils/obsoleteIngredients';
 import { computeStockTableMatrix, getTodayDateKey, normalizeStockDepartment, roundStockQty, summarizeIngredientsStock } from './utils/stockStatus';
+import {
+  STOCK_CORRECTION_SETTING_KEY,
+  fetchStockCorrectionRequests,
+  getStockCorrectionLocalKey,
+  saveStockCorrectionRequests,
+} from './utils/stockCorrections';
 
 import { Logo } from './components/Logo';
 import { HomeScreen } from './components/HomeScreen';
@@ -382,8 +404,17 @@ export default function App() {
   const [checklistRecords, setChecklistRecords] = useState<any[]>([]);
   const [wasteLogs, setWasteLogs] = useState<WasteLogEntry[]>([]);
   const [rndReports, setRnDReports] = useState<RnDReportEntry[]>([]);
+  const [stockCorrectionRequests, setStockCorrectionRequests] = useState<StockCorrectionRequest[]>([]);
+  const [auditStockInitialTab, setAuditStockInitialTab] = useState<'stockSubmit' | 'stockCorrections'>('stockSubmit');
+  const [appToast, setAppToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [dbStatus, setDbStatus] = useState<'checking' | 'connected' | 'offline'>('checking');
+
+  useEffect(() => {
+    if (!appToast) return;
+    const t = window.setTimeout(() => setAppToast(null), 4500);
+    return () => window.clearTimeout(t);
+  }, [appToast]);
 
   // Stock View state (1day, 2days, 3days, week) - Default is 1day
   const [stockViewMode, setStockViewMode] = useState<'1day' | '2days' | '3days' | 'week'>('1day');
@@ -1003,8 +1034,16 @@ export default function App() {
             } else if (setting.setting_key === 'telegram_notify_settings') {
               try { localStorage.setItem(TELEGRAM_STORAGE_KEY, JSON.stringify(setting.setting_value)); } catch (e) { console.warn('localStorage error', e); }
               hasTelegramSettings = true;
+            } else if (setting.setting_key === STOCK_CORRECTION_SETTING_KEY && Array.isArray(setting.setting_value)) {
+              setStockCorrectionRequests(setting.setting_value as StockCorrectionRequest[]);
+              try { localStorage.setItem(getStockCorrectionLocalKey(branch), JSON.stringify(setting.setting_value)); } catch {}
             }
           });
+        }
+        const hasCorrectionRow = branchSettingsData.some((s: any) => s.setting_key === STOCK_CORRECTION_SETTING_KEY);
+        if (!hasCorrectionRow) {
+          const fallbackRequests = await fetchStockCorrectionRequests(branch);
+          setStockCorrectionRequests(fallbackRequests);
         }
 
         const savedMixing = localStorage.getItem('bakeryMixingSettings');
@@ -2206,6 +2245,8 @@ export default function App() {
     });
 
     const detailsStr = JSON.stringify({
+      date: dateKey,
+      department: department || 'Bar',
       summary: `ส่งรายงานตรวจนับประจำวันที่ ${dateKey} (เปลี่ยนแปลง ${changes.length} รายการ)`,
       changes: changes
     });
@@ -2270,13 +2311,13 @@ export default function App() {
         );
         if (error) {
           console.warn("Upsert error:", error);
-          alert(`เกิดข้อผิดพลาดในการบันทึก: ${error.message}`);
+          setAppToast({ type: 'error', message: `เกิดข้อผิดพลาดในการบันทึก: ${error.message}` });
           return;
         }
       }
     }
     
-    alert('ส่งรายงานเรียบร้อยแล้ว ข้อมูลถูกอัปเดตในตารางหลัก');
+    setAppToast({ type: 'success', message: `ส่งรายงานตรวจนับประจำวันที่ ${dateKey} เรียบร้อยแล้ว ข้อมูลถูกอัปเดตในตารางหลัก` });
     setActiveTab('home');
 
     // LINE Notification
@@ -2311,6 +2352,404 @@ export default function App() {
       discordMsg,
       department === 'Bakery' ? 'notifyOnBakeryDailyCount' : 'notifyOnBarDailyCount'
     );
+  };
+
+  // Helper: Apply direct remaining overrides on a date, recompute stock_out, and sync Supabase
+  const applyRemainingUpdatesForDate = async (
+    dateKey: string,
+    updates: Array<{ ingredientId: string; remaining: number | null }>
+  ): Promise<boolean> => {
+    const branch = user?.branch || 'Rayong';
+    const nextStockRecord: StockRecord = { ...stockRecord };
+    const nextDayRecord = { ...(nextStockRecord[dateKey] || {}) };
+    const toDeleteIds: string[] = [];
+    const toUpsertIds: string[] = [];
+
+    updates.forEach(({ ingredientId, remaining }) => {
+      const currentVal = nextDayRecord[ingredientId];
+      let currentObj: { in?: number; out?: number; remaining?: number } = {};
+      if (typeof currentVal === 'number') {
+        currentObj = { remaining: currentVal };
+      } else if (currentVal) {
+        currentObj = {
+          in: currentVal.in ?? undefined,
+          out: currentVal.out ?? undefined,
+          remaining: currentVal.remaining ?? undefined,
+        };
+      }
+
+      if (remaining === null) {
+        if (currentObj.in === undefined) {
+          delete nextDayRecord[ingredientId];
+          toDeleteIds.push(ingredientId);
+        } else {
+          delete currentObj.remaining;
+          nextDayRecord[ingredientId] = currentObj;
+          toUpsertIds.push(ingredientId);
+        }
+      } else {
+        currentObj.remaining = remaining;
+        nextDayRecord[ingredientId] = currentObj;
+        toUpsertIds.push(ingredientId);
+      }
+    });
+
+    if (Object.keys(nextDayRecord).length === 0) {
+      delete nextStockRecord[dateKey];
+    } else {
+      nextStockRecord[dateKey] = nextDayRecord;
+    }
+
+    const computedMatrix = computeStockTableMatrix(
+      updates.map((u) => ({ id: u.ingredientId })),
+      nextStockRecord,
+      [dateKey]
+    );
+
+    toUpsertIds.forEach((id) => {
+      const entry = nextDayRecord[id];
+      if (entry && typeof entry === 'object') {
+        entry.out = computedMatrix[dateKey]?.[id]?.out ?? 0;
+      }
+    });
+
+    setHistory((prev) => [...prev, stockRecord].slice(-20));
+    setFuture([]);
+    setStockRecord(nextStockRecord);
+
+    if (supabase) {
+      if (toDeleteIds.length > 0) {
+        const { error: delErr } = await supabase
+          .from('stock_records')
+          .delete()
+          .eq('record_date', dateKey)
+          .eq('branch', branch)
+          .in('ingredient_id', toDeleteIds);
+        if (delErr) {
+          setAppToast({ type: 'error', message: `กู้คืน/ลบข้อมูลไม่สำเร็จ: ${delErr.message}` });
+          return false;
+        }
+      }
+
+      if (toUpsertIds.length > 0) {
+        const upserts = toUpsertIds.map((id) => {
+          const entry = nextDayRecord[id];
+          const currentIn = entry && typeof entry === 'object' ? entry.in ?? null : null;
+          const currentRem =
+            typeof entry === 'number' ? entry : entry && typeof entry === 'object' ? entry.remaining ?? null : null;
+          const computedOut = computedMatrix[dateKey]?.[id]?.out ?? 0;
+          return {
+            branch,
+            record_date: dateKey,
+            ingredient_id: id,
+            stock_in: currentIn,
+            stock_out: computedOut,
+            remaining: currentRem,
+          };
+        });
+        const { error: upErr } = await supabase
+          .from('stock_records')
+          .upsert(upserts, { onConflict: 'record_date,ingredient_id,branch' });
+        if (upErr) {
+          setAppToast({ type: 'error', message: `อัปเดตยอดสต็อกไม่สำเร็จ: ${upErr.message}` });
+          return false;
+        }
+      }
+    }
+    return true;
+  };
+
+  const handleRollbackStockSubmit = async ({
+    dateKey,
+    department,
+    changes,
+    reason,
+  }: {
+    log: LogEntry;
+    dateKey: string;
+    department: 'Bar' | 'Bakery';
+    changes: StockSubmitChangeItem[];
+    reason: string;
+  }): Promise<boolean> => {
+    const overrides = changes.map((ch) => ({
+      ingredientId: ch.ingredientId,
+      remaining:
+        ch.oldVal === '-' || ch.oldVal === '' || ch.oldVal === null || ch.oldVal === undefined
+          ? null
+          : Number(ch.oldVal),
+    }));
+
+    const ok = await applyRemainingUpdatesForDate(dateKey, overrides);
+    if (!ok) return false;
+
+    const rollbackChanges = changes.map((ch) => ({
+      ingredientId: ch.ingredientId,
+      ingredientName: ch.ingredientName,
+      oldVal: ch.newVal,
+      newVal: ch.oldVal,
+      unit: ch.unit,
+    }));
+
+    await addLog(
+      `กู้คืนยอดตรวจนับสต็อก (${department})`,
+      JSON.stringify({
+        date: dateKey,
+        department,
+        summary: `กู้คืนยอดตรวจนับวันที่ ${dateKey} กลับค่าเดิม (${changes.length} รายการ) — เหตุผล: ${reason}`,
+        changes: rollbackChanges,
+      })
+    );
+
+    const preview = changes
+      .slice(0, 6)
+      .map((c) => `- ${c.ingredientName}: ${c.newVal} ➔ ${c.oldVal === '-' ? 'ลบค่า(-)' : c.oldVal} ${c.unit}`)
+      .join('\n');
+    const more = changes.length > 6 ? `\n...และอีก ${changes.length - 6} รายการ` : '';
+    const msg =
+      `⏪ **[กู้คืนยอดตรวจนับสต็อก (${department})]**\n` +
+      `👤 ผู้ดำเนินการ: ${user?.name || 'Admin'}\n` +
+      `📅 วันที่สต็อก: ${dateKey}\n` +
+      `📝 เหตุผล: ${reason}\n` +
+      `🔄 รายการ (${changes.length}):\n${preview}${more}`;
+
+    sendDiscordNotification(
+      msg,
+      department === 'Bakery' ? 'notifyOnBakeryDailyCount' : 'notifyOnBarDailyCount'
+    );
+    setAppToast({ type: 'success', message: `กู้คืนยอดสต็อกวันที่ ${dateKey} เรียบร้อยแล้ว` });
+    return true;
+  };
+
+  const handleQuickEditStockSubmit = async ({
+    dateKey,
+    department,
+    updates,
+    reason,
+  }: {
+    logId?: string;
+    dateKey: string;
+    department: 'Bar' | 'Bakery';
+    updates: Array<{
+      ingredientId: string;
+      ingredientName: string;
+      unit: string;
+      oldVal: number | string;
+      newVal: number;
+    }>;
+    reason: string;
+  }): Promise<boolean> => {
+    const ok = await applyRemainingUpdatesForDate(
+      dateKey,
+      updates.map((u) => ({ ingredientId: u.ingredientId, remaining: u.newVal }))
+    );
+    if (!ok) return false;
+
+    await addLog(
+      `แก้ยอดตรวจนับสต็อก (${department})`,
+      JSON.stringify({
+        date: dateKey,
+        department,
+        summary: `Admin แก้ยอดตรวจนับวันที่ ${dateKey} (${updates.length} รายการ) — เหตุผล: ${reason}`,
+        changes: updates,
+      })
+    );
+
+    const preview = updates
+      .slice(0, 8)
+      .map((u) => `- ${u.ingredientName}: ${u.oldVal} ➔ ${u.newVal} ${u.unit}`)
+      .join('\n');
+    const msg =
+      `✏️ **[Admin แก้ยอดตรวจนับสต็อก (${department})]**\n` +
+      `👤 ผู้แก้ไข: ${user?.name || 'Admin'}\n` +
+      `📅 วันที่สต็อก: ${dateKey}\n` +
+      `📝 เหตุผล: ${reason}\n` +
+      `🔍 รายการที่แก้ (${updates.length}):\n${preview}`;
+
+    sendDiscordNotification(
+      msg,
+      department === 'Bakery' ? 'notifyOnBakeryDailyCount' : 'notifyOnBarDailyCount'
+    );
+    setAppToast({ type: 'success', message: `แก้ไขยอดสต็อกวันที่ ${dateKey} เรียบร้อยแล้ว` });
+    return true;
+  };
+
+  const handleCreateStockCorrectionRequest = async ({
+    department,
+    targetDate,
+    reason,
+    items,
+    sourceLogId,
+  }: {
+    department: 'Bar' | 'Bakery';
+    targetDate: string;
+    reason: string;
+    items: StockCorrectionItem[];
+    sourceLogId?: string;
+  }): Promise<boolean> => {
+    const branch = user?.branch || 'Rayong';
+    const newReq: StockCorrectionRequest = {
+      id: generateUUID(),
+      branch,
+      department,
+      targetDate,
+      requestedBy: user?.name || 'Staff',
+      requestedByRole: user?.role || 'USER',
+      requestedAt: new Date().toISOString(),
+      reason,
+      items,
+      status: 'pending',
+      sourceLogId,
+    };
+    const nextList = [newReq, ...stockCorrectionRequests];
+    setStockCorrectionRequests(nextList);
+    const res = await saveStockCorrectionRequests(branch, nextList);
+    if (!res.ok) {
+      setAppToast({ type: 'error', message: `บันทึกคำขอไม่สำเร็จ: ${res.error || ''}` });
+      return false;
+    }
+
+    await addLog(
+      `ขอแก้ไขยอดสต็อก (${department})`,
+      JSON.stringify({
+        date: targetDate,
+        department,
+        summary: `ส่งคำขอแก้ยอดสต็อกวันที่ ${targetDate} (${items.length} รายการ) — ${reason}`,
+        changes: items.map((it) => ({
+          ingredientId: it.ingredientId,
+          ingredientName: it.ingredientName,
+          oldVal: it.currentVal ?? '-',
+          newVal: it.requestedVal,
+          unit: it.unit,
+        })),
+      })
+    );
+
+    const preview = items
+      .slice(0, 6)
+      .map((it) => `- ${it.ingredientName}: ${it.currentVal ?? '-'} ➔ ${it.requestedVal} ${it.unit}`)
+      .join('\n');
+    const msg =
+      `📝 **[คำขอแก้ไขยอดสต็อก (${department}) - รออนุมัติ]**\n` +
+      `👤 ผู้ขอแก้ไข: ${newReq.requestedBy}\n` +
+      `📅 วันที่สต็อก: ${targetDate}\n` +
+      `💬 เหตุผล: ${reason}\n` +
+      `📦 รายการ (${items.length}):\n${preview}`;
+
+    sendDiscordNotification(
+      msg,
+      department === 'Bakery' ? 'notifyOnBakeryDailyCount' : 'notifyOnBarDailyCount'
+    );
+    setAppToast({ type: 'success', message: `ส่งคำขอแก้ยอดสต็อกวันที่ ${targetDate} เพื่อรออนุมัติแล้ว` });
+    return true;
+  };
+
+  const handleApproveStockCorrectionRequest = async (
+    requestId: string,
+    reviewNote?: string
+  ): Promise<boolean> => {
+    const branch = user?.branch || 'Rayong';
+    const target = stockCorrectionRequests.find((r) => r.id === requestId);
+    if (!target || target.status !== 'pending') return false;
+
+    const ok = await applyRemainingUpdatesForDate(
+      target.targetDate,
+      target.items.map((it) => ({ ingredientId: it.ingredientId, remaining: it.requestedVal }))
+    );
+    if (!ok) return false;
+
+    const nowIso = new Date().toISOString();
+    const reviewer = user?.name || 'Admin';
+    const nextList = stockCorrectionRequests.map((r) =>
+      r.id === requestId
+        ? {
+            ...r,
+            status: 'approved' as const,
+            reviewedBy: reviewer,
+            reviewedAt: nowIso,
+            reviewNote,
+          }
+        : r
+    );
+    setStockCorrectionRequests(nextList);
+    await saveStockCorrectionRequests(branch, nextList);
+
+    await addLog(
+      `แก้ยอดตรวจนับสต็อก (${target.department})`,
+      JSON.stringify({
+        date: target.targetDate,
+        department: target.department,
+        summary: `อนุมัติคำขอแก้ยอดของ ${target.requestedBy} (วันที่ ${target.targetDate}, ${target.items.length} รายการ)${reviewNote ? ` — ${reviewNote}` : ''}`,
+        changes: target.items.map((it) => ({
+          ingredientId: it.ingredientId,
+          ingredientName: it.ingredientName,
+          oldVal: it.currentVal ?? '-',
+          newVal: it.requestedVal,
+          unit: it.unit,
+        })),
+      })
+    );
+
+    const preview = target.items
+      .slice(0, 6)
+      .map((it) => `- ${it.ingredientName}: ${it.currentVal ?? '-'} ➔ ${it.requestedVal} ${it.unit}`)
+      .join('\n');
+    const msg =
+      `✅ **[อนุมัติแก้ไขยอดสต็อก (${target.department})]**\n` +
+      `👤 ผู้ขอ: ${target.requestedBy} | ผู้อนุมัติ: ${reviewer}\n` +
+      `📅 วันที่สต็อก: ${target.targetDate}\n` +
+      `📝 เหตุผลคำขอ: ${target.reason}\n` +
+      (reviewNote ? `💬 หมายเหตุผู้อนุมัติ: ${reviewNote}\n` : '') +
+      `📦 ยอดที่อัปเดตแล้ว:\n${preview}`;
+
+    sendDiscordNotification(
+      msg,
+      target.department === 'Bakery' ? 'notifyOnBakeryDailyCount' : 'notifyOnBarDailyCount'
+    );
+    setAppToast({ type: 'success', message: `อนุมัติแก้ยอดสต็อกวันที่ ${target.targetDate} เรียบร้อยแล้ว` });
+    return true;
+  };
+
+  const handleRejectStockCorrectionRequest = async (
+    requestId: string,
+    reviewNote: string
+  ): Promise<boolean> => {
+    const branch = user?.branch || 'Rayong';
+    const target = stockCorrectionRequests.find((r) => r.id === requestId);
+    if (!target || target.status !== 'pending') return false;
+
+    const nowIso = new Date().toISOString();
+    const reviewer = user?.name || 'Admin';
+    const nextList = stockCorrectionRequests.map((r) =>
+      r.id === requestId
+        ? {
+            ...r,
+            status: 'rejected' as const,
+            reviewedBy: reviewer,
+            reviewedAt: nowIso,
+            reviewNote,
+          }
+        : r
+    );
+    setStockCorrectionRequests(nextList);
+    await saveStockCorrectionRequests(branch, nextList);
+
+    await addLog(
+      `ปฏิเสธคำขอแก้ยอดสต็อก (${target.department})`,
+      `ปฏิเสธคำขอแก้ยอดของ ${target.requestedBy} (วันที่ ${target.targetDate}) — เหตุผล: ${reviewNote}`
+    );
+
+    const msg =
+      `❌ **[ปฏิเสธคำขอแก้ไขยอดสต็อก (${target.department})]**\n` +
+      `👤 ผู้ขอ: ${target.requestedBy} | ผู้พิจารณา: ${reviewer}\n` +
+      `📅 วันที่สต็อก: ${target.targetDate}\n` +
+      `💬 เหตุผลที่ปฏิเสธ: ${reviewNote}`;
+
+    sendDiscordNotification(
+      msg,
+      target.department === 'Bakery' ? 'notifyOnBakeryDailyCount' : 'notifyOnBarDailyCount'
+    );
+    setAppToast({ type: 'success', message: `ปฏิเสธคำขอแก้ยอดของ ${target.requestedBy} แล้ว` });
+    return true;
   };
 
   const handleSaveChecklist = async (type: 'Check-in' | 'Check-out', data: any) => {
@@ -3028,7 +3467,15 @@ export default function App() {
             <DailyStockCount 
               ingredients={ingredients.filter(ing => normalizeStockDepartment(ing.department) === 'Bar')}
               stockRecord={stockRecord}
+              receivingRecords={receivingRecords}
+              department="Bar"
               onSubmit={(date, counts) => handleSubmitDailyCount(date, counts, 'Bar')}
+              onSubmitCorrectionRequest={handleCreateStockCorrectionRequest}
+              pendingCorrectionCount={stockCorrectionRequests.filter(r => r.status === 'pending').length}
+              onOpenCorrectionHistory={() => {
+                setAuditStockInitialTab('stockCorrections');
+                handleTabNavigate('stockSubmitHistory');
+              }}
               isReadOnly={isReadOnlyPage(user, 'bar_stockcount', roleTemplates)}
               branch={user?.branch || 'Rayong'}
             />
@@ -3040,7 +3487,15 @@ export default function App() {
             <DailyStockCount 
               ingredients={ingredients.filter(ing => normalizeStockDepartment(ing.department) === 'Bakery')}
               stockRecord={stockRecord}
+              receivingRecords={receivingRecords}
+              department="Bakery"
               onSubmit={(date, counts) => handleSubmitDailyCount(date, counts, 'Bakery')}
+              onSubmitCorrectionRequest={handleCreateStockCorrectionRequest}
+              pendingCorrectionCount={stockCorrectionRequests.filter(r => r.status === 'pending').length}
+              onOpenCorrectionHistory={() => {
+                setAuditStockInitialTab('stockCorrections');
+                handleTabNavigate('stockSubmitHistory');
+              }}
               isReadOnly={isReadOnlyPage(user, 'kitchen_stockcount', roleTemplates)}
               branch={user?.branch || 'Rayong'}
             />
@@ -3049,25 +3504,97 @@ export default function App() {
           !canViewPage(user, 'history_edit', roleTemplates) ? (
             <AccessDeniedPage onNavigate={handleTabNavigate} fallbackRoute={fallbackRoute} pageName="ประวัติการแก้ไขข้อมูล" />
           ) : (
-            <AuditLog logs={logs} checklistRecords={checklistRecords} receivingRecords={receivingRecords} ingredients={ingredients} initialTab="logs" onDeleteReceivingRecord={handleDeleteReceivingRecord} isReadOnly={isReadOnlyPage(user, 'history_edit', roleTemplates)} branch={user?.branch || 'Rayong'} user={user} roleTemplates={roleTemplates} />
+            <AuditLog
+              logs={logs}
+              checklistRecords={checklistRecords}
+              receivingRecords={receivingRecords}
+              ingredients={ingredients}
+              stockRecord={stockRecord}
+              stockCorrectionRequests={stockCorrectionRequests}
+              initialTab="logs"
+              onDeleteReceivingRecord={handleDeleteReceivingRecord}
+              onRollbackStockSubmit={handleRollbackStockSubmit}
+              onQuickEditStockSubmit={handleQuickEditStockSubmit}
+              onCreateStockCorrectionRequest={handleCreateStockCorrectionRequest}
+              onApproveStockCorrectionRequest={handleApproveStockCorrectionRequest}
+              onRejectStockCorrectionRequest={handleRejectStockCorrectionRequest}
+              isReadOnly={isReadOnlyPage(user, 'history_edit', roleTemplates)}
+              branch={user?.branch || 'Rayong'}
+              user={user}
+              roleTemplates={roleTemplates}
+            />
           )
         ) : activeTab === 'stockSubmitHistory' ? (
           !canViewPage(user, 'history_stock', roleTemplates) ? (
             <AccessDeniedPage onNavigate={handleTabNavigate} fallbackRoute={fallbackRoute} pageName="ประวัติการส่งยอดสต็อก" />
           ) : (
-            <AuditLog logs={logs} checklistRecords={checklistRecords} receivingRecords={receivingRecords} ingredients={ingredients} initialTab="stockSubmit" onDeleteReceivingRecord={handleDeleteReceivingRecord} isReadOnly={isReadOnlyPage(user, 'history_stock', roleTemplates)} branch={user?.branch || 'Rayong'} user={user} roleTemplates={roleTemplates} />
+            <AuditLog
+              logs={logs}
+              checklistRecords={checklistRecords}
+              receivingRecords={receivingRecords}
+              ingredients={ingredients}
+              stockRecord={stockRecord}
+              stockCorrectionRequests={stockCorrectionRequests}
+              initialTab={auditStockInitialTab}
+              onDeleteReceivingRecord={handleDeleteReceivingRecord}
+              onRollbackStockSubmit={handleRollbackStockSubmit}
+              onQuickEditStockSubmit={handleQuickEditStockSubmit}
+              onCreateStockCorrectionRequest={handleCreateStockCorrectionRequest}
+              onApproveStockCorrectionRequest={handleApproveStockCorrectionRequest}
+              onRejectStockCorrectionRequest={handleRejectStockCorrectionRequest}
+              isReadOnly={isReadOnlyPage(user, 'history_stock', roleTemplates)}
+              branch={user?.branch || 'Rayong'}
+              user={user}
+              roleTemplates={roleTemplates}
+            />
           )
         ) : activeTab === 'checklistHistory' ? (
           !canViewPage(user, 'history_checkin', roleTemplates) ? (
             <AccessDeniedPage onNavigate={handleTabNavigate} fallbackRoute={fallbackRoute} pageName="ประวัติ Check-in & Out" />
           ) : (
-            <AuditLog logs={logs} checklistRecords={checklistRecords} receivingRecords={receivingRecords} ingredients={ingredients} initialTab="checklist" onDeleteReceivingRecord={handleDeleteReceivingRecord} isReadOnly={isReadOnlyPage(user, 'history_checkin', roleTemplates)} branch={user?.branch || 'Rayong'} user={user} roleTemplates={roleTemplates} />
+            <AuditLog
+              logs={logs}
+              checklistRecords={checklistRecords}
+              receivingRecords={receivingRecords}
+              ingredients={ingredients}
+              stockRecord={stockRecord}
+              stockCorrectionRequests={stockCorrectionRequests}
+              initialTab="checklist"
+              onDeleteReceivingRecord={handleDeleteReceivingRecord}
+              onRollbackStockSubmit={handleRollbackStockSubmit}
+              onQuickEditStockSubmit={handleQuickEditStockSubmit}
+              onCreateStockCorrectionRequest={handleCreateStockCorrectionRequest}
+              onApproveStockCorrectionRequest={handleApproveStockCorrectionRequest}
+              onRejectStockCorrectionRequest={handleRejectStockCorrectionRequest}
+              isReadOnly={isReadOnlyPage(user, 'history_checkin', roleTemplates)}
+              branch={user?.branch || 'Rayong'}
+              user={user}
+              roleTemplates={roleTemplates}
+            />
           )
         ) : activeTab === 'receivingHistory' ? (
           !canViewPage(user, 'history_receiving', roleTemplates) ? (
             <AccessDeniedPage onNavigate={handleTabNavigate} fallbackRoute={fallbackRoute} pageName="ประวัติการตรวจรับวัตถุดิบ" />
           ) : (
-            <AuditLog logs={logs} checklistRecords={checklistRecords} receivingRecords={receivingRecords} ingredients={ingredients} initialTab="receiving" onDeleteReceivingRecord={handleDeleteReceivingRecord} isReadOnly={isReadOnlyPage(user, 'history_receiving', roleTemplates)} branch={user?.branch || 'Rayong'} user={user} roleTemplates={roleTemplates} />
+            <AuditLog
+              logs={logs}
+              checklistRecords={checklistRecords}
+              receivingRecords={receivingRecords}
+              ingredients={ingredients}
+              stockRecord={stockRecord}
+              stockCorrectionRequests={stockCorrectionRequests}
+              initialTab="receiving"
+              onDeleteReceivingRecord={handleDeleteReceivingRecord}
+              onRollbackStockSubmit={handleRollbackStockSubmit}
+              onQuickEditStockSubmit={handleQuickEditStockSubmit}
+              onCreateStockCorrectionRequest={handleCreateStockCorrectionRequest}
+              onApproveStockCorrectionRequest={handleApproveStockCorrectionRequest}
+              onRejectStockCorrectionRequest={handleRejectStockCorrectionRequest}
+              isReadOnly={isReadOnlyPage(user, 'history_receiving', roleTemplates)}
+              branch={user?.branch || 'Rayong'}
+              user={user}
+              roleTemplates={roleTemplates}
+            />
           )
         ) : activeTab === 'bakeryPlanHistory' ? (
           !canViewPage(user, 'history_bakery', roleTemplates) ? (
@@ -3953,6 +4480,32 @@ export default function App() {
         userRole={user?.role || 'Staff'}
         userBranch={user?.branch || 'Rayong'}
       />
+
+      {appToast && (
+        <div
+          className={cn(
+            'fixed bottom-20 md:bottom-6 right-4 z-[200] max-w-sm rounded-xl border px-4 py-3 shadow-lg flex items-center gap-2.5 text-[12px] font-medium animate-in fade-in slide-in-from-bottom-2 duration-150',
+            appToast.type === 'success'
+              ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
+              : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+          )}
+        >
+          {appToast.type === 'success' ? (
+            <CheckCircle2 size={16} className="shrink-0" />
+          ) : (
+            <AlertCircle size={16} className="shrink-0" />
+          )}
+          <span className="flex-1">{appToast.message}</span>
+          <button
+            type="button"
+            onClick={() => setAppToast(null)}
+            className="p-0.5 hover:opacity-70 cursor-pointer"
+            aria-label="ปิดการแจ้งเตือน"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {/* Bottom Navigation */}
       <BottomNav
