@@ -337,24 +337,66 @@ export function analyzeStockCountAnomalies({
   };
 }
 
+function mapDbRowToStockCorrectionRequest(row: any, fallbackBranch: string): StockCorrectionRequest {
+  return {
+    id: String(row.id),
+    branch: String(row.branch || fallbackBranch || 'Rayong'),
+    department: row.department === 'Bakery' ? 'Bakery' : 'Bar',
+    targetDate: String(row.target_date || '').slice(0, 10),
+    requestedBy: String(row.requested_by || ''),
+    requestedByRole: String(row.requested_by_role || ''),
+    requestedAt: String(row.requested_at || new Date().toISOString()),
+    reason: String(row.reason || ''),
+    items: Array.isArray(row.items) ? row.items : [],
+    status:
+      row.status === 'approved' || row.status === 'rejected' ? row.status : 'pending',
+    reviewedBy: row.reviewed_by || undefined,
+    reviewedAt: row.reviewed_at || undefined,
+    reviewNote: row.review_note || undefined,
+    sourceLogId: row.source_log_id || undefined,
+  };
+}
+
 export async function fetchStockCorrectionRequests(
   branch: string
 ): Promise<StockCorrectionRequest[]> {
-  const localKey = getStockCorrectionLocalKey(branch);
+  const effectiveBranch = branch || 'Rayong';
+  const localKey = getStockCorrectionLocalKey(effectiveBranch);
+  const merged = new Map<string, StockCorrectionRequest>();
+
+  const registerList = (list: StockCorrectionRequest[] | undefined | null) => {
+    if (!Array.isArray(list)) return;
+    list.forEach((req) => {
+      if (req && req.id && !merged.has(req.id)) {
+        merged.set(req.id, req);
+      }
+    });
+  };
+
   if (supabase) {
     try {
-      const { data, error } = await supabase
-        .from('app_settings')
-        .select('setting_value')
-        .eq('branch', branch || 'Rayong')
-        .eq('setting_key', STOCK_CORRECTION_SETTING_KEY)
-        .maybeSingle();
+      const [tableRes, settingsRes] = await Promise.all([
+        supabase
+          .from('stock_correction_requests')
+          .select('*')
+          .eq('branch', effectiveBranch)
+          .order('requested_at', { ascending: false })
+          .limit(200),
+        supabase
+          .from('app_settings')
+          .select('setting_value')
+          .eq('branch', effectiveBranch)
+          .eq('setting_key', STOCK_CORRECTION_SETTING_KEY)
+          .maybeSingle(),
+      ]);
 
-      if (!error && data && Array.isArray(data.setting_value)) {
-        try {
-          localStorage.setItem(localKey, JSON.stringify(data.setting_value));
-        } catch {}
-        return data.setting_value as StockCorrectionRequest[];
+      if (!tableRes.error && Array.isArray(tableRes.data)) {
+        registerList(
+          tableRes.data.map((row: any) => mapDbRowToStockCorrectionRequest(row, effectiveBranch))
+        );
+      }
+      if (!settingsRes.error && settingsRes.data && Array.isArray(settingsRes.data.setting_value)) {
+        registerList(settingsRes.data.setting_value as StockCorrectionRequest[]);
       }
     } catch (e) {
       console.warn('Error fetching stock correction requests from Supabase:', e);
@@ -365,10 +407,21 @@ export async function fetchStockCorrectionRequests(
     const raw = localStorage.getItem(localKey);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        registerList(parsed as StockCorrectionRequest[]);
+      }
     }
   } catch {}
-  return [];
+
+  const list = Array.from(merged.values()).sort((a, b) =>
+    String(b.requestedAt || '').localeCompare(String(a.requestedAt || ''))
+  );
+  if (list.length > 0) {
+    try {
+      localStorage.setItem(localKey, JSON.stringify(list));
+    } catch {}
+  }
+  return list;
 }
 
 export async function saveStockCorrectionRequests(
@@ -386,6 +439,41 @@ export async function saveStockCorrectionRequests(
   }
 
   if (supabase) {
+    let settingsErrorMsg: string | undefined;
+    try {
+      if (trimmed.length > 0) {
+        const tableRows = trimmed.map((req) => ({
+          id: req.id,
+          branch: req.branch || effectiveBranch,
+          department: req.department === 'Bakery' ? 'Bakery' : 'Bar',
+          target_date: req.targetDate,
+          requested_by: req.requestedBy,
+          requested_by_role: req.requestedByRole || '',
+          requested_at: req.requestedAt || new Date().toISOString(),
+          reason: req.reason || '',
+          items: Array.isArray(req.items) ? req.items : [],
+          status: req.status || 'pending',
+          reviewed_by: req.reviewedBy || null,
+          reviewed_at: req.reviewedAt || null,
+          review_note: req.reviewNote || null,
+          source_log_id: req.sourceLogId || null,
+        }));
+        const { error: tableErr } = await supabase
+          .from('stock_correction_requests')
+          .upsert(tableRows, { onConflict: 'id' });
+        if (
+          tableErr &&
+          tableErr.code !== '42P01' &&
+          tableErr.code !== 'PGRST205' &&
+          !tableErr.message?.includes('does not exist')
+        ) {
+          console.warn('stock_correction_requests table upsert note:', tableErr.message);
+        }
+      }
+    } catch (e) {
+      console.warn('stock_correction_requests table save fallback:', e);
+    }
+
     try {
       const { error } = await supabase
         .from('app_settings')
@@ -398,10 +486,14 @@ export async function saveStockCorrectionRequests(
           { onConflict: 'branch,setting_key' }
         );
       if (error) {
-        return { ok: false, error: error.message };
+        settingsErrorMsg = error.message;
       }
     } catch (e: any) {
-      return { ok: false, error: e?.message || 'Supabase save failed' };
+      settingsErrorMsg = e?.message || 'Supabase save failed';
+    }
+
+    if (settingsErrorMsg) {
+      return { ok: false, error: settingsErrorMsg };
     }
   }
 
