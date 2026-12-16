@@ -582,6 +582,9 @@ export const fetchBranchAttendanceState = async (
           deviceBindingEnabled:
             geoSettingsRow?.setting_value?.deviceBindingEnabled ??
             shiftExtras?.deviceBindingEnabled,
+          staleCheckoutOtCutoffHours:
+            geoSettingsRow?.setting_value?.staleCheckoutOtCutoffHours ??
+            shiftExtras?.staleCheckoutOtCutoffHours,
           isConfigured: r.is_configured,
           updatedBy: r.updated_by,
           updatedAt: r.updated_at,
@@ -663,6 +666,7 @@ export const fetchBranchAttendanceState = async (
           correctedBy: meta?.correctedBy || r.corrected_by || undefined,
           correctedAt: meta?.correctedAt || r.corrected_at || undefined,
           correctionReason: meta?.correctionReason || undefined,
+          adminBypassCheckout: Boolean(meta?.adminBypassCheckout),
         };
       });
       try {
@@ -2096,6 +2100,207 @@ export const recordBranchAttendance = async (
     duplicateDeviceUsers: otherDeviceUsers,
     hasClockDrift,
   };
+};
+
+export interface AdminBypassCheckoutInput {
+  branch: string;
+  targetUserName: string;
+  targetUserRole: string;
+  targetDate: string; // YYYY-MM-DD
+  checkoutTimeHHMM: string; // HH:mm
+  reason: string;
+  actorName: string;
+  actorRole: string;
+  geofenceConfig: BranchGeofenceConfig;
+  existingRecords: AttendanceRecord[];
+}
+
+export const adminBypassCheckout = async (
+  input: AdminBypassCheckoutInput
+): Promise<{
+  record: AttendanceRecord;
+  nextRecords: AttendanceRecord[];
+}> => {
+  await syncServerTime(false);
+  const nowIso = getSyncedNow().date.toISOString();
+  const cleanTargetUser = input.targetUserName.trim().toLowerCase();
+  const cleanHHMM = /^\d{2}:\d{2}$/.test(input.checkoutTimeHHMM.trim())
+    ? input.checkoutTimeHHMM.trim()
+    : '17:00';
+  const timeDisplay = `${cleanHHMM}:00`;
+
+  const dayCheckInRec = input.existingRecords.find(
+    (r) =>
+      r.branch === input.branch &&
+      r.date === input.targetDate &&
+      r.userName.trim().toLowerCase() === cleanTargetUser &&
+      r.type === 'check_in'
+  );
+  const validCheckInDate =
+    dayCheckInRec && !Number.isNaN(new Date(dayCheckInRec.recordedAt).getTime())
+      ? new Date(dayCheckInRec.recordedAt)
+      : null;
+
+  let checkoutDate = new Date(`${input.targetDate}T${cleanHHMM}:00`);
+  if (Number.isNaN(checkoutDate.getTime())) {
+    checkoutDate = new Date();
+  }
+  if (validCheckInDate && checkoutDate.getTime() < validCheckInDate.getTime()) {
+    const shiftOnDate = resolveEmployeeShift(
+      input.geofenceConfig,
+      input.targetUserName,
+      new Date(`${input.targetDate}T12:00:00`)
+    );
+    const [sH, sM] = shiftOnDate.shiftStartTime.split(':').map(Number);
+    const [eH, eM] = shiftOnDate.shiftEndTime.split(':').map(Number);
+    if ((eH || 0) * 60 + (eM || 0) <= (sH || 0) * 60 + (sM || 0)) {
+      checkoutDate = new Date(checkoutDate.getTime() + 86400000);
+    }
+  }
+
+  const evalRes = evaluateAttendanceStatus(
+    'check_out',
+    checkoutDate,
+    input.geofenceConfig,
+    input.targetUserName,
+    validCheckInDate
+  );
+
+  const existingCheckOutRec = input.existingRecords.find(
+    (r) =>
+      r.branch === input.branch &&
+      r.date === input.targetDate &&
+      r.userName.trim().toLowerCase() === cleanTargetUser &&
+      r.type === 'check_out'
+  );
+
+  const cleanReason = input.reason.trim() || 'Admin ลงเวลาออกแทน (พนักงานลืมสแกนออก)';
+  const checkoutRecord: AttendanceRecord = existingCheckOutRec
+    ? {
+        ...existingCheckOutRec,
+        recordedAt: checkoutDate.toISOString(),
+        timeDisplay,
+        status: evalRes.status,
+        mode: 'manual',
+        otMinutes: evalRes.otMinutes,
+        otMultiplier: evalRes.otMultiplier,
+        otBreakdown: evalRes.otBreakdown,
+        shiftName: evalRes.shiftName,
+        correctedBy: input.actorName,
+        correctedAt: nowIso,
+        correctionReason: cleanReason,
+        adminBypassCheckout: true,
+        note: `Admin Check-out แทนโดย ${input.actorName}: ${cleanReason}`,
+      }
+    : {
+        id: generateUUID(),
+        branch: input.branch,
+        date: input.targetDate,
+        userName: input.targetUserName,
+        userRole: input.targetUserRole || 'Staff',
+        type: 'check_out',
+        recordedAt: checkoutDate.toISOString(),
+        timeDisplay,
+        latitude: input.geofenceConfig.latitude,
+        longitude: input.geofenceConfig.longitude,
+        distanceMeters: 0,
+        accuracyMeters: 0,
+        status: evalRes.status,
+        mode: 'manual',
+        otMinutes: evalRes.otMinutes,
+        otMultiplier: evalRes.otMultiplier,
+        otBreakdown: evalRes.otBreakdown,
+        shiftName: evalRes.shiftName,
+        note: `Admin Check-out แทนโดย ${input.actorName}: ${cleanReason}`,
+        timeSource: 'server',
+        correctedBy: input.actorName,
+        correctedAt: nowIso,
+        correctionReason: cleanReason,
+        adminBypassCheckout: true,
+      };
+
+  const nextRecords = existingCheckOutRec
+    ? input.existingRecords.map((r) =>
+        r.id === existingCheckOutRec.id ? checkoutRecord : r
+      )
+    : [checkoutRecord, ...input.existingRecords].slice(0, 1500);
+
+  try {
+    localStorage.setItem(getAttendanceStorageKey(input.branch), JSON.stringify(nextRecords));
+  } catch {}
+
+  if (supabase) {
+    try {
+      await supabase.from('attendance_logs').upsert(
+        {
+          id: checkoutRecord.id,
+          branch: checkoutRecord.branch,
+          date: checkoutRecord.date,
+          user_name: checkoutRecord.userName,
+          user_role: checkoutRecord.userRole,
+          type: checkoutRecord.type,
+          recorded_at: checkoutRecord.recordedAt,
+          time_display: checkoutRecord.timeDisplay,
+          latitude: checkoutRecord.latitude,
+          longitude: checkoutRecord.longitude,
+          distance_meters: checkoutRecord.distanceMeters,
+          accuracy_meters: checkoutRecord.accuracyMeters,
+          status: checkoutRecord.status,
+          mode: checkoutRecord.mode,
+          ot_minutes: checkoutRecord.otMinutes ?? 0,
+          note: checkoutRecord.note || null,
+        },
+        { onConflict: 'branch,date,user_name,type' }
+      );
+    } catch (err) {
+      console.warn('Supabase adminBypassCheckout attendance_logs note:', err);
+    }
+
+    try {
+      await supabase.from('app_settings').upsert(
+        {
+          branch: input.branch,
+          setting_key: 'hellocrenn_attendance_logs',
+          setting_value: nextRecords,
+        },
+        { onConflict: 'branch,setting_key' }
+      );
+    } catch {}
+  }
+
+  await appendAuditLog({
+    branch: input.branch,
+    actionType: 'admin_checkout',
+    actorName: input.actorName,
+    actorRole: input.actorRole,
+    targetUserName: input.targetUserName,
+    targetDate: input.targetDate,
+    summary: `Admin ลงเวลาออกแทน (Bypass) วันที่ ${formatThaiNumericDate(input.targetDate)} เวลา ${timeDisplay} (สถานะ: ${getStatusLabelTH(evalRes.status)}${evalRes.otMinutes > 0 ? `, OT ${formatOtHours(evalRes.otMinutes)}` : ''})`,
+    beforeValue: existingCheckOutRec?.timeDisplay || 'ยังไม่สแกนออก',
+    afterValue: timeDisplay,
+    reason: cleanReason,
+  });
+
+  const otEntries = getOrderedOtBreakdownEntries(evalRes.otBreakdown);
+  const otLine =
+    evalRes.otMinutes > 0
+      ? otEntries.length > 1
+        ? `\n⏱️ OT รวม ${formatOtHours(evalRes.otMinutes)} (${formatOtDuration(evalRes.otMinutes)}) — ${formatOtBreakdownText(evalRes.otBreakdown)}`
+        : `\n⏱️ ${getOtTypeLabel(evalRes.otMultiplier)}: ${formatOtHours(evalRes.otMinutes)} (${formatOtDuration(evalRes.otMinutes)})`
+      : '\n⏱️ OT: ไม่มีโอที';
+
+  sendDiscordNotification(
+    `🛡️ **[Hello, Crenn — Admin Check-out แทน (Bypass) · สาขา ${input.branch}]**\n` +
+      `👤 พนักงาน: ${input.targetUserName} (${input.targetUserRole || 'Staff'}) · กะ: ${evalRes.shiftName}\n` +
+      `🔑 ดำเนินการโดย: ${input.actorName} (${input.actorRole})\n` +
+      `🗓️ วันที่: ${formatThaiNumericDate(input.targetDate)} · เวลาออกงาน: **${timeDisplay}**\n` +
+      `✅ สถานะ: ${getStatusLabelTH(evalRes.status)}` +
+      otLine +
+      `\n📝 เหตุผล: ${cleanReason}`,
+    'notifyOnHelloCrennCorrection'
+  );
+
+  return { record: checkoutRecord, nextRecords };
 };
 
 // =========================================================================
