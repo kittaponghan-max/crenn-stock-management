@@ -330,6 +330,10 @@ export const createDefaultShiftTemplate = (overrides?: Partial<ShiftTemplate>): 
       : 30,
     dayOffDeductBreak:
       typeof overrides?.dayOffDeductBreak === 'boolean' ? overrides.dayOffDeductBreak : true,
+    staleCheckoutOtCutoffHours: normalizeStaleCheckoutCutoffHours(
+      overrides?.staleCheckoutOtCutoffHours,
+      2
+    ),
     color: overrides?.color || '#5A8A88',
   };
 };
@@ -346,6 +350,7 @@ export const normalizeShiftTemplate = (
     dayOffOtMultiplier?: OtMultiplier;
     dayOffOtMinMinutes?: number;
     dayOffDeductBreak?: boolean;
+    staleCheckoutOtCutoffHours?: number;
   }
 ): ShiftTemplate => {
   const checkInTime =
@@ -434,6 +439,10 @@ export const normalizeShiftTemplate = (
       typeof raw?.dayOffDeductBreak === 'boolean'
         ? raw.dayOffDeductBreak
         : fallbackDefaults?.dayOffDeductBreak ?? true,
+    staleCheckoutOtCutoffHours: normalizeStaleCheckoutCutoffHours(
+      raw?.staleCheckoutOtCutoffHours,
+      fallbackDefaults?.staleCheckoutOtCutoffHours ?? 2
+    ),
     color: typeof raw?.color === 'string' && raw.color.trim() ? raw.color : '#5A8A88',
   };
 };
@@ -506,6 +515,7 @@ export const getDefaultGeofenceConfig = (branch: string): BranchGeofenceConfig =
     autoCheckoutEnabled: false,
     requireSelfieDefault: true,
     deviceBindingEnabled: true,
+    staleCheckoutOtCutoffHours: 2,
     isConfigured: false,
   };
 };
@@ -649,6 +659,10 @@ export const normalizeGeofenceConfig = (
     : 30;
   const defaultDayOffDeductBreak =
     typeof raw.defaultDayOffDeductBreak === 'boolean' ? raw.defaultDayOffDeductBreak : true;
+  const staleCheckoutOtCutoffHours = normalizeStaleCheckoutCutoffHours(
+    raw.staleCheckoutOtCutoffHours,
+    2
+  );
 
   let shiftTemplates: ShiftTemplate[] = [];
   if (Array.isArray(raw.shiftTemplates) && raw.shiftTemplates.length > 0) {
@@ -665,6 +679,7 @@ export const normalizeGeofenceConfig = (
           dayOffOtMultiplier: defaultDayOffOtMultiplier,
           dayOffOtMinMinutes: defaultDayOffOtMinMinutes,
           dayOffDeductBreak: defaultDayOffDeductBreak,
+          staleCheckoutOtCutoffHours,
         })
       );
   }
@@ -683,6 +698,7 @@ export const normalizeGeofenceConfig = (
         dayOffOtMultiplier: defaultDayOffOtMultiplier,
         dayOffOtMinMinutes: defaultDayOffOtMinMinutes,
         dayOffDeductBreak: defaultDayOffDeductBreak,
+        staleCheckoutOtCutoffHours,
       }),
     ];
   }
@@ -794,6 +810,7 @@ export const normalizeGeofenceConfig = (
       typeof raw.deviceBindingEnabled === 'boolean'
         ? raw.deviceBindingEnabled
         : base.deviceBindingEnabled,
+    staleCheckoutOtCutoffHours,
     isConfigured: typeof raw.isConfigured === 'boolean' ? raw.isConfigured : true,
     updatedBy: raw.updatedBy,
     updatedAt: raw.updatedAt,
@@ -827,6 +844,7 @@ export interface ResolvedEmployeeShift {
   dayOffOtRule: DayOffOtRule;
   dayOffOtMinMinutes: number;
   dayOffDeductBreak: boolean;
+  staleCheckoutOtCutoffHours: number;
   isOvertimeSchedule: boolean;
   isDayOff: boolean;
   isHolidayOverride: boolean;
@@ -876,6 +894,10 @@ export const resolveEmployeeShift = (
       : true;
   const branchSelfieDefault =
     typeof config.requireSelfieDefault === 'boolean' ? config.requireSelfieDefault : true;
+  const branchStaleCutoffHours = normalizeStaleCheckoutCutoffHours(
+    config.staleCheckoutOtCutoffHours ?? defaultTemplate?.staleCheckoutOtCutoffHours,
+    2
+  );
 
   const dateYMD = toDateYMD(targetDate);
   const dayKey = getDayOfWeekKey(targetDate);
@@ -936,6 +958,10 @@ export const resolveEmployeeShift = (
         typeof tpl.dayOffDeductBreak === 'boolean'
           ? tpl.dayOffDeductBreak
           : branchDayOffDeductBreak,
+      staleCheckoutOtCutoffHours: normalizeStaleCheckoutCutoffHours(
+        tpl.staleCheckoutOtCutoffHours,
+        branchStaleCutoffHours
+      ),
       isOvertimeSchedule: tpl.isOvertimeSchedule || tpl.scheduleType === 'overtime',
       isDayOff: Boolean(opts.isDayOff),
       isHolidayOverride: Boolean(holidayOverride),
@@ -1001,6 +1027,10 @@ export const resolveEmployeeShift = (
     dayOffOtRule: branchDayOffRule,
     dayOffOtMinMinutes: branchDayOffMinMinutes,
     dayOffDeductBreak: branchDayOffDeductBreak,
+    staleCheckoutOtCutoffHours: normalizeStaleCheckoutCutoffHours(
+      defaultTemplate?.staleCheckoutOtCutoffHours,
+      branchStaleCutoffHours
+    ),
     isOvertimeSchedule:
       (defaultDayExcluded && branchDayOffRule !== 'ignore') ||
       Boolean(defaultTemplate?.isOvertimeSchedule),
@@ -1092,6 +1122,10 @@ export const resolveEmployeeShift = (
       dayOffOtRule: rule,
       dayOffOtMinMinutes: minMins,
       dayOffDeductBreak: deductBreak,
+      staleCheckoutOtCutoffHours: normalizeStaleCheckoutCutoffHours(
+        refTpl?.staleCheckoutOtCutoffHours,
+        branchStaleCutoffHours
+      ),
       isOvertimeSchedule: rule !== 'ignore',
       isDayOff: true,
       isHolidayOverride: Boolean(holidayOverride),
@@ -2119,6 +2153,96 @@ export const evaluateAttendanceStatus = (
     otMultiplier: otRes.primaryMultiplier,
     otBreakdown: otRes.totalMinutes > 0 ? otRes.breakdown : undefined,
     shiftName: shift.shiftName,
+  };
+};
+
+export interface MissingCheckoutState {
+  isMissingCheckout: boolean;
+  isStaleMissingCheckout: boolean;
+  cutoffHours: number;
+  shiftEndMs: number;
+  cutoffTimestampMs: number;
+  minutesPastShiftEnd: number;
+}
+
+export const normalizeStaleCheckoutCutoffHours = (val: any, fallback = 2): number => {
+  if (val === null || val === undefined || val === '') return fallback;
+  const num = Number(val);
+  if (!Number.isFinite(num) || num < 0) return fallback;
+  return Math.min(24, Math.round(num * 2) / 2);
+};
+
+export const evaluateMissingCheckoutState = (params: {
+  dateStr: string;
+  checkInDate?: Date | null;
+  shift: ResolvedEmployeeShift;
+  now: Date;
+  cutoffHours?: number;
+}): MissingCheckoutState => {
+  const cutoffHours = normalizeStaleCheckoutCutoffHours(
+    params.cutoffHours ?? params.shift.staleCheckoutOtCutoffHours,
+    2
+  );
+  const startMins = parseHHMMToMinutes(params.shift.shiftStartTime || '08:00');
+  const endMins = parseHHMMToMinutes(params.shift.shiftEndTime || '17:00');
+  const isOvernight = endMins <= startMins;
+
+  const baseDate = /^\d{4}-\d{2}-\d{2}$/.test(params.dateStr)
+    ? new Date(`${params.dateStr}T00:00:00`)
+    : params.checkInDate && !Number.isNaN(params.checkInDate.getTime())
+      ? new Date(
+          params.checkInDate.getFullYear(),
+          params.checkInDate.getMonth(),
+          params.checkInDate.getDate(),
+          0,
+          0,
+          0,
+          0
+        )
+      : new Date(
+          params.now.getFullYear(),
+          params.now.getMonth(),
+          params.now.getDate(),
+          0,
+          0,
+          0,
+          0
+        );
+
+  let shiftEndMs = baseDate.getTime() + endMins * 60000 + (isOvernight ? 86400000 : 0);
+
+  if (
+    (params.shift.isDayOff ||
+      params.shift.isOvertimeSchedule ||
+      params.shift.scheduleType === 'flexible') &&
+    params.checkInDate &&
+    !Number.isNaN(params.checkInDate.getTime())
+  ) {
+    const spanMins = Math.max(
+      240,
+      (params.shift.workMinutes || 480) + (params.shift.breakMinutes || 0)
+    );
+    const dynamicEndMs = params.checkInDate.getTime() + spanMins * 60000;
+    if (
+      params.shift.scheduleType === 'flexible' ||
+      params.checkInDate.getTime() >= shiftEndMs - 60 * 60000
+    ) {
+      shiftEndMs = Math.max(shiftEndMs, dynamicEndMs);
+    }
+  }
+
+  const cutoffTimestampMs = shiftEndMs + Math.round(cutoffHours * 3600000);
+  const nowMs = params.now.getTime();
+  const minutesPastShiftEnd = Math.max(0, Math.floor((nowMs - shiftEndMs) / 60000));
+  const isStaleMissingCheckout = nowMs >= cutoffTimestampMs;
+
+  return {
+    isMissingCheckout: true,
+    isStaleMissingCheckout,
+    cutoffHours,
+    shiftEndMs,
+    cutoffTimestampMs,
+    minutesPastShiftEnd,
   };
 };
 
