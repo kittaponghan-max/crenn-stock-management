@@ -1034,17 +1034,11 @@ export default function App() {
             } else if (setting.setting_key === 'telegram_notify_settings') {
               try { localStorage.setItem(TELEGRAM_STORAGE_KEY, JSON.stringify(setting.setting_value)); } catch (e) { console.warn('localStorage error', e); }
               hasTelegramSettings = true;
-            } else if (setting.setting_key === STOCK_CORRECTION_SETTING_KEY && Array.isArray(setting.setting_value)) {
-              setStockCorrectionRequests(setting.setting_value as StockCorrectionRequest[]);
-              try { localStorage.setItem(getStockCorrectionLocalKey(branch), JSON.stringify(setting.setting_value)); } catch {}
             }
           });
         }
-        const hasCorrectionRow = branchSettingsData.some((s: any) => s.setting_key === STOCK_CORRECTION_SETTING_KEY);
-        if (!hasCorrectionRow) {
-          const fallbackRequests = await fetchStockCorrectionRequests(branch);
-          setStockCorrectionRequests(fallbackRequests);
-        }
+        const loadedCorrectionRequests = await fetchStockCorrectionRequests(branch);
+        setStockCorrectionRequests(loadedCorrectionRequests);
 
         const savedMixing = localStorage.getItem('bakeryMixingSettings');
         const savedCutting = localStorage.getItem('bakeryCuttingSettings');
