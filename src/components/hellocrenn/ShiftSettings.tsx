@@ -52,6 +52,7 @@ import {
   normalizeDayOffOtRule,
   normalizeOtMultiplier,
   normalizeOtRateTiers,
+  normalizeStaleCheckoutCutoffHours,
   OT_MULTIPLIER_OPTIONS,
   pickTemplateForDay,
 } from '../../utils/gpsUtils';
@@ -419,6 +420,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       dayOffOtMinMinutes: draft.defaultDayOffOtMinMinutes ?? 30,
       dayOffDeductBreak:
         typeof draft.defaultDayOffDeductBreak === 'boolean' ? draft.defaultDayOffDeductBreak : true,
+      staleCheckoutOtCutoffHours: normalizeStaleCheckoutCutoffHours(
+        draft.staleCheckoutOtCutoffHours,
+        2
+      ),
     });
     if (modalCloseTimerRef.current !== null) {
       window.clearTimeout(modalCloseTimerRef.current);
@@ -443,6 +448,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
       otTierEnabled: Boolean(tpl.otTierEnabled),
       otTierMode: tpl.otTierMode === 'worked_hours' ? 'worked_hours' : 'clock_time',
       otRateTiers: normalizeOtRateTiers(tpl.otRateTiers, tpl.checkInTime, tpl.checkOutTime),
+      staleCheckoutOtCutoffHours: normalizeStaleCheckoutCutoffHours(
+        tpl.staleCheckoutOtCutoffHours,
+        draft.staleCheckoutOtCutoffHours ?? 2
+      ),
     });
     setIsNewTemplate(false);
     setTemplateModalTab('schedule');
@@ -625,6 +634,10 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
         typeof editingTemplate.dayOffDeductBreak === 'boolean'
           ? editingTemplate.dayOffDeductBreak
           : true,
+      staleCheckoutOtCutoffHours: normalizeStaleCheckoutCutoffHours(
+        editingTemplate.staleCheckoutOtCutoffHours,
+        draft.staleCheckoutOtCutoffHours ?? 2
+      ),
       isOvertimeSchedule:
         editingTemplate.isOvertimeSchedule || editingTemplate.scheduleType === 'overtime',
     };
@@ -666,6 +679,7 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
             defaultDayOffOtMultiplier: finalized.dayOffOtMultiplier,
             defaultDayOffOtMinMinutes: finalized.dayOffOtMinMinutes,
             defaultDayOffDeductBreak: finalized.dayOffDeductBreak,
+            staleCheckoutOtCutoffHours: finalized.staleCheckoutOtCutoffHours,
           }
         : {}),
       shiftTemplates: nextList,
@@ -1577,6 +1591,14 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                                     : tpl.dayOffOtRule === 'excess_only'
                                       ? `วันหยุด: เกินชั่วโมง · ${getOtTypeLabel(tpl.dayOffOtMultiplier ?? 2)}`
                                       : `วันหยุด: ${getOtTypeLabel(tpl.dayOffOtMultiplier ?? 2)}`}
+                                </span>
+                                <span className="text-[9.5px] md:text-[10.5px] font-medium text-amber-700 whitespace-nowrap tabular-nums">
+                                  หยุดนับ OT ลืมออก &gt;{' '}
+                                  {normalizeStaleCheckoutCutoffHours(
+                                    tpl.staleCheckoutOtCutoffHours,
+                                    draft.staleCheckoutOtCutoffHours ?? 2
+                                  )}{' '}
+                                  ชม.
                                 </span>
                               </div>
                             );
@@ -3943,6 +3965,93 @@ export const ShiftSettings: React.FC<ShiftSettingsProps> = ({
                         }
                         className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] tabular-nums"
                       />
+                    </div>
+                  </div>
+
+                  {/* Stale Check-out OT Cutoff Guardrail */}
+                  <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/45 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] md:text-[11px] font-bold text-[#2D4A49] block">
+                          ป้องกัน OT ไหลค้างเมื่อพนักงานลืมสแกนออก (Stale Check-out OT Cutoff)
+                        </span>
+                        <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] block mt-0.5 leading-relaxed">
+                          หากพนักงานในตารางกะนี้สแกนเข้าแล้วลืมสแกนออกเกินระยะเวลานี้หลังเลิกกะ ระบบจะหยุดนับ OT สะสมอัตโนมัติและขึ้นสถานะ &quot;ค้างสแกนออก&quot; เพื่อให้ Admin กด Check-out แทนได้ทันที
+                        </span>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-800 text-[10px] md:text-[11px] font-bold tabular-nums whitespace-nowrap shrink-0 self-start sm:self-center">
+                        หยุดนับหลังเลิกกะ{' '}
+                        {normalizeStaleCheckoutCutoffHours(
+                          editingTemplate.staleCheckoutOtCutoffHours,
+                          draft.staleCheckoutOtCutoffHours ?? 2
+                        )}{' '}
+                        ชม.
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-end gap-2.5">
+                      <div className="w-full sm:w-52">
+                        <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                          หยุดนับ OT เมื่อเลยเวลาเลิกกะเกิน (ชั่วโมง)
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={24}
+                          step={0.5}
+                          disabled={!canEditTemplates}
+                          value={normalizeStaleCheckoutCutoffHours(
+                            editingTemplate.staleCheckoutOtCutoffHours,
+                            draft.staleCheckoutOtCutoffHours ?? 2
+                          )}
+                          onChange={(e) => {
+                            templateSave.markDirty();
+                            const val = normalizeStaleCheckoutCutoffHours(e.target.value, 2);
+                            setEditingTemplate((prev) =>
+                              prev ? { ...prev, staleCheckoutOtCutoffHours: val } : prev
+                            );
+                          }}
+                          className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-white border border-[#D4E4E3] text-[#2D4A49] text-[10px] md:text-[11px] tabular-nums outline-none focus:border-[#5A8A88] disabled:opacity-55"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {[
+                          { value: 0, label: '0 ชม. (หยุดทันที)' },
+                          { value: 1, label: '1 ชม.' },
+                          { value: 2, label: '2 ชม. (แนะนำ)' },
+                          { value: 3, label: '3 ชม.' },
+                          { value: 4, label: '4 ชม.' },
+                        ].map((preset) => {
+                          const currentVal = normalizeStaleCheckoutCutoffHours(
+                            editingTemplate.staleCheckoutOtCutoffHours,
+                            draft.staleCheckoutOtCutoffHours ?? 2
+                          );
+                          const active = currentVal === preset.value;
+                          return (
+                            <button
+                              key={preset.value}
+                              type="button"
+                              disabled={!canEditTemplates}
+                              onClick={() => {
+                                templateSave.markDirty();
+                                setEditingTemplate((prev) =>
+                                  prev
+                                    ? { ...prev, staleCheckoutOtCutoffHours: preset.value }
+                                    : prev
+                                );
+                              }}
+                              className={`h-[34px] md:h-[32px] px-2.5 rounded-[8px] border text-[10px] md:text-[11px] font-semibold tabular-nums transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap ${
+                                active
+                                  ? 'bg-[#2D4A49] text-white border-[#2D4A49]'
+                                  : 'bg-white hover:bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
+                              }`}
+                            >
+                              {preset.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
 
