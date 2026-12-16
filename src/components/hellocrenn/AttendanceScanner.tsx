@@ -28,6 +28,7 @@ import {
 import {
   calculateHaversineDistanceMeters,
   calculateShiftOtBreakdown,
+  evaluateMissingCheckoutState,
   formatDistanceMeters,
   formatMinutesDuration,
   formatOtBreakdownText,
@@ -204,18 +205,34 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
     : employeeShift.otCalculationMode === 'actual' ||
       employeeShift.otStepMinutes > 0 ||
       employeeShift.isOvertimeSchedule;
-  const otReferenceDate = todayCheckOut
-    ? new Date(todayCheckOut.recordedAt)
-    : todayCheckIn
-      ? now
-      : null;
   const checkInDateObj = todayCheckIn ? new Date(todayCheckIn.recordedAt) : null;
   const validCheckInDate =
     checkInDateObj && !Number.isNaN(checkInDateObj.getTime()) ? checkInDateObj : null;
 
+  const missingCheckoutState =
+    todayCheckIn && !todayCheckOut
+      ? evaluateMissingCheckoutState({
+          dateStr: todayStr,
+          checkInDate: validCheckInDate,
+          shift: employeeShift,
+          now,
+          cutoffHours:
+            employeeShift.staleCheckoutOtCutoffHours ??
+            geofenceConfig.staleCheckoutOtCutoffHours,
+        })
+      : null;
+  const isStaleMissingCheckout = Boolean(missingCheckoutState?.isStaleMissingCheckout);
+
+  const otReferenceDate = todayCheckOut
+    ? new Date(todayCheckOut.recordedAt)
+    : todayCheckIn && !isStaleMissingCheckout
+      ? now
+      : null;
+
   const computedOtResult =
     todayCheckIn &&
     isOtEnabled &&
+    !isStaleMissingCheckout &&
     otReferenceDate &&
     !Number.isNaN(otReferenceDate.getTime())
       ? calculateShiftOtBreakdown({
@@ -245,12 +262,15 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
         )
         .join(' · ')
     : '';
-  const isLiveOtAccruing = Boolean(todayCheckIn && !todayCheckOut && isOtEnabled);
+  const isLiveOtAccruing = Boolean(
+    todayCheckIn && !todayCheckOut && isOtEnabled && !isStaleMissingCheckout
+  );
   const workDurationText = todayCheckIn
-    ? formatMinutesDuration(
-        todayCheckIn.recordedAt,
-        todayCheckOut?.recordedAt ?? now.toISOString()
-      )
+    ? todayCheckOut
+      ? formatMinutesDuration(todayCheckIn.recordedAt, todayCheckOut.recordedAt)
+      : isStaleMissingCheckout
+        ? 'ค้างสแกนออก'
+        : formatMinutesDuration(todayCheckIn.recordedAt, now.toISOString())
     : '—';
 
   const updateGpsFromCoords = (coords: GeolocationCoordinates) => {
@@ -1093,6 +1113,10 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                         {todayCheckOut.mode === 'auto' ? 'Auto GPS' : 'Manual'} · {formatDistanceMeters(todayCheckOut.distanceMeters)}
                       </p>
                     </>
+                  ) : isStaleMissingCheckout ? (
+                    <span className="text-[11px] md:text-[12px] text-amber-700 font-bold">
+                      ค้างสแกนออก (หยุดนับ OT)
+                    </span>
                   ) : (
                     <span className="text-[11px] md:text-[12px] text-slate-400 font-medium">
                       {todayCheckIn ? 'กำลังปฏิบัติงาน' : 'รอเข้างาน'}
@@ -1105,10 +1129,22 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 <div>
                   <span className="text-[11px] md:text-[12px] font-semibold text-[#6B8F8E] block">ระยะเวลาทำงานรวมวันนี้</span>
                   {todayCheckIn && !todayCheckOut && (
-                    <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">กำลังนับเวลาทำงานแบบ Real-time</span>
+                    <span
+                      className={`text-[10px] md:text-[11px] ${
+                        isStaleMissingCheckout ? 'text-amber-700 font-semibold' : 'text-[#6B8F8E]'
+                      }`}
+                    >
+                      {isStaleMissingCheckout
+                        ? `เกินเวลาเลิกกะเกิน ${missingCheckoutState?.cutoffHours ?? 2} ชม. · กรุณาสแกนออกหรือยื่นขอแก้เวลา`
+                        : 'กำลังนับเวลาทำงานแบบ Real-time'}
+                    </span>
                   )}
                 </div>
-                <span className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] tabular-nums">
+                <span
+                  className={`text-[12px] md:text-[13px] font-bold tabular-nums ${
+                    isStaleMissingCheckout ? 'text-amber-800' : 'text-[#2D4A49]'
+                  }`}
+                >
                   {workDurationText}
                 </span>
               </div>
@@ -1140,6 +1176,15 @@ export const AttendanceScanner: React.FC<AttendanceScannerProps> = ({
                 <div className="text-right">
                   {!todayCheckIn ? (
                     <span className="text-[12px] md:text-[13px] font-bold text-slate-400 tabular-nums">—</span>
+                  ) : isStaleMissingCheckout ? (
+                    <>
+                      <span className="text-[12px] md:text-[13px] font-bold text-amber-700 tabular-nums block">
+                        หยุดนับ OT
+                      </span>
+                      <span className="text-[10px] md:text-[11px] text-amber-700 tabular-nums">
+                        ค้างสแกนออก (&gt; {missingCheckoutState?.cutoffHours ?? 2} ชม.)
+                      </span>
+                    </>
                   ) : !isOtEnabled ? (
                     <span className="text-[11px] md:text-[12px] font-medium text-slate-400">ไม่คิดโอที</span>
                   ) : computedOtMinutes > 0 ? (
