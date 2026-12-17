@@ -140,6 +140,8 @@ export const OrderedItemsReport: React.FC<OrderedItemsReportProps> = ({
       const currentBranch = branch || editingOrder.branch || "Rayong";
       const nowIso = new Date().toISOString();
 
+      const resolvedOrderedBy = editingOrder.ordered_by || user?.name || '';
+
       if (supabase && editingOrder.id) {
         const { error } = await supabase
           .from("purchasing_orders")
@@ -147,6 +149,7 @@ export const OrderedItemsReport: React.FC<OrderedItemsReportProps> = ({
             order_date: editForm.order_date,
             order_qty: editForm.order_qty,
             ordered_at: nowIso,
+            ...(resolvedOrderedBy ? { ordered_by: resolvedOrderedBy } : {}),
           })
           .eq("id", editingOrder.id);
 
@@ -168,6 +171,7 @@ export const OrderedItemsReport: React.FC<OrderedItemsReportProps> = ({
                 order_date: editForm.order_date,
                 order_qty: editForm.order_qty,
                 ordered_at: nowIso,
+                ...(resolvedOrderedBy ? { ordered_by: resolvedOrderedBy } : {}),
               };
             }
             return o;
