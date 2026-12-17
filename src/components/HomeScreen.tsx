@@ -1057,6 +1057,7 @@ export function HomeScreen({
       order_date: string;
       order_unit: string;
       ordered_at: string;
+      ordered_by?: string;
     }> = {};
 
     pendingOrders.forEach(order => {
@@ -1074,7 +1075,8 @@ export function HomeScreen({
           order_qty: Number(order.order_qty),
           order_date: order.order_date || '',
           order_unit: order.order_unit || (order.ingredient as any)?.unit || '',
-          ordered_at: order.ordered_at || order.order_date || ''
+          ordered_at: order.ordered_at || order.order_date || '',
+          ordered_by: order.ordered_by || ''
         };
         map[ingId] = orderInfo;
         if (order.ingredient_id) {
@@ -1246,7 +1248,7 @@ export function HomeScreen({
         };
       })
     };
-  }, [activeKPI, stockData]);
+  }, [activeKPI, stockData, pendingDeliveryList, resolveIngredientInfo]);
 
   // Donut segment opacities based on activeKPI
   const hasActiveKPI = activeKPI !== null;
@@ -1925,17 +1927,27 @@ export function HomeScreen({
                             <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] break-words tabular-nums mt-0.5">
                               {info.displayBrand ? `${info.displayBrand} • ` : ''}ขั้นต่ำ: {info.minStock} {info.unit}
                             </p>
-                            {isPendingKpi && orderDateStr && (
+                            {isPendingKpi && (orderDateStr || order?.ordered_by) && (
                               <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] break-words mt-0.5 tabular-nums">
-                                สั่งเมื่อ: {formatOrderDateTime(orderDateStr)}
+                                {orderDateStr ? `สั่งเมื่อ: ${formatOrderDateTime(orderDateStr)}` : ''}
+                                {orderDateStr && order?.ordered_by ? ' • ' : ''}
+                                {order?.ordered_by ? (
+                                  <span>
+                                    ผู้สั่งซื้อ:{' '}
+                                    <span className="font-semibold text-[#2D4A49]">{order.ordered_by}</span>
+                                  </span>
+                                ) : null}
                               </p>
                             )}
                             {pendingInfo && (
                               <div
-                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#FED7AA] bg-[#FFF7ED] text-[#C2410C] text-[9.5px] md:text-[10.5px] font-bold mt-1 w-fit whitespace-nowrap shadow-2xs tabular-nums"
-                                title={`สั่งซื้อเมื่อ: ${formatOrderDateTime(pendingInfo.ordered_at || pendingInfo.order_date)} จำนวน: ${pendingInfo.order_qty} ${pendingInfo.order_unit || info.unit || 'หน่วย'} วันที่สั่ง: ${pendingInfo.order_date}`}
+                                className="inline-flex flex-wrap items-center gap-1 px-1.5 py-0.5 rounded border border-[#FED7AA] bg-[#FFF7ED] text-[#C2410C] text-[9.5px] md:text-[10.5px] font-bold mt-1 w-fit max-w-full shadow-2xs tabular-nums"
+                                title={`สั่งซื้อเมื่อ: ${formatOrderDateTime(pendingInfo.ordered_at || pendingInfo.order_date)}${pendingInfo.ordered_by ? ` โดย: ${pendingInfo.ordered_by}` : ''} จำนวน: ${pendingInfo.order_qty} ${pendingInfo.order_unit || info.unit || 'หน่วย'} วันที่สั่ง: ${pendingInfo.order_date}`}
                               >
-                                <span>🚚 สั่งซื้อแล้ว {pendingInfo.order_qty} {pendingInfo.order_unit || info.unit || 'หน่วย'} · รอส่งมอบ</span>
+                                <span>
+                                  🚚 สั่งซื้อแล้ว {pendingInfo.order_qty} {pendingInfo.order_unit || info.unit || 'หน่วย'} · รอส่งมอบ
+                                  {pendingInfo.ordered_by ? ` · โดย ${pendingInfo.ordered_by}` : ''}
+                                </span>
                               </div>
                             )}
                           </div>
