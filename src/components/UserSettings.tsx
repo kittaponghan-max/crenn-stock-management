@@ -390,7 +390,7 @@ function calcTenureSummary(yyyyMmDd?: string | null): string {
   const parts: string[] = [];
   if (years > 0) parts.push(`${years} ปี`);
   if (remMonths > 0) parts.push(`${remMonths} เดือน`);
-  if (years === 0 && remMonths === 0) parts.push(`${days} วัน`);
+  if (days > 0 || parts.length === 0) parts.push(`${days} วัน`);
   return `อายุงาน ${parts.join(' ')}`;
 }
 
@@ -3694,12 +3694,24 @@ function UserSettingsContent({ currentUser, onCurrentUserUpdated, onRoleTemplate
                     {renderEmploymentStatusBadge(user.employmentStatus || user.employment_status)}
                   </div>
 
-                  {/* Start Date */}
-                  {normalizeStartDate(user.startDate || user.start_date) && (
-                    <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-medium mb-2 tabular-nums">
-                      เริ่มงาน: {formatStartDateDisplay(user.startDate || user.start_date)}
-                    </div>
-                  )}
+                  {/* Start Date & Tenure */}
+                  {(() => {
+                    const startDateStr = normalizeStartDate(user.startDate || user.start_date);
+                    if (!startDateStr) return null;
+                    const tenureText = calcTenureSummary(startDateStr);
+                    return (
+                      <div className="mb-2 space-y-0.5 tabular-nums">
+                        <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-medium leading-tight">
+                          เริ่มงาน: {formatStartDateDisplay(startDateStr)}
+                        </div>
+                        {tenureText && (
+                          <div className="text-[9.5px] md:text-[10.5px] text-[#5A8A88] font-semibold leading-tight">
+                            {tenureText}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   {/* 3. Action Buttons (view password, change password, edit, delete) */}
                   {!effectiveReadOnly && (
