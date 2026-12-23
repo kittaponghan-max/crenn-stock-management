@@ -287,6 +287,10 @@ export interface AppPermissions {
   hellocrenn_settings?: PermissionLevel;
   leaveportal?: PermissionLevel;
   sop?: PermissionLevel;
+  paysnap?: PermissionLevel;
+  paysnap_runs?: PermissionLevel;
+  paysnap_compensation?: PermissionLevel;
+  paysnap_rules?: PermissionLevel;
 }
 
 export const canAccessProdCalc = (
@@ -355,6 +359,18 @@ export const canAccessSop = (
 ): boolean => {
   if (!canViewPage(user, 'sop', roleTemplates)) return false;
   return canViewPage(user, 'rndReport', roleTemplates);
+};
+
+export const canAccessPaySnap = (
+  user: { name?: string; role?: any; permissions?: any; branch?: string } | null | undefined,
+  roleTemplates?: Record<string, any> | null
+): boolean => {
+  if (!canViewPage(user, 'paysnap', roleTemplates)) return false;
+  return (
+    canViewPage(user, 'paysnap_runs', roleTemplates) ||
+    canViewPage(user, 'paysnap_compensation', roleTemplates) ||
+    canViewPage(user, 'paysnap_rules', roleTemplates)
+  );
 };
 
 export const canAccessLeaveDashboard = (
