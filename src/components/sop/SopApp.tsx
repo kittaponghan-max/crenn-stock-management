@@ -25,6 +25,7 @@ interface SopAppProps {
   onSwitchToProdCalc?: () => void;
   onSwitchToHelloCrenn?: () => void;
   onSwitchToLeavePortal?: () => void;
+  onSwitchToPaySnap?: () => void;
   onLogout: () => void;
   isReadOnly?: boolean;
   tabPermissions?: {
@@ -41,6 +42,7 @@ export function SopApp({
   onSwitchToProdCalc,
   onSwitchToHelloCrenn,
   onSwitchToLeavePortal,
+  onSwitchToPaySnap,
   onLogout,
   isReadOnly = false,
   tabPermissions,
@@ -308,6 +310,24 @@ export function SopApp({
                     </button>
                   )}
 
+                  {onSwitchToPaySnap && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        onSwitchToPaySnap();
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                    >
+                      <div className="flex items-center gap-[10px] min-w-0">
+                        <span className="text-[14px] shrink-0 leading-none">💰</span>
+                        <span className="truncate text-[12px]">สลับไป PaySnap</span>
+                      </div>
+                      <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                    </button>
+                  )}
+
                   <div className="h-[1px] bg-[#D4E4E3] mx-2 my-1" />
 
                   <button
@@ -381,6 +401,18 @@ export function SopApp({
               >
                 <span className="text-sm">🗓️</span>
                 <span>Leave Portal</span>
+              </button>
+            )}
+
+            {onSwitchToPaySnap && (
+              <button
+                type="button"
+                onClick={onSwitchToPaySnap}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FDF8EE] hover:bg-[#F7EDD4] border border-[#C99B3B] text-[#785610] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                title="เปิดแอปพลิเคชัน PaySnap (คำนวณเงินเดือน)"
+              >
+                <span className="text-sm">💰</span>
+                <span>PaySnap</span>
               </button>
             )}
           </div>
