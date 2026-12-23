@@ -7,6 +7,7 @@ export interface SupabaseStatusBarProps {
   onSwitchToHelloCrenn?: () => void;
   onSwitchToLeavePortal?: () => void;
   onSwitchToSop?: () => void;
+  onSwitchToPaySnap?: () => void;
 }
 
 export const SupabaseStatusBar: React.FC<SupabaseStatusBarProps> = ({
@@ -15,6 +16,7 @@ export const SupabaseStatusBar: React.FC<SupabaseStatusBarProps> = ({
   onSwitchToHelloCrenn,
   onSwitchToLeavePortal,
   onSwitchToSop,
+  onSwitchToPaySnap,
 }) => {
   return (
     <section className="w-full relative bg-white/80 backdrop-blur-xs border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-2 z-10 shrink-0">
@@ -63,6 +65,17 @@ export const SupabaseStatusBar: React.FC<SupabaseStatusBarProps> = ({
             >
               <span className="text-sm">📋</span>
               <span>SOP</span>
+            </button>
+          )}
+          {onSwitchToPaySnap && (
+            <button
+              type="button"
+              onClick={onSwitchToPaySnap}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FDF8EE] hover:bg-[#F7EDD4] border border-[#C99B3B] text-[#785610] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+              title="เปิดแอปพลิเคชัน PaySnap (คำนวณเงินเดือน)"
+            >
+              <span className="text-sm">💰</span>
+              <span>PaySnap</span>
             </button>
           )}
         </div>
