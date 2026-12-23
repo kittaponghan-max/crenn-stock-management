@@ -193,6 +193,16 @@ const PERMISSION_GROUPS: PermissionGroup[] = [
       { key: 'sop', name: 'เปิดใช้งาน Sub-app SOP (Master Switch)', icon: '📋' },
       { key: 'rndReport', name: 'R&D Report (เทสสูตรและพัฒนาเมนูใหม่)', icon: '🔬', isSubItem: true },
     ]
+  },
+  {
+    id: 'paysnap',
+    name: 'GROUP 11: 💰 Sub-app: PaySnap (คำนวณเงินเดือน)',
+    items: [
+      { key: 'paysnap', name: 'เปิดใช้งาน Sub-app PaySnap (Master Switch)', icon: '💰' },
+      { key: 'paysnap_runs', name: '1. คำนวณรอบจ่าย (Draft / Lock / Paid)', icon: '🧮', isSubItem: true },
+      { key: 'paysnap_compensation', name: '2. ฐานเงินเดือนพนักงาน (Compensation)', icon: '👥', isSubItem: true },
+      { key: 'paysnap_rules', name: '3. กฎการหัก & รอบตัดเงินเดือน (Rules)', icon: '⚙️', isSubItem: true },
+    ]
   }
 ];
 
@@ -245,7 +255,11 @@ const APP_FUNCTIONS: { id: keyof AppPermissions; name: string }[] = [
   { id: 'personnelLeave' as any, name: 'Personnel Leave (ภาพรวมการลาส่วนตัว)' },
   { id: 'leaveHistory' as any, name: 'ประวัติการลาทั้งหมดของทีม (Team Leave History)' },
   { id: 'sop' as any, name: 'Sub-app: SOP (คู่มือมาตรฐานและพัฒนาเมนู)' },
-  { id: 'rndReport', name: 'SOP: R&D Report (เทสสูตรและพัฒนาเมนูใหม่)' }
+  { id: 'rndReport', name: 'SOP: R&D Report (เทสสูตรและพัฒนาเมนูใหม่)' },
+  { id: 'paysnap' as any, name: 'Sub-app: PaySnap (คำนวณเงินเดือน)' },
+  { id: 'paysnap_runs' as any, name: 'PaySnap: 1. คำนวณรอบจ่าย (Draft / Lock / Paid)' },
+  { id: 'paysnap_compensation' as any, name: 'PaySnap: 2. ฐานเงินเดือนพนักงาน' },
+  { id: 'paysnap_rules' as any, name: 'PaySnap: 3. กฎการหัก & รอบตัดเงินเดือน' }
 ];
 
 const DEFAULT_PERMISSIONS: AppPermissions = {
@@ -292,7 +306,11 @@ const DEFAULT_PERMISSIONS: AppPermissions = {
   leaveDashboard: 'Review',
   personnelLeave: 'Edit',
   leaveHistory: 'Review',
-  sop: 'Edit'
+  sop: 'Edit',
+  paysnap: 'Hidden',
+  paysnap_runs: 'Hidden',
+  paysnap_compensation: 'Hidden',
+  paysnap_rules: 'Hidden'
 };
 
 // Helper for sorting users by official position hierarchy
