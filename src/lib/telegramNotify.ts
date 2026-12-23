@@ -40,6 +40,9 @@ export interface TelegramNotifySettings {
   notifyOnHelloCrennGeofence: boolean;
   notifyOnHelloCrennMissingAlert: boolean;
   notifyOnHelloCrennCorrection: boolean;
+  // 13. Sub-app: PaySnap (คำนวณเงินเดือน)
+  notifyOnPaySnapRun: boolean;
+  notifyOnPaySnapSettings: boolean;
 }
 
 export type TelegramNotifyEventKey = DiscordNotifyEventKey;
@@ -83,6 +86,8 @@ export const DEFAULT_TELEGRAM_NOTIFY_SETTINGS: TelegramNotifySettings = {
   notifyOnHelloCrennGeofence: true,
   notifyOnHelloCrennMissingAlert: true,
   notifyOnHelloCrennCorrection: true,
+  notifyOnPaySnapRun: true,
+  notifyOnPaySnapSettings: true,
 };
 
 export const normalizeTelegramSettings = (raw: any): TelegramNotifySettings => {
@@ -120,6 +125,8 @@ export const normalizeTelegramSettings = (raw: any): TelegramNotifySettings => {
     notifyOnHelloCrennGeofence: boolOr(src.notifyOnHelloCrennGeofence),
     notifyOnHelloCrennMissingAlert: boolOr(src.notifyOnHelloCrennMissingAlert),
     notifyOnHelloCrennCorrection: boolOr(src.notifyOnHelloCrennCorrection),
+    notifyOnPaySnapRun: boolOr(src.notifyOnPaySnapRun),
+    notifyOnPaySnapSettings: boolOr(src.notifyOnPaySnapSettings),
   };
 };
 
