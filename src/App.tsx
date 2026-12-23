@@ -21,6 +21,7 @@ import {
   canAccessHelloCrenn,
   canAccessLeavePortal,
   canAccessSop,
+  canAccessPaySnap,
 } from './types';
 import {
   PagePermission,
@@ -80,6 +81,7 @@ import { ProdCalcApp } from './components/prodcalc/ProdCalcApp';
 import { HelloCrennApp } from './components/hellocrenn/HelloCrennApp';
 import { GlobalAttendanceReminder } from './components/hellocrenn/GlobalAttendanceReminder';
 import { LeavePortalApp } from './components/leaveportal/LeavePortalApp';
+import { PaySnapApp } from './components/paysnap/PaySnapApp';
 import { SopApp } from './components/sop/SopApp';
 import { LeaveRequestModal } from './components/LeaveRequestModal';
 import { exportElementToPng, SaveButton, useSaveState } from './components/ui';
@@ -371,7 +373,7 @@ function AccessDeniedPage({
 export default function App() {
   const [user, setUser] = useState<{ name: string; role: UserRole; permissions?: AppPermissions; branch?: 'Rayong' | 'Bangkok'; app?: string } | null>(null);
   const [roleTemplates, setRoleTemplates] = useState<RoleTemplateMap>(() => getCachedRoleTemplates());
-  const [currentApp, setCurrentApp] = useState<'cafe' | 'prodcalc' | 'hellocrenn' | 'leaveportal' | 'sop'>('cafe');
+  const [currentApp, setCurrentApp] = useState<'cafe' | 'prodcalc' | 'hellocrenn' | 'leaveportal' | 'sop' | 'paysnap'>('cafe');
 
   // Sync user object to cafe-user in localStorage so all components share the active branch
   useEffect(() => {
@@ -541,7 +543,7 @@ export default function App() {
   };
 
   // App Switcher Interceptor
-  const requestSwitchApp = (targetApp: 'cafe' | 'prodcalc' | 'hellocrenn' | 'leaveportal' | 'sop') => {
+  const requestSwitchApp = (targetApp: 'cafe' | 'prodcalc' | 'hellocrenn' | 'leaveportal' | 'sop' | 'paysnap') => {
     if (currentApp === targetApp) return;
 
     if (
@@ -3041,6 +3043,13 @@ export default function App() {
               alert('ขออภัย คุณไม่มีสิทธิ์เข้าใช้งาน SOP (ต้องได้รับสิทธิ์ใน User Security Settings)');
               setCurrentApp('cafe');
             }
+          } else if (userData.app === 'paysnap') {
+            if (canAccessPaySnap(userData, latestTemplates)) {
+              setCurrentApp('paysnap');
+            } else {
+              alert('ขออภัย คุณไม่มีสิทธิ์เข้าใช้งาน PaySnap (ต้องได้รับสิทธิ์ใน User Security Settings)');
+              setCurrentApp('cafe');
+            }
           } else {
             setCurrentApp('cafe');
           }
@@ -3106,6 +3115,7 @@ export default function App() {
         onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
         onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
         onSwitchToSop={canAccessSop(user, roleTemplates) ? () => setCurrentApp('sop') : undefined}
+        onSwitchToPaySnap={canAccessPaySnap(user, roleTemplates) ? () => setCurrentApp('paysnap') : undefined}
         onLogout={() => {
           setUser(null);
           setCurrentApp('cafe');
@@ -3194,6 +3204,7 @@ export default function App() {
         onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
         onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
         onSwitchToSop={canAccessSop(user, roleTemplates) ? () => setCurrentApp('sop') : undefined}
+        onSwitchToPaySnap={canAccessPaySnap(user, roleTemplates) ? () => setCurrentApp('paysnap') : undefined}
         onLogout={() => {
           setUser(null);
           setCurrentApp('cafe');
@@ -3250,6 +3261,7 @@ export default function App() {
         onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
         onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
         onSwitchToSop={canAccessSop(user, roleTemplates) ? () => setCurrentApp('sop') : undefined}
+        onSwitchToPaySnap={canAccessPaySnap(user, roleTemplates) ? () => setCurrentApp('paysnap') : undefined}
         onLogout={() => {
           setUser(null);
           setCurrentApp('cafe');
@@ -3302,6 +3314,64 @@ export default function App() {
         onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
         onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
         onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
+        onSwitchToPaySnap={canAccessPaySnap(user, roleTemplates) ? () => setCurrentApp('paysnap') : undefined}
+        onLogout={() => {
+          setUser(null);
+          setCurrentApp('cafe');
+        }}
+      />
+    );
+  }
+
+  // PaySnap Standalone Sub-app Mode (Payroll & Attendance Settlement)
+  if (currentApp === 'paysnap') {
+    const paySnapTabPerms: {
+      runs: PagePermission;
+      compensation: PagePermission;
+      rules: PagePermission;
+    } = {
+      runs: getPermissionLevel(user, 'paysnap_runs', roleTemplates),
+      compensation: getPermissionLevel(user, 'paysnap_compensation', roleTemplates),
+      rules: getPermissionLevel(user, 'paysnap_rules', roleTemplates),
+    };
+    const hasAnyPaySnapTab =
+      paySnapTabPerms.runs !== 'hidden' ||
+      paySnapTabPerms.compensation !== 'hidden' ||
+      paySnapTabPerms.rules !== 'hidden';
+
+    if (!canViewPage(user, 'paysnap', roleTemplates) || !hasAnyPaySnapTab) {
+      return (
+        <div className="min-h-screen bg-[#F0F5F4] flex flex-col items-center justify-center p-4">
+          <div className="bg-white p-6 rounded-2xl shadow-md border border-[#D4E4E3] max-w-md w-full text-center space-y-4">
+            <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">⚠️</div>
+            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">ไม่มีสิทธิ์เข้าถึง PaySnap</h2>
+            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed">ฟังก์ชันคำนวณเงินเดือนสงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
+            <button
+              onClick={() => setCurrentApp('cafe')}
+              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
+            >
+              กลับสู่ Cafe Management
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <PaySnapApp
+        currentUser={{
+          name: user.name,
+          role: user.role,
+          branch: user.branch || 'Rayong',
+          permissions: user.permissions,
+        }}
+        isReadOnly={isReadOnlyPage(user, 'paysnap', roleTemplates)}
+        tabPermissions={paySnapTabPerms}
+        onSwitchToCafe={() => setCurrentApp('cafe')}
+        onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
+        onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
+        onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
+        onSwitchToSop={canAccessSop(user, roleTemplates) ? () => setCurrentApp('sop') : undefined}
         onLogout={() => {
           setUser(null);
           setCurrentApp('cafe');
@@ -3343,6 +3413,7 @@ export default function App() {
             onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => requestSwitchApp('hellocrenn') : undefined}
             onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => requestSwitchApp('leaveportal') : undefined}
             onSwitchToSop={canAccessSop(user, roleTemplates) ? () => requestSwitchApp('sop') : undefined}
+            onSwitchToPaySnap={canAccessPaySnap(user, roleTemplates) ? () => requestSwitchApp('paysnap') : undefined}
           />
         </>
       )}
@@ -3381,7 +3452,7 @@ export default function App() {
               onNavigate={(tab) => setActiveTab(tab)}
               onLogout={() => setUser(null)}
               onSwitchApp={
-                (app?: 'prodcalc' | 'hellocrenn' | 'leaveportal' | 'sop') => {
+                (app?: 'prodcalc' | 'hellocrenn' | 'leaveportal' | 'sop' | 'paysnap') => {
                   const target = app || 'prodcalc';
                   const allowed =
                     target === 'prodcalc'
@@ -3390,7 +3461,9 @@ export default function App() {
                         ? canAccessHelloCrenn(user, roleTemplates)
                         : target === 'leaveportal'
                           ? canAccessLeavePortal(user, roleTemplates)
-                          : canAccessSop(user, roleTemplates);
+                          : target === 'sop'
+                            ? canAccessSop(user, roleTemplates)
+                            : canAccessPaySnap(user, roleTemplates);
                   if (allowed) {
                     setCurrentApp(target);
                   }
