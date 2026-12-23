@@ -17,7 +17,7 @@ const isSameBranch = (userBranch: unknown, targetBranch: Branch): boolean => {
   return normalizeBranchKey(userBranch) === normalizeBranchKey(targetBranch);
 };
 
-export type AppOption = 'cafe' | 'sop' | 'prodcalc' | 'hellocrenn' | 'leaveportal';
+export type AppOption = 'cafe' | 'sop' | 'prodcalc' | 'hellocrenn' | 'leaveportal' | 'paysnap';
 
 export const APP_OPTIONS = [
   {
@@ -59,6 +59,14 @@ export const APP_OPTIONS = [
     icon        : '🧮',
     color       : '#D4A853',
     isExisting  : false,
+  },
+  {
+    id          : 'paysnap',
+    label       : 'PaySnap - Payroll & Attendance',
+    description : 'คำนวณเงินเดือน ดึงเวลาจาก Hello, Crenn และวันลาอัตโนมัติ',
+    icon        : '💰',
+    color       : '#B8872B',
+    isExisting  : true,
   },
 ];
 
@@ -139,6 +147,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
       case 'cafe'       : return 'เข้าสู่ระบบ';
       case 'hellocrenn' : return 'เข้าสู่ Hello, Crenn';
       case 'leaveportal': return 'เข้าสู่ Leave Portal';
+      case 'paysnap': return 'เข้าสู่ PaySnap';
       case 'sop'        : return 'เข้าสู่ SOP';
       case 'prodcalc'   : return 'เข้าสู่ ProdCalc';
       default           : return 'Login';
@@ -469,6 +478,16 @@ export function LoginForm({ onLogin }: LoginFormProps) {
             permissions: resolvedPerms,
             branch: selectedBranch,
             app: 'leaveportal'
+          });
+          break;
+
+        case 'paysnap':
+          onLogin({
+            name: matchedUser.name,
+            role: matchedUser.role,
+            permissions: resolvedPerms,
+            branch: selectedBranch,
+            app: 'paysnap'
           });
           break;
 
