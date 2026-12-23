@@ -49,7 +49,11 @@ export type PagePermKey =
   | 'hellocrenn_shifts_holidays'
   | 'hellocrenn_settings'
   | 'leaveportal'
-  | 'sop';
+  | 'sop'
+  | 'paysnap'
+  | 'paysnap_runs'
+  | 'paysnap_compensation'
+  | 'paysnap_rules';
 
 export const resolveChildPermission = (
   parent: PagePermission,
@@ -124,6 +128,10 @@ export interface UserPermissions {
   hellocrenn_settings: PagePermission;
   leaveportal: PagePermission;
   sop: PagePermission;
+  paysnap: PagePermission;
+  paysnap_runs: PagePermission;
+  paysnap_compensation: PagePermission;
+  paysnap_rules: PagePermission;
 
   [key: string]: any;
 }
@@ -184,6 +192,10 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_settings: 'edit',
       leaveportal: 'edit',
       sop: 'edit',
+      paysnap: 'edit',
+      paysnap_runs: 'edit',
+      paysnap_compensation: 'edit',
+      paysnap_rules: 'edit',
     };
   }
   if (r === 'BRANCH MANAGER' || r === 'BRANCHMANAGER') {
@@ -238,6 +250,10 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_settings: 'edit',
       leaveportal: 'edit',
       sop: 'edit',
+      paysnap: 'hidden',
+      paysnap_runs: 'hidden',
+      paysnap_compensation: 'hidden',
+      paysnap_rules: 'hidden',
     };
   }
   if (r === 'SENIOR BAKER' || r === 'HEAD BAKER') {
@@ -292,6 +308,10 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_settings: 'hidden',
       leaveportal: 'edit',
       sop: 'edit',
+      paysnap: 'hidden',
+      paysnap_runs: 'hidden',
+      paysnap_compensation: 'hidden',
+      paysnap_rules: 'hidden',
     };
   }
   if (r === 'BARISTA' || r === 'BARISTA ASSISTANCE' || r === 'BARISTA ASSISTANT') {
@@ -346,6 +366,10 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
       hellocrenn_settings: 'hidden',
       leaveportal: 'edit',
       sop: 'read',
+      paysnap: 'hidden',
+      paysnap_runs: 'hidden',
+      paysnap_compensation: 'hidden',
+      paysnap_rules: 'hidden',
     };
   }
   // BAKER / JUNIOR BAKER / STAFF / CASHIER / SERVER / CLEANER / custom roles fallback:
@@ -400,6 +424,10 @@ export const applyRoleDefaults = (role: string): UserPermissions => {
     hellocrenn_settings: 'hidden',
     leaveportal: 'edit',
     sop: 'hidden',
+    paysnap: 'hidden',
+    paysnap_runs: 'hidden',
+    paysnap_compensation: 'hidden',
+    paysnap_rules: 'hidden',
   };
 };
 
@@ -629,6 +657,10 @@ export const normalizePermissions = (
                   : undefined,
           baseDefaults.sop
         ),
+        paysnap: toLevel(customDefaults.paysnap, baseDefaults.paysnap),
+        paysnap_runs: toLevel(customDefaults.paysnap_runs, baseDefaults.paysnap_runs),
+        paysnap_compensation: toLevel(customDefaults.paysnap_compensation, baseDefaults.paysnap_compensation),
+        paysnap_rules: toLevel(customDefaults.paysnap_rules, baseDefaults.paysnap_rules),
       }
     : baseDefaults;
 
@@ -951,6 +983,16 @@ export const normalizePermissions = (
             : undefined,
       defaults.sop || 'hidden'
     ),
+    paysnap: toLevel(
+      parsed.paysnap !== undefined ? parsed.paysnap : parsed.PaySnap,
+      defaults.paysnap || 'hidden'
+    ),
+    paysnap_runs: toLevel(parsed.paysnap_runs, defaults.paysnap_runs || 'hidden'),
+    paysnap_compensation: toLevel(
+      parsed.paysnap_compensation,
+      defaults.paysnap_compensation || 'hidden'
+    ),
+    paysnap_rules: toLevel(parsed.paysnap_rules, defaults.paysnap_rules || 'hidden'),
   };
 };
 
@@ -1014,6 +1056,10 @@ export const buildSavePermissions = (perms: UserPermissions) => {
     hellocrenn_settings: perms.hellocrenn_settings ?? 'hidden',
     leaveportal: perms.leaveportal || 'edit',
     sop: perms.sop || 'hidden',
+    paysnap: perms.paysnap || 'hidden',
+    paysnap_runs: perms.paysnap_runs || 'hidden',
+    paysnap_compensation: perms.paysnap_compensation || 'hidden',
+    paysnap_rules: perms.paysnap_rules || 'hidden',
 
     // Legacy fields for backward compatibility
     dailyRecord: perms.dailySales,
@@ -1131,6 +1177,7 @@ const LEGACY_KEY_MAP: Record<string, PagePermKey> = {
   prodCalc: 'prodcalc',
   dailyRecord: 'dailySales',
   SOP: 'sop',
+  PaySnap: 'paysnap',
 };
 
 export interface PermissionUserLike {
@@ -1246,6 +1293,10 @@ export const TAB_TO_PERMISSION: Record<string, PagePermKey> = {
   hellocrenn_settings: 'hellocrenn_settings',
   leaveportal: 'leaveportal',
   sop: 'sop',
+  paysnap: 'paysnap',
+  paysnap_runs: 'paysnap_runs',
+  paysnap_compensation: 'paysnap_compensation',
+  paysnap_rules: 'paysnap_rules',
 };
 
 export const canAccessTab = (
