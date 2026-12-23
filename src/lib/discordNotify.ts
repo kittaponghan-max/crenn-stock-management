@@ -39,6 +39,9 @@ export interface DiscordNotifySettings {
   notifyOnHelloCrennGeofence: boolean;
   notifyOnHelloCrennMissingAlert: boolean;
   notifyOnHelloCrennCorrection: boolean;
+  // 13. Sub-app: PaySnap (คำนวณเงินเดือน)
+  notifyOnPaySnapRun: boolean;
+  notifyOnPaySnapSettings: boolean;
   // Legacy keys kept optional for seamless migration of previously saved configs
   notifyOnWaste?: boolean;
   notifyOnStockSubmit?: boolean;
@@ -89,6 +92,8 @@ export const DEFAULT_DISCORD_NOTIFY_SETTINGS: DiscordNotifySettings = {
   notifyOnHelloCrennGeofence: true,
   notifyOnHelloCrennMissingAlert: true,
   notifyOnHelloCrennCorrection: true,
+  notifyOnPaySnapRun: true,
+  notifyOnPaySnapSettings: true,
 };
 
 /**
@@ -132,6 +137,8 @@ export const normalizeDiscordSettings = (raw: any): DiscordNotifySettings => {
     notifyOnHelloCrennGeofence: boolOr(src.notifyOnHelloCrennGeofence, undefined),
     notifyOnHelloCrennMissingAlert: boolOr(src.notifyOnHelloCrennMissingAlert, src.notifyOnHelloCrennCheckin),
     notifyOnHelloCrennCorrection: boolOr(src.notifyOnHelloCrennCorrection, src.notifyOnHelloCrennCheckin),
+    notifyOnPaySnapRun: boolOr(src.notifyOnPaySnapRun, undefined),
+    notifyOnPaySnapSettings: boolOr(src.notifyOnPaySnapSettings, undefined),
   };
 };
 
@@ -237,6 +244,14 @@ export const NOTIFICATION_EVENT_GROUPS: NotificationEventGroup[] = [
     isSubApp: true,
     items: [
       { id: 'notifyOnRnD', title: '🧪 R&D Report (การเทสสูตรและเมนูใหม่)', desc: 'SOP → แชร์สูตรพัฒนา รสชาติ การประเมิน และแผนจำหน่ายเมนู R&D' },
+    ],
+  },
+  {
+    groupTitle: '13. Sub-app: PaySnap (คำนวณเงินเดือน)',
+    isSubApp: true,
+    items: [
+      { id: 'notifyOnPaySnapRun', title: '🔒 ล็อกรอบจ่าย & ยืนยันจ่ายเงินเดือน (Payroll Run)', desc: 'PaySnap → แจ้งเตือนเมื่อล็อกรอบคำนวณเงินเดือนหรือบันทึกสถานะจ่ายเงินเดือนเรียบร้อย' },
+      { id: 'notifyOnPaySnapSettings', title: '⚙️ กฎการหัก & ฐานเงินเดือน (Rules & Rates)', desc: 'PaySnap → แจ้งเตือนเมื่อผู้ดูแลอัปเดตกฎการหักมาสาย/ขาด/ลา รอบตัดเงินเดือน หรือฐานเงินเดือนพนักงาน' },
     ],
   },
 ];
