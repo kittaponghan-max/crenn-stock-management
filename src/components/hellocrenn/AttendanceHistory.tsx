@@ -14,6 +14,7 @@ import {
   X,
   Info,
   Loader2,
+  DatabaseBackup,
 } from 'lucide-react';
 import { AttendanceRecord, BranchGeofenceConfig, OtMultiplier } from '../../types/hellocrenn';
 import {
@@ -30,6 +31,7 @@ import {
 } from '../../utils/gpsUtils';
 import {
   analyzeDeviceSharing,
+  backfillBackupToAttendanceLogs,
   fetchAttendanceRecordsByDateRange,
   getDeviceShortId,
 } from '../../utils/attendanceSecurity';
@@ -93,7 +95,21 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
   const [oldestDbDate, setOldestDbDate] = useState<string | null>(null);
   const [recoveredBackupCount, setRecoveredBackupCount] = useState<number>(0);
   const [rangeLoadError, setRangeLoadError] = useState<string | null>(null);
+  const [isBackfilling, setIsBackfilling] = useState<boolean>(false);
+  const [backfillNotice, setBackfillNotice] = useState<string | null>(null);
   const exportAreaRef = useRef<HTMLDivElement>(null);
+
+  const reloadRangeRecords = useCallback(async () => {
+    if (!currentBranch || !startDate || !endDate) return;
+    setLoadingRange(true);
+    setRangeLoadError(null);
+    const res = await fetchAttendanceRecordsByDateRange(currentBranch, startDate, endDate);
+    setRemoteRangeRecords(res.records);
+    setOldestDbDate(res.oldestDate);
+    setRecoveredBackupCount(res.recoveredFromBackupCount);
+    setRangeLoadError(res.error || null);
+    setLoadingRange(false);
+  }, [currentBranch, startDate, endDate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -116,6 +132,26 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
       window.clearTimeout(timer);
     };
   }, [currentBranch, startDate, endDate]);
+
+  const handleBackfillToTable = async () => {
+    if (isBackfilling) return;
+    setIsBackfilling(true);
+    setBackfillNotice(null);
+    const res = await backfillBackupToAttendanceLogs(currentBranch);
+    if (res.error) {
+      setBackfillNotice(`ย้ายข้อมูลไม่สำเร็จ: ${res.error}`);
+    } else if (res.failedCount > 0) {
+      setBackfillNotice(
+        `ย้ายข้อมูลเข้าตารางถาวรแล้ว ${res.migratedCount} รายการ (ไม่สำเร็จ ${res.failedCount} รายการ)`
+      );
+    } else {
+      setBackfillNotice(
+        `ย้ายข้อมูลเก่าทั้งหมด ${res.migratedCount} รายการลงตาราง attendance_logs ถาวรเรียบร้อยแล้ว`
+      );
+    }
+    setIsBackfilling(false);
+    await reloadRangeRecords();
+  };
 
   const handleRangeChange = (rangeId: RangeId) => {
     setActiveRange(rangeId);
@@ -456,6 +492,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
       {/* Date-Range Sync Status & Historical Coverage Notice */}
       {(loadingRange ||
         recoveredBackupCount > 0 ||
+        backfillNotice ||
         (oldestDbDate && startDate < oldestDbDate) ||
         rangeLoadError) && (
         <div className="space-y-2">
@@ -469,12 +506,34 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
           )}
 
           {!loadingRange && recoveredBackupCount > 0 && (
-            <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-[#E8F3F2] border border-[#D4E4E3] text-[10.5px] md:text-[11px] text-[#2D4A49]">
-              <Info size={14} className="text-[#5A8A88] shrink-0 mt-0.5" />
-              <span className="tabular-nums">
-                ระบบกู้คืนและผสานข้อมูลย้อนหลังจากชุดสำรอง (app_settings) เพิ่มเติมจำนวน{' '}
-                <strong>{recoveredBackupCount}</strong> รายการ ที่ไม่พบในตาราง attendance_logs อัตโนมัติแล้ว
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#E8F3F2] border border-[#D4E4E3] text-[10.5px] md:text-[11px] text-[#2D4A49]">
+              <div className="flex items-start gap-2 min-w-0 flex-1">
+                <Info size={14} className="text-[#5A8A88] shrink-0 mt-0.5" />
+                <span className="tabular-nums">
+                  ระบบกู้คืนและผสานข้อมูลย้อนหลังจากชุดสำรอง (app_settings) เพิ่มเติมจำนวน{' '}
+                  <strong>{recoveredBackupCount}</strong> รายการ ที่ยังไม่ถูกเก็บในตารางถาวร attendance_logs
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={handleBackfillToTable}
+                disabled={isBackfilling}
+                className="h-[32px] md:h-[28px] px-3 rounded-[8px] bg-[#2D4A49] hover:bg-[#3A5F5E] disabled:opacity-60 text-white text-[10px] md:text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              >
+                {isBackfilling ? (
+                  <Loader2 size={12} className="animate-spin" />
+                ) : (
+                  <DatabaseBackup size={12} />
+                )}
+                <span>{isBackfilling ? 'กำลังย้ายข้อมูล...' : 'ย้ายลงตารางถาวร'}</span>
+              </button>
+            </div>
+          )}
+
+          {backfillNotice && (
+            <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[10.5px] md:text-[11px] text-emerald-900">
+              <CheckCircle2 size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+              <span>{backfillNotice}</span>
             </div>
           )}
 
