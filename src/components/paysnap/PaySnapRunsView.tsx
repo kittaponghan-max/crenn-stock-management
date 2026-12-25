@@ -1038,6 +1038,11 @@ export const PaySnapRunsView: React.FC<PaySnapRunsViewProps> = ({
                           <span className={`px-2 py-0.5 rounded-full border text-[9.5px] font-semibold ${meta.cls}`}>
                             {d.leaveLabel || meta.label}
                           </span>
+                          {d.normalHours && d.normalHours > 0 && d.kind !== 'day_off' && d.kind !== 'before_start' && (
+                            <span className="text-[9.5px] text-[#6B8F8E] tabular-nums">
+                              (ปกติ {d.normalHours} ชม.)
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-3 text-[#6B8F8E] tabular-nums">
                           {(d.checkInTime || d.checkOutTime) && (
