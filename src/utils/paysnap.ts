@@ -6,6 +6,7 @@ import {
   OtMultiplier,
 } from '../types/hellocrenn';
 import {
+  fetchAttendanceRecordsByDateRange,
   fetchBranchAttendanceState,
   fetchCorrectionRequests,
   fetchShiftSwapRequests,
@@ -1548,8 +1549,9 @@ export const fetchPaySnapLiveBundle = async (
   periodStart: string,
   periodEnd: string
 ): Promise<PaySnapLiveBundle> => {
-  const [attState, corrections, swaps] = await Promise.all([
+  const [attState, rangeRes, corrections, swaps] = await Promise.all([
     fetchBranchAttendanceState(branch),
+    fetchAttendanceRecordsByDateRange(branch, periodStart, periodEnd),
     fetchCorrectionRequests(branch).catch(() => []),
     fetchShiftSwapRequests(branch).catch(() => []),
   ]);
@@ -1660,16 +1662,21 @@ export const fetchPaySnapLiveBundle = async (
       status: s.status,
     }));
 
+  const resolvedAttendance =
+    rangeRes.dbConnected || rangeRes.records.length > 0
+      ? rangeRes.records
+      : attState.attendanceRecords.filter(
+          (r) => r.date >= periodStart && r.date <= periodEnd
+        );
+
   return {
     employees: uniqueEmployees,
     geofenceConfig: attState.geofenceConfig,
-    attendanceRecords: attState.attendanceRecords.filter(
-      (r) => r.date >= periodStart && r.date <= periodEnd
-    ),
+    attendanceRecords: resolvedAttendance,
     leaveRequests,
     pendingCorrections,
     pendingSwaps,
-    dbConnected: attState.dbConnected,
+    dbConnected: attState.dbConnected || rangeRes.dbConnected,
   };
 };
 
