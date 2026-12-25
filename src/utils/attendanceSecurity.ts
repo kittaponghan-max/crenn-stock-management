@@ -421,6 +421,361 @@ export const loadLocalAttendanceRecords = (branch: string): AttendanceRecord[] =
   return [];
 };
 
+const normalizeAttendanceDate = (rawDate: any, recordedAt?: string): string => {
+  if (typeof rawDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(rawDate.trim())) {
+    return rawDate.trim().slice(0, 10);
+  }
+  if (recordedAt) {
+    const dt = new Date(recordedAt);
+    if (!Number.isNaN(dt.getTime())) {
+      return toLocalDateStr(dt);
+    }
+  }
+  return rawDate ? String(rawDate).slice(0, 10) : '';
+};
+
+const getAttendanceCompositeKey = (
+  branch: string,
+  date: string,
+  userName: string,
+  type: string
+): string =>
+  `${String(branch || '').trim().toLowerCase()}|${date}|${String(userName || '')
+    .trim()
+    .toLowerCase()}|${type}`;
+
+const buildBackupLookup = (backupList: AttendanceRecord[]) => {
+  const metaById = new Map<string, AttendanceRecord>();
+  const metaByComposite = new Map<string, AttendanceRecord>();
+  backupList.forEach((b) => {
+    if (!b) return;
+    const normDate = normalizeAttendanceDate(b.date, b.recordedAt);
+    if (b.id) metaById.set(b.id, b);
+    if (normDate) {
+      metaByComposite.set(
+        getAttendanceCompositeKey(b.branch || '', normDate, b.userName, b.type),
+        b
+      );
+      metaByComposite.set(
+        `${normDate}|${String(b.userName || '').trim().toLowerCase()}|${b.type}`,
+        b
+      );
+    }
+  });
+  return { metaById, metaByComposite };
+};
+
+const mapAttendanceLogRow = (
+  r: any,
+  metaById: Map<string, AttendanceRecord>,
+  metaByComposite: Map<string, AttendanceRecord>,
+  fallbackBranch: string
+): AttendanceRecord => {
+  const dateStr = normalizeAttendanceDate(r.date, r.recorded_at);
+  const branchVal = r.branch || fallbackBranch;
+  const fullCompKey = getAttendanceCompositeKey(branchVal, dateStr, r.user_name, r.type);
+  const shortCompKey = `${dateStr}|${String(r.user_name || '').trim().toLowerCase()}|${r.type}`;
+  const meta =
+    metaById.get(r.id) ||
+    metaByComposite.get(fullCompKey) ||
+    metaByComposite.get(shortCompKey);
+
+  return {
+    id: r.id,
+    branch: branchVal,
+    date: dateStr,
+    userName: r.user_name,
+    userRole: r.user_role || '',
+    type: r.type,
+    recordedAt: r.recorded_at,
+    timeDisplay: r.time_display,
+    latitude: Number(r.latitude),
+    longitude: Number(r.longitude),
+    distanceMeters: Number(r.distance_meters || 0),
+    accuracyMeters: Number(r.accuracy_meters || 0),
+    status: r.status,
+    mode: r.mode,
+    otMinutes: Number(r.ot_minutes || 0),
+    otMultiplier: meta?.otMultiplier,
+    otBreakdown: meta?.otBreakdown,
+    shiftName: meta?.shiftName,
+    note: r.note || undefined,
+    deviceId: meta?.deviceId || r.device_id || undefined,
+    deviceShortId:
+      meta?.deviceShortId || (r.device_id ? getDeviceShortId(r.device_id) : undefined),
+    deviceLabel: meta?.deviceLabel || r.device_label || undefined,
+    timeSource: meta?.timeSource || r.time_source || undefined,
+    clockOffsetSec:
+      typeof meta?.clockOffsetSec === 'number' ? meta.clockOffsetSec : undefined,
+    suspiciousFlags: Array.isArray(meta?.suspiciousFlags)
+      ? meta.suspiciousFlags
+      : undefined,
+    selfieUrl: meta?.selfieUrl || r.selfie_url || undefined,
+    correctedBy: meta?.correctedBy || r.corrected_by || undefined,
+    correctedAt: meta?.correctedAt || r.corrected_at || undefined,
+    correctionReason: meta?.correctionReason || undefined,
+    adminBypassCheckout: Boolean(meta?.adminBypassCheckout),
+  };
+};
+
+const sortAttendanceRecordsDesc = (records: AttendanceRecord[]): AttendanceRecord[] =>
+  [...records].sort((a, b) => {
+    const tA = new Date(a.recordedAt).getTime();
+    const tB = new Date(b.recordedAt).getTime();
+    if (!Number.isNaN(tA) && !Number.isNaN(tB) && tA !== tB) return tB - tA;
+    return String(b.date || '').localeCompare(String(a.date || ''));
+  });
+
+const mergeAttendanceRecordLists = (
+  primary: AttendanceRecord[],
+  fallback: AttendanceRecord[]
+): { records: AttendanceRecord[]; recoveredCount: number } => {
+  const seenIds = new Set<string>();
+  const seenComposites = new Set<string>();
+  const merged: AttendanceRecord[] = [];
+
+  for (const rec of primary) {
+    if (!rec) continue;
+    const normDate = normalizeAttendanceDate(rec.date, rec.recordedAt);
+    const normalized = normDate && normDate !== rec.date ? { ...rec, date: normDate } : rec;
+    if (normalized.id) seenIds.add(normalized.id);
+    if (normDate) {
+      seenComposites.add(
+        getAttendanceCompositeKey(normalized.branch, normDate, normalized.userName, normalized.type)
+      );
+    }
+    merged.push(normalized);
+  }
+
+  let recoveredCount = 0;
+  for (const rec of fallback) {
+    if (!rec) continue;
+    const normDate = normalizeAttendanceDate(rec.date, rec.recordedAt);
+    if (!normDate) continue;
+    const compKey = getAttendanceCompositeKey(rec.branch, normDate, rec.userName, rec.type);
+    if ((rec.id && seenIds.has(rec.id)) || seenComposites.has(compKey)) continue;
+    if (rec.id) seenIds.add(rec.id);
+    seenComposites.add(compKey);
+    merged.push(normDate !== rec.date ? { ...rec, date: normDate } : rec);
+    recoveredCount += 1;
+  }
+
+  return {
+    records: sortAttendanceRecordsDesc(merged),
+    recoveredCount,
+  };
+};
+
+const fetchPaginatedAttendanceLogRows = async (
+  branch: string,
+  options?: { startDate?: string; endDate?: string; maxPages?: number }
+): Promise<{ data: any[] | null; error: any | null }> => {
+  if (!supabase) return { data: null, error: new Error('Supabase not configured') };
+  const pageSize = 1000;
+  const maxPages = options?.maxPages ?? 10;
+  const allRows: any[] = [];
+
+  for (let page = 0; page < maxPages; page += 1) {
+    let query = supabase
+      .from('attendance_logs')
+      .select('*')
+      .eq('branch', branch);
+
+    if (options?.startDate) {
+      query = query.gte('date', options.startDate);
+    }
+    if (options?.endDate) {
+      query = query.lte('date', options.endDate);
+    }
+
+    const from = page * pageSize;
+    const to = from + pageSize - 1;
+    const res = await query
+      .order('date', { ascending: false })
+      .order('recorded_at', { ascending: false })
+      .range(from, to);
+
+    if (res.error) {
+      if (page === 0) return { data: null, error: res.error };
+      console.warn('Supabase attendance_logs pagination stopped early:', res.error);
+      break;
+    }
+
+    const rows = Array.isArray(res.data) ? res.data : [];
+    allRows.push(...rows);
+    if (rows.length < pageSize) break;
+  }
+
+  return { data: allRows, error: null };
+};
+
+const upsertAttendanceLogRow = async (rec: AttendanceRecord): Promise<boolean> => {
+  if (!supabase) return false;
+  const payload = {
+    id: rec.id,
+    branch: rec.branch,
+    date: normalizeAttendanceDate(rec.date, rec.recordedAt),
+    user_name: rec.userName,
+    user_role: rec.userRole,
+    type: rec.type,
+    recorded_at: rec.recordedAt,
+    time_display: rec.timeDisplay,
+    latitude: rec.latitude,
+    longitude: rec.longitude,
+    distance_meters: rec.distanceMeters,
+    accuracy_meters: rec.accuracyMeters,
+    status: rec.status,
+    mode: rec.mode,
+    ot_minutes: rec.otMinutes ?? 0,
+    note: rec.note || null,
+  };
+
+  try {
+    const { error } = await supabase
+      .from('attendance_logs')
+      .upsert(payload, { onConflict: 'branch,date,user_name,type' });
+
+    if (!error) return true;
+
+    console.warn('Supabase attendance_logs upsert warning:', error.message || error);
+
+    const errMsg = String(error.message || '').toLowerCase();
+    const isConflictSpecIssue =
+      error.code === '42P10' ||
+      errMsg.includes('no unique or exclusion constraint') ||
+      errMsg.includes('on conflict');
+
+    if (isConflictSpecIssue) {
+      const retry = await supabase
+        .from('attendance_logs')
+        .upsert(payload, { onConflict: 'id' });
+      if (!retry.error) return true;
+      console.warn('Supabase attendance_logs retry upsert warning:', retry.error.message || retry.error);
+    }
+    return false;
+  } catch (err) {
+    console.warn('Supabase attendance_logs table save note:', err);
+    return false;
+  }
+};
+
+export const fetchAttendanceRecordsByDateRange = async (
+  branch: string,
+  startDate: string,
+  endDate: string
+): Promise<{
+  records: AttendanceRecord[];
+  oldestDate: string | null;
+  oldestTableDate: string | null;
+  oldestBackupDate: string | null;
+  recoveredFromBackupCount: number;
+  dbConnected: boolean;
+  error?: string;
+}> => {
+  const localRecords = loadLocalAttendanceRecords(branch).filter((r) => {
+    const d = normalizeAttendanceDate(r.date, r.recordedAt);
+    return d >= startDate && d <= endDate;
+  });
+
+  if (!supabase) {
+    const allLocalDates = loadLocalAttendanceRecords(branch)
+      .map((r) => normalizeAttendanceDate(r.date, r.recordedAt))
+      .filter(Boolean)
+      .sort();
+    return {
+      records: sortAttendanceRecordsDesc(localRecords),
+      oldestDate: allLocalDates[0] || null,
+      oldestTableDate: null,
+      oldestBackupDate: allLocalDates[0] || null,
+      recoveredFromBackupCount: 0,
+      dbConnected: false,
+    };
+  }
+
+  try {
+    const [logsRes, settingsRes, oldestRes] = await Promise.all([
+      fetchPaginatedAttendanceLogRows(branch, { startDate, endDate, maxPages: 10 }),
+      supabase
+        .from('app_settings')
+        .select('setting_value')
+        .eq('branch', branch)
+        .eq('setting_key', 'hellocrenn_attendance_logs')
+        .maybeSingle(),
+      supabase
+        .from('attendance_logs')
+        .select('date')
+        .eq('branch', branch)
+        .order('date', { ascending: true })
+        .limit(1),
+    ]);
+
+    const backupList =
+      !settingsRes.error && Array.isArray(settingsRes.data?.setting_value)
+        ? (settingsRes.data.setting_value as AttendanceRecord[])
+        : [];
+    const branchKey = branch.trim().toLowerCase();
+    const backupForBranch = backupList.filter(
+      (b) => b && (!b.branch || b.branch.trim().toLowerCase() === branchKey)
+    );
+    const backupInRange = backupForBranch.filter((b) => {
+      const d = normalizeAttendanceDate(b.date, b.recordedAt);
+      return d >= startDate && d <= endDate;
+    });
+
+    const oldestTableDate =
+      !oldestRes.error && Array.isArray(oldestRes.data) && oldestRes.data[0]?.date
+        ? normalizeAttendanceDate(oldestRes.data[0].date)
+        : null;
+    const backupDates = backupForBranch
+      .map((b) => normalizeAttendanceDate(b.date, b.recordedAt))
+      .filter(Boolean)
+      .sort();
+    const oldestBackupDate = backupDates[0] || null;
+    const oldestDate = [oldestTableDate, oldestBackupDate].filter(Boolean).sort()[0] || null;
+
+    if (logsRes.error && settingsRes.error) {
+      return {
+        records: sortAttendanceRecordsDesc(localRecords),
+        oldestDate,
+        oldestTableDate,
+        oldestBackupDate,
+        recoveredFromBackupCount: 0,
+        dbConnected: false,
+        error: String(logsRes.error.message || settingsRes.error.message || 'Database error'),
+      };
+    }
+
+    const { metaById, metaByComposite } = buildBackupLookup(backupForBranch);
+    const tableRecords = Array.isArray(logsRes.data)
+      ? logsRes.data.map((r: any) => mapAttendanceLogRow(r, metaById, metaByComposite, branch))
+      : [];
+
+    const { records, recoveredCount } = mergeAttendanceRecordLists(
+      tableRecords,
+      backupInRange
+    );
+
+    return {
+      records,
+      oldestDate,
+      oldestTableDate,
+      oldestBackupDate,
+      recoveredFromBackupCount: recoveredCount,
+      dbConnected: true,
+    };
+  } catch (err: any) {
+    return {
+      records: sortAttendanceRecordsDesc(localRecords),
+      oldestDate: null,
+      oldestTableDate: null,
+      oldestBackupDate: null,
+      recoveredFromBackupCount: 0,
+      dbConnected: false,
+      error: String(err?.message || err || 'Unknown error'),
+    };
+  }
+};
+
 export const fetchBranchAttendanceState = async (
   branch: string
 ): Promise<{
@@ -442,12 +797,7 @@ export const fetchBranchAttendanceState = async (
   try {
     const [geoTableRes, logsTableRes, settingsRes, overridesTableRes] = await Promise.all([
       supabase.from('branch_geofences').select('*').eq('branch', branch).maybeSingle(),
-      supabase
-        .from('attendance_logs')
-        .select('*')
-        .eq('branch', branch)
-        .order('recorded_at', { ascending: false })
-        .limit(1000),
+      fetchPaginatedAttendanceLogRows(branch, { maxPages: 10 }),
       supabase
         .from('app_settings')
         .select('setting_key, setting_value')
@@ -612,71 +962,34 @@ export const fetchBranchAttendanceState = async (
     }
 
     let resolvedRecords = localRecords;
-    if (!logsTableRes.error && Array.isArray(logsTableRes.data)) {
-      const metaById = new Map<string, any>();
-      const metaByComposite = new Map<string, any>();
-      const backupList = Array.isArray(logsSettingsRow?.setting_value)
-        ? (logsSettingsRow.setting_value as AttendanceRecord[])
-        : [];
-      backupList.forEach((b) => {
-        if (!b) return;
-        if (b.id) metaById.set(b.id, b);
-        metaByComposite.set(
-          `${b.date}|${String(b.userName || '').trim().toLowerCase()}|${b.type}`,
-          b
-        );
-      });
+    const backupList = Array.isArray(logsSettingsRow?.setting_value)
+      ? (logsSettingsRow.setting_value as AttendanceRecord[])
+      : [];
+    const branchKey = branch.trim().toLowerCase();
+    const backupForBranch = backupList.filter(
+      (b) => b && (!b.branch || b.branch.trim().toLowerCase() === branchKey)
+    );
 
-      resolvedRecords = logsTableRes.data.map((r: any) => {
-        const dateStr = typeof r.date === 'string' ? r.date.slice(0, 10) : String(r.date);
-        const compKey = `${dateStr}|${String(r.user_name || '').trim().toLowerCase()}|${r.type}`;
-        const meta = metaById.get(r.id) || metaByComposite.get(compKey);
-        return {
-          id: r.id,
-          branch: r.branch,
-          date: dateStr,
-          userName: r.user_name,
-          userRole: r.user_role || '',
-          type: r.type,
-          recordedAt: r.recorded_at,
-          timeDisplay: r.time_display,
-          latitude: Number(r.latitude),
-          longitude: Number(r.longitude),
-          distanceMeters: Number(r.distance_meters || 0),
-          accuracyMeters: Number(r.accuracy_meters || 0),
-          status: r.status,
-          mode: r.mode,
-          otMinutes: Number(r.ot_minutes || 0),
-          otMultiplier: meta?.otMultiplier,
-          otBreakdown: meta?.otBreakdown,
-          shiftName: meta?.shiftName,
-          note: r.note || undefined,
-          deviceId: meta?.deviceId || r.device_id || undefined,
-          deviceShortId:
-            meta?.deviceShortId ||
-            (r.device_id ? getDeviceShortId(r.device_id) : undefined),
-          deviceLabel: meta?.deviceLabel || r.device_label || undefined,
-          timeSource: meta?.timeSource || r.time_source || undefined,
-          clockOffsetSec:
-            typeof meta?.clockOffsetSec === 'number' ? meta.clockOffsetSec : undefined,
-          suspiciousFlags: Array.isArray(meta?.suspiciousFlags)
-            ? meta.suspiciousFlags
-            : undefined,
-          selfieUrl: meta?.selfieUrl || r.selfie_url || undefined,
-          correctedBy: meta?.correctedBy || r.corrected_by || undefined,
-          correctedAt: meta?.correctedAt || r.corrected_at || undefined,
-          correctionReason: meta?.correctionReason || undefined,
-          adminBypassCheckout: Boolean(meta?.adminBypassCheckout),
-        };
-      });
+    if (!logsTableRes.error && Array.isArray(logsTableRes.data)) {
+      const { metaById, metaByComposite } = buildBackupLookup(backupForBranch);
+      const tableRecords = logsTableRes.data.map((r: any) =>
+        mapAttendanceLogRow(r, metaById, metaByComposite, branch)
+      );
+      const { records: mergedRecords } = mergeAttendanceRecordLists(
+        tableRecords,
+        backupForBranch
+      );
+      resolvedRecords = mergedRecords;
       try {
         localStorage.setItem(getAttendanceStorageKey(branch), JSON.stringify(resolvedRecords));
       } catch {}
-    } else if (
-      logsSettingsRow?.setting_value &&
-      Array.isArray(logsSettingsRow.setting_value)
-    ) {
-      resolvedRecords = logsSettingsRow.setting_value as AttendanceRecord[];
+    } else if (backupForBranch.length > 0) {
+      resolvedRecords = sortAttendanceRecordsDesc(
+        backupForBranch.map((b) => ({
+          ...b,
+          date: normalizeAttendanceDate(b.date, b.recordedAt),
+        }))
+      );
       try {
         localStorage.setItem(getAttendanceStorageKey(branch), JSON.stringify(resolvedRecords));
       } catch {}
@@ -1714,29 +2027,7 @@ export const reviewCorrectionRequest = async (params: {
 
     if (supabase) {
       for (const rec of upsertedRecords) {
-        try {
-          await supabase.from('attendance_logs').upsert(
-            {
-              id: rec.id,
-              branch: rec.branch,
-              date: rec.date,
-              user_name: rec.userName,
-              user_role: rec.userRole,
-              type: rec.type,
-              recorded_at: rec.recordedAt,
-              time_display: rec.timeDisplay,
-              latitude: rec.latitude,
-              longitude: rec.longitude,
-              distance_meters: rec.distanceMeters,
-              accuracy_meters: rec.accuracyMeters,
-              status: rec.status,
-              mode: rec.mode,
-              ot_minutes: rec.otMinutes ?? 0,
-              note: rec.note || null,
-            },
-            { onConflict: 'branch,date,user_name,type' }
-          );
-        } catch {}
+        await upsertAttendanceLogRow(rec);
       }
 
       try {
@@ -1982,31 +2273,7 @@ export const recordBranchAttendance = async (
 
   if (supabase) {
     // Save to dedicated attendance_logs table (core columns guaranteed on all schema versions) + full metadata in app_settings
-    try {
-      await supabase.from('attendance_logs').upsert(
-        {
-          id: newRecord.id,
-          branch: newRecord.branch,
-          date: newRecord.date,
-          user_name: newRecord.userName,
-          user_role: newRecord.userRole,
-          type: newRecord.type,
-          recorded_at: newRecord.recordedAt,
-          time_display: newRecord.timeDisplay,
-          latitude: newRecord.latitude,
-          longitude: newRecord.longitude,
-          distance_meters: newRecord.distanceMeters,
-          accuracy_meters: newRecord.accuracyMeters,
-          status: newRecord.status,
-          mode: newRecord.mode,
-          ot_minutes: newRecord.otMinutes ?? 0,
-          note: newRecord.note || null,
-        },
-        { onConflict: 'branch,date,user_name,type' }
-      );
-    } catch (err) {
-      console.warn('Supabase attendance_logs table save note:', err);
-    }
+    await upsertAttendanceLogRow(newRecord);
 
     try {
       await supabase.from('app_settings').upsert(
@@ -2230,31 +2497,7 @@ export const adminBypassCheckout = async (
   } catch {}
 
   if (supabase) {
-    try {
-      await supabase.from('attendance_logs').upsert(
-        {
-          id: checkoutRecord.id,
-          branch: checkoutRecord.branch,
-          date: checkoutRecord.date,
-          user_name: checkoutRecord.userName,
-          user_role: checkoutRecord.userRole,
-          type: checkoutRecord.type,
-          recorded_at: checkoutRecord.recordedAt,
-          time_display: checkoutRecord.timeDisplay,
-          latitude: checkoutRecord.latitude,
-          longitude: checkoutRecord.longitude,
-          distance_meters: checkoutRecord.distanceMeters,
-          accuracy_meters: checkoutRecord.accuracyMeters,
-          status: checkoutRecord.status,
-          mode: checkoutRecord.mode,
-          ot_minutes: checkoutRecord.otMinutes ?? 0,
-          note: checkoutRecord.note || null,
-        },
-        { onConflict: 'branch,date,user_name,type' }
-      );
-    } catch (err) {
-      console.warn('Supabase adminBypassCheckout attendance_logs note:', err);
-    }
+    await upsertAttendanceLogRow(checkoutRecord);
 
     try {
       await supabase.from('app_settings').upsert(
