@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import {
   History,
   Search,
@@ -12,6 +12,8 @@ import {
   ChevronUp,
   Camera,
   X,
+  Info,
+  Loader2,
 } from 'lucide-react';
 import { AttendanceRecord, BranchGeofenceConfig, OtMultiplier } from '../../types/hellocrenn';
 import {
@@ -28,6 +30,7 @@ import {
 } from '../../utils/gpsUtils';
 import {
   analyzeDeviceSharing,
+  fetchAttendanceRecordsByDateRange,
   getDeviceShortId,
 } from '../../utils/attendanceSecurity';
 import {
@@ -85,7 +88,34 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
   const [showStaffOtBreakdown, setShowStaffOtBreakdown] = useState<boolean>(true);
   const [selectedOtEmployee, setSelectedOtEmployee] = useState<string | null>(null);
   const [previewSelfieRec, setPreviewSelfieRec] = useState<AttendanceRecord | null>(null);
+  const [remoteRangeRecords, setRemoteRangeRecords] = useState<AttendanceRecord[]>([]);
+  const [loadingRange, setLoadingRange] = useState<boolean>(false);
+  const [oldestDbDate, setOldestDbDate] = useState<string | null>(null);
+  const [recoveredBackupCount, setRecoveredBackupCount] = useState<number>(0);
+  const [rangeLoadError, setRangeLoadError] = useState<string | null>(null);
   const exportAreaRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!currentBranch || !startDate || !endDate) return;
+
+    const timer = window.setTimeout(async () => {
+      setLoadingRange(true);
+      setRangeLoadError(null);
+      const res = await fetchAttendanceRecordsByDateRange(currentBranch, startDate, endDate);
+      if (cancelled) return;
+      setRemoteRangeRecords(res.records);
+      setOldestDbDate(res.oldestDate);
+      setRecoveredBackupCount(res.recoveredFromBackupCount);
+      setRangeLoadError(res.error || null);
+      setLoadingRange(false);
+    }, 180);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [currentBranch, startDate, endDate]);
 
   const handleRangeChange = (rangeId: RangeId) => {
     setActiveRange(rangeId);
@@ -124,9 +154,34 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
     [geofenceConfig]
   );
 
+  const allMergedRecords = useMemo(() => {
+    const seenIds = new Set<string>();
+    const seenComposites = new Set<string>();
+    const merged: AttendanceRecord[] = [];
+    const register = (r: AttendanceRecord) => {
+      if (!r) return;
+      const dateStr = typeof r.date === 'string' ? r.date.slice(0, 10) : String(r.date || '').slice(0, 10);
+      const compKey = `${String(r.branch || '').trim().toLowerCase()}|${dateStr}|${String(r.userName || '').trim().toLowerCase()}|${r.type}`;
+      if ((r.id && seenIds.has(r.id)) || seenComposites.has(compKey)) return;
+      if (r.id) seenIds.add(r.id);
+      seenComposites.add(compKey);
+      merged.push(dateStr !== r.date ? { ...r, date: dateStr } : r);
+    };
+    // Prefer freshly fetched DB range rows first, then in-memory prop rows
+    remoteRangeRecords.forEach(register);
+    records.forEach(register);
+    return merged;
+  }, [remoteRangeRecords, records]);
+
+  const branchRecords = useMemo(() => {
+    const targetBranch = currentBranch.trim().toLowerCase();
+    return allMergedRecords.filter(
+      (r) => String(r.branch || '').trim().toLowerCase() === targetBranch
+    );
+  }, [allMergedRecords, currentBranch]);
+
   const filteredRecords = useMemo(() => {
-    return records
-      .filter((r) => r.branch === currentBranch)
+    return branchRecords
       .filter((r) => r.date >= startDate && r.date <= endDate)
       .filter((r) => (typeFilter === 'ALL' ? true : r.type === typeFilter))
       .filter((r) => {
@@ -140,9 +195,9 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
         );
       })
       .sort((a, b) => new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime());
-  }, [records, currentBranch, startDate, endDate, typeFilter, searchTerm]);
+  }, [branchRecords, startDate, endDate, typeFilter, searchTerm]);
 
-  const deviceAnalysis = useMemo(() => analyzeDeviceSharing(records), [records]);
+  const deviceAnalysis = useMemo(() => analyzeDeviceSharing(allMergedRecords), [allMergedRecords]);
 
   const summary = useMemo(() => {
     const checkIns = filteredRecords.filter((r) => r.type === 'check_in');
@@ -252,7 +307,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
   }, [filteredRecords, effectiveSelectedOtEmployee]);
 
   const typeOptions = [
-    { value: 'ALL', label: 'ทุกประเภท', count: records.filter((r) => r.branch === currentBranch).length },
+    { value: 'ALL', label: 'ทุกประเภท', count: branchRecords.length },
     { value: 'check_in', label: 'เข้างาน (Check-in)' },
     { value: 'check_out', label: 'ออกงาน (Check-out)' },
   ];
@@ -397,6 +452,53 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
           </span>
         </div>
       </div>
+
+      {/* Date-Range Sync Status & Historical Coverage Notice */}
+      {(loadingRange ||
+        recoveredBackupCount > 0 ||
+        (oldestDbDate && startDate < oldestDbDate) ||
+        rangeLoadError) && (
+        <div className="space-y-2">
+          {loadingRange && (
+            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F8FCFC] border border-[#D4E4E3] text-[10.5px] md:text-[11px] text-[#5A8A88]">
+              <Loader2 size={13} className="animate-spin shrink-0" />
+              <span>
+                กำลังดึงข้อมูลเวลาเข้า-ออกย้อนหลังช่วง {formatThaiNumericDate(startDate)} – {formatThaiNumericDate(endDate)} จากฐานข้อมูล...
+              </span>
+            </div>
+          )}
+
+          {!loadingRange && recoveredBackupCount > 0 && (
+            <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-[#E8F3F2] border border-[#D4E4E3] text-[10.5px] md:text-[11px] text-[#2D4A49]">
+              <Info size={14} className="text-[#5A8A88] shrink-0 mt-0.5" />
+              <span className="tabular-nums">
+                ระบบกู้คืนและผสานข้อมูลย้อนหลังจากชุดสำรอง (app_settings) เพิ่มเติมจำนวน{' '}
+                <strong>{recoveredBackupCount}</strong> รายการ ที่ไม่พบในตาราง attendance_logs อัตโนมัติแล้ว
+              </span>
+            </div>
+          )}
+
+          {!loadingRange && oldestDbDate && startDate < oldestDbDate && (
+            <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[10.5px] md:text-[11px] text-amber-900">
+              <Info size={14} className="text-amber-600 shrink-0 mt-0.5" />
+              <span className="tabular-nums">
+                ช่วงวันที่เลือกเริ่มต้นก่อนข้อมูลที่มีในระบบ: ข้อมูลเวลาเข้า-ออกเก่าสุดของสาขา{' '}
+                <strong>{currentBranch}</strong> ที่พบในฐานข้อมูลและชุดสำรองคือ{' '}
+                <strong>{formatThaiNumericDate(oldestDbDate)}</strong> (ไม่พบรายการก่อนวันที่ดังกล่าว)
+              </span>
+            </div>
+          )}
+
+          {!loadingRange && rangeLoadError && (
+            <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[10.5px] md:text-[11px] text-rose-800">
+              <AlertTriangle size={14} className="text-rose-600 shrink-0 mt-0.5" />
+              <span>
+                ไม่สามารถดึงข้อมูลย้อนหลังเพิ่มเติมจากฐานข้อมูลได้ชั่วคราว ({rangeLoadError}) ระบบแสดงข้อมูลที่มีอยู่ในเครื่องแทน
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Overtime Summary by Multiplier (1x / 1.5x / 2x / 3x) */}
       <section className="bg-white rounded-2xl border border-[#D4E4E3] p-4 shadow-[0_2px_8px_rgba(90,138,136,0.05)] space-y-3">
@@ -705,7 +807,7 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                     </StandardTd>
                     <StandardTd className="text-[#6B8F8E]">
                       <div>{rec.mode === 'auto' ? 'Auto GPS' : 'Manual'}</div>
-                      {(rec.deviceId || rec.selfieUrl || rec.correctedBy || rec.suspiciousFlags?.includes('clock_drift')) && (
+                      {(rec.deviceId || rec.selfieUrl || rec.correctedBy || rec.adminBypassCheckout || rec.suspiciousFlags?.includes('clock_drift')) && (
                         <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[9.5px] md:text-[10.5px] tabular-nums">
                           {rec.selfieUrl && (
                             <button
@@ -717,10 +819,16 @@ export const AttendanceHistory: React.FC<AttendanceHistoryProps> = ({
                               <span>ดูรูป</span>
                             </button>
                           )}
-                          {rec.correctedBy && (
-                            <span className="px-1.5 py-0.5 rounded border bg-sky-50 text-sky-700 border-sky-200 font-semibold whitespace-nowrap">
-                              แก้เวลาโดย {rec.correctedBy}
+                          {rec.adminBypassCheckout ? (
+                            <span className="px-1.5 py-0.5 rounded border bg-indigo-50 text-indigo-800 border-indigo-200 font-semibold whitespace-nowrap">
+                              Admin Check-out โดย {rec.correctedBy || 'Admin'}
                             </span>
+                          ) : (
+                            rec.correctedBy && (
+                              <span className="px-1.5 py-0.5 rounded border bg-sky-50 text-sky-700 border-sky-200 font-semibold whitespace-nowrap">
+                                แก้เวลาโดย {rec.correctedBy}
+                              </span>
+                            )
                           )}
                           {rec.deviceId && (
                             <span
