@@ -83,6 +83,30 @@ export interface PaySnapAllowanceItem {
   detail?: string;
 }
 
+export type PaySnapWorkHoursMode = 'uniform' | 'weekly';
+export type PaySnapWeekdayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+export type PaySnapWeekdayHours = Record<PaySnapWeekdayKey, number>;
+
+export const WEEKDAY_META: Array<{ key: PaySnapWeekdayKey; shortTh: string; fullTh: string }> = [
+  { key: 'mon', shortTh: 'จ.', fullTh: 'จันทร์' },
+  { key: 'tue', shortTh: 'อ.', fullTh: 'อังคาร' },
+  { key: 'wed', shortTh: 'พ.', fullTh: 'พุธ' },
+  { key: 'thu', shortTh: 'พฤ.', fullTh: 'พฤหัสบดี' },
+  { key: 'fri', shortTh: 'ศ.', fullTh: 'ศุกร์' },
+  { key: 'sat', shortTh: 'ส.', fullTh: 'เสาร์' },
+  { key: 'sun', shortTh: 'อา.', fullTh: 'อาทิตย์' },
+];
+
+export const DEFAULT_WEEKLY_HOURS: PaySnapWeekdayHours = {
+  mon: 8,
+  tue: 8,
+  wed: 8,
+  thu: 8,
+  fri: 8,
+  sat: 5,
+  sun: 0,
+};
+
 export interface PaySnapEmployeeProfile {
   id?: string;
   branch: string;
@@ -91,6 +115,9 @@ export interface PaySnapEmployeeProfile {
   payType: PaySnapPayType;
   baseSalary: number;
   workingDaysPerMonth?: number | null; // null/undefined = ใช้ค่าจากกฎสาขา
+  workHoursMode?: PaySnapWorkHoursMode; // 'uniform' | 'weekly'
+  weeklyScheduleHours?: PaySnapWeekdayHours | null; // ชม.ทำงานปกติรายวัน (ไม่รวมพัก)
+  monthlyBaseHours?: number | null; // ฐานชม.ปกติ/เดือน (null = คำนวณอัตโนมัติ)
   positionAllowance: number;
   diligenceBonus: number;
   lunchAllowance: number;
@@ -106,6 +133,173 @@ export interface PaySnapEmployeeProfile {
   updatedBy?: string;
   updatedAt?: string;
 }
+
+export const normalizeWeeklyScheduleHours = (
+  raw: any,
+  fallback: PaySnapWeekdayHours = DEFAULT_WEEKLY_HOURS
+): PaySnapWeekdayHours => {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const out = {} as PaySnapWeekdayHours;
+  for (const { key } of WEEKDAY_META) {
+    const val = Number(src[key]);
+    out[key] = Number.isFinite(val) ? safeRound2(Math.min(24, Math.max(0, val))) : fallback[key];
+  }
+  return out;
+};
+
+export const getWeekdayKeyFromDate = (d: Date): PaySnapWeekdayKey => {
+  const map: PaySnapWeekdayKey[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  return map[d.getDay()] || 'mon';
+};
+
+export const getWeeklyTotalHours = (
+  schedule?: Partial<PaySnapWeekdayHours> | null
+): number => {
+  if (!schedule) return 0;
+  return safeRound2(
+    WEEKDAY_META.reduce((sum, { key }) => sum + Math.max(0, Number(schedule[key]) || 0), 0)
+  );
+};
+
+export const getWeeklyWorkingDaysCount = (
+  schedule?: Partial<PaySnapWeekdayHours> | null
+): number => {
+  if (!schedule) return 0;
+  return WEEKDAY_META.filter(({ key }) => (Number(schedule[key]) || 0) > 0).length;
+};
+
+export const getEffectiveMonthlyBaseHours = (
+  profile: Pick<
+    PaySnapEmployeeProfile,
+    'workingDaysPerMonth' | 'workHoursMode' | 'weeklyScheduleHours' | 'monthlyBaseHours'
+  > | null | undefined,
+  defaultWorkDays: number,
+  defaultHoursPerDay: number
+): number => {
+  if (profile?.monthlyBaseHours && Number(profile.monthlyBaseHours) > 0) {
+    return safeRound2(Number(profile.monthlyBaseHours));
+  }
+  const effDays =
+    profile?.workingDaysPerMonth && Number(profile.workingDaysPerMonth) > 0
+      ? Number(profile.workingDaysPerMonth)
+      : defaultWorkDays > 0
+        ? defaultWorkDays
+        : 30;
+  const effHours = defaultHoursPerDay > 0 ? defaultHoursPerDay : 8;
+  if (profile?.workHoursMode === 'weekly') {
+    const weeklyTotal = getWeeklyTotalHours(profile.weeklyScheduleHours);
+    if (weeklyTotal > 0) {
+      return safeRound2((weeklyTotal * 52) / 12);
+    }
+  }
+  return safeRound2(effDays * effHours);
+};
+
+export const getEmployeeHourlyRate = (
+  profile: Pick<
+    PaySnapEmployeeProfile,
+    'payType' | 'baseSalary' | 'workingDaysPerMonth' | 'workHoursMode' | 'weeklyScheduleHours' | 'monthlyBaseHours'
+  > | null | undefined,
+  defaultWorkDays: number,
+  defaultHoursPerDay: number
+): number => {
+  const baseSalary = Math.max(0, Number(profile?.baseSalary) || 0);
+  const payType: PaySnapPayType = profile?.payType || 'monthly';
+  const effHours = defaultHoursPerDay > 0 ? defaultHoursPerDay : 8;
+
+  if (payType === 'hourly') return baseSalary;
+  if (payType === 'daily') return baseSalary / effHours;
+
+  const isWeeklyOrCustomHours =
+    profile?.workHoursMode === 'weekly' ||
+    Boolean(profile?.monthlyBaseHours && Number(profile.monthlyBaseHours) > 0);
+  if (isWeeklyOrCustomHours) {
+    const monthlyHours = getEffectiveMonthlyBaseHours(profile, defaultWorkDays, effHours);
+    return monthlyHours > 0 ? baseSalary / monthlyHours : 0;
+  }
+
+  const effDays =
+    profile?.workingDaysPerMonth && Number(profile.workingDaysPerMonth) > 0
+      ? Number(profile.workingDaysPerMonth)
+      : defaultWorkDays > 0
+        ? defaultWorkDays
+        : 30;
+  return effDays > 0 && effHours > 0 ? baseSalary / effDays / effHours : 0;
+};
+
+export const getEmployeeDayHours = (
+  profile: Pick<PaySnapEmployeeProfile, 'workHoursMode' | 'weeklyScheduleHours'> | null | undefined,
+  defaultHoursPerDay: number,
+  dateObj: Date
+): number => {
+  if (profile?.workHoursMode === 'weekly' && profile.weeklyScheduleHours) {
+    const sched = normalizeWeeklyScheduleHours(profile.weeklyScheduleHours);
+    return Math.max(0, Number(sched[getWeekdayKeyFromDate(dateObj)]) || 0);
+  }
+  return defaultHoursPerDay > 0 ? defaultHoursPerDay : 8;
+};
+
+export const getGroupedDailyRates = (
+  schedule: PaySnapWeekdayHours,
+  hourlyRate: number
+): Array<{ hours: number; dayLabels: string; dailyRate: number }> => {
+  const groups = new Map<number, number[]>();
+  WEEKDAY_META.forEach(({ key }, idx) => {
+    const h = safeRound2(Math.max(0, Number(schedule[key]) || 0));
+    if (h <= 0) return;
+    const arr = groups.get(h) || [];
+    arr.push(idx);
+    groups.set(h, arr);
+  });
+
+  const formatIndices = (indices: number[]) => {
+    const parts: string[] = [];
+    let start = indices[0];
+    let prev = indices[0];
+    for (let i = 1; i <= indices.length; i++) {
+      const cur = indices[i];
+      if (cur === prev + 1) {
+        prev = cur;
+      } else {
+        if (start === prev) parts.push(WEEKDAY_META[start].shortTh);
+        else if (prev === start + 1)
+          parts.push(`${WEEKDAY_META[start].shortTh}, ${WEEKDAY_META[prev].shortTh}`);
+        else parts.push(`${WEEKDAY_META[start].shortTh}–${WEEKDAY_META[prev].shortTh}`);
+        start = cur;
+        prev = cur;
+      }
+    }
+    return parts.join(', ');
+  };
+
+  return Array.from(groups.entries())
+    .sort((a, b) => b[0] - a[0])
+    .map(([hours, indices]) => ({
+      hours,
+      dayLabels: formatIndices(indices),
+      dailyRate: safeRound2(hours * hourlyRate),
+    }));
+};
+
+export const extractWeeklyHoursFromGeofence = (
+  config: BranchGeofenceConfig | null | undefined,
+  userName: string
+): PaySnapWeekdayHours => {
+  const out = { ...DEFAULT_WEEKLY_HOURS };
+  if (!config) return out;
+  // Fixed reference week: Mon 2026-12-07 .. Sun 2026-12-13
+  WEEKDAY_META.forEach(({ key }, idx) => {
+    const d = new Date(2026, 11, 7 + idx, 12, 0, 0, 0);
+    const shift = resolveEmployeeShift(config, userName, d);
+    if (shift.isDayOff || shift.ignored) {
+      out[key] = 0;
+    } else {
+      const workMins = Number(shift.workMinutes) || 0;
+      out[key] = workMins > 0 ? safeRound2(workMins / 60) : 0;
+    }
+  });
+  return out;
+};
 
 export const normalizeOtherAllowanceItems = (
   raw: any,
@@ -171,6 +365,7 @@ export interface PaySnapDailyDetail {
   date: string; // YYYY-MM-DD
   kind: PaySnapDayKind;
   shiftName?: string;
+  normalHours?: number; // ชั่วโมงการทำงานปกติของวันนั้น (ไม่รวมพัก)
   checkInTime?: string;
   checkOutTime?: string;
   workedMinutes: number;
@@ -676,6 +871,12 @@ const rowToProfile = (row: any): PaySnapEmployeeProfile => {
   const items = normalizeOtherAllowanceItems(row.other_allowance_items, legacyOther);
   const otherTotal = items.length > 0 ? sumOtherAllowanceItems(items, legacyOther) : legacyOther;
   const rawWorkDays = row.working_days_per_month;
+  const rawMonthlyHours = row.monthly_base_hours;
+  const workHoursMode: PaySnapWorkHoursMode =
+    row.work_hours_mode === 'weekly' ? 'weekly' : 'uniform';
+  const weeklyScheduleHours = row.weekly_schedule_hours
+    ? normalizeWeeklyScheduleHours(row.weekly_schedule_hours)
+    : null;
   return {
     id: row.id,
     branch: row.branch,
@@ -688,6 +889,14 @@ const rowToProfile = (row: any): PaySnapEmployeeProfile => {
       rawWorkDays === null || rawWorkDays === undefined || rawWorkDays === ''
         ? null
         : Math.max(1, Number(rawWorkDays) || 30),
+    workHoursMode,
+    weeklyScheduleHours,
+    monthlyBaseHours:
+      rawMonthlyHours === null || rawMonthlyHours === undefined || rawMonthlyHours === ''
+        ? null
+        : Number(rawMonthlyHours) > 0
+          ? safeRound2(Number(rawMonthlyHours))
+          : null,
     positionAllowance: Math.max(0, Number(row.position_allowance) || 0),
     diligenceBonus: Math.max(0, Number(row.diligence_bonus) || 0),
     lunchAllowance: Math.max(0, Number(row.lunch_allowance) || 0),
@@ -721,6 +930,12 @@ const profileToRow = (p: PaySnapEmployeeProfile, updatedBy?: string) => {
     cleanItems.length > 0
       ? sumOtherAllowanceItems(cleanItems, p.otherAllowance)
       : Math.max(0, Number(p.otherAllowance) || 0);
+  const workHoursMode: PaySnapWorkHoursMode =
+    p.workHoursMode === 'weekly' ? 'weekly' : 'uniform';
+  const weeklyHours =
+    workHoursMode === 'weekly' || p.weeklyScheduleHours
+      ? normalizeWeeklyScheduleHours(p.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS)
+      : null;
 
   return {
     id: p.id || `ps_emp_${p.branch}_${encodeURIComponent(p.userName)}`,
@@ -733,6 +948,12 @@ const profileToRow = (p: PaySnapEmployeeProfile, updatedBy?: string) => {
       p.workingDaysPerMonth === null || p.workingDaysPerMonth === undefined
         ? null
         : Math.max(1, Number(p.workingDaysPerMonth) || 30),
+    work_hours_mode: workHoursMode,
+    weekly_schedule_hours: weeklyHours,
+    monthly_base_hours:
+      p.monthlyBaseHours === null || p.monthlyBaseHours === undefined || Number(p.monthlyBaseHours) <= 0
+        ? null
+        : safeRound2(Number(p.monthlyBaseHours)),
     position_allowance: Math.max(0, Number(p.positionAllowance) || 0),
     diligence_bonus: Math.max(0, Number(p.diligenceBonus) || 0),
     lunch_allowance: Math.max(0, Number(p.lunchAllowance) || 0),
@@ -1474,6 +1695,9 @@ export const computePayrollDraft = (params: {
           ? rule.workingDaysPerMonth
           : 30;
     const hoursPerDay = rule.hoursPerDay > 0 ? rule.hoursPerDay : 8;
+    const isWeeklyHoursMode =
+      profile?.workHoursMode === 'weekly' ||
+      Boolean(profile?.monthlyBaseHours && Number(profile.monthlyBaseHours) > 0);
 
     const dailyRate =
       payType === 'monthly'
@@ -1482,8 +1706,18 @@ export const computePayrollDraft = (params: {
           ? baseRate
           : baseRate * hoursPerDay;
 
-    const hourlyRate =
-      payType === 'hourly' ? baseRate : dailyRate / hoursPerDay;
+    const hourlyRate = getEmployeeHourlyRate(
+      {
+        payType,
+        baseSalary: baseRate,
+        workingDaysPerMonth: profile?.workingDaysPerMonth,
+        workHoursMode: profile?.workHoursMode,
+        weeklyScheduleHours: profile?.weeklyScheduleHours,
+        monthlyBaseHours: profile?.monthlyBaseHours,
+      },
+      workDaysMonth,
+      hoursPerDay
+    );
 
     const otHourlyBase =
       rule.otRateBasis === 'fixed_hourly' && rule.otFixedHourlyRate > 0
@@ -1495,9 +1729,13 @@ export const computePayrollDraft = (params: {
     let workedDays = 0;
     let workedMinutesTotal = 0;
     let absentDays = 0;
+    let absentHoursTotal = 0;
     let paidLeaveDays = 0;
+    let paidLeaveHoursTotal = 0;
     let paidLeavePayFactor = 0; // sum of (fraction * payPercent/100)
+    let paidLeavePayHours = 0;
     let unpaidLeaveDays = 0;
+    let unpaidLeaveHoursTotal = 0;
     let lateCount = 0;
     let lateMinutesTotal = 0;
     let missingCheckoutCount = 0;
@@ -1625,6 +1863,18 @@ export const computePayrollDraft = (params: {
 
       // Scheduled working day
       scheduledDays += 1;
+      const profileDayHours =
+        profile?.workHoursMode === 'weekly'
+          ? getEmployeeDayHours(profile, hoursPerDay, dateObj)
+          : hoursPerDay;
+      const dayHours =
+        profile?.workHoursMode === 'weekly'
+          ? profileDayHours > 0
+            ? profileDayHours
+            : shift.workMinutes > 0
+              ? safeRound2(shift.workMinutes / 60)
+              : hoursPerDay
+          : hoursPerDay;
 
       if (leave) {
         const canonType = resolveCanonicalLeaveType(leave.leaveType, leave.leaveTypeName);
@@ -1637,11 +1887,14 @@ export const computePayrollDraft = (params: {
 
         if (lRule.paid && lRule.payPercent > 0) {
           paidLeaveDays += 1;
+          paidLeaveHoursTotal += dayHours;
           paidLeavePayFactor += lRule.payPercent / 100;
+          paidLeavePayHours += dayHours * (lRule.payPercent / 100);
           dailyDetails.push({
             date: dateStr,
             kind: 'paid_leave',
             shiftName: shift.shiftName,
+            normalHours: dayHours,
             workedMinutes: 0,
             lateMinutes: 0,
             otMinutes: 0,
@@ -1650,10 +1903,12 @@ export const computePayrollDraft = (params: {
           });
         } else {
           unpaidLeaveDays += 1;
+          unpaidLeaveHoursTotal += dayHours;
           dailyDetails.push({
             date: dateStr,
             kind: 'unpaid_leave',
             shiftName: shift.shiftName,
+            normalHours: dayHours,
             workedMinutes: 0,
             lateMinutes: 0,
             otMinutes: 0,
@@ -1669,6 +1924,7 @@ export const computePayrollDraft = (params: {
           date: dateStr,
           kind: 'future',
           shiftName: shift.shiftName,
+          normalHours: dayHours,
           workedMinutes: 0,
           lateMinutes: 0,
           otMinutes: 0,
@@ -1680,6 +1936,7 @@ export const computePayrollDraft = (params: {
         // Past or today without check-in on scheduled work day
         if (dateStr < todayYMD) {
           absentDays += 1;
+          absentHoursTotal += dayHours;
           if (rule.absentCancelDiligence) {
             diligenceCancelReasons.push(`ขาดงาน (${dateStr})`);
           }
@@ -1687,6 +1944,7 @@ export const computePayrollDraft = (params: {
             date: dateStr,
             kind: 'absent',
             shiftName: shift.shiftName,
+            normalHours: dayHours,
             workedMinutes: 0,
             lateMinutes: 0,
             otMinutes: 0,
@@ -1697,6 +1955,7 @@ export const computePayrollDraft = (params: {
             date: dateStr,
             kind: 'future',
             shiftName: shift.shiftName,
+            normalHours: dayHours,
             workedMinutes: 0,
             lateMinutes: 0,
             otMinutes: 0,
@@ -1727,7 +1986,7 @@ export const computePayrollDraft = (params: {
         lateDeduction += computeLateDeductionForDay(lateMin, hourlyRate, rule);
       }
 
-      let workedMin = Math.max(0, (shift.workMinutes || hoursPerDay * 60) - lateMin);
+      let workedMin = Math.max(0, (shift.workMinutes || dayHours * 60) - lateMin);
       const missingOut = !hasCheckOut && dateStr < todayYMD;
       if (missingOut) {
         missingCheckoutCount += 1;
@@ -1757,6 +2016,7 @@ export const computePayrollDraft = (params: {
         date: dateStr,
         kind: missingOut ? 'missing_checkout' : lateMin > 0 ? 'late' : 'worked',
         shiftName: shift.shiftName,
+        normalHours: dayHours,
         checkInTime: att?.checkIn?.timeDisplay,
         checkOutTime: att?.checkOut?.timeDisplay,
         workedMinutes: workedMin,
@@ -1802,17 +2062,32 @@ export const computePayrollDraft = (params: {
 
     if (payType === 'monthly') {
       basePayAmount = rule.cycleType === 'semi_monthly' ? safeRound2(baseRate / 2) : baseRate;
-      if (rule.absentDeductionEnabled && absentDays > 0) {
-        absentDeduction = safeRound2(absentDays * dailyRate * rule.absentMultiplier);
-      }
-      if (unpaidLeaveDays > 0) {
-        unpaidLeaveDeduction = safeRound2(unpaidLeaveDays * dailyRate);
-      }
-      // Partial paid leave deduction if payPercent < 100
-      if (paidLeaveDays > paidLeavePayFactor) {
-        unpaidLeaveDeduction = safeRound2(
-          unpaidLeaveDeduction + (paidLeaveDays - paidLeavePayFactor) * dailyRate
-        );
+      if (isWeeklyHoursMode) {
+        if (rule.absentDeductionEnabled && absentHoursTotal > 0) {
+          absentDeduction = safeRound2(absentHoursTotal * hourlyRate * rule.absentMultiplier);
+        }
+        if (unpaidLeaveHoursTotal > 0) {
+          unpaidLeaveDeduction = safeRound2(unpaidLeaveHoursTotal * hourlyRate);
+        }
+        // Partial paid leave deduction based on exact scheduled day hours
+        if (paidLeaveHoursTotal > paidLeavePayHours) {
+          unpaidLeaveDeduction = safeRound2(
+            unpaidLeaveDeduction + (paidLeaveHoursTotal - paidLeavePayHours) * hourlyRate
+          );
+        }
+      } else {
+        if (rule.absentDeductionEnabled && absentDays > 0) {
+          absentDeduction = safeRound2(absentDays * dailyRate * rule.absentMultiplier);
+        }
+        if (unpaidLeaveDays > 0) {
+          unpaidLeaveDeduction = safeRound2(unpaidLeaveDays * dailyRate);
+        }
+        // Partial paid leave deduction if payPercent < 100
+        if (paidLeaveDays > paidLeavePayFactor) {
+          unpaidLeaveDeduction = safeRound2(
+            unpaidLeaveDeduction + (paidLeaveDays - paidLeavePayFactor) * dailyRate
+          );
+        }
       }
     } else if (payType === 'daily') {
       basePayAmount = safeRound2((workedDays + paidLeavePayFactor) * baseRate);
@@ -1820,7 +2095,10 @@ export const computePayrollDraft = (params: {
       unpaidLeaveDeduction = 0;
     } else {
       // hourly
-      basePayAmount = safeRound2((workedHours + paidLeavePayFactor * hoursPerDay) * baseRate);
+      const leavePaidHrs = isWeeklyHoursMode
+        ? paidLeavePayHours
+        : paidLeavePayFactor * hoursPerDay;
+      basePayAmount = safeRound2((workedHours + leavePaidHrs) * baseRate);
       absentDeduction = 0;
       unpaidLeaveDeduction = 0;
     }
