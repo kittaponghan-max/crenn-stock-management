@@ -28,6 +28,7 @@ import {
   getOtTypeLabel,
   getStatusLabelTH,
   normalizeGeofenceConfig,
+  normalizeOtMultiplier,
   resolveEmployeeShift,
 } from './gpsUtils';
 import { toLocalDateStr, formatThaiNumericDate } from '../components/ui';
@@ -480,6 +481,7 @@ const mapAttendanceLogRow = (
     metaByComposite.get(fullCompKey) ||
     metaByComposite.get(shortCompKey);
 
+  const deviceId = r.device_id || meta?.deviceId || undefined;
   return {
     id: r.id,
     branch: branchVal,
@@ -496,25 +498,39 @@ const mapAttendanceLogRow = (
     status: r.status,
     mode: r.mode,
     otMinutes: Number(r.ot_minutes || 0),
-    otMultiplier: meta?.otMultiplier,
-    otBreakdown: meta?.otBreakdown,
-    shiftName: meta?.shiftName,
+    otMultiplier:
+      r.ot_multiplier !== null && r.ot_multiplier !== undefined
+        ? normalizeOtMultiplier(Number(r.ot_multiplier))
+        : meta?.otMultiplier,
+    otBreakdown: r.ot_breakdown ?? meta?.otBreakdown,
+    shiftName: r.shift_name || meta?.shiftName || undefined,
     note: r.note || undefined,
-    deviceId: meta?.deviceId || r.device_id || undefined,
+    deviceId,
     deviceShortId:
-      meta?.deviceShortId || (r.device_id ? getDeviceShortId(r.device_id) : undefined),
-    deviceLabel: meta?.deviceLabel || r.device_label || undefined,
-    timeSource: meta?.timeSource || r.time_source || undefined,
+      r.device_short_id ||
+      meta?.deviceShortId ||
+      (deviceId ? getDeviceShortId(deviceId) : undefined),
+    deviceLabel: r.device_label || meta?.deviceLabel || undefined,
+    timeSource: r.time_source || meta?.timeSource || undefined,
     clockOffsetSec:
-      typeof meta?.clockOffsetSec === 'number' ? meta.clockOffsetSec : undefined,
-    suspiciousFlags: Array.isArray(meta?.suspiciousFlags)
-      ? meta.suspiciousFlags
-      : undefined,
-    selfieUrl: meta?.selfieUrl || r.selfie_url || undefined,
-    correctedBy: meta?.correctedBy || r.corrected_by || undefined,
-    correctedAt: meta?.correctedAt || r.corrected_at || undefined,
-    correctionReason: meta?.correctionReason || undefined,
-    adminBypassCheckout: Boolean(meta?.adminBypassCheckout),
+      typeof r.clock_offset_sec === 'number'
+        ? r.clock_offset_sec
+        : typeof meta?.clockOffsetSec === 'number'
+          ? meta.clockOffsetSec
+          : undefined,
+    suspiciousFlags: Array.isArray(r.suspicious_flags)
+      ? r.suspicious_flags
+      : Array.isArray(meta?.suspiciousFlags)
+        ? meta.suspiciousFlags
+        : undefined,
+    selfieUrl: r.selfie_url || meta?.selfieUrl || undefined,
+    correctedBy: r.corrected_by || meta?.correctedBy || undefined,
+    correctedAt: r.corrected_at || meta?.correctedAt || undefined,
+    correctionReason: r.correction_reason || meta?.correctionReason || undefined,
+    adminBypassCheckout:
+      typeof r.admin_bypass_checkout === 'boolean'
+        ? r.admin_bypass_checkout
+        : Boolean(meta?.adminBypassCheckout),
   };
 };
 
@@ -568,17 +584,18 @@ const mergeAttendanceRecordLists = (
 
 const fetchPaginatedAttendanceLogRows = async (
   branch: string,
-  options?: { startDate?: string; endDate?: string; maxPages?: number }
+  options?: { startDate?: string; endDate?: string; maxPages?: number; selectCols?: string }
 ): Promise<{ data: any[] | null; error: any | null }> => {
   if (!supabase) return { data: null, error: new Error('Supabase not configured') };
   const pageSize = 1000;
-  const maxPages = options?.maxPages ?? 10;
+  const maxPages = options?.maxPages ?? Number.POSITIVE_INFINITY;
+  const selectCols = options?.selectCols ?? '*';
   const allRows: any[] = [];
 
   for (let page = 0; page < maxPages; page += 1) {
     let query = supabase
       .from('attendance_logs')
-      .select('*')
+      .select(selectCols)
       .eq('branch', branch);
 
     if (options?.startDate) {
@@ -609,9 +626,32 @@ const fetchPaginatedAttendanceLogRows = async (
   return { data: allRows, error: null };
 };
 
+const isMissingColumnError = (err: any): boolean => {
+  if (!err) return false;
+  const code = String(err.code || '');
+  const msg = String(err.message || '').toLowerCase();
+  return (
+    code === 'PGRST204' ||
+    code === '42703' ||
+    msg.includes('could not find') ||
+    msg.includes('schema cache') ||
+    (msg.includes('column') && msg.includes('does not exist'))
+  );
+};
+
+const isConflictSpecError = (err: any): boolean => {
+  if (!err) return false;
+  const msg = String(err.message || '').toLowerCase();
+  return (
+    err.code === '42P10' ||
+    msg.includes('no unique or exclusion constraint') ||
+    msg.includes('on conflict')
+  );
+};
+
 const upsertAttendanceLogRow = async (rec: AttendanceRecord): Promise<boolean> => {
   if (!supabase) return false;
-  const payload = {
+  const corePayload = {
     id: rec.id,
     branch: rec.branch,
     date: normalizeAttendanceDate(rec.date, rec.recordedAt),
@@ -630,32 +670,153 @@ const upsertAttendanceLogRow = async (rec: AttendanceRecord): Promise<boolean> =
     note: rec.note || null,
   };
 
-  try {
-    const { error } = await supabase
+  const fullPayload = {
+    ...corePayload,
+    ot_multiplier: rec.otMultiplier ?? null,
+    ot_breakdown: rec.otBreakdown ?? null,
+    shift_name: rec.shiftName || null,
+    device_id: rec.deviceId || null,
+    device_short_id: rec.deviceShortId || (rec.deviceId ? getDeviceShortId(rec.deviceId) : null),
+    device_label: rec.deviceLabel || null,
+    time_source: rec.timeSource || null,
+    clock_offset_sec: typeof rec.clockOffsetSec === 'number' ? rec.clockOffsetSec : null,
+    suspicious_flags: Array.isArray(rec.suspiciousFlags) ? rec.suspiciousFlags : null,
+    selfie_url: rec.selfieUrl || null,
+    corrected_by: rec.correctedBy || null,
+    corrected_at: rec.correctedAt || null,
+    correction_reason: rec.correctionReason || null,
+    admin_bypass_checkout: Boolean(rec.adminBypassCheckout),
+  };
+
+  const tryUpsert = async (payload: Record<string, any>) => {
+    const first = await supabase!
       .from('attendance_logs')
       .upsert(payload, { onConflict: 'branch,date,user_name,type' });
-
-    if (!error) return true;
-
-    console.warn('Supabase attendance_logs upsert warning:', error.message || error);
-
-    const errMsg = String(error.message || '').toLowerCase();
-    const isConflictSpecIssue =
-      error.code === '42P10' ||
-      errMsg.includes('no unique or exclusion constraint') ||
-      errMsg.includes('on conflict');
-
-    if (isConflictSpecIssue) {
-      const retry = await supabase
+    if (!first.error) return { ok: true, error: null as any };
+    if (isConflictSpecError(first.error)) {
+      const retry = await supabase!
         .from('attendance_logs')
         .upsert(payload, { onConflict: 'id' });
-      if (!retry.error) return true;
-      console.warn('Supabase attendance_logs retry upsert warning:', retry.error.message || retry.error);
+      return { ok: !retry.error, error: retry.error };
     }
+    return { ok: false, error: first.error };
+  };
+
+  try {
+    const fullRes = await tryUpsert(fullPayload);
+    if (fullRes.ok) return true;
+
+    if (isMissingColumnError(fullRes.error)) {
+      console.warn(
+        'attendance_logs ยังไม่มีคอลัมน์ Metadata รุ่นใหม่ — บันทึกเฉพาะคอลัมน์หลักแทน (แนะนำรัน setup_hello_crenn_attendance.sql หรือ verify_and_fix_all_supabase.sql):',
+        fullRes.error?.message || fullRes.error
+      );
+      const coreRes = await tryUpsert(corePayload);
+      if (coreRes.ok) return true;
+      console.warn('Supabase attendance_logs core upsert warning:', coreRes.error?.message || coreRes.error);
+      return false;
+    }
+
+    console.warn('Supabase attendance_logs upsert warning:', fullRes.error?.message || fullRes.error);
     return false;
   } catch (err) {
     console.warn('Supabase attendance_logs table save note:', err);
     return false;
+  }
+};
+
+export const backfillBackupToAttendanceLogs = async (
+  branch: string
+): Promise<{
+  migratedCount: number;
+  failedCount: number;
+  totalBackupCount: number;
+  error?: string;
+}> => {
+  if (!supabase) {
+    return { migratedCount: 0, failedCount: 0, totalBackupCount: 0, error: 'Supabase not configured' };
+  }
+  try {
+    const [settingsRes, existingRes] = await Promise.all([
+      supabase
+        .from('app_settings')
+        .select('setting_value')
+        .eq('branch', branch)
+        .eq('setting_key', 'hellocrenn_attendance_logs')
+        .maybeSingle(),
+      fetchPaginatedAttendanceLogRows(branch, {
+        selectCols: 'id, branch, date, user_name, type',
+      }),
+    ]);
+
+    if (settingsRes.error) {
+      return {
+        migratedCount: 0,
+        failedCount: 0,
+        totalBackupCount: 0,
+        error: String(settingsRes.error.message || settingsRes.error),
+      };
+    }
+
+    const backupList = Array.isArray(settingsRes.data?.setting_value)
+      ? (settingsRes.data.setting_value as AttendanceRecord[])
+      : [];
+    const branchKey = branch.trim().toLowerCase();
+    const backupForBranch = backupList.filter(
+      (b) => b && (!b.branch || b.branch.trim().toLowerCase() === branchKey)
+    );
+
+    const existingIds = new Set<string>();
+    const existingComposites = new Set<string>();
+    (existingRes.data || []).forEach((r: any) => {
+      if (r.id) existingIds.add(String(r.id));
+      const d = normalizeAttendanceDate(r.date);
+      if (d) {
+        existingComposites.add(
+          getAttendanceCompositeKey(r.branch || branch, d, r.user_name, r.type)
+        );
+      }
+    });
+
+    const missing = backupForBranch.filter((b) => {
+      const d = normalizeAttendanceDate(b.date, b.recordedAt);
+      if (!d) return false;
+      const compKey = getAttendanceCompositeKey(b.branch || branch, d, b.userName, b.type);
+      return !(b.id && existingIds.has(b.id)) && !existingComposites.has(compKey);
+    });
+
+    let migratedCount = 0;
+    let failedCount = 0;
+    const batchSize = 10;
+    for (let i = 0; i < missing.length; i += batchSize) {
+      const batch = missing.slice(i, i + batchSize);
+      const results = await Promise.all(
+        batch.map((rec) =>
+          upsertAttendanceLogRow({
+            ...rec,
+            branch: rec.branch || branch,
+            date: normalizeAttendanceDate(rec.date, rec.recordedAt),
+          })
+        )
+      );
+      results.forEach((ok) => {
+        if (ok) migratedCount += 1;
+        else failedCount += 1;
+      });
+    }
+
+    return {
+      migratedCount,
+      failedCount,
+      totalBackupCount: backupForBranch.length,
+    };
+  } catch (err: any) {
+    return {
+      migratedCount: 0,
+      failedCount: 0,
+      totalBackupCount: 0,
+      error: String(err?.message || err || 'Unknown error'),
+    };
   }
 };
 
@@ -694,7 +855,7 @@ export const fetchAttendanceRecordsByDateRange = async (
 
   try {
     const [logsRes, settingsRes, oldestRes] = await Promise.all([
-      fetchPaginatedAttendanceLogRows(branch, { startDate, endDate, maxPages: 10 }),
+      fetchPaginatedAttendanceLogRows(branch, { startDate, endDate }),
       supabase
         .from('app_settings')
         .select('setting_value')
@@ -797,7 +958,7 @@ export const fetchBranchAttendanceState = async (
   try {
     const [geoTableRes, logsTableRes, settingsRes, overridesTableRes] = await Promise.all([
       supabase.from('branch_geofences').select('*').eq('branch', branch).maybeSingle(),
-      fetchPaginatedAttendanceLogRows(branch, { maxPages: 10 }),
+      fetchPaginatedAttendanceLogRows(branch, { maxPages: 3 }),
       supabase
         .from('app_settings')
         .select('setting_key, setting_value')
@@ -3605,15 +3766,7 @@ export const reviewManagerShiftSwap = async (params: {
       writeLocalArray(getAttendanceStorageKey(params.branch), nextRecords);
       if (supabase) {
         for (const uRec of updatedAttRecords) {
-          try {
-            await supabase
-              .from('attendance_logs')
-              .update({
-                status: uRec.status,
-                ot_minutes: uRec.otMinutes ?? 0,
-              })
-              .eq('id', uRec.id);
-          } catch {}
+          await upsertAttendanceLogRow(uRec);
         }
         try {
           await supabase.from('app_settings').upsert(
