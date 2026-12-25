@@ -3,20 +3,34 @@ import {
   AlertCircle,
   Calculator,
   CheckCircle2,
+  Clock,
   Edit3,
   Plus,
+  RefreshCw,
   Search,
   Trash2,
   Users,
   X,
 } from 'lucide-react';
+import { BranchGeofenceConfig } from '../../types/hellocrenn';
 import {
+  DEFAULT_WEEKLY_HOURS,
   PaySnapAllowanceItem,
   PaySnapEmployeeDirectoryRow,
   PaySnapEmployeeProfile,
   PaySnapPayType,
+  PaySnapWeekdayHours,
+  PaySnapWorkHoursMode,
+  WEEKDAY_META,
+  extractWeeklyHoursFromGeofence,
   formatTHB,
+  getEffectiveMonthlyBaseHours,
+  getEmployeeHourlyRate,
+  getGroupedDailyRates,
+  getWeeklyTotalHours,
+  getWeeklyWorkingDaysCount,
   normalizeOtherAllowanceItems,
+  normalizeWeeklyScheduleHours,
   sumOtherAllowanceItems,
 } from '../../utils/paysnap';
 import { SaveButton, useSaveState } from '../ui/SaveButton';
@@ -27,6 +41,7 @@ interface PaySnapCompensationViewProps {
   profiles: PaySnapEmployeeProfile[];
   defaultWorkingDaysPerMonth?: number;
   hoursPerDay?: number;
+  geofenceConfig?: BranchGeofenceConfig | null;
   isReadOnly?: boolean;
   onSaveProfiles: (
     nextProfiles: PaySnapEmployeeProfile[]
@@ -44,6 +59,9 @@ const makeEmptyProfile = (
   payType: emp.employmentStatus === 'Part Time' ? 'hourly' : 'monthly',
   baseSalary: 0,
   workingDaysPerMonth: null,
+  workHoursMode: 'uniform',
+  weeklyScheduleHours: { ...DEFAULT_WEEKLY_HOURS },
+  monthlyBaseHours: null,
   positionAllowance: 0,
   diligenceBonus: 0,
   lunchAllowance: 0,
@@ -96,6 +114,7 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
   profiles,
   defaultWorkingDaysPerMonth = 30,
   hoursPerDay = 8,
+  geofenceConfig = null,
   isReadOnly = false,
   onSaveProfiles,
   onDirtyChange,
@@ -155,17 +174,58 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
     [employees, profileMap]
   );
 
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
+
   const openEditModal = (emp: PaySnapEmployeeDirectoryRow, profile: PaySnapEmployeeProfile) => {
     const items = normalizeOtherAllowanceItems(profile.otherAllowanceItems, profile.otherAllowance);
+    const mode: PaySnapWorkHoursMode = profile.workHoursMode === 'weekly' ? 'weekly' : 'uniform';
+    const weekly = normalizeWeeklyScheduleHours(
+      profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
+    );
+    setSyncNotice(null);
     setEditing({
       emp,
       profile: {
         ...profile,
+        workHoursMode: mode,
+        weeklyScheduleHours: weekly,
+        monthlyBaseHours:
+          profile.monthlyBaseHours && Number(profile.monthlyBaseHours) > 0
+            ? Number(profile.monthlyBaseHours)
+            : null,
         lunchAllowance: Number(profile.lunchAllowance) || 0,
         otherAllowanceItems: items,
         otherAllowance: sumOtherAllowanceItems(items, profile.otherAllowance),
       },
     });
+  };
+
+  const applyWeeklyPreset = (preset: PaySnapWeekdayHours) => {
+    if (!editing) return;
+    setSyncNotice(null);
+    setEditing({
+      ...editing,
+      profile: {
+        ...editing.profile,
+        workHoursMode: 'weekly',
+        weeklyScheduleHours: { ...preset },
+      },
+    });
+  };
+
+  const handleSyncFromHelloCrenn = () => {
+    if (!editing || !geofenceConfig) return;
+    const extracted = extractWeeklyHoursFromGeofence(geofenceConfig, editing.emp.name);
+    const totalW = getWeeklyTotalHours(extracted);
+    setEditing({
+      ...editing,
+      profile: {
+        ...editing.profile,
+        workHoursMode: 'weekly',
+        weeklyScheduleHours: extracted,
+      },
+    });
+    setSyncNotice(`ดึงตารางกะจาก Hello, Crenn แล้ว (รวม ${totalW} ชม./สัปดาห์ ไม่รวมพัก)`);
   };
 
   const addOtherItem = () => {
@@ -221,10 +281,20 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
       (it) => it.label.trim() !== '' || (it.detail || '').trim() !== '' || Number(it.amount) > 0
     );
     const otherTotal = sumOtherAllowanceItems(cleanItems, 0);
+    const mode: PaySnapWorkHoursMode =
+      editing.profile.workHoursMode === 'weekly' ? 'weekly' : 'uniform';
     const nextProfile: PaySnapEmployeeProfile = {
       ...editing.profile,
       branch,
       userName: editing.emp.name,
+      workHoursMode: mode,
+      weeklyScheduleHours: normalizeWeeklyScheduleHours(
+        editing.profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
+      ),
+      monthlyBaseHours:
+        editing.profile.monthlyBaseHours && Number(editing.profile.monthlyBaseHours) > 0
+          ? Number(editing.profile.monthlyBaseHours)
+          : null,
       lunchAllowance: Math.max(0, Number(editing.profile.lunchAllowance) || 0),
       otherAllowanceItems: cleanItems,
       otherAllowance: otherTotal,
@@ -380,17 +450,53 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
               </div>
 
               <div className="grid grid-cols-2 gap-x-2.5 gap-y-2 pt-2 border-t border-[#E8F3F2] text-[10.5px]">
-                <div>
-                  <div className="text-[9.5px] text-[#6B8F8E]">
-                    {payTypeLabel(profile.payType)} · ฐาน {effDays} วัน
-                  </div>
-                  <div className="font-bold text-[#2D4A49] tabular-nums text-[12px]">
-                    {formatTHB(profile.baseSalary, profile.payType !== 'monthly')} ฿
-                  </div>
-                  <div className="text-[9.5px] text-[#5A8A88] tabular-nums">
-                    รายวัน ≈ {formatTHB(dailyWage, true)} ฿/วัน
-                  </div>
-                </div>
+                {(() => {
+                  const isWeekly = profile.workHoursMode === 'weekly';
+                  const sched = normalizeWeeklyScheduleHours(
+                    profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
+                  );
+                  const weeklyHrs = getWeeklyTotalHours(sched);
+                  const monthlyBaseHrs = getEffectiveMonthlyBaseHours(
+                    profile,
+                    defaultWorkingDaysPerMonth,
+                    hoursPerDay
+                  );
+                  const empHourly = getEmployeeHourlyRate(
+                    profile,
+                    defaultWorkingDaysPerMonth,
+                    hoursPerDay
+                  );
+                  const rateGroups = isWeekly ? getGroupedDailyRates(sched, empHourly) : [];
+                  return (
+                    <div>
+                      <div className="text-[9.5px] text-[#6B8F8E]">
+                        {payTypeLabel(profile.payType)} ·{' '}
+                        {isWeekly
+                          ? `${weeklyHrs} ชม./สัปดาห์`
+                          : `ฐาน ${effDays} วัน`}
+                      </div>
+                      <div className="font-bold text-[#2D4A49] tabular-nums text-[12px]">
+                        {formatTHB(profile.baseSalary, profile.payType !== 'monthly')} ฿
+                      </div>
+                      {isWeekly ? (
+                        <div className="text-[9.5px] text-[#5A8A88] tabular-nums leading-snug">
+                          {formatTHB(empHourly, true)} ฿/ชม. ({formatTHB(monthlyBaseHrs, false)} ชม./ด.)
+                          {rateGroups.length > 0 && (
+                            <div className="text-[9px] text-[#6B8F8E]">
+                              {rateGroups
+                                .map((g) => `${g.dayLabels} ${g.hours}ชม.=${formatTHB(g.dailyRate, false)}฿`)
+                                .join(' · ')}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="text-[9.5px] text-[#5A8A88] tabular-nums">
+                          รายวัน ≈ {formatTHB(dailyWage, true)} ฿/วัน
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
                 <div>
                   <div className="text-[9.5px] text-[#6B8F8E]">ฐานเบี้ยขยัน</div>
                   <div className="font-bold text-[#2D4A49] tabular-nums text-[12px]">
@@ -448,6 +554,25 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
         const dailyDiligence = getDailyDiligence(editing.profile, defaultWorkingDaysPerMonth);
         const otherItems = editing.profile.otherAllowanceItems || [];
         const otherTotal = sumOtherAllowanceItems(otherItems, 0);
+        const isWeeklyMode = editing.profile.workHoursMode === 'weekly';
+        const sched = normalizeWeeklyScheduleHours(
+          editing.profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
+        );
+        const weeklyTotalHours = getWeeklyTotalHours(sched);
+        const weeklyWorkDays = getWeeklyWorkingDaysCount(sched);
+        const autoMonthlyHours =
+          weeklyTotalHours > 0 ? Math.round(((weeklyTotalHours * 52) / 12) * 100) / 100 : effDays * hoursPerDay;
+        const effMonthlyHours = getEffectiveMonthlyBaseHours(
+          editing.profile,
+          defaultWorkingDaysPerMonth,
+          hoursPerDay
+        );
+        const empHourlyRate = getEmployeeHourlyRate(
+          editing.profile,
+          defaultWorkingDaysPerMonth,
+          hoursPerDay
+        );
+        const groupedRates = isWeeklyMode ? getGroupedDailyRates(sched, empHourlyRate) : [];
 
         return (
           <div className="fixed inset-0 z-50 bg-[#1B3130]/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -470,12 +595,12 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
               </div>
 
               <div className="p-5 overflow-y-auto space-y-4 text-[11px]">
-                {/* Section 1: Wage & Daily Rate Calculation */}
+                {/* Section 1: Wage & Normal Working Hours Basis */}
                 <div className="rounded-xl border border-[#D4E4E3] bg-[#F8FBFB] p-3.5 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11.5px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                       <Calculator size={14} className="text-[#5A8A88]" />
-                      <span>โครงสร้างค่าจ้างและการคำนวณรายวัน</span>
+                      <span>โครงสร้างค่าจ้างและฐานชั่วโมงทำงานปกติ</span>
                     </span>
                     <select
                       value={editing.profile.payType}
@@ -496,83 +621,401 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                     </select>
                   </div>
 
-                  {/* Row: 1. ฐานเงินเดือน | 2. วันฐาน/เดือน | 3. ค่าแรงรายวัน (Auto) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div>
-                      <label className="block font-semibold text-[#2D4A49] mb-1">
-                        1.{' '}
-                        {editing.profile.payType === 'monthly'
-                          ? 'ฐานเงินเดือน (฿)'
-                          : editing.profile.payType === 'daily'
-                            ? 'ค่าแรง/วัน (฿)'
-                            : 'ค่าแรง/ชั่วโมง (฿)'}
-                      </label>
-                      <input
-                        type="number"
-                        min={0}
-                        step={editing.profile.payType === 'hourly' ? 1 : 100}
-                        value={editing.profile.baseSalary}
-                        onChange={(e) =>
-                          setEditing({
-                            ...editing,
-                            profile: {
-                              ...editing.profile,
-                              baseSalary: Math.max(0, Number(e.target.value) || 0),
-                            },
-                          })
-                        }
-                        className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-white tabular-nums font-semibold text-[#2D4A49]"
-                      />
-                    </div>
+                  {/* Work Hours Mode Toggle */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-[#E8F3F2] p-1 rounded-xl">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSyncNotice(null);
+                        setEditing({
+                          ...editing,
+                          profile: { ...editing.profile, workHoursMode: 'uniform' },
+                        });
+                      }}
+                      className={`h-8 rounded-lg text-[10.5px] font-semibold transition cursor-pointer ${
+                        !isWeeklyMode
+                          ? 'bg-white text-[#2D4A49] shadow-xs'
+                          : 'text-[#5A8A88] hover:text-[#2D4A49]'
+                      }`}
+                    >
+                      ชั่วโมงเท่ากันทุกวัน (Uniform)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditing({
+                          ...editing,
+                          profile: {
+                            ...editing.profile,
+                            workHoursMode: 'weekly',
+                            weeklyScheduleHours: sched,
+                          },
+                        })
+                      }
+                      className={`h-8 rounded-lg text-[10.5px] font-semibold transition cursor-pointer ${
+                        isWeeklyMode
+                          ? 'bg-white text-[#2D4A49] shadow-xs'
+                          : 'text-[#5A8A88] hover:text-[#2D4A49]'
+                      }`}
+                    >
+                      แยกชั่วโมงตามวันในสัปดาห์ (เช่น จ.–ศ. 8 / ส. 5)
+                    </button>
+                  </div>
 
-                    <div>
-                      <label className="block font-semibold text-[#2D4A49] mb-1">
-                        2. วันฐาน/เดือน{' '}
-                        <span className="font-normal text-[#6B8F8E]">
-                          (ว่าง = {defaultWorkingDaysPerMonth})
-                        </span>
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={31}
-                        step={0.5}
-                        value={editing.profile.workingDaysPerMonth ?? ''}
-                        placeholder={`ค่าสาขา (${defaultWorkingDaysPerMonth})`}
-                        onChange={(e) =>
-                          setEditing({
-                            ...editing,
-                            profile: {
-                              ...editing.profile,
-                              workingDaysPerMonth:
-                                e.target.value === ''
-                                  ? null
-                                  : Math.min(31, Math.max(1, Number(e.target.value) || 1)),
-                            },
-                          })
-                        }
-                        className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-white tabular-nums font-semibold text-[#2D4A49]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block font-semibold text-[#5A8A88] mb-1">
-                        3. ค่าแรงรายวัน (คำนวณอัตโนมัติ)
-                      </label>
-                      <div className="w-full h-9 px-2.5 rounded-lg border border-[#5A8A88]/40 bg-[#E8F3F2] flex items-center justify-between tabular-nums">
-                        <span className="font-bold text-[#2D4A49] text-[12px]">
-                          {formatTHB(dailyWage, true)} ฿/วัน
-                        </span>
-                        <span className="text-[9.5px] text-[#5A8A88]">
+                  {/* Uniform Mode Row */}
+                  {!isWeeklyMode ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div>
+                        <label className="block font-semibold text-[#2D4A49] mb-1">
+                          1.{' '}
                           {editing.profile.payType === 'monthly'
-                            ? `÷ ${effDays}`
-                            : editing.profile.payType === 'hourly'
-                              ? `× ${hoursPerDay}ชม.`
-                              : 'คงที่'}
-                        </span>
+                            ? 'ฐานเงินเดือน (฿)'
+                            : editing.profile.payType === 'daily'
+                              ? 'ค่าแรง/วัน (฿)'
+                              : 'ค่าแรง/ชั่วโมง (฿)'}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          step={editing.profile.payType === 'hourly' ? 1 : 100}
+                          value={editing.profile.baseSalary}
+                          onChange={(e) =>
+                            setEditing({
+                              ...editing,
+                              profile: {
+                                ...editing.profile,
+                                baseSalary: Math.max(0, Number(e.target.value) || 0),
+                              },
+                            })
+                          }
+                          className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-white tabular-nums font-semibold text-[#2D4A49]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-[#2D4A49] mb-1">
+                          2. วันฐาน/เดือน{' '}
+                          <span className="font-normal text-[#6B8F8E]">
+                            (ว่าง = {defaultWorkingDaysPerMonth})
+                          </span>
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={31}
+                          step={0.5}
+                          value={editing.profile.workingDaysPerMonth ?? ''}
+                          placeholder={`ค่าสาขา (${defaultWorkingDaysPerMonth})`}
+                          onChange={(e) =>
+                            setEditing({
+                              ...editing,
+                              profile: {
+                                ...editing.profile,
+                                workingDaysPerMonth:
+                                  e.target.value === ''
+                                    ? null
+                                    : Math.min(31, Math.max(1, Number(e.target.value) || 1)),
+                              },
+                            })
+                          }
+                          className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-white tabular-nums font-semibold text-[#2D4A49]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-[#5A8A88] mb-1">
+                          3. ค่าแรงรายวัน (คำนวณอัตโนมัติ)
+                        </label>
+                        <div className="w-full h-9 px-2.5 rounded-lg border border-[#5A8A88]/40 bg-[#E8F3F2] flex items-center justify-between tabular-nums">
+                          <span className="font-bold text-[#2D4A49] text-[12px]">
+                            {formatTHB(dailyWage, true)} ฿/วัน
+                          </span>
+                          <span className="text-[9.5px] text-[#5A8A88]">
+                            {editing.profile.payType === 'monthly'
+                              ? `÷ ${effDays}`
+                              : editing.profile.payType === 'hourly'
+                                ? `× ${hoursPerDay}ชม.`
+                                : 'คงที่'}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  ) : (
+                    /* Weekly Mode Editor */
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                          <label className="block font-semibold text-[#2D4A49] mb-1">
+                            1.{' '}
+                            {editing.profile.payType === 'monthly'
+                              ? 'ฐานเงินเดือน (฿)'
+                              : editing.profile.payType === 'daily'
+                                ? 'ค่าแรง/วัน (฿)'
+                                : 'ค่าแรง/ชั่วโมง (฿)'}
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            step={editing.profile.payType === 'hourly' ? 1 : 100}
+                            value={editing.profile.baseSalary}
+                            onChange={(e) =>
+                              setEditing({
+                                ...editing,
+                                profile: {
+                                  ...editing.profile,
+                                  baseSalary: Math.max(0, Number(e.target.value) || 0),
+                                },
+                              })
+                            }
+                            className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-white tabular-nums font-semibold text-[#2D4A49]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-semibold text-[#2D4A49] mb-1">
+                            2. วันฐาน/เดือน{' '}
+                            <span className="font-normal text-[#6B8F8E]">
+                              (เบี้ยขยัน · ว่าง={defaultWorkingDaysPerMonth})
+                            </span>
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={31}
+                            step={0.5}
+                            value={editing.profile.workingDaysPerMonth ?? ''}
+                            placeholder={`ค่าสาขา (${defaultWorkingDaysPerMonth})`}
+                            onChange={(e) =>
+                              setEditing({
+                                ...editing,
+                                profile: {
+                                  ...editing.profile,
+                                  workingDaysPerMonth:
+                                    e.target.value === ''
+                                      ? null
+                                      : Math.min(31, Math.max(1, Number(e.target.value) || 1)),
+                                },
+                              })
+                            }
+                            className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-white tabular-nums font-semibold text-[#2D4A49]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block font-semibold text-[#2D4A49] mb-1">
+                            ฐาน ชม.ปกติ/เดือน{' '}
+                            <span className="font-normal text-[#6B8F8E]">
+                              (ว่าง={autoMonthlyHours})
+                            </span>
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={400}
+                            step={0.5}
+                            value={editing.profile.monthlyBaseHours ?? ''}
+                            placeholder={`อัตโนมัติ (${autoMonthlyHours} ชม.)`}
+                            onChange={(e) =>
+                              setEditing({
+                                ...editing,
+                                profile: {
+                                  ...editing.profile,
+                                  monthlyBaseHours:
+                                    e.target.value === ''
+                                      ? null
+                                      : Math.min(400, Math.max(1, Number(e.target.value) || 1)),
+                                },
+                              })
+                            }
+                            className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-white tabular-nums font-semibold text-[#2D4A49]"
+                          />
+                        </div>
+                      </div>
+
+                      {/* 7-day Net Normal Working Hours */}
+                      <div className="rounded-xl border border-[#D4E4E3] bg-white p-3 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[10.5px] font-bold text-[#2D4A49] flex items-center gap-1.5">
+                            <Clock size={13} className="text-[#5A8A88]" />
+                            <span>ชั่วโมงทำงานปกติต่อวัน (ไม่รวมพัก · 0 = วันหยุด)</span>
+                          </span>
+                          <div className="flex flex-wrap items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                applyWeeklyPreset({
+                                  mon: 8,
+                                  tue: 8,
+                                  wed: 8,
+                                  thu: 8,
+                                  fri: 8,
+                                  sat: 5,
+                                  sun: 0,
+                                })
+                              }
+                              className="px-2 py-1 rounded-md bg-[#F0F5F4] hover:bg-[#D4E4E3] text-[#2D4A49] text-[9.5px] font-semibold cursor-pointer"
+                            >
+                              จ.–ศ. 8 / ส. 5
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                applyWeeklyPreset({
+                                  mon: 8,
+                                  tue: 8,
+                                  wed: 8,
+                                  thu: 8,
+                                  fri: 8,
+                                  sat: 0,
+                                  sun: 0,
+                                })
+                              }
+                              className="px-2 py-1 rounded-md bg-[#F0F5F4] hover:bg-[#D4E4E3] text-[#2D4A49] text-[9.5px] font-semibold cursor-pointer"
+                            >
+                              จ.–ศ. 8
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                applyWeeklyPreset({
+                                  mon: 8,
+                                  tue: 8,
+                                  wed: 8,
+                                  thu: 8,
+                                  fri: 8,
+                                  sat: 8,
+                                  sun: 0,
+                                })
+                              }
+                              className="px-2 py-1 rounded-md bg-[#F0F5F4] hover:bg-[#D4E4E3] text-[#2D4A49] text-[9.5px] font-semibold cursor-pointer"
+                            >
+                              จ.–ส. 8
+                            </button>
+                            {geofenceConfig && (
+                              <button
+                                type="button"
+                                onClick={handleSyncFromHelloCrenn}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#2D4A49] hover:bg-[#203635] text-white text-[9.5px] font-semibold cursor-pointer"
+                              >
+                                <RefreshCw size={10} />
+                                <span>ดึงจาก Hello, Crenn</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-7 gap-1.5">
+                          {WEEKDAY_META.map(({ key, shortTh, fullTh }) => {
+                            const val = sched[key];
+                            const isOff = val <= 0;
+                            return (
+                              <div key={key} className="text-center">
+                                <label
+                                  title={fullTh}
+                                  className={`block text-[9.5px] font-bold mb-1 ${
+                                    isOff ? 'text-[#A8BCBB]' : 'text-[#2D4A49]'
+                                  }`}
+                                >
+                                  {shortTh}
+                                </label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={24}
+                                  step={0.5}
+                                  value={val}
+                                  onChange={(e) => {
+                                    setSyncNotice(null);
+                                    const nextVal = Math.min(
+                                      24,
+                                      Math.max(0, Number(e.target.value) || 0)
+                                    );
+                                    setEditing({
+                                      ...editing,
+                                      profile: {
+                                        ...editing.profile,
+                                        weeklyScheduleHours: {
+                                          ...sched,
+                                          [key]: nextVal,
+                                        },
+                                      },
+                                    });
+                                  }}
+                                  className={`w-full h-8 px-1 rounded-lg border text-center tabular-nums font-bold text-[11px] ${
+                                    isOff
+                                      ? 'border-[#E8F3F2] bg-[#F8FBFB] text-[#A8BCBB]'
+                                      : 'border-[#D4E4E3] bg-white text-[#2D4A49]'
+                                  }`}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {syncNotice && (
+                          <div className="text-[10px] text-emerald-700 font-medium flex items-center gap-1">
+                            <CheckCircle2 size={12} />
+                            <span>{syncNotice}</span>
+                          </div>
+                        )}
+
+                        {/* Live Hourly & Multi-Rate Daily Breakdown */}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                          <div className="rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] px-2.5 py-1.5 tabular-nums">
+                            <div className="text-[9px] text-[#6B8F8E]">
+                              ชม.ปกติ/สัปดาห์ ({weeklyWorkDays} วันทำงาน)
+                            </div>
+                            <div className="text-[12px] font-bold text-[#2D4A49]">
+                              {formatTHB(weeklyTotalHours, true)} ชม.
+                            </div>
+                          </div>
+                          <div className="rounded-lg border border-[#5A8A88]/40 bg-[#E8F3F2] px-2.5 py-1.5 tabular-nums">
+                            <div className="text-[9px] text-[#5A8A88]">
+                              ฐาน ชม.ปกติ/เดือน (ใช้คำนวณจริง)
+                            </div>
+                            <div className="text-[12px] font-bold text-[#2D4A49]">
+                              {formatTHB(effMonthlyHours, true)} ชม.
+                            </div>
+                          </div>
+                          <div className="rounded-lg border border-[#5A8A88]/40 bg-[#E8F3F2] px-2.5 py-1.5 tabular-nums">
+                            <div className="text-[9px] text-[#5A8A88]">
+                              ค่าแรงปกติ/ชั่วโมง (ฐานคิด OT)
+                            </div>
+                            <div className="text-[12px] font-bold text-[#2D4A49]">
+                              {formatTHB(empHourlyRate, true)} ฿/ชม.
+                            </div>
+                          </div>
+                        </div>
+
+                        {groupedRates.length > 0 && (
+                          <div className="rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] px-2.5 py-2 space-y-1">
+                            <div className="text-[9.5px] font-semibold text-[#6B8F8E]">
+                              3. ค่าแรงรายวันแยกตามชั่วโมงวัน (ใช้หักขาด/ลาตามชั่วโมงจริงของวันนั้น)
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {groupedRates.map((g) => (
+                                <span
+                                  key={`${g.dayLabels}-${g.hours}`}
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-[#D4E4E3] text-[10.5px] font-semibold text-[#2D4A49] tabular-nums"
+                                >
+                                  <span className="text-[#5A8A88]">
+                                    {g.dayLabels} ({g.hours} ชม.):
+                                  </span>
+                                  <span>{formatTHB(g.dailyRate, true)} ฿/วัน</span>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <p className="text-[9.5px] text-[#6B8F8E] leading-relaxed">
+                          สูตรมาตรฐาน: ชม.ปกติ/เดือน = ชม./สัปดาห์ × 52 ÷ 12 (เว้นแต่กรอกค่าทับเอง) · ค่า OT ใช้ฐาน{' '}
+                          <strong className="text-[#2D4A49]">฿/ชม. ปกติ</strong> คูณตัวคูณ OT และดึงชั่วโมง OT จาก{' '}
+                          <strong className="text-[#2D4A49]">Hello, Crenn</strong> (แนะนำตั้งกะวันเสาร์เป็น 5 ชม. + พัก 1 ชม. ใน Hello, Crenn เพื่อให้เวลาเลิกงานและ OT ตรงกันอัตโนมัติ)
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Row: 4. ฐานเบี้ยขยัน | 5. เบี้ยขยันต่อวัน (Auto) | 6. ค่าช่วยอาหารกลางวัน */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
