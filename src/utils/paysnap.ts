@@ -76,6 +76,13 @@ export interface PaySnapRule {
   updatedAt?: string;
 }
 
+export interface PaySnapAllowanceItem {
+  id: string;
+  label: string;
+  amount: number;
+  detail?: string;
+}
+
 export interface PaySnapEmployeeProfile {
   id?: string;
   branch: string;
@@ -83,9 +90,12 @@ export interface PaySnapEmployeeProfile {
   userName: string;
   payType: PaySnapPayType;
   baseSalary: number;
+  workingDaysPerMonth?: number | null; // null/undefined = ใช้ค่าจากกฎสาขา
   positionAllowance: number;
   diligenceBonus: number;
-  otherAllowance: number;
+  lunchAllowance: number;
+  otherAllowance: number; // ผลรวมของ otherAllowanceItems (ซิงค์อัตโนมัติ)
+  otherAllowanceItems: PaySnapAllowanceItem[];
   ssoEnabled: boolean;
   ssoCustomAmount: number | null;
   taxWithholding: number;
@@ -96,6 +106,44 @@ export interface PaySnapEmployeeProfile {
   updatedBy?: string;
   updatedAt?: string;
 }
+
+export const normalizeOtherAllowanceItems = (
+  raw: any,
+  legacyAmount = 0
+): PaySnapAllowanceItem[] => {
+  if (Array.isArray(raw) && raw.length > 0) {
+    return raw
+      .filter((item) => item && typeof item === 'object')
+      .map((item, idx) => ({
+        id: String(item.id || `oth_${idx + 1}`),
+        label: String(item.label || ''),
+        amount: Math.max(0, Number(item.amount) || 0),
+        detail: item.detail ? String(item.detail) : '',
+      }));
+  }
+  const legacy = Math.max(0, Number(legacyAmount) || 0);
+  if (legacy > 0) {
+    return [
+      {
+        id: 'legacy_other_1',
+        label: 'ค่าอื่นๆ (ข้อมูลเดิม)',
+        amount: legacy,
+        detail: '',
+      },
+    ];
+  }
+  return [];
+};
+
+export const sumOtherAllowanceItems = (
+  items?: PaySnapAllowanceItem[] | null,
+  fallbackTotal = 0
+): number => {
+  if (Array.isArray(items) && items.length > 0) {
+    return safeRound2(items.reduce((sum, it) => sum + (Math.max(0, Number(it.amount) || 0)), 0));
+  }
+  return safeRound2(Math.max(0, Number(fallbackTotal) || 0));
+};
 
 export interface PaySnapEmployeeDirectoryRow {
   id?: string;
@@ -623,54 +671,87 @@ const ruleToRow = (rule: PaySnapRule, updatedBy?: string) => ({
   updated_at: new Date().toISOString(),
 });
 
-const rowToProfile = (row: any): PaySnapEmployeeProfile => ({
-  id: row.id,
-  branch: row.branch,
-  userId: row.user_id || undefined,
-  userName: row.user_name,
-  payType:
-    row.pay_type === 'daily' || row.pay_type === 'hourly' ? row.pay_type : 'monthly',
-  baseSalary: Math.max(0, Number(row.base_salary) || 0),
-  positionAllowance: Math.max(0, Number(row.position_allowance) || 0),
-  diligenceBonus: Math.max(0, Number(row.diligence_bonus) || 0),
-  otherAllowance: Math.max(0, Number(row.other_allowance) || 0),
-  ssoEnabled: typeof row.sso_enabled === 'boolean' ? row.sso_enabled : true,
-  ssoCustomAmount:
-    row.sso_custom_amount === null || row.sso_custom_amount === undefined
-      ? null
-      : Math.max(0, Number(row.sso_custom_amount)),
-  taxWithholding: Math.max(0, Number(row.tax_withholding) || 0),
-  bankName: row.bank_name || '',
-  bankAccount: row.bank_account || '',
-  isActive: typeof row.is_active === 'boolean' ? row.is_active : true,
-  notes: row.notes || '',
-  updatedBy: row.updated_by || undefined,
-  updatedAt: row.updated_at || undefined,
-});
+const rowToProfile = (row: any): PaySnapEmployeeProfile => {
+  const legacyOther = Math.max(0, Number(row.other_allowance) || 0);
+  const items = normalizeOtherAllowanceItems(row.other_allowance_items, legacyOther);
+  const otherTotal = items.length > 0 ? sumOtherAllowanceItems(items, legacyOther) : legacyOther;
+  const rawWorkDays = row.working_days_per_month;
+  return {
+    id: row.id,
+    branch: row.branch,
+    userId: row.user_id || undefined,
+    userName: row.user_name,
+    payType:
+      row.pay_type === 'daily' || row.pay_type === 'hourly' ? row.pay_type : 'monthly',
+    baseSalary: Math.max(0, Number(row.base_salary) || 0),
+    workingDaysPerMonth:
+      rawWorkDays === null || rawWorkDays === undefined || rawWorkDays === ''
+        ? null
+        : Math.max(1, Number(rawWorkDays) || 30),
+    positionAllowance: Math.max(0, Number(row.position_allowance) || 0),
+    diligenceBonus: Math.max(0, Number(row.diligence_bonus) || 0),
+    lunchAllowance: Math.max(0, Number(row.lunch_allowance) || 0),
+    otherAllowance: otherTotal,
+    otherAllowanceItems: items,
+    ssoEnabled: typeof row.sso_enabled === 'boolean' ? row.sso_enabled : true,
+    ssoCustomAmount:
+      row.sso_custom_amount === null || row.sso_custom_amount === undefined
+        ? null
+        : Math.max(0, Number(row.sso_custom_amount)),
+    taxWithholding: Math.max(0, Number(row.tax_withholding) || 0),
+    bankName: row.bank_name || '',
+    bankAccount: row.bank_account || '',
+    isActive: typeof row.is_active === 'boolean' ? row.is_active : true,
+    notes: row.notes || '',
+    updatedBy: row.updated_by || undefined,
+    updatedAt: row.updated_at || undefined,
+  };
+};
 
-const profileToRow = (p: PaySnapEmployeeProfile, updatedBy?: string) => ({
-  id: p.id || `ps_emp_${p.branch}_${encodeURIComponent(p.userName)}`,
-  branch: p.branch,
-  user_id: p.userId || null,
-  user_name: p.userName,
-  pay_type: p.payType,
-  base_salary: Math.max(0, Number(p.baseSalary) || 0),
-  position_allowance: Math.max(0, Number(p.positionAllowance) || 0),
-  diligence_bonus: Math.max(0, Number(p.diligenceBonus) || 0),
-  other_allowance: Math.max(0, Number(p.otherAllowance) || 0),
-  sso_enabled: Boolean(p.ssoEnabled),
-  sso_custom_amount:
-    p.ssoCustomAmount === null || p.ssoCustomAmount === undefined
-      ? null
-      : Math.max(0, Number(p.ssoCustomAmount)),
-  tax_withholding: Math.max(0, Number(p.taxWithholding) || 0),
-  bank_name: p.bankName || '',
-  bank_account: p.bankAccount || '',
-  is_active: Boolean(p.isActive),
-  notes: p.notes || '',
-  updated_by: updatedBy || p.updatedBy || 'Admin',
-  updated_at: new Date().toISOString(),
-});
+const profileToRow = (p: PaySnapEmployeeProfile, updatedBy?: string) => {
+  const cleanItems = Array.isArray(p.otherAllowanceItems)
+    ? p.otherAllowanceItems.map((it, idx) => ({
+        id: it.id || `oth_${Date.now()}_${idx}`,
+        label: (it.label || '').trim(),
+        amount: Math.max(0, Number(it.amount) || 0),
+        detail: (it.detail || '').trim(),
+      }))
+    : [];
+  const otherTotal =
+    cleanItems.length > 0
+      ? sumOtherAllowanceItems(cleanItems, p.otherAllowance)
+      : Math.max(0, Number(p.otherAllowance) || 0);
+
+  return {
+    id: p.id || `ps_emp_${p.branch}_${encodeURIComponent(p.userName)}`,
+    branch: p.branch,
+    user_id: p.userId || null,
+    user_name: p.userName,
+    pay_type: p.payType,
+    base_salary: Math.max(0, Number(p.baseSalary) || 0),
+    working_days_per_month:
+      p.workingDaysPerMonth === null || p.workingDaysPerMonth === undefined
+        ? null
+        : Math.max(1, Number(p.workingDaysPerMonth) || 30),
+    position_allowance: Math.max(0, Number(p.positionAllowance) || 0),
+    diligence_bonus: Math.max(0, Number(p.diligenceBonus) || 0),
+    lunch_allowance: Math.max(0, Number(p.lunchAllowance) || 0),
+    other_allowance: otherTotal,
+    other_allowance_items: cleanItems,
+    sso_enabled: Boolean(p.ssoEnabled),
+    sso_custom_amount:
+      p.ssoCustomAmount === null || p.ssoCustomAmount === undefined
+        ? null
+        : Math.max(0, Number(p.ssoCustomAmount)),
+    tax_withholding: Math.max(0, Number(p.taxWithholding) || 0),
+    bank_name: p.bankName || '',
+    bank_account: p.bankAccount || '',
+    is_active: Boolean(p.isActive),
+    notes: p.notes || '',
+    updated_by: updatedBy || p.updatedBy || 'Admin',
+    updated_at: new Date().toISOString(),
+  };
+};
 
 const rowToRun = (row: any): PaySnapRun => ({
   id: row.id,
@@ -912,7 +993,15 @@ export const savePaySnapProfiles = async (
       .upsert(rows, { onConflict: 'branch,user_name' });
 
     if (error) {
-      if (isMissingTableError(error)) {
+      const errCode = String(error.code || '');
+      const errMsg = String(error.message || '');
+      if (
+        isMissingTableError(error) ||
+        errCode === 'PGRST204' ||
+        errCode === '42703' ||
+        errMsg.includes('column') ||
+        errMsg.includes('schema cache')
+      ) {
         return { savedToDb: false, sqlMissing: true };
       }
       return { savedToDb: false, error: error.message };
@@ -1361,7 +1450,10 @@ export const computePayrollDraft = (params: {
     const payType: PaySnapPayType = profile?.payType || 'monthly';
     const baseRate = profile?.baseSalary || 0;
     const positionAllowance = profile?.positionAllowance || 0;
-    const otherAllowance = profile?.otherAllowance || 0;
+    const lunchAllowance = profile?.lunchAllowance || 0;
+    const otherAllowance = profile
+      ? sumOtherAllowanceItems(profile.otherAllowanceItems, profile.otherAllowance)
+      : 0;
     const configuredDiligence = profile?.diligenceBonus || 0;
 
     if (!profile || baseRate <= 0) {
@@ -1375,7 +1467,12 @@ export const computePayrollDraft = (params: {
       });
     }
 
-    const workDaysMonth = rule.workingDaysPerMonth > 0 ? rule.workingDaysPerMonth : 30;
+    const workDaysMonth =
+      profile?.workingDaysPerMonth && profile.workingDaysPerMonth > 0
+        ? profile.workingDaysPerMonth
+        : rule.workingDaysPerMonth > 0
+          ? rule.workingDaysPerMonth
+          : 30;
     const hoursPerDay = rule.hoursPerDay > 0 ? rule.hoursPerDay : 8;
 
     const dailyRate =
@@ -1782,7 +1879,7 @@ export const computePayrollDraft = (params: {
       otBreakdown,
       basePayAmount,
       otPayAmount,
-      allowanceAmount: safeRound2(positionAllowance + otherAllowance),
+      allowanceAmount: safeRound2(positionAllowance + lunchAllowance + otherAllowance),
       diligenceBonusAmount,
       diligenceLostReason,
       manualAddition,
