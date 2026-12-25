@@ -107,6 +107,26 @@ export const DEFAULT_WEEKLY_HOURS: PaySnapWeekdayHours = {
   sun: 0,
 };
 
+export interface PaySnapMonthlyWorkPlan {
+  weekdayDays: number; // เช่น 22 วัน/เดือน (จ.–ศ.)
+  weekdayHours: number; // เช่น 8 ชม./วัน (ไม่รวมพัก)
+  satDays: number; // เช่น 4 วัน/เดือน (เสาร์)
+  satHours: number; // เช่น 5 ชม./วัน (ไม่รวมพัก)
+  sunDays: number; // เช่น 0 วัน/เดือน (อาทิตย์)
+  sunHours: number; // เช่น 0 ชม./วัน (ไม่รวมพัก)
+  daysOff: PaySnapWeekdayKey[]; // วันหยุดประจำ เช่น ['sun']
+}
+
+export const DEFAULT_MONTHLY_WORK_PLAN: PaySnapMonthlyWorkPlan = {
+  weekdayDays: 22,
+  weekdayHours: 8,
+  satDays: 4,
+  satHours: 5,
+  sunDays: 0,
+  sunHours: 0,
+  daysOff: ['sun'],
+};
+
 export interface PaySnapEmployeeProfile {
   id?: string;
   branch: string;
@@ -117,6 +137,7 @@ export interface PaySnapEmployeeProfile {
   workingDaysPerMonth?: number | null; // null/undefined = ใช้ค่าจากกฎสาขา
   workHoursMode?: PaySnapWorkHoursMode; // 'uniform' | 'weekly'
   weeklyScheduleHours?: PaySnapWeekdayHours | null; // ชม.ทำงานปกติรายวัน (ไม่รวมพัก)
+  monthlyWorkPlan?: PaySnapMonthlyWorkPlan | null; // แผนวันทำงาน/เดือน (จ.–ศ., ส., อา., วันหยุด)
   monthlyBaseHours?: number | null; // ฐานชม.ปกติ/เดือน (null = คำนวณอัตโนมัติ)
   positionAllowance: number;
   diligenceBonus: number;
@@ -168,10 +189,122 @@ export const getWeeklyWorkingDaysCount = (
   return WEEKDAY_META.filter(({ key }) => (Number(schedule[key]) || 0) > 0).length;
 };
 
+const VALID_WEEKDAY_KEYS = new Set<PaySnapWeekdayKey>([
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+  'sun',
+]);
+const MON_TO_FRI_KEYS: PaySnapWeekdayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri'];
+
+export const normalizeMonthlyWorkPlan = (
+  raw: any,
+  fallbackSchedule?: PaySnapWeekdayHours | null
+): PaySnapMonthlyWorkPlan => {
+  if (raw && typeof raw === 'object') {
+    const clampDays = (v: any, def: number) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? safeRound2(Math.min(31, Math.max(0, n))) : def;
+    };
+    const clampHrs = (v: any, def: number) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? safeRound2(Math.min(24, Math.max(0, n))) : def;
+    };
+    const rawDaysOff = Array.isArray(raw.daysOff) ? raw.daysOff : [];
+    const daysOff = Array.from(
+      new Set<PaySnapWeekdayKey>(
+        rawDaysOff.filter((k: any): k is PaySnapWeekdayKey => VALID_WEEKDAY_KEYS.has(k))
+      )
+    );
+    return {
+      weekdayDays: clampDays(raw.weekdayDays, DEFAULT_MONTHLY_WORK_PLAN.weekdayDays),
+      weekdayHours: clampHrs(raw.weekdayHours, DEFAULT_MONTHLY_WORK_PLAN.weekdayHours),
+      satDays: clampDays(raw.satDays, DEFAULT_MONTHLY_WORK_PLAN.satDays),
+      satHours: clampHrs(raw.satHours, DEFAULT_MONTHLY_WORK_PLAN.satHours),
+      sunDays: clampDays(raw.sunDays, DEFAULT_MONTHLY_WORK_PLAN.sunDays),
+      sunHours: clampHrs(raw.sunHours, DEFAULT_MONTHLY_WORK_PLAN.sunHours),
+      daysOff,
+    };
+  }
+
+  if (fallbackSchedule) {
+    const sched = normalizeWeeklyScheduleHours(fallbackSchedule);
+    const activeWeekdays = MON_TO_FRI_KEYS.filter((k) => sched[k] > 0);
+    const avgWeekdayHrs =
+      activeWeekdays.length > 0
+        ? safeRound2(
+            activeWeekdays.reduce((sum, k) => sum + sched[k], 0) / activeWeekdays.length
+          )
+        : 0;
+    const daysOff = WEEKDAY_META.filter(({ key }) => sched[key] <= 0).map(({ key }) => key);
+    return {
+      weekdayDays: safeRound2((activeWeekdays.length / 5) * 22),
+      weekdayHours: avgWeekdayHrs || DEFAULT_MONTHLY_WORK_PLAN.weekdayHours,
+      satDays: sched.sat > 0 ? 4 : 0,
+      satHours: sched.sat > 0 ? sched.sat : 0,
+      sunDays: sched.sun > 0 ? 4 : 0,
+      sunHours: sched.sun > 0 ? sched.sun : 0,
+      daysOff,
+    };
+  }
+
+  return { ...DEFAULT_MONTHLY_WORK_PLAN, daysOff: [...DEFAULT_MONTHLY_WORK_PLAN.daysOff] };
+};
+
+export const getPlanTotalDays = (plan: PaySnapMonthlyWorkPlan): number =>
+  safeRound2(
+    Math.max(0, Number(plan.weekdayDays) || 0) +
+      Math.max(0, Number(plan.satDays) || 0) +
+      Math.max(0, Number(plan.sunDays) || 0)
+  );
+
+export const getPlanTotalHours = (plan: PaySnapMonthlyWorkPlan): number =>
+  safeRound2(
+    Math.max(0, Number(plan.weekdayDays) || 0) * Math.max(0, Number(plan.weekdayHours) || 0) +
+      Math.max(0, Number(plan.satDays) || 0) * Math.max(0, Number(plan.satHours) || 0) +
+      Math.max(0, Number(plan.sunDays) || 0) * Math.max(0, Number(plan.sunHours) || 0)
+  );
+
+export const planToWeeklyScheduleHours = (
+  plan: PaySnapMonthlyWorkPlan
+): PaySnapWeekdayHours => {
+  const offSet = new Set(plan.daysOff || []);
+  const weekdayActive = plan.weekdayDays > 0 && plan.weekdayHours > 0;
+  const satActive = plan.satDays > 0 && plan.satHours > 0 && !offSet.has('sat');
+  const sunActive = plan.sunDays > 0 && plan.sunHours > 0 && !offSet.has('sun');
+
+  return {
+    mon: !offSet.has('mon') && weekdayActive ? safeRound2(plan.weekdayHours) : 0,
+    tue: !offSet.has('tue') && weekdayActive ? safeRound2(plan.weekdayHours) : 0,
+    wed: !offSet.has('wed') && weekdayActive ? safeRound2(plan.weekdayHours) : 0,
+    thu: !offSet.has('thu') && weekdayActive ? safeRound2(plan.weekdayHours) : 0,
+    fri: !offSet.has('fri') && weekdayActive ? safeRound2(plan.weekdayHours) : 0,
+    sat: satActive ? safeRound2(plan.satHours) : 0,
+    sun: sunActive ? safeRound2(plan.sunHours) : 0,
+  };
+};
+
+export const getPlanEffectiveDaysOff = (plan: PaySnapMonthlyWorkPlan): PaySnapWeekdayKey[] => {
+  const off = new Set<PaySnapWeekdayKey>(plan.daysOff || []);
+  if (plan.weekdayDays <= 0 || plan.weekdayHours <= 0) {
+    MON_TO_FRI_KEYS.forEach((k) => off.add(k));
+  }
+  if (plan.satDays <= 0 || plan.satHours <= 0) off.add('sat');
+  if (plan.sunDays <= 0 || plan.sunHours <= 0) off.add('sun');
+  return WEEKDAY_META.map((m) => m.key).filter((k) => off.has(k));
+};
+
 export const getEffectiveMonthlyBaseHours = (
   profile: Pick<
     PaySnapEmployeeProfile,
-    'workingDaysPerMonth' | 'workHoursMode' | 'weeklyScheduleHours' | 'monthlyBaseHours'
+    | 'workingDaysPerMonth'
+    | 'workHoursMode'
+    | 'weeklyScheduleHours'
+    | 'monthlyWorkPlan'
+    | 'monthlyBaseHours'
   > | null | undefined,
   defaultWorkDays: number,
   defaultHoursPerDay: number
@@ -187,6 +320,10 @@ export const getEffectiveMonthlyBaseHours = (
         : 30;
   const effHours = defaultHoursPerDay > 0 ? defaultHoursPerDay : 8;
   if (profile?.workHoursMode === 'weekly') {
+    if (profile.monthlyWorkPlan) {
+      const planHours = getPlanTotalHours(profile.monthlyWorkPlan);
+      if (planHours > 0) return planHours;
+    }
     const weeklyTotal = getWeeklyTotalHours(profile.weeklyScheduleHours);
     if (weeklyTotal > 0) {
       return safeRound2((weeklyTotal * 52) / 12);
@@ -198,7 +335,13 @@ export const getEffectiveMonthlyBaseHours = (
 export const getEmployeeHourlyRate = (
   profile: Pick<
     PaySnapEmployeeProfile,
-    'payType' | 'baseSalary' | 'workingDaysPerMonth' | 'workHoursMode' | 'weeklyScheduleHours' | 'monthlyBaseHours'
+    | 'payType'
+    | 'baseSalary'
+    | 'workingDaysPerMonth'
+    | 'workHoursMode'
+    | 'weeklyScheduleHours'
+    | 'monthlyWorkPlan'
+    | 'monthlyBaseHours'
   > | null | undefined,
   defaultWorkDays: number,
   defaultHoursPerDay: number
@@ -877,6 +1020,11 @@ const rowToProfile = (row: any): PaySnapEmployeeProfile => {
   const weeklyScheduleHours = row.weekly_schedule_hours
     ? normalizeWeeklyScheduleHours(row.weekly_schedule_hours)
     : null;
+  const monthlyWorkPlan = row.monthly_work_plan
+    ? normalizeMonthlyWorkPlan(row.monthly_work_plan, weeklyScheduleHours)
+    : weeklyScheduleHours && workHoursMode === 'weekly'
+      ? normalizeMonthlyWorkPlan(null, weeklyScheduleHours)
+      : null;
   return {
     id: row.id,
     branch: row.branch,
@@ -891,6 +1039,7 @@ const rowToProfile = (row: any): PaySnapEmployeeProfile => {
         : Math.max(1, Number(rawWorkDays) || 30),
     workHoursMode,
     weeklyScheduleHours,
+    monthlyWorkPlan,
     monthlyBaseHours:
       rawMonthlyHours === null || rawMonthlyHours === undefined || rawMonthlyHours === ''
         ? null
@@ -932,10 +1081,16 @@ const profileToRow = (p: PaySnapEmployeeProfile, updatedBy?: string) => {
       : Math.max(0, Number(p.otherAllowance) || 0);
   const workHoursMode: PaySnapWorkHoursMode =
     p.workHoursMode === 'weekly' ? 'weekly' : 'uniform';
-  const weeklyHours =
-    workHoursMode === 'weekly' || p.weeklyScheduleHours
-      ? normalizeWeeklyScheduleHours(p.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS)
+  const plan =
+    workHoursMode === 'weekly' || p.monthlyWorkPlan
+      ? normalizeMonthlyWorkPlan(p.monthlyWorkPlan, p.weeklyScheduleHours || null)
       : null;
+  const weeklyHours =
+    plan && workHoursMode === 'weekly'
+      ? planToWeeklyScheduleHours(plan)
+      : workHoursMode === 'weekly' || p.weeklyScheduleHours
+        ? normalizeWeeklyScheduleHours(p.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS)
+        : null;
 
   return {
     id: p.id || `ps_emp_${p.branch}_${encodeURIComponent(p.userName)}`,
@@ -950,6 +1105,7 @@ const profileToRow = (p: PaySnapEmployeeProfile, updatedBy?: string) => {
         : Math.max(1, Number(p.workingDaysPerMonth) || 30),
     work_hours_mode: workHoursMode,
     weekly_schedule_hours: weeklyHours,
+    monthly_work_plan: plan,
     monthly_base_hours:
       p.monthlyBaseHours === null || p.monthlyBaseHours === undefined || Number(p.monthlyBaseHours) <= 0
         ? null
@@ -1713,6 +1869,7 @@ export const computePayrollDraft = (params: {
         workingDaysPerMonth: profile?.workingDaysPerMonth,
         workHoursMode: profile?.workHoursMode,
         weeklyScheduleHours: profile?.weeklyScheduleHours,
+        monthlyWorkPlan: profile?.monthlyWorkPlan,
         monthlyBaseHours: profile?.monthlyBaseHours,
       },
       workDaysMonth,
