@@ -587,6 +587,8 @@ export function PaySnapApp({
                 branch={currentUser.branch}
                 employees={employees}
                 profiles={profiles}
+                defaultWorkingDaysPerMonth={rule.workingDaysPerMonth}
+                hoursPerDay={rule.hoursPerDay}
                 isReadOnly={isReadOnly || effectivePerms.compensation !== 'edit'}
                 onSaveProfiles={handleSaveProfiles}
                 onDirtyChange={(d) => setTabDirty('compensation', d)}
