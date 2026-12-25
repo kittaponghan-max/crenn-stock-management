@@ -14,12 +14,14 @@ import {
 } from 'lucide-react';
 import { BranchGeofenceConfig } from '../../types/hellocrenn';
 import {
+  DEFAULT_MONTHLY_WORK_PLAN,
   DEFAULT_WEEKLY_HOURS,
   PaySnapAllowanceItem,
   PaySnapEmployeeDirectoryRow,
   PaySnapEmployeeProfile,
+  PaySnapMonthlyWorkPlan,
   PaySnapPayType,
-  PaySnapWeekdayHours,
+  PaySnapWeekdayKey,
   PaySnapWorkHoursMode,
   WEEKDAY_META,
   extractWeeklyHoursFromGeofence,
@@ -27,10 +29,13 @@ import {
   getEffectiveMonthlyBaseHours,
   getEmployeeHourlyRate,
   getGroupedDailyRates,
-  getWeeklyTotalHours,
-  getWeeklyWorkingDaysCount,
+  getPlanEffectiveDaysOff,
+  getPlanTotalDays,
+  getPlanTotalHours,
+  normalizeMonthlyWorkPlan,
   normalizeOtherAllowanceItems,
   normalizeWeeklyScheduleHours,
+  planToWeeklyScheduleHours,
   sumOtherAllowanceItems,
 } from '../../utils/paysnap';
 import { SaveButton, useSaveState } from '../ui/SaveButton';
@@ -61,6 +66,7 @@ const makeEmptyProfile = (
   workingDaysPerMonth: null,
   workHoursMode: 'uniform',
   weeklyScheduleHours: { ...DEFAULT_WEEKLY_HOURS },
+  monthlyWorkPlan: { ...DEFAULT_MONTHLY_WORK_PLAN, daysOff: [...DEFAULT_MONTHLY_WORK_PLAN.daysOff] },
   monthlyBaseHours: null,
   positionAllowance: 0,
   diligenceBonus: 0,
@@ -175,19 +181,27 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
   );
 
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [hourlyCalcInput, setHourlyCalcInput] = useState<string>('');
 
   const openEditModal = (emp: PaySnapEmployeeDirectoryRow, profile: PaySnapEmployeeProfile) => {
     const items = normalizeOtherAllowanceItems(profile.otherAllowanceItems, profile.otherAllowance);
     const mode: PaySnapWorkHoursMode = profile.workHoursMode === 'weekly' ? 'weekly' : 'uniform';
-    const weekly = normalizeWeeklyScheduleHours(
-      profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
+    const plan = normalizeMonthlyWorkPlan(
+      profile.monthlyWorkPlan,
+      profile.weeklyScheduleHours || null
     );
+    const weekly =
+      mode === 'weekly'
+        ? planToWeeklyScheduleHours(plan)
+        : normalizeWeeklyScheduleHours(profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS);
     setSyncNotice(null);
+    setHourlyCalcInput('');
     setEditing({
       emp,
       profile: {
         ...profile,
         workHoursMode: mode,
+        monthlyWorkPlan: plan,
         weeklyScheduleHours: weekly,
         monthlyBaseHours:
           profile.monthlyBaseHours && Number(profile.monthlyBaseHours) > 0
@@ -200,15 +214,81 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
     });
   };
 
-  const applyWeeklyPreset = (preset: PaySnapWeekdayHours) => {
+  const updatePlan = (patch: Partial<PaySnapMonthlyWorkPlan>) => {
     if (!editing) return;
     setSyncNotice(null);
+    const curPlan = normalizeMonthlyWorkPlan(
+      editing.profile.monthlyWorkPlan,
+      editing.profile.weeklyScheduleHours || null
+    );
+    const nextPlan: PaySnapMonthlyWorkPlan = { ...curPlan, ...patch };
+    const nextWeekly = planToWeeklyScheduleHours(nextPlan);
     setEditing({
       ...editing,
       profile: {
         ...editing.profile,
         workHoursMode: 'weekly',
-        weeklyScheduleHours: { ...preset },
+        monthlyWorkPlan: nextPlan,
+        weeklyScheduleHours: nextWeekly,
+      },
+    });
+  };
+
+  const toggleDayOffChip = (dayKey: PaySnapWeekdayKey) => {
+    if (!editing) return;
+    setSyncNotice(null);
+    const curPlan = normalizeMonthlyWorkPlan(
+      editing.profile.monthlyWorkPlan,
+      editing.profile.weeklyScheduleHours || null
+    );
+    const offSet = new Set<PaySnapWeekdayKey>(getPlanEffectiveDaysOff(curPlan));
+    const isCurrentlyOff = offSet.has(dayKey);
+
+    let nextPlan: PaySnapMonthlyWorkPlan = { ...curPlan };
+    if (isCurrentlyOff) {
+      offSet.delete(dayKey);
+      if (dayKey === 'sat') {
+        if (nextPlan.satDays <= 0) nextPlan.satDays = 4;
+        if (nextPlan.satHours <= 0) nextPlan.satHours = 5;
+      } else if (dayKey === 'sun') {
+        if (nextPlan.sunDays <= 0) nextPlan.sunDays = 4;
+        if (nextPlan.sunHours <= 0) nextPlan.sunHours = 8;
+      } else {
+        if (nextPlan.weekdayDays <= 0) nextPlan.weekdayDays = 22;
+        if (nextPlan.weekdayHours <= 0) nextPlan.weekdayHours = 8;
+      }
+    } else {
+      offSet.add(dayKey);
+      if (dayKey === 'sat') {
+        nextPlan.satDays = 0;
+      } else if (dayKey === 'sun') {
+        nextPlan.sunDays = 0;
+      }
+    }
+    nextPlan.daysOff = Array.from(offSet);
+    const nextWeekly = planToWeeklyScheduleHours(nextPlan);
+    setEditing({
+      ...editing,
+      profile: {
+        ...editing.profile,
+        workHoursMode: 'weekly',
+        monthlyWorkPlan: nextPlan,
+        weeklyScheduleHours: nextWeekly,
+      },
+    });
+  };
+
+  const applyPlanPreset = (preset: PaySnapMonthlyWorkPlan) => {
+    if (!editing) return;
+    setSyncNotice(null);
+    const clean = { ...preset, daysOff: [...preset.daysOff] };
+    setEditing({
+      ...editing,
+      profile: {
+        ...editing.profile,
+        workHoursMode: 'weekly',
+        monthlyWorkPlan: clean,
+        weeklyScheduleHours: planToWeeklyScheduleHours(clean),
       },
     });
   };
@@ -216,16 +296,21 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
   const handleSyncFromHelloCrenn = () => {
     if (!editing || !geofenceConfig) return;
     const extracted = extractWeeklyHoursFromGeofence(geofenceConfig, editing.emp.name);
-    const totalW = getWeeklyTotalHours(extracted);
+    const nextPlan = normalizeMonthlyWorkPlan(null, extracted);
+    const nextTotalDays = getPlanTotalDays(nextPlan);
+    const nextTotalHours = getPlanTotalHours(nextPlan);
     setEditing({
       ...editing,
       profile: {
         ...editing.profile,
         workHoursMode: 'weekly',
-        weeklyScheduleHours: extracted,
+        monthlyWorkPlan: nextPlan,
+        weeklyScheduleHours: planToWeeklyScheduleHours(nextPlan),
       },
     });
-    setSyncNotice(`ดึงตารางกะจาก Hello, Crenn แล้ว (รวม ${totalW} ชม./สัปดาห์ ไม่รวมพัก)`);
+    setSyncNotice(
+      `ดึงตารางกะจาก Hello, Crenn แล้ว (≈ ${nextTotalDays} วัน / ${nextTotalHours} ชม. ต่อเดือน)`
+    );
   };
 
   const addOtherItem = () => {
@@ -283,14 +368,20 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
     const otherTotal = sumOtherAllowanceItems(cleanItems, 0);
     const mode: PaySnapWorkHoursMode =
       editing.profile.workHoursMode === 'weekly' ? 'weekly' : 'uniform';
+    const plan = normalizeMonthlyWorkPlan(
+      editing.profile.monthlyWorkPlan,
+      editing.profile.weeklyScheduleHours || null
+    );
     const nextProfile: PaySnapEmployeeProfile = {
       ...editing.profile,
       branch,
       userName: editing.emp.name,
       workHoursMode: mode,
-      weeklyScheduleHours: normalizeWeeklyScheduleHours(
-        editing.profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
-      ),
+      monthlyWorkPlan: mode === 'weekly' ? plan : editing.profile.monthlyWorkPlan || null,
+      weeklyScheduleHours:
+        mode === 'weekly'
+          ? planToWeeklyScheduleHours(plan)
+          : normalizeWeeklyScheduleHours(editing.profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS),
       monthlyBaseHours:
         editing.profile.monthlyBaseHours && Number(editing.profile.monthlyBaseHours) > 0
           ? Number(editing.profile.monthlyBaseHours)
@@ -452,10 +543,20 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
               <div className="grid grid-cols-2 gap-x-2.5 gap-y-2 pt-2 border-t border-[#E8F3F2] text-[10.5px]">
                 {(() => {
                   const isWeekly = profile.workHoursMode === 'weekly';
-                  const sched = normalizeWeeklyScheduleHours(
-                    profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
+                  const plan = normalizeMonthlyWorkPlan(
+                    profile.monthlyWorkPlan,
+                    profile.weeklyScheduleHours || null
                   );
-                  const weeklyHrs = getWeeklyTotalHours(sched);
+                  const sched = isWeekly
+                    ? planToWeeklyScheduleHours(plan)
+                    : normalizeWeeklyScheduleHours(
+                        profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
+                      );
+                  const planDays = getPlanTotalDays(plan);
+                  const daysOffLabels = getPlanEffectiveDaysOff(plan)
+                    .map((k) => WEEKDAY_META.find((m) => m.key === k)?.shortTh)
+                    .filter(Boolean)
+                    .join(', ');
                   const monthlyBaseHrs = getEffectiveMonthlyBaseHours(
                     profile,
                     defaultWorkingDaysPerMonth,
@@ -472,7 +573,7 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                       <div className="text-[9.5px] text-[#6B8F8E]">
                         {payTypeLabel(profile.payType)} ·{' '}
                         {isWeekly
-                          ? `${weeklyHrs} ชม./สัปดาห์`
+                          ? `${planDays} วัน/ด.${daysOffLabels ? ` (หยุด ${daysOffLabels})` : ''}`
                           : `ฐาน ${effDays} วัน`}
                       </div>
                       <div className="font-bold text-[#2D4A49] tabular-nums text-[12px]">
@@ -555,13 +656,18 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
         const otherItems = editing.profile.otherAllowanceItems || [];
         const otherTotal = sumOtherAllowanceItems(otherItems, 0);
         const isWeeklyMode = editing.profile.workHoursMode === 'weekly';
-        const sched = normalizeWeeklyScheduleHours(
-          editing.profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
+        const plan = normalizeMonthlyWorkPlan(
+          editing.profile.monthlyWorkPlan,
+          editing.profile.weeklyScheduleHours || null
         );
-        const weeklyTotalHours = getWeeklyTotalHours(sched);
-        const weeklyWorkDays = getWeeklyWorkingDaysCount(sched);
-        const autoMonthlyHours =
-          weeklyTotalHours > 0 ? Math.round(((weeklyTotalHours * 52) / 12) * 100) / 100 : effDays * hoursPerDay;
+        const planTotalDays = getPlanTotalDays(plan);
+        const planTotalHours = getPlanTotalHours(plan);
+        const effectiveDaysOff = getPlanEffectiveDaysOff(plan);
+        const daysOffLabels = effectiveDaysOff
+          .map((k) => WEEKDAY_META.find((m) => m.key === k)?.shortTh)
+          .filter(Boolean)
+          .join(', ');
+        const sched = planToWeeklyScheduleHours(plan);
         const effMonthlyHours = getEffectiveMonthlyBaseHours(
           editing.profile,
           defaultWorkingDaysPerMonth,
@@ -572,7 +678,11 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
           defaultWorkingDaysPerMonth,
           hoursPerDay
         );
-        const groupedRates = isWeeklyMode ? getGroupedDailyRates(sched, empHourlyRate) : [];
+        const weekdayHrsTotal = Math.round(plan.weekdayDays * plan.weekdayHours * 100) / 100;
+        const satHrsTotal = Math.round(plan.satDays * plan.satHours * 100) / 100;
+        const sunHrsTotal = Math.round(plan.sunDays * plan.sunHours * 100) / 100;
+        const hourlyCalcNum = Math.max(0, Number(hourlyCalcInput) || 0);
+        const hourlyCalcMonthlySalary = Math.round(hourlyCalcNum * effMonthlyHours * 100) / 100;
 
         return (
           <div className="fixed inset-0 z-50 bg-[#1B3130]/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -648,6 +758,7 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                           profile: {
                             ...editing.profile,
                             workHoursMode: 'weekly',
+                            monthlyWorkPlan: plan,
                             weeklyScheduleHours: sched,
                           },
                         })
@@ -658,7 +769,7 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                           : 'text-[#5A8A88] hover:text-[#2D4A49]'
                       }`}
                     >
-                      แยกชั่วโมงตามวันในสัปดาห์ (เช่น จ.–ศ. 8 / ส. 5)
+                      แยกตามวันทำงาน/เดือน (จ.–ศ. / ส. / อา.)
                     </button>
                   </div>
 
@@ -741,8 +852,9 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                       </div>
                     </div>
                   ) : (
-                    /* Weekly Mode Editor */
+                    /* Monthly Work Plan Editor (Mon–Fri, Sat, Sun + Days Off + Two-Way Salary Calc) */
                     <div className="space-y-3">
+                      {/* Top row: 1. Base Salary | 2. Working days for diligence | Optional monthly hours override */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <div>
                           <label className="block font-semibold text-[#2D4A49] mb-1">
@@ -805,7 +917,7 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                           <label className="block font-semibold text-[#2D4A49] mb-1">
                             ฐาน ชม.ปกติ/เดือน{' '}
                             <span className="font-normal text-[#6B8F8E]">
-                              (ว่าง={autoMonthlyHours})
+                              (ว่าง={planTotalHours})
                             </span>
                           </label>
                           <input
@@ -814,7 +926,7 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                             max={400}
                             step={0.5}
                             value={editing.profile.monthlyBaseHours ?? ''}
-                            placeholder={`อัตโนมัติ (${autoMonthlyHours} ชม.)`}
+                            placeholder={`อัตโนมัติ (${planTotalHours} ชม.)`}
                             onChange={(e) =>
                               setEditing({
                                 ...editing,
@@ -832,64 +944,64 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                         </div>
                       </div>
 
-                      {/* 7-day Net Normal Working Hours */}
-                      <div className="rounded-xl border border-[#D4E4E3] bg-white p-3 space-y-2.5">
+                      {/* Monthly Day-Group Plan Card */}
+                      <div className="rounded-xl border border-[#D4E4E3] bg-white p-3 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-[10.5px] font-bold text-[#2D4A49] flex items-center gap-1.5">
                             <Clock size={13} className="text-[#5A8A88]" />
-                            <span>ชั่วโมงทำงานปกติต่อวัน (ไม่รวมพัก · 0 = วันหยุด)</span>
+                            <span>ระบุจำนวนวันทำงานต่อเดือนและชั่วโมง/วัน (ไม่รวมพัก)</span>
                           </span>
                           <div className="flex flex-wrap items-center gap-1">
                             <button
                               type="button"
                               onClick={() =>
-                                applyWeeklyPreset({
-                                  mon: 8,
-                                  tue: 8,
-                                  wed: 8,
-                                  thu: 8,
-                                  fri: 8,
-                                  sat: 5,
-                                  sun: 0,
+                                applyPlanPreset({
+                                  weekdayDays: 22,
+                                  weekdayHours: 8,
+                                  satDays: 4,
+                                  satHours: 5,
+                                  sunDays: 0,
+                                  sunHours: 0,
+                                  daysOff: ['sun'],
                                 })
                               }
                               className="px-2 py-1 rounded-md bg-[#F0F5F4] hover:bg-[#D4E4E3] text-[#2D4A49] text-[9.5px] font-semibold cursor-pointer"
                             >
-                              จ.–ศ. 8 / ส. 5
+                              จ.–ศ. 22ว.(8ชม.) + ส. 4ว.(5ชม.)
                             </button>
                             <button
                               type="button"
                               onClick={() =>
-                                applyWeeklyPreset({
-                                  mon: 8,
-                                  tue: 8,
-                                  wed: 8,
-                                  thu: 8,
-                                  fri: 8,
-                                  sat: 0,
-                                  sun: 0,
+                                applyPlanPreset({
+                                  weekdayDays: 22,
+                                  weekdayHours: 8,
+                                  satDays: 0,
+                                  satHours: 0,
+                                  sunDays: 0,
+                                  sunHours: 0,
+                                  daysOff: ['sat', 'sun'],
                                 })
                               }
                               className="px-2 py-1 rounded-md bg-[#F0F5F4] hover:bg-[#D4E4E3] text-[#2D4A49] text-[9.5px] font-semibold cursor-pointer"
                             >
-                              จ.–ศ. 8
+                              จ.–ศ. 22ว.(8ชม.)
                             </button>
                             <button
                               type="button"
                               onClick={() =>
-                                applyWeeklyPreset({
-                                  mon: 8,
-                                  tue: 8,
-                                  wed: 8,
-                                  thu: 8,
-                                  fri: 8,
-                                  sat: 8,
-                                  sun: 0,
+                                applyPlanPreset({
+                                  weekdayDays: 22,
+                                  weekdayHours: 8,
+                                  satDays: 4,
+                                  satHours: 8,
+                                  sunDays: 0,
+                                  sunHours: 0,
+                                  daysOff: ['sun'],
                                 })
                               }
                               className="px-2 py-1 rounded-md bg-[#F0F5F4] hover:bg-[#D4E4E3] text-[#2D4A49] text-[9.5px] font-semibold cursor-pointer"
                             >
-                              จ.–ส. 8
+                              จ.–ส. 26ว.(8ชม.)
                             </button>
                             {geofenceConfig && (
                               <button
@@ -904,52 +1016,176 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-7 gap-1.5">
-                          {WEEKDAY_META.map(({ key, shortTh, fullTh }) => {
-                            const val = sched[key];
-                            const isOff = val <= 0;
-                            return (
-                              <div key={key} className="text-center">
-                                <label
-                                  title={fullTh}
-                                  className={`block text-[9.5px] font-bold mb-1 ${
-                                    isOff ? 'text-[#A8BCBB]' : 'text-[#2D4A49]'
+                        {/* 3-Row Breakdown Table */}
+                        <div className="space-y-1.5">
+                          <div className="hidden sm:grid grid-cols-12 gap-2 px-2 text-[9.5px] font-semibold text-[#6B8F8E]">
+                            <div className="col-span-4">กลุ่มวันทำงาน</div>
+                            <div className="col-span-3 text-center">จำนวนวัน/เดือน</div>
+                            <div className="col-span-3 text-center">ชม./วัน (ไม่รวมพัก)</div>
+                            <div className="col-span-2 text-right">รวม ชม./เดือน</div>
+                          </div>
+
+                          {/* Row 1: Mon-Fri */}
+                          <div className="grid grid-cols-12 gap-2 items-center rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] px-2.5 py-2">
+                            <div className="col-span-12 sm:col-span-4 font-bold text-[#2D4A49] text-[10.5px]">
+                              วันปกติ (จ.–ศ.)
+                            </div>
+                            <div className="col-span-5 sm:col-span-3 flex items-center gap-1">
+                              <input
+                                type="number"
+                                min={0}
+                                max={31}
+                                step={0.5}
+                                value={plan.weekdayDays}
+                                onChange={(e) =>
+                                  updatePlan({
+                                    weekdayDays: Math.min(31, Math.max(0, Number(e.target.value) || 0)),
+                                  })
+                                }
+                                className="w-full h-8 px-2 rounded-md border border-[#D4E4E3] bg-white text-center tabular-nums font-bold text-[#2D4A49]"
+                              />
+                              <span className="text-[9.5px] text-[#6B8F8E] shrink-0">วัน</span>
+                            </div>
+                            <div className="col-span-5 sm:col-span-3 flex items-center gap-1">
+                              <input
+                                type="number"
+                                min={0}
+                                max={24}
+                                step={0.5}
+                                value={plan.weekdayHours}
+                                onChange={(e) =>
+                                  updatePlan({
+                                    weekdayHours: Math.min(24, Math.max(0, Number(e.target.value) || 0)),
+                                  })
+                                }
+                                className="w-full h-8 px-2 rounded-md border border-[#D4E4E3] bg-white text-center tabular-nums font-bold text-[#2D4A49]"
+                              />
+                              <span className="text-[9.5px] text-[#6B8F8E] shrink-0">ชม.</span>
+                            </div>
+                            <div className="col-span-2 text-right font-bold text-[#2D4A49] tabular-nums text-[11px]">
+                              {formatTHB(weekdayHrsTotal, false)}
+                            </div>
+                          </div>
+
+                          {/* Row 2: Saturday */}
+                          <div className="grid grid-cols-12 gap-2 items-center rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] px-2.5 py-2">
+                            <div className="col-span-12 sm:col-span-4 font-bold text-[#2D4A49] text-[10.5px]">
+                              วันเสาร์ (ส.)
+                            </div>
+                            <div className="col-span-5 sm:col-span-3 flex items-center gap-1">
+                              <input
+                                type="number"
+                                min={0}
+                                max={31}
+                                step={0.5}
+                                value={plan.satDays}
+                                onChange={(e) => {
+                                  const d = Math.min(31, Math.max(0, Number(e.target.value) || 0));
+                                  const nextOff = new Set<PaySnapWeekdayKey>(plan.daysOff || []);
+                                  if (d > 0) nextOff.delete('sat');
+                                  else nextOff.add('sat');
+                                  updatePlan({ satDays: d, daysOff: Array.from(nextOff) });
+                                }}
+                                className="w-full h-8 px-2 rounded-md border border-[#D4E4E3] bg-white text-center tabular-nums font-bold text-[#2D4A49]"
+                              />
+                              <span className="text-[9.5px] text-[#6B8F8E] shrink-0">วัน</span>
+                            </div>
+                            <div className="col-span-5 sm:col-span-3 flex items-center gap-1">
+                              <input
+                                type="number"
+                                min={0}
+                                max={24}
+                                step={0.5}
+                                value={plan.satHours}
+                                onChange={(e) =>
+                                  updatePlan({
+                                    satHours: Math.min(24, Math.max(0, Number(e.target.value) || 0)),
+                                  })
+                                }
+                                className="w-full h-8 px-2 rounded-md border border-[#D4E4E3] bg-white text-center tabular-nums font-bold text-[#2D4A49]"
+                              />
+                              <span className="text-[9.5px] text-[#6B8F8E] shrink-0">ชม.</span>
+                            </div>
+                            <div className="col-span-2 text-right font-bold text-[#2D4A49] tabular-nums text-[11px]">
+                              {formatTHB(satHrsTotal, false)}
+                            </div>
+                          </div>
+
+                          {/* Row 3: Sunday */}
+                          <div className="grid grid-cols-12 gap-2 items-center rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] px-2.5 py-2">
+                            <div className="col-span-12 sm:col-span-4 font-bold text-[#2D4A49] text-[10.5px]">
+                              วันอาทิตย์ (อา.)
+                            </div>
+                            <div className="col-span-5 sm:col-span-3 flex items-center gap-1">
+                              <input
+                                type="number"
+                                min={0}
+                                max={31}
+                                step={0.5}
+                                value={plan.sunDays}
+                                onChange={(e) => {
+                                  const d = Math.min(31, Math.max(0, Number(e.target.value) || 0));
+                                  const nextOff = new Set<PaySnapWeekdayKey>(plan.daysOff || []);
+                                  if (d > 0) nextOff.delete('sun');
+                                  else nextOff.add('sun');
+                                  updatePlan({ sunDays: d, daysOff: Array.from(nextOff) });
+                                }}
+                                className="w-full h-8 px-2 rounded-md border border-[#D4E4E3] bg-white text-center tabular-nums font-bold text-[#2D4A49]"
+                              />
+                              <span className="text-[9.5px] text-[#6B8F8E] shrink-0">วัน</span>
+                            </div>
+                            <div className="col-span-5 sm:col-span-3 flex items-center gap-1">
+                              <input
+                                type="number"
+                                min={0}
+                                max={24}
+                                step={0.5}
+                                value={plan.sunHours}
+                                onChange={(e) =>
+                                  updatePlan({
+                                    sunHours: Math.min(24, Math.max(0, Number(e.target.value) || 0)),
+                                  })
+                                }
+                                className="w-full h-8 px-2 rounded-md border border-[#D4E4E3] bg-white text-center tabular-nums font-bold text-[#2D4A49]"
+                              />
+                              <span className="text-[9.5px] text-[#6B8F8E] shrink-0">ชม.</span>
+                            </div>
+                            <div className="col-span-2 text-right font-bold text-[#2D4A49] tabular-nums text-[11px]">
+                              {formatTHB(sunHrsTotal, false)}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Weekly Days-Off Picker */}
+                        <div className="rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="text-[10px] font-bold text-[#2D4A49]">
+                              วันหยุดประจำสัปดาห์ (กดเลือกวันที่หยุด)
+                            </div>
+                            <div className="text-[9.5px] text-[#6B8F8E]">
+                              {daysOffLabels ? `หยุดประจำ: ${daysOffLabels}` : 'ไม่มีวันหยุดประจำที่เลือกไว้'}
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1">
+                            {WEEKDAY_META.map(({ key, shortTh, fullTh }) => {
+                              const isOff = effectiveDaysOff.includes(key);
+                              return (
+                                <button
+                                  key={key}
+                                  type="button"
+                                  title={`${fullTh}: ${isOff ? 'วันหยุด' : 'วันทำงาน'}`}
+                                  onClick={() => toggleDayOffChip(key)}
+                                  className={`h-7 min-w-[34px] px-1.5 rounded-md border text-[10px] font-bold transition cursor-pointer ${
+                                    isOff
+                                      ? 'border-rose-200 bg-rose-50 text-rose-700 line-through'
+                                      : 'border-[#5A8A88]/40 bg-[#E8F3F2] text-[#2D4A49]'
                                   }`}
                                 >
                                   {shortTh}
-                                </label>
-                                <input
-                                  type="number"
-                                  min={0}
-                                  max={24}
-                                  step={0.5}
-                                  value={val}
-                                  onChange={(e) => {
-                                    setSyncNotice(null);
-                                    const nextVal = Math.min(
-                                      24,
-                                      Math.max(0, Number(e.target.value) || 0)
-                                    );
-                                    setEditing({
-                                      ...editing,
-                                      profile: {
-                                        ...editing.profile,
-                                        weeklyScheduleHours: {
-                                          ...sched,
-                                          [key]: nextVal,
-                                        },
-                                      },
-                                    });
-                                  }}
-                                  className={`w-full h-8 px-1 rounded-lg border text-center tabular-nums font-bold text-[11px] ${
-                                    isOff
-                                      ? 'border-[#E8F3F2] bg-[#F8FBFB] text-[#A8BCBB]'
-                                      : 'border-[#D4E4E3] bg-white text-[#2D4A49]'
-                                  }`}
-                                />
-                              </div>
-                            );
-                          })}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
 
                         {syncNotice && (
@@ -959,57 +1195,117 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                           </div>
                         )}
 
-                        {/* Live Hourly & Multi-Rate Daily Breakdown */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                        {/* Live Summary KPIs */}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <div className="rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] px-2.5 py-1.5 tabular-nums">
-                            <div className="text-[9px] text-[#6B8F8E]">
-                              ชม.ปกติ/สัปดาห์ ({weeklyWorkDays} วันทำงาน)
-                            </div>
+                            <div className="text-[9px] text-[#6B8F8E]">รวมวันทำงานฐาน/เดือน</div>
                             <div className="text-[12px] font-bold text-[#2D4A49]">
-                              {formatTHB(weeklyTotalHours, true)} ชม.
+                              {formatTHB(planTotalDays, false)} วัน{' '}
+                              <span className="text-[9.5px] font-normal text-[#6B8F8E]">
+                                ({plan.weekdayDays}+{plan.satDays}+{plan.sunDays})
+                              </span>
                             </div>
                           </div>
                           <div className="rounded-lg border border-[#5A8A88]/40 bg-[#E8F3F2] px-2.5 py-1.5 tabular-nums">
-                            <div className="text-[9px] text-[#5A8A88]">
-                              ฐาน ชม.ปกติ/เดือน (ใช้คำนวณจริง)
-                            </div>
+                            <div className="text-[9px] text-[#5A8A88]">รวม ชม.ปกติ/เดือน (ใช้คำนวณจริง)</div>
                             <div className="text-[12px] font-bold text-[#2D4A49]">
                               {formatTHB(effMonthlyHours, true)} ชม.
                             </div>
                           </div>
                           <div className="rounded-lg border border-[#5A8A88]/40 bg-[#E8F3F2] px-2.5 py-1.5 tabular-nums">
-                            <div className="text-[9px] text-[#5A8A88]">
-                              ค่าแรงปกติ/ชั่วโมง (ฐานคิด OT)
-                            </div>
+                            <div className="text-[9px] text-[#5A8A88]">ค่าแรงปกติ/ชั่วโมง (ฐานคิด OT)</div>
                             <div className="text-[12px] font-bold text-[#2D4A49]">
                               {formatTHB(empHourlyRate, true)} ฿/ชม.
                             </div>
                           </div>
                         </div>
 
-                        {groupedRates.length > 0 && (
-                          <div className="rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] px-2.5 py-2 space-y-1">
-                            <div className="text-[9.5px] font-semibold text-[#6B8F8E]">
-                              3. ค่าแรงรายวันแยกตามชั่วโมงวัน (ใช้หักขาด/ลาตามชั่วโมงจริงของวันนั้น)
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {groupedRates.map((g) => (
-                                <span
-                                  key={`${g.dayLabels}-${g.hours}`}
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-[#D4E4E3] text-[10.5px] font-semibold text-[#2D4A49] tabular-nums"
-                                >
-                                  <span className="text-[#5A8A88]">
-                                    {g.dayLabels} ({g.hours} ชม.):
-                                  </span>
-                                  <span>{formatTHB(g.dailyRate, true)} ฿/วัน</span>
+                        {/* Breakdown per Group as Daily Rate & Monthly Contribution */}
+                        <div className="rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] px-2.5 py-2 space-y-1.5">
+                          <div className="text-[9.5px] font-semibold text-[#6B8F8E]">
+                            3. ค่าแรงแยกตามประเภทวัน (ใช้หักขาด/ลาตามชั่วโมงจริงของวันนั้น)
+                          </div>
+                          <div className="flex flex-wrap gap-1.5 text-[10.5px] tabular-nums">
+                            {plan.weekdayDays > 0 && plan.weekdayHours > 0 && (
+                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-[#D4E4E3] font-semibold text-[#2D4A49]">
+                                <span className="text-[#5A8A88]">
+                                  จ.–ศ. ({plan.weekdayHours} ชม.):
                                 </span>
-                              ))}
+                                <span>{formatTHB(plan.weekdayHours * empHourlyRate, true)} ฿/วัน</span>
+                                <span className="text-[9.5px] font-normal text-[#6B8F8E]">
+                                  × {plan.weekdayDays}ว. = {formatTHB(weekdayHrsTotal * empHourlyRate, true)} ฿
+                                </span>
+                              </span>
+                            )}
+                            {plan.satDays > 0 && plan.satHours > 0 && (
+                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-[#D4E4E3] font-semibold text-[#2D4A49]">
+                                <span className="text-[#5A8A88]">
+                                  เสาร์ ({plan.satHours} ชม.):
+                                </span>
+                                <span>{formatTHB(plan.satHours * empHourlyRate, true)} ฿/วัน</span>
+                                <span className="text-[9.5px] font-normal text-[#6B8F8E]">
+                                  × {plan.satDays}ว. = {formatTHB(satHrsTotal * empHourlyRate, true)} ฿
+                                </span>
+                              </span>
+                            )}
+                            {plan.sunDays > 0 && plan.sunHours > 0 && (
+                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-[#D4E4E3] font-semibold text-[#2D4A49]">
+                                <span className="text-[#5A8A88]">
+                                  อาทิตย์ ({plan.sunHours} ชม.):
+                                </span>
+                                <span>{formatTHB(plan.sunHours * empHourlyRate, true)} ฿/วัน</span>
+                                <span className="text-[9.5px] font-normal text-[#6B8F8E]">
+                                  × {plan.sunDays}ว. = {formatTHB(sunHrsTotal * empHourlyRate, true)} ฿
+                                </span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Optional Reverse Helper: Calculate Base Salary from Hourly Rate */}
+                        {editing.profile.payType === 'monthly' && (
+                          <div className="rounded-lg border border-dashed border-[#5A8A88]/50 bg-[#F4FAFA] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-[10px] text-[#2D4A49]">
+                              <strong className="font-semibold">เครื่องช่วยคำนวณฐานเงินเดือนจากอัตรา ฿/ชม.:</strong>{' '}
+                              <span className="text-[#6B8F8E]">
+                                ใส่อัตราต่อชั่วโมงเพื่อคูณกับ {formatTHB(effMonthlyHours, true)} ชม.
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                type="number"
+                                min={0}
+                                step={1}
+                                value={hourlyCalcInput}
+                                placeholder="เช่น 60"
+                                onChange={(e) => setHourlyCalcInput(e.target.value)}
+                                className="w-24 h-7 px-2 rounded-md border border-[#D4E4E3] bg-white text-right tabular-nums font-semibold text-[#2D4A49]"
+                              />
+                              <span className="text-[10px] text-[#6B8F8E]">฿/ชม.</span>
+                              <button
+                                type="button"
+                                disabled={hourlyCalcNum <= 0 || effMonthlyHours <= 0}
+                                onClick={() =>
+                                  setEditing({
+                                    ...editing,
+                                    profile: {
+                                      ...editing.profile,
+                                      baseSalary: hourlyCalcMonthlySalary,
+                                    },
+                                  })
+                                }
+                                className="h-7 px-2.5 rounded-md bg-[#2D4A49] hover:bg-[#203635] disabled:opacity-40 text-white text-[10px] font-semibold cursor-pointer tabular-nums whitespace-nowrap"
+                              >
+                                {hourlyCalcNum > 0
+                                  ? `ใช้ ${formatTHB(hourlyCalcMonthlySalary, true)} ฿`
+                                  : 'ใช้เป็นฐานเงินเดือน'}
+                              </button>
                             </div>
                           </div>
                         )}
 
                         <p className="text-[9.5px] text-[#6B8F8E] leading-relaxed">
-                          สูตรมาตรฐาน: ชม.ปกติ/เดือน = ชม./สัปดาห์ × 52 ÷ 12 (เว้นแต่กรอกค่าทับเอง) · ค่า OT ใช้ฐาน{' '}
+                          ฐาน ชม.ปกติ/เดือน = (จ.–ศ. × ชม.) + (เสาร์ × ชม.) + (อาทิตย์ × ชม.) · ค่า OT ใช้ฐาน{' '}
                           <strong className="text-[#2D4A49]">฿/ชม. ปกติ</strong> คูณตัวคูณ OT และดึงชั่วโมง OT จาก{' '}
                           <strong className="text-[#2D4A49]">Hello, Crenn</strong> (แนะนำตั้งกะวันเสาร์เป็น 5 ชม. + พัก 1 ชม. ใน Hello, Crenn เพื่อให้เวลาเลิกงานและ OT ตรงกันอัตโนมัติ)
                         </p>
