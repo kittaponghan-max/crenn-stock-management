@@ -77,10 +77,14 @@ export interface PaySnapRule {
   updatedAt?: string;
 }
 
+export type PaySnapAllowanceCalcMode = 'monthly' | 'daily';
+
 export interface PaySnapAllowanceItem {
   id: string;
   label: string;
-  amount: number;
+  amount: number; // รายเดือน (฿/เดือน) — กรณี 'daily' จะซิงค์เป็น dailyAmount × วันฐาน/เดือน เพื่อแสดงยอดประมาณรายเดือน
+  dailyAmount?: number; // รายวัน (฿/วัน) — คูณกับวันมาทำงานจริงตอนคำนวณรอบจ่ายเงินเดือน
+  calcMode?: PaySnapAllowanceCalcMode; // 'monthly' (เหมาจ่ายรายเดือน) | 'daily' (คิดตามวันมาทำงานจริง)
   detail?: string;
 }
 
@@ -452,12 +456,20 @@ export const normalizeOtherAllowanceItems = (
   if (Array.isArray(raw) && raw.length > 0) {
     return raw
       .filter((item) => item && typeof item === 'object')
-      .map((item, idx) => ({
-        id: String(item.id || `oth_${idx + 1}`),
-        label: String(item.label || ''),
-        amount: Math.max(0, Number(item.amount) || 0),
-        detail: item.detail ? String(item.detail) : '',
-      }));
+      .map((item, idx) => {
+        const calcMode: PaySnapAllowanceCalcMode =
+          item.calcMode === 'daily' ? 'daily' : 'monthly';
+        const dailyAmt = Math.max(0, Number(item.dailyAmount) || 0);
+        const monthlyAmt = Math.max(0, Number(item.amount) || 0);
+        return {
+          id: String(item.id || `oth_${idx + 1}`),
+          label: String(item.label || ''),
+          amount: monthlyAmt,
+          dailyAmount: calcMode === 'daily' ? dailyAmt : item.dailyAmount !== undefined ? dailyAmt : undefined,
+          calcMode,
+          detail: item.detail ? String(item.detail) : '',
+        };
+      });
   }
   const legacy = Math.max(0, Number(legacyAmount) || 0);
   if (legacy > 0) {
@@ -466,6 +478,7 @@ export const normalizeOtherAllowanceItems = (
         id: 'legacy_other_1',
         label: 'ค่าอื่นๆ (ข้อมูลเดิม)',
         amount: legacy,
+        calcMode: 'monthly',
         detail: '',
       },
     ];
@@ -473,14 +486,92 @@ export const normalizeOtherAllowanceItems = (
   return [];
 };
 
+export const getAllowanceItemMonthlyEstimate = (
+  item: PaySnapAllowanceItem,
+  effectiveWorkDays?: number
+): number => {
+  if (item.calcMode === 'daily') {
+    const daily = Math.max(0, Number(item.dailyAmount) || 0);
+    if (effectiveWorkDays !== undefined && effectiveWorkDays > 0) {
+      return safeRound2(daily * effectiveWorkDays);
+    }
+    return safeRound2(Math.max(0, Number(item.amount) || 0));
+  }
+  return safeRound2(Math.max(0, Number(item.amount) || 0));
+};
+
+export const getAllowanceItemDailyRate = (
+  item: PaySnapAllowanceItem,
+  effectiveWorkDays: number
+): number => {
+  if (item.calcMode === 'daily') {
+    return safeRound2(Math.max(0, Number(item.dailyAmount) || 0));
+  }
+  const monthly = Math.max(0, Number(item.amount) || 0);
+  return effectiveWorkDays > 0 ? safeRound2(monthly / effectiveWorkDays) : 0;
+};
+
 export const sumOtherAllowanceItems = (
   items?: PaySnapAllowanceItem[] | null,
-  fallbackTotal = 0
+  fallbackTotal = 0,
+  effectiveWorkDays?: number
 ): number => {
   if (Array.isArray(items) && items.length > 0) {
-    return safeRound2(items.reduce((sum, it) => sum + (Math.max(0, Number(it.amount) || 0)), 0));
+    return safeRound2(
+      items.reduce(
+        (sum, it) => sum + getAllowanceItemMonthlyEstimate(it, effectiveWorkDays),
+        0
+      )
+    );
   }
   return safeRound2(Math.max(0, Number(fallbackTotal) || 0));
+};
+
+export const computeOtherAllowanceForPayroll = (
+  items?: PaySnapAllowanceItem[] | null,
+  fallbackTotal = 0,
+  workedDays = 0
+): {
+  total: number;
+  monthlyFixedTotal: number;
+  dailyTotal: number;
+  dailyRateSum: number;
+  hasDailyItems: boolean;
+} => {
+  if (!Array.isArray(items) || items.length === 0) {
+    const fallback = safeRound2(Math.max(0, Number(fallbackTotal) || 0));
+    return {
+      total: fallback,
+      monthlyFixedTotal: fallback,
+      dailyTotal: 0,
+      dailyRateSum: 0,
+      hasDailyItems: false,
+    };
+  }
+  let monthlyFixedTotal = 0;
+  let dailyRateSum = 0;
+  let hasDailyItems = false;
+  for (const it of items) {
+    if (!it) continue;
+    if (it.calcMode === 'daily') {
+      const rate = Math.max(0, Number(it.dailyAmount) || 0);
+      dailyRateSum += rate;
+      if (rate > 0 || (it.label || '').trim() !== '') {
+        hasDailyItems = true;
+      }
+    } else {
+      monthlyFixedTotal += Math.max(0, Number(it.amount) || 0);
+    }
+  }
+  const dailyTotal = safeRound2(dailyRateSum * Math.max(0, workedDays));
+  monthlyFixedTotal = safeRound2(monthlyFixedTotal);
+  return {
+    total: safeRound2(monthlyFixedTotal + dailyTotal),
+    monthlyFixedTotal,
+    dailyTotal,
+    dailyRateSum: safeRound2(dailyRateSum),
+    hasDailyItems,
+  };
 };
 
 export interface PaySnapEmployeeDirectoryRow {
@@ -1068,17 +1159,34 @@ const rowToProfile = (row: any): PaySnapEmployeeProfile => {
 };
 
 const profileToRow = (p: PaySnapEmployeeProfile, updatedBy?: string) => {
+  const effDaysForSave =
+    p.workingDaysPerMonth && p.workingDaysPerMonth > 0
+      ? Number(p.workingDaysPerMonth)
+      : p.workHoursMode === 'weekly' && p.monthlyWorkPlan
+        ? getPlanTotalDays(normalizeMonthlyWorkPlan(p.monthlyWorkPlan, p.weeklyScheduleHours || null))
+        : 26;
   const cleanItems = Array.isArray(p.otherAllowanceItems)
-    ? p.otherAllowanceItems.map((it, idx) => ({
-        id: it.id || `oth_${Date.now()}_${idx}`,
-        label: (it.label || '').trim(),
-        amount: Math.max(0, Number(it.amount) || 0),
-        detail: (it.detail || '').trim(),
-      }))
+    ? p.otherAllowanceItems.map((it, idx) => {
+        const calcMode: PaySnapAllowanceCalcMode =
+          it.calcMode === 'daily' ? 'daily' : 'monthly';
+        const dailyAmt = Math.max(0, Number(it.dailyAmount) || 0);
+        const monthlyAmt =
+          calcMode === 'daily'
+            ? safeRound2(dailyAmt * Math.max(1, effDaysForSave))
+            : Math.max(0, Number(it.amount) || 0);
+        return {
+          id: it.id || `oth_${Date.now()}_${idx}`,
+          label: (it.label || '').trim(),
+          amount: monthlyAmt,
+          dailyAmount: calcMode === 'daily' ? dailyAmt : undefined,
+          calcMode,
+          detail: (it.detail || '').trim(),
+        };
+      })
     : [];
   const otherTotal =
     cleanItems.length > 0
-      ? sumOtherAllowanceItems(cleanItems, p.otherAllowance)
+      ? sumOtherAllowanceItems(cleanItems, p.otherAllowance, effDaysForSave)
       : Math.max(0, Number(p.otherAllowance) || 0);
   const workHoursMode: PaySnapWorkHoursMode =
     p.workHoursMode === 'weekly' ? 'weekly' : 'uniform';
@@ -1835,9 +1943,6 @@ export const computePayrollDraft = (params: {
     const baseRate = profile?.baseSalary || 0;
     const positionAllowance = profile?.positionAllowance || 0;
     const lunchAllowance = profile?.lunchAllowance || 0;
-    const otherAllowance = profile
-      ? sumOtherAllowanceItems(profile.otherAllowanceItems, profile.otherAllowance)
-      : 0;
     const configuredDiligence = profile?.diligenceBonus || 0;
 
     if (!profile || baseRate <= 0) {
@@ -2321,7 +2426,17 @@ export const computePayrollDraft = (params: {
       otBreakdown,
       basePayAmount,
       otPayAmount,
-      allowanceAmount: safeRound2(positionAllowance + lunchAllowance + otherAllowance),
+      allowanceAmount: safeRound2(
+        positionAllowance +
+          lunchAllowance +
+          (profile
+            ? computeOtherAllowanceForPayroll(
+                profile.otherAllowanceItems,
+                profile.otherAllowance,
+                workedDays
+              ).total
+            : 0)
+      ),
       diligenceBonusAmount,
       diligenceLostReason,
       manualAddition,
