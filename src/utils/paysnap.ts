@@ -146,7 +146,7 @@ export interface PaySnapEmployeeProfile {
   monthlyBaseHours?: number | null; // ฐานชม.ปกติ/เดือน (null = คำนวณอัตโนมัติ)
   positionAllowance: number;
   diligenceBonus: number;
-  lunchAllowance: number;
+  lunchAllowance: number; // ค่าช่วยอาหารกลางวันต่อวัน (฿/วัน) — คูณกับวันมาทำงานจริงตอนคำนวณรอบจ่ายเงินเดือน
   otherAllowance: number; // ผลรวมของ otherAllowanceItems (ซิงค์อัตโนมัติ)
   otherAllowanceItems: PaySnapAllowanceItem[];
   ssoEnabled: boolean;
@@ -2428,7 +2428,7 @@ export const computePayrollDraft = (params: {
       otPayAmount,
       allowanceAmount: safeRound2(
         positionAllowance +
-          lunchAllowance +
+          safeRound2(Math.max(0, lunchAllowance) * Math.max(0, workedDays)) +
           (profile
             ? computeOtherAllowanceForPayroll(
                 profile.otherAllowanceItems,
