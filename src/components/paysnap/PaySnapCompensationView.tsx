@@ -5,9 +5,11 @@ import {
   CheckCircle2,
   Clock,
   Edit3,
+  Landmark,
   Plus,
   RefreshCw,
   Search,
+  ShieldCheck,
   Trash2,
   Users,
   X,
@@ -41,6 +43,7 @@ import {
   sumOtherAllowanceItems,
 } from '../../utils/paysnap';
 import { SaveButton, useSaveState } from '../ui/SaveButton';
+import { formatThaiNumericDate } from '../ui';
 
 interface PaySnapCompensationViewProps {
   branch: string;
@@ -129,6 +132,7 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
 }) => {
   const [draftProfiles, setDraftProfiles] = useState<PaySnapEmployeeProfile[]>(profiles);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'configured' | 'unconfigured'>('all');
   const [editing, setEditing] = useState<{
     emp: PaySnapEmployeeDirectoryRow;
     profile: PaySnapEmployeeProfile;
@@ -155,6 +159,17 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
     return map;
   }, [draftProfiles]);
 
+  const configuredCount = useMemo(
+    () =>
+      employees.filter((e) => {
+        const p = profileMap.get(e.name.trim().toLowerCase());
+        return p && p.baseSalary > 0;
+      }).length,
+    [employees, profileMap]
+  );
+
+  const unconfiguredCount = Math.max(0, employees.length - configuredCount);
+
   const mergedRows = useMemo(() => {
     const q = search.trim().toLowerCase();
     return employees
@@ -164,6 +179,9 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
         hasSaved: profileMap.has(emp.name.trim().toLowerCase()),
       }))
       .filter((row) => {
+        const isConfigured = row.profile.baseSalary > 0;
+        if (statusFilter === 'configured' && !isConfigured) return false;
+        if (statusFilter === 'unconfigured' && isConfigured) return false;
         if (!q) return true;
         return (
           row.emp.name.toLowerCase().includes(q) ||
@@ -171,16 +189,7 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
           (row.emp.employmentStatus || '').toLowerCase().includes(q)
         );
       });
-  }, [employees, profileMap, branch, search]);
-
-  const configuredCount = useMemo(
-    () =>
-      employees.filter((e) => {
-        const p = profileMap.get(e.name.trim().toLowerCase());
-        return p && p.baseSalary > 0;
-      }).length,
-    [employees, profileMap]
-  );
+  }, [employees, profileMap, branch, search, statusFilter]);
 
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [hourlyCalcInput, setHourlyCalcInput] = useState<string>('');
@@ -504,37 +513,78 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
   return (
     <div className="space-y-4">
       {/* Header Bar */}
-      <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 md:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] flex items-center gap-2">
-            <Users size={18} className="text-[#5A8A88]" />
-            <span>ฐานเงินเดือนและสวัสดิการพนักงาน ({branch})</span>
-          </h2>
-          <p className="text-[10.5px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
-            ตั้งค่าแล้ว {configuredCount} / {employees.length} คน · ค่าเริ่มต้นวันฐานสาขา {defaultWorkingDaysPerMonth} วัน/เดือน · ดึงรายชื่อสดจาก User Security Settings
-          </p>
+      <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 md:p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] flex items-center gap-2">
+              <Users size={18} className="text-[#5A8A88]" />
+              <span>ฐานเงินเดือนและสวัสดิการพนักงาน ({branch})</span>
+            </h2>
+            <p className="text-[10.5px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
+              ตั้งค่าแล้ว {configuredCount} / {employees.length} คน · วันฐานสาขา {defaultWorkingDaysPerMonth} วัน/เดือน · ดึงรายชื่อสดจาก User Security Settings
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-56">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8F8E]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="ค้นหาชื่อหรือตำแหน่ง..."
+                className="w-full h-9 pl-8 pr-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11px] focus:outline-none focus:border-[#5A8A88]"
+              />
+            </div>
+            {!isReadOnly && (
+              <SaveButton
+                onClick={handleSaveAll}
+                isSaving={isSaving}
+                isDirty={isDirty}
+                justSaved={justSaved}
+                label="บันทึกทั้งหมด"
+              />
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <div className="relative flex-1 sm:w-56">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8F8E]" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="ค้นหาชื่อหรือตำแหน่ง..."
-              className="w-full h-9 pl-8 pr-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11px] focus:outline-none focus:border-[#5A8A88]"
-            />
+        {/* Status Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[#EDF4F3]">
+          <div className="inline-flex rounded-lg bg-[#F0F5F4] p-0.5 border border-[#D4E4E3] text-[10.5px] font-semibold">
+            <button
+              type="button"
+              onClick={() => setStatusFilter('all')}
+              className={`px-3 py-1 rounded-[7px] cursor-pointer transition-colors tabular-nums ${
+                statusFilter === 'all'
+                  ? 'bg-white text-[#2D4A49] shadow-xs'
+                  : 'text-[#6B8F8E] hover:text-[#2D4A49]'
+              }`}
+            >
+              ทั้งหมด ({employees.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter('configured')}
+              className={`px-3 py-1 rounded-[7px] cursor-pointer transition-colors tabular-nums ${
+                statusFilter === 'configured'
+                  ? 'bg-white text-[#2D4A49] shadow-xs'
+                  : 'text-[#6B8F8E] hover:text-[#2D4A49]'
+              }`}
+            >
+              ตั้งค่าแล้ว ({configuredCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusFilter('unconfigured')}
+              className={`px-3 py-1 rounded-[7px] cursor-pointer transition-colors tabular-nums ${
+                statusFilter === 'unconfigured'
+                  ? 'bg-white text-amber-800 shadow-xs'
+                  : 'text-[#6B8F8E] hover:text-[#2D4A49]'
+              }`}
+            >
+              ยังไม่ตั้งฐาน ({unconfiguredCount})
+            </button>
           </div>
-          {!isReadOnly && (
-            <SaveButton
-              onClick={handleSaveAll}
-              isSaving={isSaving}
-              isDirty={isDirty}
-              justSaved={justSaved}
-              label="บันทึกทั้งหมด"
-            />
-          )}
         </div>
       </div>
 
@@ -558,169 +608,326 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
       )}
 
       {/* Employee Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 items-stretch">
         {mergedRows.map(({ emp, profile }) => {
           const isConfigured = profile.baseSalary > 0;
           const effDays = getEffectiveWorkDays(profile, defaultWorkingDaysPerMonth);
           const dailyWage = getDailyWage(profile, defaultWorkingDaysPerMonth, hoursPerDay);
           const dailyDiligence = getDailyDiligence(profile, defaultWorkingDaysPerMonth);
-          const otherTotal = sumOtherAllowanceItems(
-            profile.otherAllowanceItems,
-            profile.otherAllowance,
-            effDays
-          );
           const otherItemsArr = Array.isArray(profile.otherAllowanceItems)
             ? profile.otherAllowanceItems
             : [];
-          const otherCount = otherItemsArr.length;
-          const otherDailySum = otherItemsArr
-            .filter((it) => it.calcMode === 'daily')
-            .reduce((s, it) => s + (Math.max(0, Number(it.dailyAmount) || 0)), 0);
-          const totalLunchAndOther = (Number(profile.lunchAllowance) || 0) + otherTotal;
+          const otherTotal = sumOtherAllowanceItems(
+            otherItemsArr,
+            profile.otherAllowance,
+            effDays
+          );
+          const lunchAmt = Number(profile.lunchAllowance) || 0;
+          const diligenceAmt = Number(profile.diligenceBonus) || 0;
+          const positionAmt = Number(profile.positionAllowance) || 0;
+          const monthlyBaseEst =
+            profile.payType === 'monthly' ? profile.baseSalary : dailyWage * effDays;
+          const monthlyPackageTotal =
+            monthlyBaseEst + diligenceAmt + lunchAmt + otherTotal + positionAmt;
+
+          const isWeekly = profile.workHoursMode === 'weekly';
+          const plan = normalizeMonthlyWorkPlan(
+            profile.monthlyWorkPlan,
+            profile.weeklyScheduleHours || null
+          );
+          const sched = isWeekly
+            ? planToWeeklyScheduleHours(plan)
+            : normalizeWeeklyScheduleHours(
+                profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
+              );
+          const planDays = getPlanTotalDays(plan);
+          const daysOffLabels = getPlanEffectiveDaysOff(plan)
+            .map((k) => WEEKDAY_META.find((m) => m.key === k)?.shortTh)
+            .filter(Boolean)
+            .join(', ');
+          const monthlyBaseHrs = getEffectiveMonthlyBaseHours(
+            profile,
+            defaultWorkingDaysPerMonth,
+            hoursPerDay
+          );
+          const empHourly = getEmployeeHourlyRate(
+            profile,
+            defaultWorkingDaysPerMonth,
+            hoursPerDay
+          );
+          const rateGroups = isWeekly ? getGroupedDailyRates(sched, empHourly) : [];
+          const initialChar = emp.name.trim().charAt(0).toUpperCase() || 'U';
+          const formattedStart = emp.startDate ? formatThaiNumericDate(emp.startDate) : null;
+          const scheduleLabel = isWeekly
+            ? `${planDays} วัน/ด.${daysOffLabels ? ` · หยุด ${daysOffLabels}` : ''}`
+            : `ฐาน ${effDays} วัน/ด.`;
+          const ssoText = profile.ssoEnabled
+            ? profile.ssoCustomAmount != null
+              ? `SSO ${formatTHB(profile.ssoCustomAmount, false)} ฿`
+              : 'SSO อัตโนมัติ'
+            : 'ไม่หัก SSO';
+          const bankText =
+            profile.bankName || profile.bankAccount
+              ? `${profile.bankName} ${profile.bankAccount}`.trim()
+              : '';
+          const visibleOtherItems = otherItemsArr.slice(0, 3);
+          const extraOtherCount = Math.max(0, otherItemsArr.length - visibleOtherItems.length);
+          const hasAnyExtra = lunchAmt > 0 || otherItemsArr.length > 0 || positionAmt > 0;
 
           return (
             <div
               key={emp.name}
-              className={`bg-white rounded-2xl border shadow-xs p-4 flex flex-col justify-between gap-3 transition-colors ${
+              className={`bg-white rounded-2xl border overflow-hidden flex flex-col transition-all shadow-[0_2px_10px_rgba(45,74,73,0.04)] hover:shadow-[0_6px_18px_rgba(45,74,73,0.08)] ${
                 !profile.isActive
                   ? 'border-slate-200 opacity-65'
                   : isConfigured
-                    ? 'border-[#D4E4E3]'
-                    : 'border-amber-200 bg-amber-50/20'
+                    ? 'border-[#D4E4E3] hover:border-[#5A8A88]/70'
+                    : 'border-[#E7DFC6] hover:border-amber-300'
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-[13px] font-bold text-[#2D4A49] truncate">{emp.name}</h3>
-                    {!profile.isActive && (
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">
-                        ไม่นำมาคำนวณ
-                      </span>
-                    )}
-                    {!isConfigured && profile.isActive && (
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">
-                        ยังไม่ตั้งฐาน
-                      </span>
-                    )}
+              {/* Subtle Top Status Accent Bar */}
+              <div
+                className={`h-1 w-full ${
+                  !profile.isActive
+                    ? 'bg-slate-200'
+                    : isConfigured
+                      ? 'bg-[#5A8A88]'
+                      : 'bg-amber-300'
+                }`}
+              />
+
+              <div className="p-4 flex flex-col flex-1 gap-3">
+                {/* Header: Avatar + Identity + Edit Action */}
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center text-[14px] font-extrabold shrink-0 border ${
+                        !profile.isActive
+                          ? 'bg-slate-100 text-slate-500 border-slate-200'
+                          : isConfigured
+                            ? 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
+                            : 'bg-amber-50 text-amber-800 border-amber-200/80'
+                      }`}
+                    >
+                      {initialChar}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <h3 className="text-[13.5px] font-bold text-[#2D4A49] truncate leading-tight">
+                          {emp.name}
+                        </h3>
+                        {!profile.isActive ? (
+                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold whitespace-nowrap">
+                            ไม่นำมาคำนวณ
+                          </span>
+                        ) : !isConfigured ? (
+                          <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/80 font-semibold whitespace-nowrap">
+                            ยังไม่ตั้งฐาน
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="text-[10px] text-[#6B8F8E] mt-0.5 truncate tabular-nums">
+                        {emp.role} · {emp.employmentStatus || 'Full Time'}
+                        {formattedStart ? ` · เริ่ม ${formattedStart}` : ''}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-[10px] text-[#6B8F8E] mt-0.5">
-                    {emp.role} · {emp.employmentStatus || 'Full Time'}
-                    {emp.startDate ? ` · เริ่ม ${emp.startDate}` : ''}
-                  </p>
+
+                  {!isReadOnly && (
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(emp, profile)}
+                      className="h-8 w-8 rounded-lg bg-[#F0F5F4] hover:bg-[#E8F3F2] border border-[#D4E4E3]/80 text-[#2D4A49] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      title="แก้ไขฐานเงินเดือน"
+                      aria-label={`แก้ไขฐานเงินเดือน ${emp.name}`}
+                    >
+                      <Edit3 size={14} />
+                    </button>
+                  )}
                 </div>
 
-                {!isReadOnly && (
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(emp, profile)}
-                    className="p-2 rounded-lg bg-[#F0F5F4] hover:bg-[#D4E4E3] text-[#2D4A49] transition cursor-pointer shrink-0"
-                    title="แก้ไขฐานเงินเดือน"
-                  >
-                    <Edit3 size={14} />
-                  </button>
-                )}
-              </div>
+                {/* Body: Configured Breakdown vs Clean Unconfigured State */}
+                {isConfigured ? (
+                  <div className="flex flex-col gap-2.5 flex-1">
+                    {/* Hero Estimated Monthly Package */}
+                    <div className="rounded-xl bg-[#F4F9F8] border border-[#DCEAE9] px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[9.5px] font-semibold text-[#5A8A88]">
+                          รวมประมาณการ/เดือน
+                        </div>
+                        <div className="text-[9.5px] text-[#6B8F8E] truncate tabular-nums mt-0.5">
+                          ฐาน {formatTHB(monthlyBaseEst, false)}
+                          {diligenceAmt > 0 ? ` + ขยัน ${formatTHB(diligenceAmt, false)}` : ''}
+                          {lunchAmt + otherTotal + positionAmt > 0
+                            ? ` + เพิ่ม ${formatTHB(lunchAmt + otherTotal + positionAmt, false)}`
+                            : ''}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="text-[17px] font-extrabold text-[#2D4A49] tabular-nums leading-none">
+                          {formatTHB(monthlyPackageTotal, false)}
+                        </span>
+                        <span className="text-[10.5px] font-bold text-[#5A8A88] ml-1">฿</span>
+                      </div>
+                    </div>
 
-              <div className="grid grid-cols-2 gap-x-2.5 gap-y-2 pt-2 border-t border-[#E8F3F2] text-[10.5px]">
-                {(() => {
-                  const isWeekly = profile.workHoursMode === 'weekly';
-                  const plan = normalizeMonthlyWorkPlan(
-                    profile.monthlyWorkPlan,
-                    profile.weeklyScheduleHours || null
-                  );
-                  const sched = isWeekly
-                    ? planToWeeklyScheduleHours(plan)
-                    : normalizeWeeklyScheduleHours(
-                        profile.weeklyScheduleHours || DEFAULT_WEEKLY_HOURS
-                      );
-                  const planDays = getPlanTotalDays(plan);
-                  const daysOffLabels = getPlanEffectiveDaysOff(plan)
-                    .map((k) => WEEKDAY_META.find((m) => m.key === k)?.shortTh)
-                    .filter(Boolean)
-                    .join(', ');
-                  const monthlyBaseHrs = getEffectiveMonthlyBaseHours(
-                    profile,
-                    defaultWorkingDaysPerMonth,
-                    hoursPerDay
-                  );
-                  const empHourly = getEmployeeHourlyRate(
-                    profile,
-                    defaultWorkingDaysPerMonth,
-                    hoursPerDay
-                  );
-                  const rateGroups = isWeekly ? getGroupedDailyRates(sched, empHourly) : [];
-                  return (
-                    <div>
-                      <div className="text-[9.5px] text-[#6B8F8E]">
-                        {payTypeLabel(profile.payType)} ·{' '}
-                        {isWeekly
-                          ? `${planDays} วัน/ด.${daysOffLabels ? ` (หยุด ${daysOffLabels})` : ''}`
-                          : `ฐาน ${effDays} วัน`}
+                    {/* 2-Column Core Wage Tiles */}
+                    <div className="grid grid-cols-2 gap-2">
+                      {/* Tile 1: Base Wage */}
+                      <div className="rounded-xl bg-[#F9FCFC] border border-[#E6F0EF] p-2.5 space-y-1">
+                        <div className="flex items-center justify-between gap-1 text-[9.5px] text-[#6B8F8E]">
+                          <span>ฐานเงินเดือน</span>
+                          <span className="text-[#5A8A88] font-medium">
+                            {payTypeLabel(profile.payType)}
+                          </span>
+                        </div>
+                        <div className="text-[13px] font-bold text-[#2D4A49] tabular-nums leading-tight">
+                          {formatTHB(profile.baseSalary, profile.payType !== 'monthly')} ฿
+                        </div>
+                        {isWeekly ? (
+                          <div className="text-[9px] text-[#5A8A88] tabular-nums leading-snug">
+                            <div className="font-semibold">
+                              {formatTHB(empHourly, true)} ฿/ชม. · {formatTHB(monthlyBaseHrs, false)} ชม./ด.
+                            </div>
+                            {rateGroups.length > 0 && (
+                              <div className="text-[#6B8F8E] mt-0.5">
+                                {rateGroups
+                                  .map((g) => `${g.dayLabels} ${g.hours}ชม.=${formatTHB(g.dailyRate, false)}฿`)
+                                  .join(' · ')}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="text-[9px] text-[#5A8A88] tabular-nums">
+                            ≈ {formatTHB(dailyWage, true)} ฿/วัน
+                          </div>
+                        )}
                       </div>
-                      <div className="font-bold text-[#2D4A49] tabular-nums text-[12px]">
-                        {formatTHB(profile.baseSalary, profile.payType !== 'monthly')} ฿
+
+                      {/* Tile 2: Diligence Bonus */}
+                      <div className="rounded-xl bg-[#F9FCFC] border border-[#E6F0EF] p-2.5 space-y-1">
+                        <div className="text-[9.5px] text-[#6B8F8E]">เบี้ยขยัน</div>
+                        <div
+                          className={`text-[13px] font-bold tabular-nums leading-tight ${
+                            diligenceAmt > 0 ? 'text-[#2D4A49]' : 'text-[#A3B6B5]'
+                          }`}
+                        >
+                          {diligenceAmt > 0 ? `${formatTHB(diligenceAmt, false)} ฿` : '—'}
+                        </div>
+                        <div className="text-[9px] text-[#5A8A88] tabular-nums">
+                          {diligenceAmt > 0
+                            ? `≈ ${formatTHB(dailyDiligence, true)} ฿/วัน (÷ ${effDays})`
+                            : 'ไม่ได้ตั้งเบี้ยขยัน'}
+                        </div>
                       </div>
-                      {isWeekly ? (
-                        <div className="text-[9.5px] text-[#5A8A88] tabular-nums leading-snug">
-                          {formatTHB(empHourly, true)} ฿/ชม. ({formatTHB(monthlyBaseHrs, false)} ชม./ด.)
-                          {rateGroups.length > 0 && (
+                    </div>
+
+                    {/* Allowances Breakdown Tile */}
+                    <div className="rounded-xl bg-[#F9FCFC] border border-[#E6F0EF] px-2.5 py-2 space-y-1.5 text-[10px]">
+                      <div className="flex items-center justify-between text-[9.5px] text-[#6B8F8E]">
+                        <span className="font-semibold">อาหารกลางวัน / ค่าอื่นๆ</span>
+                        {hasAnyExtra && (
+                          <span className="font-bold text-[#2D4A49] tabular-nums">
+                            รวม≈ {formatTHB(lunchAmt + otherTotal + positionAmt, false)} ฿
+                          </span>
+                        )}
+                      </div>
+
+                      {!hasAnyExtra ? (
+                        <div className="text-[9.5px] text-[#9FB2B1]">ไม่มีรายการค่าอาหารหรือค่าอื่นๆ</div>
+                      ) : (
+                        <div className="space-y-1">
+                          {positionAmt > 0 && (
+                            <div className="flex items-center justify-between gap-2 tabular-nums">
+                              <span className="text-[#2D4A49] truncate">ค่าตำแหน่ง</span>
+                              <span className="font-semibold text-[#2D4A49] shrink-0">
+                                {formatTHB(positionAmt, false)} ฿/ด.
+                              </span>
+                            </div>
+                          )}
+                          {lunchAmt > 0 && (
+                            <div className="flex items-center justify-between gap-2 tabular-nums">
+                              <span className="text-[#2D4A49] truncate">ค่าช่วยอาหารกลางวัน</span>
+                              <span className="font-semibold text-[#2D4A49] shrink-0">
+                                {formatTHB(lunchAmt, false)} ฿/ด.
+                              </span>
+                            </div>
+                          )}
+                          {visibleOtherItems.map((it) => {
+                            const isDaily = it.calcMode === 'daily';
+                            const itemEst = getAllowanceItemMonthlyEstimate(it, effDays);
+                            return (
+                              <div
+                                key={it.id}
+                                className="flex items-baseline justify-between gap-2 tabular-nums"
+                              >
+                                <div className="min-w-0 flex items-baseline gap-1.5 flex-wrap">
+                                  <span className="text-[#2D4A49] font-medium truncate">
+                                    {it.label || 'ค่าอื่นๆ'}
+                                  </span>
+                                  <span className="text-[9px] text-[#5A8A88] whitespace-nowrap">
+                                    {isDaily
+                                      ? `${formatTHB(Number(it.dailyAmount) || 0, true)} ฿/วัน`
+                                      : 'เหมา/ด.'}
+                                  </span>
+                                </div>
+                                <span className="font-semibold text-[#2D4A49] shrink-0 whitespace-nowrap">
+                                  {isDaily ? '≈ ' : ''}
+                                  {formatTHB(itemEst, false)} ฿
+                                </span>
+                              </div>
+                            );
+                          })}
+                          {extraOtherCount > 0 && (
                             <div className="text-[9px] text-[#6B8F8E]">
-                              {rateGroups
-                                .map((g) => `${g.dayLabels} ${g.hours}ชม.=${formatTHB(g.dailyRate, false)}฿`)
-                                .join(' · ')}
+                              + อีก {extraOtherCount} รายการย่อย
                             </div>
                           )}
                         </div>
-                      ) : (
-                        <div className="text-[9.5px] text-[#5A8A88] tabular-nums">
-                          รายวัน ≈ {formatTHB(dailyWage, true)} ฿/วัน
-                        </div>
                       )}
                     </div>
-                  );
-                })()}
-                <div>
-                  <div className="text-[9.5px] text-[#6B8F8E]">ฐานเบี้ยขยัน</div>
-                  <div className="font-bold text-[#2D4A49] tabular-nums text-[12px]">
-                    {formatTHB(profile.diligenceBonus, false)} ฿
                   </div>
-                  <div className="text-[9.5px] text-[#5A8A88] tabular-nums">
-                    ต่อวัน ≈ {formatTHB(dailyDiligence, true)} ฿/วัน
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[9.5px] text-[#6B8F8E]">อาหารกลางวัน / อื่นๆ</div>
-                  <div className="font-semibold text-[#2D4A49] tabular-nums">
-                    {formatTHB(profile.lunchAllowance || 0, false)} / {formatTHB(otherTotal, false)} ฿
-                  </div>
-                  {otherCount > 0 && (
-                    <div className="text-[9px] text-[#6B8F8E] tabular-nums leading-snug">
-                      ({otherCount} รายการย่อย · รวม≈ {formatTHB(totalLunchAndOther, false)} ฿)
-                      {otherDailySum > 0 && (
-                        <div className="text-[#5A8A88] font-medium">
-                          รายวัน {formatTHB(otherDailySum, true)} ฿/วัน (ตามวันทำงานจริง)
-                        </div>
-                      )}
+                ) : (
+                  <div className="flex-1 rounded-xl border border-dashed border-amber-200 bg-amber-50/40 px-4 py-5 flex flex-col items-center justify-center text-center gap-2">
+                    <div className="text-[11px] font-semibold text-amber-900">
+                      ยังไม่ได้ตั้งค่าฐานเงินเดือน
                     </div>
-                  )}
-                </div>
-                <div>
-                  <div className="text-[9.5px] text-[#6B8F8E]">ประกันสังคม</div>
-                  <div className="font-semibold text-[#2D4A49]">
-                    {profile.ssoEnabled
-                      ? profile.ssoCustomAmount != null
-                        ? `คงที่ ${formatTHB(profile.ssoCustomAmount, false)} ฿`
-                        : 'คำนวณอัตโนมัติ'
-                      : 'ไม่หัก'}
+                    <div className="text-[9.5px] text-amber-800/80 tabular-nums">
+                      แผนปัจจุบัน: {scheduleLabel} · {ssoText}
+                    </div>
+                    {!isReadOnly && (
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(emp, profile)}
+                        className="mt-1 inline-flex items-center gap-1 h-8 px-3.5 rounded-lg bg-[#2D4A49] hover:bg-[#3A5F5E] text-white text-[10.5px] font-semibold cursor-pointer transition-colors"
+                      >
+                        <Plus size={13} />
+                        <span>ตั้งค่าเงินเดือน</span>
+                      </button>
+                    )}
                   </div>
-                </div>
-                <div className="col-span-2">
-                  <div className="text-[9.5px] text-[#6B8F8E]">บัญชีธนาคาร</div>
-                  <div className="font-medium text-[#2D4A49] truncate">
-                    {profile.bankName || profile.bankAccount
-                      ? `${profile.bankName} ${profile.bankAccount}`.trim()
-                      : '-'}
+                )}
+
+                {/* Compact Footer Meta Strip */}
+                <div className="mt-auto pt-2.5 border-t border-[#EDF4F3] flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[9.5px] text-[#6B8F8E] tabular-nums">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <Clock size={11} className="text-[#5A8A88] shrink-0" />
+                    <span>{scheduleLabel}</span>
+                  </span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                      <ShieldCheck size={11} className="text-[#5A8A88] shrink-0" />
+                      <span>{ssoText}</span>
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 truncate max-w-[140px] ${
+                        bankText ? 'text-[#2D4A49] font-medium' : 'text-[#A3B6B5]'
+                      }`}
+                      title={bankText || 'ยังไม่ระบุบัญชีธนาคาร'}
+                    >
+                      <Landmark size={11} className="shrink-0" />
+                      <span className="truncate">{bankText || 'ไม่ระบุบัญชี'}</span>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -731,7 +938,9 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
 
       {mergedRows.length === 0 && (
         <div className="bg-white rounded-2xl border border-[#D4E4E3] p-8 text-center text-[11.5px] text-[#6B8F8E]">
-          ไม่พบรายชื่อพนักงานที่ตรงกับคำค้นหา
+          {statusFilter !== 'all'
+            ? 'ไม่พบรายชื่อพนักงานในตัวกรองที่เลือก'
+            : 'ไม่พบรายชื่อพนักงานที่ตรงกับคำค้นหา'}
         </div>
       )}
 
