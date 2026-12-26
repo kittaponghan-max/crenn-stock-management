@@ -622,7 +622,8 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
             profile.otherAllowance,
             effDays
           );
-          const lunchAmt = Number(profile.lunchAllowance) || 0;
+          const lunchDailyRate = Math.max(0, Number(profile.lunchAllowance) || 0);
+          const lunchAmt = Math.round(lunchDailyRate * effDays * 100) / 100;
           const diligenceAmt = Number(profile.diligenceBonus) || 0;
           const positionAmt = Number(profile.positionAllowance) || 0;
           const monthlyBaseEst =
@@ -846,10 +847,17 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                             </div>
                           )}
                           {lunchAmt > 0 && (
-                            <div className="flex items-center justify-between gap-2 tabular-nums">
-                              <span className="text-[#2D4A49] truncate">ค่าช่วยอาหารกลางวัน</span>
-                              <span className="font-semibold text-[#2D4A49] shrink-0">
-                                {formatTHB(lunchAmt, false)} ฿/ด.
+                            <div className="flex items-baseline justify-between gap-2 tabular-nums">
+                              <div className="min-w-0 flex items-baseline gap-1.5 flex-wrap">
+                                <span className="text-[#2D4A49] font-medium truncate">
+                                  ค่าช่วยอาหารกลางวัน
+                                </span>
+                                <span className="text-[9px] text-[#5A8A88] whitespace-nowrap">
+                                  {formatTHB(lunchDailyRate, true)} ฿/วัน
+                                </span>
+                              </div>
+                              <span className="font-semibold text-[#2D4A49] shrink-0 whitespace-nowrap">
+                                ≈ {formatTHB(lunchAmt, false)} ฿
                               </span>
                             </div>
                           )}
@@ -1649,11 +1657,12 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
 
                     <div>
                       <label className="block font-semibold text-[#2D4A49] mb-1">
-                        6. ค่าช่วยอาหารกลางวัน (฿)
+                        6. ค่าช่วยอาหารกลางวัน (฿/วัน)
                       </label>
                       <input
                         type="number"
                         min={0}
+                        step="any"
                         value={editing.profile.lunchAllowance}
                         onChange={(e) =>
                           setEditing({
@@ -1666,6 +1675,10 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                         }
                         className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-white tabular-nums font-semibold text-[#2D4A49]"
                       />
+                      <div className="text-[9.5px] text-[#5A8A88] tabular-nums mt-1 leading-snug">
+                        ≈ <strong>{formatTHB((Number(editing.profile.lunchAllowance) || 0) * effDays, true)} ฿/เดือน</strong>{' '}
+                        (× {effDays} วันฐาน · คิดตามวันมาทำงานจริง)
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1844,7 +1857,7 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                         ? editing.profile.baseSalary
                         : dailyWage * effDays) +
                         editing.profile.diligenceBonus +
-                        editing.profile.lunchAllowance +
+                        (Number(editing.profile.lunchAllowance) || 0) * effDays +
                         otherTotal +
                         (editing.profile.positionAllowance || 0),
                       true
