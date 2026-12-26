@@ -1,317 +1,113 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  AlertTriangle,
-  Banknote,
-  CalendarDays,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Download,
-  Eye,
-  History,
-  Loader2,
-  Lock,
-  RefreshCw,
-  Unlock,
-  Users,
-  X,
-  TrendingDown,
+  CalendarClock,
   Clock,
+  Plus,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  UserX,
+  AlertCircle,
+  CheckCircle2,
 } from 'lucide-react';
 import {
-  PaySnapDayKind,
-  PaySnapEmployeeProfile,
-  PaySnapItem,
-  PaySnapPeriodOption,
-  PaySnapPreCheckIssue,
+  PaySnapLateDeductionMode,
+  PaySnapLateTier,
   PaySnapRule,
-  PaySnapRun,
-  computePayrollDraft,
-  exportPaySnapRunCsv,
-  fetchPaySnapItems,
-  fetchPaySnapLiveBundle,
   formatTHB,
-  formatThaiShortDate,
-  generatePaySnapPeriods,
-  recalcPaySnapItemTotals,
 } from '../../utils/paysnap';
-import { formatOtHours, getOrderedOtBreakdownEntries } from '../../utils/gpsUtils';
+import { LEAVE_TYPE_ORDER, LEAVE_TYPE_STYLES } from '../../utils/leaveTypeStyles';
 import { SaveButton, useSaveState } from '../ui/SaveButton';
 
-interface PaySnapRunsViewProps {
-  branch: string;
-  currentUserName: string;
-  currentUserRole: string;
+interface PaySnapRulesViewProps {
   rule: PaySnapRule;
-  profiles: PaySnapEmployeeProfile[];
-  runs: PaySnapRun[];
   isReadOnly?: boolean;
-  onSaveRun: (
-    run: PaySnapRun,
-    items: PaySnapItem[],
-    notifyEvent?: 'locked' | 'paid'
-  ) => Promise<{
-    run: PaySnapRun;
-    items: PaySnapItem[];
-    savedToDb: boolean;
-    sqlMissing?: boolean;
-    error?: string;
-  }>;
+  onSaveRule: (nextRule: PaySnapRule) => Promise<{ savedToDb: boolean; sqlMissing?: boolean; error?: string }>;
   onDirtyChange?: (dirty: boolean) => void;
 }
 
-const dayKindMeta: Record<PaySnapDayKind, { label: string; cls: string }> = {
-  worked: { label: 'มาทำงาน', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  late: { label: 'มาสาย', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-  missing_checkout: { label: 'ลืมออกงาน', cls: 'bg-orange-50 text-orange-800 border-orange-200' },
-  absent: { label: 'ขาดงาน', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
-  paid_leave: { label: 'ลา (รับค่าจ้าง)', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
-  unpaid_leave: { label: 'ลา (หักค่าจ้าง)', cls: 'bg-purple-50 text-purple-700 border-purple-200' },
-  day_off: { label: 'วันหยุด', cls: 'bg-slate-50 text-slate-500 border-slate-200' },
-  holiday_worked: { label: 'ทำวันหยุด', cls: 'bg-teal-50 text-teal-800 border-teal-200' },
-  future: { label: 'ยังไม่ถึงวัน', cls: 'bg-slate-50/50 text-slate-400 border-slate-100' },
-  before_start: { label: 'ยังไม่เริ่มงาน', cls: 'bg-slate-50/50 text-slate-400 border-slate-100' },
-};
+const LATE_MODES: Array<{ value: PaySnapLateDeductionMode; label: string; desc: string }> = [
+  { value: 'none', label: 'ไม่หักเงิน', desc: 'บันทึกสถิติมาสายอย่างเดียว ไม่หักเงิน' },
+  { value: 'per_minute', label: 'หักตามนาที', desc: 'คำนวณตามอัตรา/นาที (อัตโนมัติหรือระบุเอง)' },
+  { value: 'tiered', label: 'หักขั้นบันได', desc: 'กำหนดช่วงนาทีและยอดหักเป็นขั้นๆ' },
+  { value: 'lose_diligence', label: 'ตัดเบี้ยขยันอย่างเดียว', desc: 'ไม่หักรายนาที แต่ตัดเบี้ยขยันเมื่อสายเกินเกณฑ์' },
+  { value: 'both', label: 'หักรายนาที + ตัดเบี้ยขยัน', desc: 'คิดทั้งค่าหักรายนาที และตัดเบี้ยขยันเมื่อเกินเกณฑ์' },
+];
 
-const statusBadge = (status: PaySnapRun['status']) => {
-  if (status === 'paid') {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10.5px] font-bold">
-        <Banknote size={12} /> จ่ายแล้ว (Paid)
-      </span>
-    );
-  }
-  if (status === 'locked') {
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F3F2] text-[#2D4A49] border border-[#5A8A88] text-[10.5px] font-bold">
-        <Lock size={12} /> ล็อกรอบแล้ว (Locked)
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10.5px] font-bold">
-      <Clock size={12} /> ร่าง (Draft)
-    </span>
-  );
-};
-
-export const PaySnapRunsView: React.FC<PaySnapRunsViewProps> = ({
-  branch,
-  currentUserName,
-  currentUserRole,
+export const PaySnapRulesView: React.FC<PaySnapRulesViewProps> = ({
   rule,
-  profiles,
-  runs,
   isReadOnly = false,
-  onSaveRun,
+  onSaveRule,
   onDirtyChange,
 }) => {
-  const periodOptions = useMemo(
-    () => generatePaySnapPeriods(rule, 8, 1),
-    [rule]
-  );
-
-  // Pick the most appropriate default period (latest period that covers today or first)
-  const defaultPeriodKey = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    const matching = periodOptions.find((p) => p.periodStart <= today && p.periodEnd >= today);
-    return matching?.periodKey || periodOptions[0]?.periodKey || '';
-  }, [periodOptions]);
-
-  const [selectedPeriodKey, setSelectedPeriodKey] = useState<string>(defaultPeriodKey);
-  const [activeRun, setActiveRun] = useState<PaySnapRun | null>(null);
-  const [items, setItems] = useState<PaySnapItem[]>([]);
-  const [preCheckIssues, setPreCheckIssues] = useState<PaySnapPreCheckIssue[]>([]);
-  const [showPreCheck, setShowPreCheck] = useState(true);
-  const [loadingLive, setLoadingLive] = useState(false);
-  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [draft, setDraft] = useState<PaySnapRule>(rule);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'warn' | 'err'; text: string } | null>(
     null
   );
-  const [detailModalItem, setDetailModalItem] = useState<PaySnapItem | null>(null);
-  const [confirmAction, setConfirmAction] = useState<'lock' | 'unlock' | 'paid' | null>(null);
-  const [showHistory, setShowHistory] = useState(false);
-
   const { isDirty, isSaving, justSaved, markDirty, setIsDirty, runSave } = useSaveState({
     enableUnloadGuard: true,
   });
 
   useEffect(() => {
-    if (!periodOptions.some((p) => p.periodKey === selectedPeriodKey) && defaultPeriodKey) {
-      setSelectedPeriodKey(defaultPeriodKey);
-    }
-  }, [periodOptions, selectedPeriodKey, defaultPeriodKey]);
+    setDraft(rule);
+    setIsDirty(false);
+  }, [rule, setIsDirty]);
 
   useEffect(() => {
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
-  const selectedPeriod: PaySnapPeriodOption | undefined = useMemo(
-    () => periodOptions.find((p) => p.periodKey === selectedPeriodKey) || periodOptions[0],
-    [periodOptions, selectedPeriodKey]
-  );
-
-  const existingRunForPeriod = useMemo(
-    () => runs.find((r) => r.periodKey === selectedPeriod?.periodKey) || null,
-    [runs, selectedPeriod]
-  );
-
-  const isLockedOrPaid = activeRun?.status === 'locked' || activeRun?.status === 'paid';
-  const canUnlock = ['ADMIN', 'OWNER', 'CO-FOUNDER', 'COFOUNDER'].includes(
-    (currentUserRole || '').toUpperCase().trim()
-  );
-
-  const loadLiveDraft = async (
-    period: PaySnapPeriodOption,
-    baseRun?: PaySnapRun | null,
-    keepManualFromItems?: PaySnapItem[]
-  ) => {
-    setLoadingLive(true);
+  const update = <K extends keyof PaySnapRule>(key: K, value: PaySnapRule[K]) => {
+    if (isReadOnly) return;
+    setDraft((prev) => ({ ...prev, [key]: value }));
+    markDirty();
     setFeedback(null);
-    try {
-      const bundle = await fetchPaySnapLiveBundle(branch, period.periodStart, period.periodEnd);
-      const runId = baseRun?.id || `ps_run_${branch}_${period.periodKey}`;
-      const { items: computed, preCheckIssues: issues } = computePayrollDraft({
-        branch,
-        runId,
-        period,
-        rule,
-        profiles,
-        bundle,
-        existingItems: keepManualFromItems,
-      });
-
-      const draftRun: PaySnapRun = {
-        id: runId,
-        branch,
-        periodKey: period.periodKey,
-        periodLabel: period.periodLabel,
-        periodStart: period.periodStart,
-        periodEnd: period.periodEnd,
-        payDate: period.payDate,
-        status: baseRun?.status || 'draft',
-        totalEmployees: computed.length,
-        totalGross: computed.reduce((s, i) => s + i.grossPay, 0),
-        totalDeductions: computed.reduce((s, i) => s + i.totalDeductions, 0),
-        totalNet: computed.reduce((s, i) => s + i.netPay, 0),
-        rulesSnapshot: rule,
-        summaryMeta: {
-          preCheckCount: issues.length,
-          missingCheckoutCount: issues.filter((i) => i.category === 'missing_checkout').length,
-          pendingLeaveCount: issues.filter((i) => i.category === 'pending_leave').length,
-          pendingCorrectionCount: issues.filter((i) => i.category === 'pending_correction').length,
-        },
-        createdBy: baseRun?.createdBy || currentUserName,
-        createdAt: baseRun?.createdAt,
-        lockedBy: baseRun?.lockedBy,
-        lockedAt: baseRun?.lockedAt,
-        paidBy: baseRun?.paidBy,
-        paidAt: baseRun?.paidAt,
-      };
-
-      setActiveRun(draftRun);
-      setItems(computed);
-      setPreCheckIssues(issues);
-      setLastSyncedAt(new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }));
-      if (keepManualFromItems) {
-        markDirty();
-      } else {
-        setIsDirty(false);
-      }
-    } catch (err: any) {
-      setFeedback({
-        type: 'err',
-        text: `ดึงข้อมูลสดไม่สำเร็จ: ${err?.message || 'Unknown error'}`,
-      });
-    } finally {
-      setLoadingLive(false);
-    }
   };
 
-  // Load saved snapshot if period has a saved run, otherwise compute live draft preview
-  useEffect(() => {
-    if (!selectedPeriod) return;
-    let cancelled = false;
+  const updateTier = (idx: number, patch: Partial<PaySnapLateTier>) => {
+    if (isReadOnly) return;
+    const next = draft.lateTiers.map((t, i) => (i === idx ? { ...t, ...patch } : t));
+    update('lateTiers', next);
+  };
 
-    const loadPeriod = async () => {
-      if (existingRunForPeriod) {
-        setLoadingLive(true);
-        const savedItems = await fetchPaySnapItems(branch, existingRunForPeriod.id);
-        if (cancelled) return;
-        if (existingRunForPeriod.status === 'locked' || existingRunForPeriod.status === 'paid') {
-          setActiveRun(existingRunForPeriod);
-          setItems(savedItems);
-          setPreCheckIssues([]);
-          setIsDirty(false);
-          setLoadingLive(false);
-          return;
-        }
-        // Draft run: display saved items immediately (keeps manual adjustments & saved numbers)
-        setActiveRun(existingRunForPeriod);
-        setItems(savedItems);
-        setIsDirty(false);
-        if (savedItems.length === 0) {
-          await loadLiveDraft(selectedPeriod, existingRunForPeriod);
-        } else {
-          // Run quick live pre-check silently so warnings remain visible
-          const bundle = await fetchPaySnapLiveBundle(
-            branch,
-            selectedPeriod.periodStart,
-            selectedPeriod.periodEnd
-          );
-          if (!cancelled) {
-            const { preCheckIssues: issues } = computePayrollDraft({
-              branch,
-              runId: existingRunForPeriod.id,
-              period: selectedPeriod,
-              rule,
-              profiles,
-              bundle,
-              existingItems: savedItems,
-            });
-            setPreCheckIssues(issues);
-            setLastSyncedAt(
-              new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
-            );
-          }
-          setLoadingLive(false);
-        }
-      } else {
-        await loadLiveDraft(selectedPeriod, null);
-      }
-    };
+  const addTier = () => {
+    if (isReadOnly) return;
+    const last = draft.lateTiers[draft.lateTiers.length - 1];
+    const start = last?.maxMinutes != null ? last.maxMinutes + 1 : 61;
+    update('lateTiers', [
+      ...draft.lateTiers,
+      { minMinutes: start, maxMinutes: null, amount: 100, unit: 'per_time' },
+    ]);
+  };
 
-    loadPeriod();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [branch, selectedPeriodKey, existingRunForPeriod?.id, existingRunForPeriod?.status]);
+  const removeTier = (idx: number) => {
+    if (isReadOnly) return;
+    update(
+      'lateTiers',
+      draft.lateTiers.filter((_, i) => i !== idx)
+    );
+  };
 
-  const totals = useMemo(() => {
-    return {
-      employees: items.length,
-      gross: items.reduce((s, i) => s + i.grossPay, 0),
-      ot: items.reduce((s, i) => s + i.otPayAmount, 0),
-      otHours: items.reduce((s, i) => s + i.otMinutesTotal, 0) / 60,
-      deductions: items.reduce((s, i) => s + i.totalDeductions, 0),
-      net: items.reduce((s, i) => s + i.netPay, 0),
-      lateCount: items.reduce((s, i) => s + i.lateCount, 0),
-      absentDays: items.reduce((s, i) => s + i.absentDays, 0),
-    };
-  }, [items]);
+  const updateLeaveRule = (
+    key: (typeof LEAVE_TYPE_ORDER)[number],
+    patch: Partial<PaySnapRule['leavePayRules'][typeof key]>
+  ) => {
+    if (isReadOnly) return;
+    update('leavePayRules', {
+      ...draft.leavePayRules,
+      [key]: { ...draft.leavePayRules[key], ...patch },
+    });
+  };
 
-  const handleSaveDraft = async () => {
-    if (!activeRun || isReadOnly || isLockedOrPaid) return;
+  const handleSave = async () => {
+    if (isReadOnly) return;
     setFeedback(null);
     await runSave(async () => {
-      const res = await onSaveRun({ ...activeRun, status: 'draft' }, items);
-      setActiveRun(res.run);
-      setItems(res.items);
+      const res = await onSaveRule(draft);
       if (res.sqlMissing) {
         setFeedback({
           type: 'warn',
-          text: 'บันทึกร่างในเครื่องแล้ว (ยังไม่ได้รัน setup_paysnap.sql บน Supabase)',
+          text: 'บันทึกในเครื่องแล้ว (ยังไม่ได้รัน setup_paysnap.sql บน Supabase)',
         });
       } else if (res.error) {
         setFeedback({ type: 'err', text: `บันทึกไม่สำเร็จ: ${res.error}` });
@@ -320,220 +116,46 @@ export const PaySnapRunsView: React.FC<PaySnapRunsViewProps> = ({
         setFeedback({
           type: 'ok',
           text: res.savedToDb
-            ? 'บันทึกร่างรอบจ่าย (Draft) ขึ้น Supabase สำเร็จ'
-            : 'บันทึกร่างในเครื่องเรียบร้อย (Offline Mode)',
+            ? 'บันทึกกฎการหักและรอบตัดเงินเดือนขึ้น Supabase สำเร็จ'
+            : 'บันทึกในเครื่องเรียบร้อย (Offline Mode)',
         });
       }
     });
   };
 
-  const handleTransitionStatus = async (action: 'lock' | 'unlock' | 'paid') => {
-    if (!activeRun || isReadOnly) return;
-    setConfirmAction(null);
-    setFeedback(null);
-    const nowIso = new Date().toISOString();
-    let nextRun: PaySnapRun = { ...activeRun };
-    let notifyEvent: 'locked' | 'paid' | undefined;
-
-    if (action === 'lock') {
-      nextRun = {
-        ...nextRun,
-        status: 'locked',
-        lockedBy: currentUserName,
-        lockedAt: nowIso,
-        rulesSnapshot: rule,
-      };
-      notifyEvent = 'locked';
-    } else if (action === 'unlock') {
-      nextRun = {
-        ...nextRun,
-        status: 'draft',
-        lockedBy: undefined,
-        lockedAt: undefined,
-      };
-    } else if (action === 'paid') {
-      nextRun = {
-        ...nextRun,
-        status: 'paid',
-        paidBy: currentUserName,
-        paidAt: nowIso,
-      };
-      notifyEvent = 'paid';
-    }
-
-    await runSave(async () => {
-      const res = await onSaveRun(nextRun, items, notifyEvent);
-      setActiveRun(res.run);
-      setItems(res.items);
-      if (res.sqlMissing) {
-        setFeedback({
-          type: 'warn',
-          text: 'เปลี่ยนสถานะในเครื่องแล้ว (ยังไม่ได้รัน setup_paysnap.sql บน Supabase)',
-        });
-      } else if (res.error) {
-        setFeedback({ type: 'err', text: `ดำเนินการไม่สำเร็จ: ${res.error}` });
-        throw new Error(res.error);
-      } else {
-        setFeedback({
-          type: 'ok',
-          text:
-            action === 'lock'
-              ? 'ล็อกรอบจ่ายและแช่แข็ง Snapshot สำเร็จ'
-              : action === 'paid'
-                ? 'บันทึกสถานะจ่ายเงินเดือนเรียบร้อย'
-                : 'ปลดล็อกกลับเป็น Draft แล้ว',
-        });
-      }
-    });
-  };
-
-  const applyManualAdjustment = () => {
-    if (!detailModalItem || isReadOnly || isLockedOrPaid) {
-      setDetailModalItem(null);
-      return;
-    }
-    const recalculated = recalcPaySnapItemTotals(detailModalItem);
-    setItems((prev) => prev.map((it) => (it.userName === recalculated.userName ? recalculated : it)));
-    setDetailModalItem(null);
-    markDirty();
-  };
-
-  const warningIssues = preCheckIssues.filter((i) => i.severity !== 'info');
+  // Sample calculation preview for 18,000 THB monthly staff
+  const sampleDaily = 18000 / (draft.workingDaysPerMonth || 30);
+  const sampleHourly = sampleDaily / (draft.hoursPerDay || 8);
+  const samplePerMin =
+    draft.latePerMinuteRate > 0 ? draft.latePerMinuteRate : sampleHourly / 60;
 
   return (
     <div className="space-y-4">
-      {/* Control Header */}
-      <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 md:p-5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex items-center gap-2">
-              <CalendarDays size={18} className="text-[#5A8A88] shrink-0" />
-              <select
-                value={selectedPeriodKey}
-                onChange={(e) => setSelectedPeriodKey(e.target.value)}
-                className="h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[12px] font-bold text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
-              >
-                {periodOptions.map((p) => {
-                  const r = runs.find((x) => x.periodKey === p.periodKey);
-                  const tag = r ? (r.status === 'paid' ? ' [จ่ายแล้ว]' : r.status === 'locked' ? ' [ล็อกแล้ว]' : ' [Draft]') : '';
-                  return (
-                    <option key={p.periodKey} value={p.periodKey}>
-                      {p.periodLabel}{tag}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-            {activeRun && statusBadge(activeRun.status)}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {!isReadOnly && !isLockedOrPaid && (
-              <button
-                type="button"
-                disabled={loadingLive || !selectedPeriod}
-                onClick={() => selectedPeriod && loadLiveDraft(selectedPeriod, activeRun, items)}
-                className="h-8 px-3 rounded-lg border border-[#5A8A88] bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                <RefreshCw size={13} className={loadingLive ? 'animate-spin' : ''} />
-                <span>ดึงข้อมูลสดใหม่</span>
-              </button>
-            )}
-
-            {activeRun && items.length > 0 && (
-              <button
-                type="button"
-                onClick={() => exportPaySnapRunCsv(activeRun, items)}
-                className="h-8 px-3 rounded-lg border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-              >
-                <Download size={13} />
-                <span>Export CSV</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setShowHistory((v) => !v)}
-              className="h-8 px-3 rounded-lg border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <History size={13} />
-              <span>ประวัติรอบจ่าย ({runs.length})</span>
-            </button>
-          </div>
+      {/* Header Action Bar */}
+      <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 md:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] flex items-center gap-2">
+            <CalendarClock size={18} className="text-[#5A8A88]" />
+            <span>กฎการหักและรอบตัดเงินเดือน ({draft.branch})</span>
+          </h2>
+          <p className="text-[10.5px] md:text-[11px] text-[#6B8F8E] mt-0.5">
+            ใช้คำนวณร่วมกับข้อมูลสแกนเวลาจาก Hello, Crenn และวันลาจาก Leave Portal
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E8F3F2] text-[10.5px] text-[#6B8F8E]">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {selectedPeriod && (
-              <span className="tabular-nums">
-                ช่วงคิดเงิน: <strong className="text-[#2D4A49]">{formatThaiShortDate(selectedPeriod.periodStart)} – {formatThaiShortDate(selectedPeriod.periodEnd)}</strong>
-              </span>
-            )}
-            {selectedPeriod?.payDate && (
-              <span className="tabular-nums">
-                กำหนดจ่าย: <strong className="text-[#2D4A49]">{formatThaiShortDate(selectedPeriod.payDate)}</strong>
-              </span>
-            )}
-            {lastSyncedAt && !isLockedOrPaid && (
-              <span className="tabular-nums">อัปเดตสดเมื่อ {lastSyncedAt} น.</span>
-            )}
-            {activeRun?.lockedBy && (
-              <span>
-                ล็อกโดย <strong>{activeRun.lockedBy}</strong>
-              </span>
-            )}
-          </div>
-
-          {!isReadOnly && activeRun && (
-            <div className="flex flex-wrap items-center gap-2">
-              {!isLockedOrPaid && (
-                <>
-                  <SaveButton
-                    onClick={handleSaveDraft}
-                    isSaving={isSaving}
-                    isDirty={isDirty}
-                    justSaved={justSaved}
-                    label="บันทึกร่าง (Draft)"
-                  />
-                  <button
-                    type="button"
-                    disabled={items.length === 0 || isSaving}
-                    onClick={() => setConfirmAction('lock')}
-                    className="h-8 px-3 rounded-lg bg-[#5A8A88] hover:bg-[#497270] text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                  >
-                    <Lock size={13} />
-                    <span>ล็อกรอบจ่าย</span>
-                  </button>
-                </>
-              )}
-              {activeRun.status === 'locked' && (
-                <>
-                  {canUnlock && (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmAction('unlock')}
-                      className="h-8 px-3 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Unlock size={13} />
-                      <span>ปลดล็อก (Admin)</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setConfirmAction('paid')}
-                    className="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Banknote size={13} />
-                    <span>ทำเครื่องหมายจ่ายแล้ว</span>
-                  </button>
-                </>
-              )}
-            </div>
+        <div className="flex items-center gap-2">
+          {!isReadOnly && (
+            <SaveButton
+              onClick={handleSave}
+              isSaving={isSaving}
+              isDirty={isDirty}
+              justSaved={justSaved}
+              label="บันทึกการตั้งค่า"
+            />
           )}
         </div>
       </div>
 
-      {/* Feedback Banner */}
       {feedback && (
         <div
           className={`rounded-xl px-4 py-2.5 text-[11px] font-medium flex items-center gap-2 border ${
@@ -547,592 +169,555 @@ export const PaySnapRunsView: React.FC<PaySnapRunsViewProps> = ({
           {feedback.type === 'ok' ? (
             <CheckCircle2 size={14} className="shrink-0" />
           ) : (
-            <AlertTriangle size={14} className="shrink-0" />
+            <AlertCircle size={14} className="shrink-0" />
           )}
           <span>{feedback.text}</span>
         </div>
       )}
 
-      {/* Run History Drawer */}
-      {showHistory && (
-        <section className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[12.5px] font-bold text-[#2D4A49] flex items-center gap-1.5">
-              <History size={14} className="text-[#5A8A88]" />
-              <span>ประวัติรอบคำนวณเงินเดือนที่บันทึกไว้</span>
-            </h3>
-            <button
-              type="button"
-              onClick={() => setShowHistory(false)}
-              className="text-[10.5px] text-[#6B8F8E] hover:text-[#2D4A49] cursor-pointer"
+      {/* 1. Cutoff Cycle & Standard Work Basis */}
+      <section className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 md:p-5 space-y-4">
+        <h3 className="text-[13px] font-bold text-[#2D4A49] flex items-center gap-2">
+          <CalendarClock size={15} className="text-[#5A8A88]" />
+          <span>1. รอบตัดเงินเดือนและฐานวันทำงาน</span>
+        </h3>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+              รูปแบบรอบจ่าย
+            </label>
+            <select
+              value={draft.cycleType}
+              disabled={isReadOnly}
+              onChange={(e) => update('cycleType', e.target.value as PaySnapRule['cycleType'])}
+              className="w-full h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
             >
-              ซ่อน
-            </button>
+              <option value="monthly">รายเดือน (เดือนละ 1 ครั้ง)</option>
+              <option value="semi_monthly">รายปักษ์ (เดือนละ 2 ครั้ง: 1–15 / 16–สิ้นเดือน)</option>
+            </select>
           </div>
-          {runs.length === 0 ? (
-            <p className="text-[11px] text-[#6B8F8E] py-2">ยังไม่มีประวัติรอบจ่ายที่บันทึกไว้</p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-              {runs.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  onClick={() => {
-                    if (periodOptions.some((p) => p.periodKey === r.periodKey)) {
-                      setSelectedPeriodKey(r.periodKey);
-                    }
-                    setShowHistory(false);
-                  }}
-                  className={`text-left p-3 rounded-xl border transition cursor-pointer ${
-                    r.periodKey === selectedPeriodKey
-                      ? 'bg-[#E8F3F2] border-[#5A8A88]'
-                      : 'bg-[#F8FBFB] border-[#D4E4E3] hover:border-[#A8BCBB]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11.5px] font-bold text-[#2D4A49] truncate">
-                      {r.periodLabel}
-                    </span>
-                    <span
-                      className={`text-[9px] px-1.5 py-0.5 rounded font-bold shrink-0 ${
-                        r.status === 'paid'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : r.status === 'locked'
-                            ? 'bg-[#D4E4E3] text-[#2D4A49]'
-                            : 'bg-amber-100 text-amber-800'
-                      }`}
-                    >
-                      {r.status.toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="text-[10.5px] text-[#6B8F8E] mt-1 flex items-center justify-between tabular-nums">
-                    <span>{r.totalEmployees} คน</span>
-                    <span className="font-bold text-[#2D4A49]">{formatTHB(r.totalNet)} ฿</span>
-                  </div>
-                </button>
-              ))}
+
+          {draft.cycleType === 'monthly' && (
+            <div>
+              <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                วันตัดรอบ (Cut-off Day)
+              </label>
+              <select
+                value={draft.cutoffDay >= 29 ? 31 : draft.cutoffDay}
+                disabled={isReadOnly}
+                onChange={(e) => update('cutoffDay', Number(e.target.value))}
+                className="w-full h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
+              >
+                <option value={20}>ทุกวันที่ 20 (นับ 21 – 20)</option>
+                <option value={25}>ทุกวันที่ 25 (นับ 26 – 25)</option>
+                <option value={26}>ทุกวันที่ 26 (นับ 27 – 26)</option>
+                <option value={28}>ทุกวันที่ 28 (นับ 29 – 28)</option>
+                <option value={31}>สิ้นเดือน (นับ 1 – สิ้นเดือน)</option>
+              </select>
             </div>
           )}
-        </section>
-      )}
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-3.5 md:p-4">
-          <div className="flex items-center gap-2 text-[10.5px] text-[#6B8F8E] font-medium">
-            <Banknote size={14} className="text-emerald-600" />
-            <span>ยอดจ่ายสุทธิรวม (Net)</span>
+          <div>
+            <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+              วันจ่ายเงินเดือน (Pay Day)
+            </label>
+            <select
+              value={draft.payDay >= 29 ? 31 : draft.payDay}
+              disabled={isReadOnly}
+              onChange={(e) => update('payDay', Number(e.target.value))}
+              className="w-full h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
+            >
+              <option value={25}>วันที่ 25 ของเดือน</option>
+              <option value={28}>วันที่ 28 ของเดือน</option>
+              <option value={30}>วันที่ 30 / สิ้นเดือน</option>
+              <option value={31}>วันสุดท้ายของเดือน</option>
+              <option value={1}>วันที่ 1</option>
+              <option value={5}>วันที่ 5</option>
+            </select>
           </div>
-          <div className="text-[18px] md:text-[22px] font-bold text-[#2D4A49] tabular-nums mt-1">
-            {formatTHB(totals.net)} <span className="text-[11px] font-normal">฿</span>
-          </div>
-          <div className="text-[9.5px] text-[#6B8F8E] tabular-nums mt-0.5">
-            รายรับรวม {formatTHB(totals.gross)} ฿
+
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                วันฐาน/เดือน
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={31}
+                disabled={isReadOnly}
+                value={draft.workingDaysPerMonth}
+                onChange={(e) => update('workingDaysPerMonth', Number(e.target.value) || 30)}
+                className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
+              />
+            </div>
+            <div>
+              <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                ชม.ทำงาน/วัน
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={24}
+                step={0.5}
+                disabled={isReadOnly}
+                value={draft.hoursPerDay}
+                onChange={(e) => update('hoursPerDay', Number(e.target.value) || 8)}
+                className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-3.5 md:p-4">
-          <div className="flex items-center gap-2 text-[10.5px] text-[#6B8F8E] font-medium">
-            <Clock size={14} className="text-[#5A8A88]" />
-            <span>ค่าล่วงเวลารวม (OT)</span>
+        <div className="rounded-xl bg-[#F0F5F4] border border-[#D4E4E3] px-3.5 py-2.5 text-[10.5px] text-[#2D4A49] flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-semibold text-[#5A8A88]">ตัวอย่างพนักงานเงินเดือน 18,000 บาท:</span>
+          <span className="tabular-nums">ค่าแรง/วัน ≈ <strong>{formatTHB(sampleDaily)} ฿</strong></span>
+          <span className="tabular-nums">ค่าแรง/ชม. ≈ <strong>{formatTHB(sampleHourly)} ฿</strong></span>
+          <span className="tabular-nums">อัตรามาสาย/นาที ≈ <strong>{formatTHB(samplePerMin)} ฿</strong></span>
+        </div>
+      </section>
+
+      {/* 2. Late Deduction Rules */}
+      <section className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 md:p-5 space-y-4">
+        <h3 className="text-[13px] font-bold text-[#2D4A49] flex items-center gap-2">
+          <Clock size={15} className="text-amber-600" />
+          <span>2. เกณฑ์การหักมาสาย (Late Deduction)</span>
+        </h3>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          {LATE_MODES.map((m) => {
+            const active = draft.lateDeductionMode === m.value;
+            return (
+              <button
+                key={m.value}
+                type="button"
+                disabled={isReadOnly}
+                onClick={() => update('lateDeductionMode', m.value)}
+                className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#E8F3F2] border-[#5A8A88] ring-1 ring-[#5A8A88]/40'
+                    : 'bg-[#F8FBFB] border-[#D4E4E3] hover:border-[#A8BCBB]'
+                }`}
+              >
+                <div className="text-[11px] font-bold text-[#2D4A49]">{m.label}</div>
+                <div className="text-[9.5px] text-[#6B8F8E] mt-0.5 leading-snug">{m.desc}</div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+              อนุโลมสาย (นาที) <span className="text-[#6B8F8E] font-normal">(0 = ใช้ตามกะงาน)</span>
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={120}
+              disabled={isReadOnly}
+              value={draft.lateGraceMinutes}
+              onChange={(e) => update('lateGraceMinutes', Math.max(0, Number(e.target.value) || 0))}
+              className="w-full h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
+            />
           </div>
-          <div className="text-[18px] md:text-[22px] font-bold text-[#2D4A49] tabular-nums mt-1">
-            {formatTHB(totals.ot)} <span className="text-[11px] font-normal">฿</span>
+
+          {(draft.lateDeductionMode === 'per_minute' || draft.lateDeductionMode === 'both') && (
+            <div>
+              <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                อัตราหักต่อนาที (฿) <span className="text-[#6B8F8E] font-normal">(0 = คำนวณอัตโนมัติ)</span>
+              </label>
+              <input
+                type="number"
+                min={0}
+                step={0.5}
+                disabled={isReadOnly}
+                value={draft.latePerMinuteRate}
+                onChange={(e) =>
+                  update('latePerMinuteRate', Math.max(0, Number(e.target.value) || 0))
+                }
+                className="w-full h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+              ตัดเบี้ยขยันเมื่อสายรวม (นาที) <span className="text-[#6B8F8E] font-normal">(0 = ปิด)</span>
+            </label>
+            <input
+              type="number"
+              min={0}
+              disabled={isReadOnly}
+              value={draft.lateCancelDiligenceMinutes}
+              onChange={(e) =>
+                update('lateCancelDiligenceMinutes', Math.max(0, Number(e.target.value) || 0))
+              }
+              className="w-full h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
+            />
           </div>
-          <div className="text-[9.5px] text-[#6B8F8E] tabular-nums mt-0.5">
-            รวม {totals.otHours.toFixed(2)} ชม.
+
+          <div>
+            <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+              ตัดเบี้ยขยันเมื่อสายครบ (ครั้ง) <span className="text-[#6B8F8E] font-normal">(0 = ปิด)</span>
+            </label>
+            <input
+              type="number"
+              min={0}
+              disabled={isReadOnly}
+              value={draft.lateCancelDiligenceCount}
+              onChange={(e) =>
+                update('lateCancelDiligenceCount', Math.max(0, Number(e.target.value) || 0))
+              }
+              className="w-full h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums text-[#2D4A49] focus:outline-none focus:border-[#5A8A88]"
+            />
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-3.5 md:p-4">
-          <div className="flex items-center gap-2 text-[10.5px] text-[#6B8F8E] font-medium">
-            <TrendingDown size={14} className="text-rose-500" />
-            <span>ยอดหักรวมทั้งหมด</span>
-          </div>
-          <div className="text-[18px] md:text-[22px] font-bold text-rose-700 tabular-nums mt-1">
-            -{formatTHB(totals.deductions)} <span className="text-[11px] font-normal">฿</span>
-          </div>
-          <div className="text-[9.5px] text-[#6B8F8E] tabular-nums mt-0.5">
-            สาย {totals.lateCount} ครั้ง · ขาด {totals.absentDays} วัน
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-3.5 md:p-4">
-          <div className="flex items-center gap-2 text-[10.5px] text-[#6B8F8E] font-medium">
-            <Users size={14} className="text-[#5A8A88]" />
-            <span>จำนวนพนักงาน</span>
-          </div>
-          <div className="text-[18px] md:text-[22px] font-bold text-[#2D4A49] tabular-nums mt-1">
-            {totals.employees} <span className="text-[11px] font-normal">คน</span>
-          </div>
-          <div className="text-[9.5px] text-[#6B8F8E] mt-0.5">
-            สาขา {branch}
-          </div>
-        </div>
-      </div>
-
-      {/* Pre-Payroll Check Alert Panel */}
-      {!isLockedOrPaid && preCheckIssues.length > 0 && (
-        <section className="rounded-2xl border border-amber-300 bg-amber-50/70 shadow-xs overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setShowPreCheck((v) => !v)}
-            className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left cursor-pointer"
-          >
-            <div className="flex items-center gap-2 text-amber-900">
-              <AlertTriangle size={16} className="text-amber-600 shrink-0" />
-              <span className="text-[12px] font-bold">
-                Pre-Payroll Check: พบรายการควรตรวจสอบก่อนล็อกรอบ ({preCheckIssues.length} รายการ)
+        {draft.lateDeductionMode === 'tiered' && (
+          <div className="space-y-2 pt-2 border-t border-[#E8F3F2]">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-[#2D4A49]">
+                ตารางขั้นบันไดการหักมาสาย
               </span>
-              {warningIssues.length > 0 && (
-                <span className="text-[9.5px] px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 font-bold tabular-nums">
-                  {warningIssues.length} คำเตือน
-                </span>
-              )}
-            </div>
-            {showPreCheck ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          </button>
-
-          {showPreCheck && (
-            <div className="px-4 pb-3.5 max-h-48 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-1.5">
-              {preCheckIssues.slice(0, 30).map((issue) => (
-                <div
-                  key={issue.id}
-                  className="bg-white/90 rounded-lg border border-amber-200 px-3 py-2 text-[10.5px]"
+              {!isReadOnly && (
+                <button
+                  type="button"
+                  onClick={addTier}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[10.5px] font-semibold cursor-pointer"
                 >
-                  <div className="font-bold text-[#2D4A49]">{issue.title}</div>
-                  <div className="text-[#6B8F8E]">{issue.detail}</div>
-                </div>
-              ))}
-              {preCheckIssues.length > 30 && (
-                <div className="text-[10px] text-amber-800 px-2 py-1">
-                  ...และอีก {preCheckIssues.length - 30} รายการ
-                </div>
+                  <Plus size={13} />
+                  <span>เพิ่มขั้น</span>
+                </button>
               )}
             </div>
-          )}
-        </section>
-      )}
-
-      {/* Main Payroll Table / Cards */}
-      <section className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs overflow-hidden">
-        {loadingLive ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-2 text-[#6B8F8E]">
-            <Loader2 size={22} className="animate-spin text-[#5A8A88]" />
-            <span className="text-[11.5px] font-medium">
-              กำลังดึงข้อมูลเวลาและวันลาสดจาก Hello, Crenn และ Leave Portal...
-            </span>
-          </div>
-        ) : items.length === 0 ? (
-          <div className="py-14 text-center text-[11.5px] text-[#6B8F8E] space-y-2">
-            <div>ไม่พบข้อมูลพนักงานในรอบจ่ายนี้</div>
-            <div className="text-[10.5px]">ตรวจสอบรายชื่อพนักงานใน User Security Settings และฐานเงินเดือน</div>
-          </div>
-        ) : (
-          <>
-            {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-[11px] text-left">
-                <thead className="bg-[#F0F5F4] border-b border-[#D4E4E3] text-[#2D4A49]">
-                  <tr>
-                    <th className="px-4 py-3 font-bold">พนักงาน</th>
-                    <th className="px-3 py-3 font-bold text-center">มา/ตาราง</th>
-                    <th className="px-3 py-3 font-bold text-center">ขาด/ลา</th>
-                    <th className="px-3 py-3 font-bold text-center">มาสาย</th>
-                    <th className="px-3 py-3 font-bold text-right">ค่าจ้างฐาน</th>
-                    <th className="px-3 py-3 font-bold text-right">OT + เบี้ยขยัน/อื่นๆ</th>
-                    <th className="px-3 py-3 font-bold text-right">ยอดหักรวม</th>
-                    <th className="px-3 py-3 font-bold text-right">สุทธิรับจริง</th>
-                    <th className="px-3 py-3 font-bold text-center">จัดการ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E8F3F2]">
-                  {items.map((it) => {
-                    const extras = it.otPayAmount + it.allowanceAmount + it.diligenceBonusAmount + it.manualAddition;
-                    return (
-                      <tr key={it.userName} className="hover:bg-[#F8FBFB] transition-colors">
-                        <td className="px-4 py-3">
-                          <div className="font-bold text-[#2D4A49]">{it.userName}</div>
-                          <div className="text-[9.5px] text-[#6B8F8E]">
-                            {it.userRole} · {it.payType === 'monthly' ? 'รายเดือน' : it.payType === 'daily' ? 'รายวัน' : 'รายชม.'}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3 text-center tabular-nums">
-                          <span className="font-semibold text-[#2D4A49]">{it.workedDays}</span>
-                          <span className="text-[#6B8F8E]"> / {it.scheduledDays}</span>
-                          {it.missingCheckoutCount > 0 && (
-                            <div className="text-[9px] text-orange-700 font-semibold">
-                              ลืมออก {it.missingCheckoutCount}
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-3 py-3 text-center tabular-nums">
-                          <div className={it.absentDays > 0 ? 'text-rose-700 font-bold' : 'text-[#6B8F8E]'}>
-                            ขาด {it.absentDays}
-                          </div>
-                          <div className="text-[9.5px] text-[#6B8F8E]">
-                            ลา {it.paidLeaveDays + it.unpaidLeaveDays}
-                            {it.unpaidLeaveDays > 0 && (
-                              <span className="text-purple-700 font-semibold"> (หัก {it.unpaidLeaveDays})</span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-3 py-3 text-center tabular-nums">
-                          {it.lateCount > 0 ? (
-                            <span className="text-amber-800 font-semibold">
-                              {it.lateCount} ครั้ง ({it.lateMinutes} น.)
-                            </span>
-                          ) : (
-                            <span className="text-[#A8BCBB]">-</span>
-                          )}
-                        </td>
-                        <td className="px-3 py-3 text-right tabular-nums font-medium text-[#2D4A49]">
-                          {formatTHB(it.basePayAmount)}
-                        </td>
-                        <td className="px-3 py-3 text-right tabular-nums">
-                          <div className="font-medium text-emerald-700">+{formatTHB(extras)}</div>
-                          {it.otMinutesTotal > 0 && (
-                            <div className="text-[9px] text-[#6B8F8E]">
-                              OT {formatOtHours(it.otMinutesTotal)}
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-3 py-3 text-right tabular-nums font-medium text-rose-700">
-                          -{formatTHB(it.totalDeductions)}
-                        </td>
-                        <td className="px-3 py-3 text-right tabular-nums font-bold text-[#2D4A49] text-[12px]">
-                          {formatTHB(it.netPay)} ฿
-                        </td>
-                        <td className="px-3 py-3 text-center">
-                          <button
-                            type="button"
-                            onClick={() => setDetailModalItem({ ...it })}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[10px] font-semibold cursor-pointer"
-                          >
-                            <Eye size={12} />
-                            <span>{isLockedOrPaid || isReadOnly ? 'ดูรายละเอียด' : 'ดู/ปรับยอด'}</span>
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile Cards */}
-            <div className="md:hidden divide-y divide-[#E8F3F2]">
-              {items.map((it) => {
-                const extras = it.otPayAmount + it.allowanceAmount + it.diligenceBonusAmount + it.manualAddition;
-                return (
-                  <div key={it.userName} className="p-3.5 space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="text-[12.5px] font-bold text-[#2D4A49]">{it.userName}</div>
-                        <div className="text-[10px] text-[#6B8F8E]">
-                          {it.userRole} · มา {it.workedDays}/{it.scheduledDays} วัน
-                          {it.lateCount > 0 ? ` · สาย ${it.lateMinutes}น.` : ''}
-                          {it.absentDays > 0 ? ` · ขาด ${it.absentDays}ว.` : ''}
-                        </div>
-                      </div>
-                      <div className="text-right tabular-nums">
-                        <div className="text-[13.5px] font-bold text-[#2D4A49]">
-                          {formatTHB(it.netPay)} ฿
-                        </div>
-                        <div className="text-[9.5px] text-rose-600">
-                          หัก -{formatTHB(it.totalDeductions)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[10px] text-[#6B8F8E] tabular-nums">
-                      <span>ฐาน {formatTHB(it.basePayAmount)} · เพิ่ม +{formatTHB(extras)}</span>
+            <div className="space-y-2">
+              {draft.lateTiers.map((tier, idx) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-12 gap-2 items-center bg-[#F8FBFB] border border-[#D4E4E3] rounded-xl p-2"
+                >
+                  <div className="col-span-3 sm:col-span-2">
+                    <label className="block text-[9px] text-[#6B8F8E]">ตั้งแต่ (นาที)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      disabled={isReadOnly}
+                      value={tier.minMinutes}
+                      onChange={(e) => updateTier(idx, { minMinutes: Number(e.target.value) || 0 })}
+                      className="w-full h-8 px-2 rounded border border-[#D4E4E3] bg-white text-[11px] tabular-nums"
+                    />
+                  </div>
+                  <div className="col-span-3 sm:col-span-2">
+                    <label className="block text-[9px] text-[#6B8F8E]">ถึง (ว่าง=ไม่จำกัด)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      disabled={isReadOnly}
+                      value={tier.maxMinutes ?? ''}
+                      placeholder="∞"
+                      onChange={(e) =>
+                        updateTier(idx, {
+                          maxMinutes: e.target.value === '' ? null : Number(e.target.value),
+                        })
+                      }
+                      className="w-full h-8 px-2 rounded border border-[#D4E4E3] bg-white text-[11px] tabular-nums"
+                    />
+                  </div>
+                  <div className="col-span-3 sm:col-span-3">
+                    <label className="block text-[9px] text-[#6B8F8E]">ยอดหัก (บาท)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      disabled={isReadOnly}
+                      value={tier.amount}
+                      onChange={(e) => updateTier(idx, { amount: Number(e.target.value) || 0 })}
+                      className="w-full h-8 px-2 rounded border border-[#D4E4E3] bg-white text-[11px] tabular-nums"
+                    />
+                  </div>
+                  <div className="col-span-2 sm:col-span-4">
+                    <label className="block text-[9px] text-[#6B8F8E]">คิดแบบ</label>
+                    <select
+                      disabled={isReadOnly}
+                      value={tier.unit}
+                      onChange={(e) =>
+                        updateTier(idx, {
+                          unit: e.target.value === 'per_minute' ? 'per_minute' : 'per_time',
+                        })
+                      }
+                      className="w-full h-8 px-2 rounded border border-[#D4E4E3] bg-white text-[11px]"
+                    >
+                      <option value="per_time">ต่อครั้ง</option>
+                      <option value="per_minute">ต่อนาที</option>
+                    </select>
+                  </div>
+                  <div className="col-span-1 flex justify-end pt-3">
+                    {!isReadOnly && draft.lateTiers.length > 1 && (
                       <button
                         type="button"
-                        onClick={() => setDetailModalItem({ ...it })}
-                        className="px-2.5 py-1 rounded-lg bg-[#E8F3F2] text-[#2D4A49] font-semibold cursor-pointer"
+                        onClick={() => removeTier(idx)}
+                        className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer"
+                        title="ลบขั้น"
                       >
-                        {isLockedOrPaid || isReadOnly ? 'ดูรายละเอียด' : 'ดู/ปรับยอด'}
+                        <Trash2 size={14} />
                       </button>
-                    </div>
+                    )}
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
-          </>
+          </div>
         )}
       </section>
 
-      {/* Detail + Manual Adjustment Modal (No backdrop/Escape close per §12) */}
-      {detailModalItem && (
-        <div className="fixed inset-0 z-50 bg-[#1B3130]/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="bg-[#2D4A49] text-white px-5 py-3.5 flex items-center justify-between">
-              <div>
-                <h3 className="text-[14px] font-bold">
-                  รายละเอียดเงินเดือน: {detailModalItem.userName}
-                </h3>
-                <p className="text-[10.5px] text-[#D4E4E3]">
-                  {selectedPeriod?.periodLabel} · สุทธิ{' '}
-                  <strong className="tabular-nums">
-                    {formatTHB(recalcPaySnapItemTotals(detailModalItem).netPay)} ฿
-                  </strong>
-                </p>
+      {/* 3. Absent & Leave Pay Rules */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <section className="lg:col-span-5 bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 md:p-5 space-y-3.5">
+          <h3 className="text-[13px] font-bold text-[#2D4A49] flex items-center gap-2">
+            <UserX size={15} className="text-rose-600" />
+            <span>3. เกณฑ์การขาดงาน (Absent)</span>
+          </h3>
+
+          <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F8FBFB] border border-[#D4E4E3] cursor-pointer">
+            <div>
+              <div className="text-[11px] font-bold text-[#2D4A49]">
+                หักเงินเมื่อขาดงาน (พนักงานรายเดือน)
               </div>
-              <button
-                type="button"
-                onClick={() => setDetailModalItem(null)}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-white cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="p-5 overflow-y-auto space-y-4 text-[11px]">
-              {/* Breakdown Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="rounded-xl bg-emerald-50/50 border border-emerald-200 p-3 space-y-1.5">
-                  <div className="font-bold text-emerald-800 text-[11.5px]">รายรับ (Earnings)</div>
-                  <div className="flex justify-between tabular-nums">
-                    <span>ค่าจ้างฐาน</span>
-                    <strong>{formatTHB(detailModalItem.basePayAmount)} ฿</strong>
-                  </div>
-                  <div className="flex justify-between tabular-nums">
-                    <span>
-                      ค่า OT ({formatOtHours(detailModalItem.otMinutesTotal)})
-                    </span>
-                    <strong>{formatTHB(detailModalItem.otPayAmount)} ฿</strong>
-                  </div>
-                  {getOrderedOtBreakdownEntries(detailModalItem.otBreakdown).length > 0 && (
-                    <div className="text-[9.5px] text-[#6B8F8E] pl-2">
-                      {getOrderedOtBreakdownEntries(detailModalItem.otBreakdown)
-                        .map((e) => `${e.label}: ${formatOtHours(e.minutes)}`)
-                        .join(' · ')}
-                    </div>
-                  )}
-                  <div className="flex justify-between tabular-nums">
-                    <span>ค่าตำแหน่ง / อาหารกลางวัน / อื่นๆ</span>
-                    <strong>{formatTHB(detailModalItem.allowanceAmount)} ฿</strong>
-                  </div>
-                  <div className="flex justify-between tabular-nums">
-                    <span>เบี้ยขยัน</span>
-                    <strong>{formatTHB(detailModalItem.diligenceBonusAmount)} ฿</strong>
-                  </div>
-                  {detailModalItem.diligenceLostReason && (
-                    <div className="text-[9.5px] text-rose-700">
-                      ตัดเบี้ยขยันเนื่องจาก: {detailModalItem.diligenceLostReason}
-                    </div>
-                  )}
-                </div>
-
-                <div className="rounded-xl bg-rose-50/50 border border-rose-200 p-3 space-y-1.5">
-                  <div className="font-bold text-rose-800 text-[11.5px]">รายการหัก (Deductions)</div>
-                  <div className="flex justify-between tabular-nums">
-                    <span>มาสาย ({detailModalItem.lateCount} ครั้ง / {detailModalItem.lateMinutes} น.)</span>
-                    <strong>{formatTHB(detailModalItem.lateDeduction)} ฿</strong>
-                  </div>
-                  <div className="flex justify-between tabular-nums">
-                    <span>ขาดงาน ({detailModalItem.absentDays} วัน)</span>
-                    <strong>{formatTHB(detailModalItem.absentDeduction)} ฿</strong>
-                  </div>
-                  <div className="flex justify-between tabular-nums">
-                    <span>ลาไม่รับค่าจ้าง ({detailModalItem.unpaidLeaveDays} วัน)</span>
-                    <strong>{formatTHB(detailModalItem.unpaidLeaveDeduction)} ฿</strong>
-                  </div>
-                  <div className="flex justify-between tabular-nums">
-                    <span>ประกันสังคม (SSO)</span>
-                    <strong>{formatTHB(detailModalItem.ssoDeduction)} ฿</strong>
-                  </div>
-                  <div className="flex justify-between tabular-nums">
-                    <span>ภาษีหัก ณ ที่จ่าย</span>
-                    <strong>{formatTHB(detailModalItem.taxDeduction)} ฿</strong>
-                  </div>
-                </div>
-              </div>
-
-              {/* Manual Adjustments */}
-              <div className="rounded-xl bg-[#F8FBFB] border border-[#D4E4E3] p-3.5 space-y-2.5">
-                <div className="font-bold text-[#2D4A49] text-[11.5px]">
-                  ปรับยอดเพิ่ม/หักพิเศษรายรอบ (Manual Adjustment)
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <label className="block font-semibold text-emerald-800">เงินเพิ่มพิเศษ (฿)</label>
-                    <input
-                      type="number"
-                      min={0}
-                      disabled={isLockedOrPaid || isReadOnly}
-                      value={detailModalItem.manualAddition}
-                      onChange={(e) =>
-                        setDetailModalItem({
-                          ...detailModalItem,
-                          manualAddition: Math.max(0, Number(e.target.value) || 0),
-                        })
-                      }
-                      className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-white tabular-nums disabled:opacity-60"
-                    />
-                    <input
-                      type="text"
-                      disabled={isLockedOrPaid || isReadOnly}
-                      value={detailModalItem.manualAdditionNote || ''}
-                      placeholder="เหตุผล เช่น โบนัสยอดขาย / ทิป / ค่าเดินทาง"
-                      onChange={(e) =>
-                        setDetailModalItem({
-                          ...detailModalItem,
-                          manualAdditionNote: e.target.value,
-                        })
-                      }
-                      className="w-full h-8 px-2.5 rounded-lg border border-[#D4E4E3] bg-white text-[10.5px] disabled:opacity-60"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block font-semibold text-rose-800">รายการหักพิเศษ (฿)</label>
-                    <input
-                      type="number"
-                      min={0}
-                      disabled={isLockedOrPaid || isReadOnly}
-                      value={detailModalItem.manualDeduction}
-                      onChange={(e) =>
-                        setDetailModalItem({
-                          ...detailModalItem,
-                          manualDeduction: Math.max(0, Number(e.target.value) || 0),
-                        })
-                      }
-                      className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-white tabular-nums disabled:opacity-60"
-                    />
-                    <input
-                      type="text"
-                      disabled={isLockedOrPaid || isReadOnly}
-                      value={detailModalItem.manualDeductionNote || ''}
-                      placeholder="เหตุผล เช่น เบิกล่วงหน้า / ของเสียหาย"
-                      onChange={(e) =>
-                        setDetailModalItem({
-                          ...detailModalItem,
-                          manualDeductionNote: e.target.value,
-                        })
-                      }
-                      className="w-full h-8 px-2.5 rounded-lg border border-[#D4E4E3] bg-white text-[10.5px] disabled:opacity-60"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Daily Attendance Log Snapshot */}
-              <div className="space-y-2">
-                <div className="font-bold text-[#2D4A49] text-[11.5px]">
-                  สรุปรายวันในรอบจ่าย ({detailModalItem.dailyDetails.length} วัน)
-                </div>
-                <div className="max-h-56 overflow-y-auto border border-[#D4E4E3] rounded-xl divide-y divide-[#E8F3F2]">
-                  {detailModalItem.dailyDetails.map((d) => {
-                    const meta = dayKindMeta[d.kind] || dayKindMeta.day_off;
-                    return (
-                      <div
-                        key={d.date}
-                        className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[10.5px]"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="tabular-nums font-semibold text-[#2D4A49] w-20">
-                            {d.date}
-                          </span>
-                          <span className={`px-2 py-0.5 rounded-full border text-[9.5px] font-semibold ${meta.cls}`}>
-                            {d.leaveLabel || meta.label}
-                          </span>
-                          {d.normalHours && d.normalHours > 0 && d.kind !== 'day_off' && d.kind !== 'before_start' && (
-                            <span className="text-[9.5px] text-[#6B8F8E] tabular-nums">
-                              (ปกติ {d.normalHours} ชม.)
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-3 text-[#6B8F8E] tabular-nums">
-                          {(d.checkInTime || d.checkOutTime) && (
-                            <span>
-                              {d.checkInTime?.slice(0, 5) || '--:--'} –{' '}
-                              {d.checkOutTime?.slice(0, 5) || '--:--'}
-                            </span>
-                          )}
-                          {d.lateMinutes > 0 && (
-                            <span className="text-amber-700 font-semibold">สาย {d.lateMinutes}น.</span>
-                          )}
-                          {d.otMinutes > 0 && (
-                            <span className="text-emerald-700 font-semibold">
-                              OT {formatOtHours(d.otMinutes)}
-                            </span>
-                          )}
-                          {d.note && !d.leaveLabel && <span>{d.note}</span>}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+              <div className="text-[9.5px] text-[#6B8F8E]">
+                เมื่อถึงวันทำงานแต่ไม่พบเช็คอินและไม่มีใบลาอนุมัติ
               </div>
             </div>
+            <input
+              type="checkbox"
+              disabled={isReadOnly}
+              checked={draft.absentDeductionEnabled}
+              onChange={(e) => update('absentDeductionEnabled', e.target.checked)}
+              className="w-4 h-4 accent-[#5A8A88]"
+            />
+          </label>
 
-            <div className="px-5 py-3 border-t border-[#D4E4E3] bg-[#F8FBFB] flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDetailModalItem(null)}
-                className="h-8 px-4 rounded-lg border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-semibold cursor-pointer"
-              >
-                ปิด
-              </button>
-              {!isLockedOrPaid && !isReadOnly && (
-                <button
-                  type="button"
-                  onClick={applyManualAdjustment}
-                  className="h-8 px-4 rounded-lg bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold cursor-pointer"
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                ตัวคูณการหัก (เท่า/วัน)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={3}
+                step={0.5}
+                disabled={isReadOnly || !draft.absentDeductionEnabled}
+                value={draft.absentMultiplier}
+                onChange={(e) => update('absentMultiplier', Math.max(0, Number(e.target.value) || 0))}
+                className="w-full h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums disabled:opacity-50"
+              />
+            </div>
+
+            <label className="flex items-center gap-2 p-2.5 mt-4 rounded-xl bg-[#F8FBFB] border border-[#D4E4E3] cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={isReadOnly}
+                checked={draft.absentCancelDiligence}
+                onChange={(e) => update('absentCancelDiligence', e.target.checked)}
+                className="w-4 h-4 accent-[#5A8A88]"
+              />
+              <span className="text-[10.5px] font-semibold text-[#2D4A49]">ตัดเบี้ยขยันเมื่อขาดงาน</span>
+            </label>
+          </div>
+        </section>
+
+        <section className="lg:col-span-7 bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 md:p-5 space-y-3">
+          <h3 className="text-[13px] font-bold text-[#2D4A49]">
+            4. เงื่อนไขประเภทการลา (จาก Leave Portal)
+          </h3>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {LEAVE_TYPE_ORDER.map((typeKey) => {
+              const st = LEAVE_TYPE_STYLES[typeKey];
+              const lRule = draft.leavePayRules[typeKey];
+              return (
+                <div
+                  key={typeKey}
+                  className={`rounded-xl border p-2.5 space-y-2 ${st.detailCardSurfaceClass}`}
                 >
-                  บันทึกการปรับยอด (Draft)
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-[#2D4A49] flex items-center gap-1.5">
+                      <span>{st.emoji}</span>
+                      <span>{st.shortLabelTh}</span>
+                    </span>
+                    <label className="inline-flex items-center gap-1.5 text-[10px] font-semibold cursor-pointer">
+                      <input
+                        type="checkbox"
+                        disabled={isReadOnly}
+                        checked={lRule.paid}
+                        onChange={(e) =>
+                          updateLeaveRule(typeKey, {
+                            paid: e.target.checked,
+                            payPercent: e.target.checked ? (lRule.payPercent || 100) : 0,
+                          })
+                        }
+                        className="w-3.5 h-3.5 accent-[#5A8A88]"
+                      />
+                      <span>{lRule.paid ? 'รับค่าจ้าง' : 'ไม่รับค่าจ้าง'}</span>
+                    </label>
+                  </div>
 
-      {/* Confirmation Modal for Lock / Unlock / Mark Paid */}
-      {confirmAction && (
-        <div className="fixed inset-0 z-50 bg-[#1B3130]/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl w-full max-w-md p-5 space-y-4">
-            <h3 className="text-[14px] font-bold text-[#2D4A49]">
-              {confirmAction === 'lock'
-                ? 'ยืนยันการล็อกรอบจ่ายเงินเดือน?'
-                : confirmAction === 'paid'
-                  ? 'ยืนยันบันทึกสถานะจ่ายเงินแล้ว?'
-                  : 'ยืนยันปลดล็อกกลับเป็น Draft?'}
-            </h3>
-            <p className="text-[11px] text-[#6B8F8E] leading-relaxed">
-              {confirmAction === 'lock'
-                ? 'เมื่อล็อกรอบ ระบบจะแช่แข็งตัวเลข Snapshot ป้องกันการเปลี่ยนแปลงย้อนหลังจากการแก้เวลาหรือใบลาภายหลัง'
-                : confirmAction === 'paid'
-                  ? 'ระบบจะบันทึกผู้ทำรายการและเวลาจ่ายเงิน และส่งแจ้งเตือนสรุปรอบจ่าย (หากเปิดใช้งาน)'
-                  : 'การปลดล็อกจะทำให้สามารถปรับยอดและดึงข้อมูลสดใหม่ได้อีกครั้ง'}
-            </p>
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmAction(null)}
-                className="h-8 px-4 rounded-lg border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-semibold cursor-pointer"
+                  <div className="flex items-center justify-between gap-2 text-[10px]">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[#6B8F8E]">จ่าย</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        disabled={isReadOnly || !lRule.paid}
+                        value={lRule.payPercent}
+                        onChange={(e) =>
+                          updateLeaveRule(typeKey, {
+                            payPercent: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                          })
+                        }
+                        className="w-14 h-7 px-1.5 rounded border border-[#D4E4E3] bg-white text-center tabular-nums disabled:opacity-50"
+                      />
+                      <span className="text-[#6B8F8E]">%</span>
+                    </div>
+
+                    <label className="inline-flex items-center gap-1 text-[9.5px] text-[#2D4A49] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        disabled={isReadOnly}
+                        checked={lRule.cancelDiligence}
+                        onChange={(e) =>
+                          updateLeaveRule(typeKey, { cancelDiligence: e.target.checked })
+                        }
+                        className="w-3.5 h-3.5 accent-rose-500"
+                      />
+                      <span>ตัดเบี้ยขยัน</span>
+                    </label>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {/* 5. OT & Social Security (SSO) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 md:p-5 space-y-3.5">
+          <h3 className="text-[13px] font-bold text-[#2D4A49] flex items-center gap-2">
+            <Sparkles size={15} className="text-[#5A8A88]" />
+            <span>5. การคำนวณโอที (OT จาก Hello, Crenn)</span>
+          </h3>
+
+          <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F8FBFB] border border-[#D4E4E3] cursor-pointer">
+            <span className="text-[11px] font-bold text-[#2D4A49]">
+              เปิดคำนวณเงิน OT อัตโนมัติ (1x / 1.5x / 2x / 3x)
+            </span>
+            <input
+              type="checkbox"
+              disabled={isReadOnly}
+              checked={draft.otEnabled}
+              onChange={(e) => update('otEnabled', e.target.checked)}
+              className="w-4 h-4 accent-[#5A8A88]"
+            />
+          </label>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                ฐานคำนวณ OT ต่อชั่วโมง
+              </label>
+              <select
+                value={draft.otRateBasis}
+                disabled={isReadOnly || !draft.otEnabled}
+                onChange={(e) =>
+                  update('otRateBasis', e.target.value as PaySnapRule['otRateBasis'])
+                }
+                className="w-full h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11px] disabled:opacity-50"
               >
-                ปิด
-              </button>
-              <button
-                type="button"
-                onClick={() => handleTransitionStatus(confirmAction)}
-                className={`h-8 px-4 rounded-lg text-white text-[11px] font-semibold cursor-pointer ${
-                  confirmAction === 'paid'
-                    ? 'bg-emerald-600 hover:bg-emerald-700'
-                    : confirmAction === 'unlock'
-                      ? 'bg-amber-600 hover:bg-amber-700'
-                      : 'bg-[#2D4A49] hover:bg-[#203635]'
-                }`}
-              >
-                ยืนยัน
-              </button>
+                <option value="hourly_from_base">คำนวณจากฐานเงินเดือน/ค่าแรงจริง</option>
+                <option value="fixed_hourly">ใช้อัตราต่อชั่วโมงคงที่ทั้งสาขา</option>
+              </select>
+            </div>
+            {draft.otRateBasis === 'fixed_hourly' && (
+              <div>
+                <label className="block text-[10.5px] font-semibold text-[#2D4A49] mb-1">
+                  อัตราฐาน OT (฿/ชม.)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  disabled={isReadOnly || !draft.otEnabled}
+                  value={draft.otFixedHourlyRate}
+                  onChange={(e) =>
+                    update('otFixedHourlyRate', Math.max(0, Number(e.target.value) || 0))
+                  }
+                  className="w-full h-9 px-3 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums"
+                />
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="bg-white rounded-2xl border border-[#D4E4E3] shadow-xs p-4 md:p-5 space-y-3.5">
+          <h3 className="text-[13px] font-bold text-[#2D4A49] flex items-center gap-2">
+            <ShieldCheck size={15} className="text-emerald-600" />
+            <span>6. ประกันสังคม (SSO)</span>
+          </h3>
+
+          <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F8FBFB] border border-[#D4E4E3] cursor-pointer">
+            <span className="text-[11px] font-bold text-[#2D4A49]">
+              เปิดหักประกันสังคมอัตโนมัติ (ปรับยกเว้นรายคนได้)
+            </span>
+            <input
+              type="checkbox"
+              disabled={isReadOnly}
+              checked={draft.ssoEnabled}
+              onChange={(e) => update('ssoEnabled', e.target.checked)}
+              className="w-4 h-4 accent-[#5A8A88]"
+            />
+          </label>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <div>
+              <label className="block text-[10px] font-semibold text-[#2D4A49] mb-1">อัตรา (%)</label>
+              <input
+                type="number"
+                min={0}
+                max={20}
+                step={0.5}
+                disabled={isReadOnly || !draft.ssoEnabled}
+                value={draft.ssoRatePct}
+                onChange={(e) => update('ssoRatePct', Math.max(0, Number(e.target.value) || 0))}
+                className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums disabled:opacity-50"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold text-[#2D4A49] mb-1">เพดานสูงสุด (฿)</label>
+              <input
+                type="number"
+                min={0}
+                disabled={isReadOnly || !draft.ssoEnabled}
+                value={draft.ssoMaxAmount}
+                onChange={(e) => update('ssoMaxAmount', Math.max(0, Number(e.target.value) || 0))}
+                className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums disabled:opacity-50"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold text-[#2D4A49] mb-1">ฐานขั้นต่ำ (฿)</label>
+              <input
+                type="number"
+                min={0}
+                disabled={isReadOnly || !draft.ssoEnabled}
+                value={draft.ssoMinWage}
+                onChange={(e) => update('ssoMinWage', Math.max(0, Number(e.target.value) || 0))}
+                className="w-full h-9 px-2.5 rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] text-[11.5px] tabular-nums disabled:opacity-50"
+              />
             </div>
           </div>
-        </div>
-      )}
+        </section>
+      </div>
     </div>
   );
 };
