@@ -911,7 +911,7 @@ export const PaySnapRunsView: React.FC<PaySnapRunsViewProps> = ({
                     </div>
                   )}
                   <div className="flex justify-between tabular-nums">
-                    <span>ค่าตำแหน่ง / อื่นๆ ประจำ</span>
+                    <span>ค่าตำแหน่ง / อาหารกลางวัน / อื่นๆ</span>
                     <strong>{formatTHB(detailModalItem.allowanceAmount)} ฿</strong>
                   </div>
                   <div className="flex justify-between tabular-nums">
