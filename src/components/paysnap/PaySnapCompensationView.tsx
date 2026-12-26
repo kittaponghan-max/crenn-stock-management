@@ -16,6 +16,7 @@ import { BranchGeofenceConfig } from '../../types/hellocrenn';
 import {
   DEFAULT_MONTHLY_WORK_PLAN,
   DEFAULT_WEEKLY_HOURS,
+  PaySnapAllowanceCalcMode,
   PaySnapAllowanceItem,
   PaySnapEmployeeDirectoryRow,
   PaySnapEmployeeProfile,
@@ -26,6 +27,7 @@ import {
   WEEKDAY_META,
   extractWeeklyHoursFromGeofence,
   formatTHB,
+  getAllowanceItemMonthlyEstimate,
   getEffectiveMonthlyBaseHours,
   getEmployeeHourlyRate,
   getGroupedDailyRates,
@@ -319,53 +321,128 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
       id: `oth_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       label: '',
       amount: 0,
+      dailyAmount: 0,
+      calcMode: 'daily',
       detail: '',
     };
+    const effDaysNow = getEffectiveWorkDays(editing.profile, defaultWorkingDaysPerMonth);
     const nextItems = [...(editing.profile.otherAllowanceItems || []), newItem];
     setEditing({
       ...editing,
       profile: {
         ...editing.profile,
         otherAllowanceItems: nextItems,
-        otherAllowance: sumOtherAllowanceItems(nextItems),
+        otherAllowance: sumOtherAllowanceItems(nextItems, 0, effDaysNow),
       },
     });
   };
 
   const updateOtherItem = (id: string, patch: Partial<PaySnapAllowanceItem>) => {
     if (!editing) return;
-    const nextItems = (editing.profile.otherAllowanceItems || []).map((it) =>
-      it.id === id ? { ...it, ...patch } : it
-    );
+    const effDaysNow = getEffectiveWorkDays(editing.profile, defaultWorkingDaysPerMonth);
+    const nextItems = (editing.profile.otherAllowanceItems || []).map((it) => {
+      if (it.id !== id) return it;
+      const merged: PaySnapAllowanceItem = { ...it, ...patch };
+      if (merged.calcMode === 'daily') {
+        const dAmt = Math.max(0, Number(merged.dailyAmount) || 0);
+        merged.dailyAmount = dAmt;
+        merged.amount = Math.round(dAmt * effDaysNow * 100) / 100;
+      } else {
+        merged.amount = Math.max(0, Number(merged.amount) || 0);
+      }
+      return merged;
+    });
     setEditing({
       ...editing,
       profile: {
         ...editing.profile,
         otherAllowanceItems: nextItems,
-        otherAllowance: sumOtherAllowanceItems(nextItems),
+        otherAllowance: sumOtherAllowanceItems(nextItems, 0, effDaysNow),
+      },
+    });
+  };
+
+  const switchOtherItemMode = (id: string, nextMode: PaySnapAllowanceCalcMode) => {
+    if (!editing) return;
+    const effDaysNow = getEffectiveWorkDays(editing.profile, defaultWorkingDaysPerMonth);
+    const nextItems = (editing.profile.otherAllowanceItems || []).map((it) => {
+      if (it.id !== id) return it;
+      const curMode: PaySnapAllowanceCalcMode = it.calcMode === 'daily' ? 'daily' : 'monthly';
+      if (curMode === nextMode) return it;
+      if (nextMode === 'daily') {
+        const derivedDaily =
+          effDaysNow > 0 && Number(it.amount) > 0
+            ? Math.round((Number(it.amount) / effDaysNow) * 100) / 100
+            : Math.max(0, Number(it.dailyAmount) || 0);
+        return {
+          ...it,
+          calcMode: 'daily' as const,
+          dailyAmount: derivedDaily,
+          amount: Math.round(derivedDaily * effDaysNow * 100) / 100,
+        };
+      }
+      const derivedMonthly =
+        it.calcMode === 'daily' && Number(it.dailyAmount) > 0
+          ? Math.round(Number(it.dailyAmount) * effDaysNow * 100) / 100
+          : Math.max(0, Number(it.amount) || 0);
+      return {
+        ...it,
+        calcMode: 'monthly' as const,
+        amount: derivedMonthly,
+      };
+    });
+    setEditing({
+      ...editing,
+      profile: {
+        ...editing.profile,
+        otherAllowanceItems: nextItems,
+        otherAllowance: sumOtherAllowanceItems(nextItems, 0, effDaysNow),
       },
     });
   };
 
   const removeOtherItem = (id: string) => {
     if (!editing) return;
+    const effDaysNow = getEffectiveWorkDays(editing.profile, defaultWorkingDaysPerMonth);
     const nextItems = (editing.profile.otherAllowanceItems || []).filter((it) => it.id !== id);
     setEditing({
       ...editing,
       profile: {
         ...editing.profile,
         otherAllowanceItems: nextItems,
-        otherAllowance: sumOtherAllowanceItems(nextItems),
+        otherAllowance: sumOtherAllowanceItems(nextItems, 0, effDaysNow),
       },
     });
   };
 
   const applyModalEdit = () => {
     if (!editing || isReadOnly) return;
-    const cleanItems = (editing.profile.otherAllowanceItems || []).filter(
-      (it) => it.label.trim() !== '' || (it.detail || '').trim() !== '' || Number(it.amount) > 0
-    );
-    const otherTotal = sumOtherAllowanceItems(cleanItems, 0);
+    const effDaysNow = getEffectiveWorkDays(editing.profile, defaultWorkingDaysPerMonth);
+    const cleanItems = (editing.profile.otherAllowanceItems || [])
+      .filter(
+        (it) =>
+          it.label.trim() !== '' ||
+          (it.detail || '').trim() !== '' ||
+          Number(it.amount) > 0 ||
+          Number(it.dailyAmount) > 0
+      )
+      .map((it) => {
+        if (it.calcMode === 'daily') {
+          const dAmt = Math.max(0, Number(it.dailyAmount) || 0);
+          return {
+            ...it,
+            calcMode: 'daily' as const,
+            dailyAmount: dAmt,
+            amount: Math.round(dAmt * effDaysNow * 100) / 100,
+          };
+        }
+        return {
+          ...it,
+          calcMode: 'monthly' as const,
+          amount: Math.max(0, Number(it.amount) || 0),
+        };
+      });
+    const otherTotal = sumOtherAllowanceItems(cleanItems, 0, effDaysNow);
     const mode: PaySnapWorkHoursMode =
       editing.profile.workHoursMode === 'weekly' ? 'weekly' : 'uniform';
     const plan = normalizeMonthlyWorkPlan(
@@ -489,11 +566,16 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
           const dailyDiligence = getDailyDiligence(profile, defaultWorkingDaysPerMonth);
           const otherTotal = sumOtherAllowanceItems(
             profile.otherAllowanceItems,
-            profile.otherAllowance
+            profile.otherAllowance,
+            effDays
           );
-          const otherCount = Array.isArray(profile.otherAllowanceItems)
-            ? profile.otherAllowanceItems.length
-            : 0;
+          const otherItemsArr = Array.isArray(profile.otherAllowanceItems)
+            ? profile.otherAllowanceItems
+            : [];
+          const otherCount = otherItemsArr.length;
+          const otherDailySum = otherItemsArr
+            .filter((it) => it.calcMode === 'daily')
+            .reduce((s, it) => s + (Math.max(0, Number(it.dailyAmount) || 0)), 0);
           const totalLunchAndOther = (Number(profile.lunchAllowance) || 0) + otherTotal;
 
           return (
@@ -613,8 +695,13 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                     {formatTHB(profile.lunchAllowance || 0, false)} / {formatTHB(otherTotal, false)} ฿
                   </div>
                   {otherCount > 0 && (
-                    <div className="text-[9px] text-[#6B8F8E] tabular-nums">
-                      ({otherCount} รายการย่อย · รวม {formatTHB(totalLunchAndOther, false)} ฿)
+                    <div className="text-[9px] text-[#6B8F8E] tabular-nums leading-snug">
+                      ({otherCount} รายการย่อย · รวม≈ {formatTHB(totalLunchAndOther, false)} ฿)
+                      {otherDailySum > 0 && (
+                        <div className="text-[#5A8A88] font-medium">
+                          รายวัน {formatTHB(otherDailySum, true)} ฿/วัน (ตามวันทำงานจริง)
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -654,7 +741,10 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
         const dailyWage = getDailyWage(editing.profile, defaultWorkingDaysPerMonth, hoursPerDay);
         const dailyDiligence = getDailyDiligence(editing.profile, defaultWorkingDaysPerMonth);
         const otherItems = editing.profile.otherAllowanceItems || [];
-        const otherTotal = sumOtherAllowanceItems(otherItems, 0);
+        const otherTotal = sumOtherAllowanceItems(otherItems, 0, effDays);
+        const otherDailyRateSum = otherItems
+          .filter((it) => it.calcMode === 'daily')
+          .reduce((sum, it) => sum + (Math.max(0, Number(it.dailyAmount) || 0)), 0);
         const isWeeklyMode = editing.profile.workHoursMode === 'weekly';
         const plan = normalizeMonthlyWorkPlan(
           editing.profile.monthlyWorkPlan,
@@ -1371,16 +1461,21 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
                   </div>
                 </div>
 
-                {/* Section 2: 7. ค่าอื่นๆ (รายการย่อยเพิ่มและใส่รายละเอียดได้) */}
+                {/* Section 2: 7. ค่าอื่นๆ (รายการย่อยเพิ่มและระบุรายเดือน/รายวันได้) */}
                 <div className="rounded-xl border border-[#D4E4E3] bg-white p-3.5 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <span className="text-[11.5px] font-bold text-[#2D4A49]">
                         7. ค่าอื่นๆ (รายการย่อย)
                       </span>
-                      <span className="ml-2 text-[10.5px] font-bold text-[#5A8A88] tabular-nums">
-                        รวม {formatTHB(otherTotal, true)} ฿
+                      <span className="text-[10.5px] font-bold text-[#5A8A88] tabular-nums">
+                        รวม≈ {formatTHB(otherTotal, true)} ฿/เดือน
                       </span>
+                      {otherDailyRateSum > 0 && (
+                        <span className="text-[9.5px] font-semibold text-[#2D4A49] bg-[#E8F3F2] border border-[#D4E4E3] rounded-md px-1.5 py-0.5 tabular-nums">
+                          รายวัน {formatTHB(otherDailyRateSum, true)} ฿/วัน
+                        </span>
+                      )}
                     </div>
                     <button
                       type="button"
@@ -1394,67 +1489,137 @@ export const PaySnapCompensationView: React.FC<PaySnapCompensationViewProps> = (
 
                   {otherItems.length === 0 ? (
                     <div className="rounded-lg border border-dashed border-[#D4E4E3] bg-[#F8FBFB] px-3 py-3 text-center text-[10.5px] text-[#6B8F8E]">
-                      ยังไม่มีรายการค่าอื่นๆ กด &ldquo;เพิ่มรายการย่อย&rdquo; เพื่อระบุ เช่น ค่าเดินทาง ค่าโทรศัพท์ ค่าตำแหน่งพิเศษ
+                      ยังไม่มีรายการค่าอื่นๆ กด &ldquo;เพิ่มรายการย่อย&rdquo; เพื่อระบุ เช่น ค่าเดินทาง ค่าโทรศัพท์ ค่าตำแหน่ง (เลือกคิดรายเดือนเหมา หรือรายวันตามวันมาทำงานจริงได้)
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      {otherItems.map((item, idx) => (
-                        <div
-                          key={item.id}
-                          className="rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] p-2.5 grid grid-cols-12 gap-2 items-start"
-                        >
-                          <div className="col-span-7 sm:col-span-4">
-                            <label className="block text-[9.5px] text-[#6B8F8E] mb-0.5">
-                              ชื่อรายการ #{idx + 1}
-                            </label>
-                            <input
-                              type="text"
-                              value={item.label}
-                              placeholder="เช่น ค่าเดินทาง / ค่าตำแหน่ง"
-                              onChange={(e) => updateOtherItem(item.id, { label: e.target.value })}
-                              className="w-full h-8 px-2 rounded border border-[#D4E4E3] bg-white text-[11px]"
-                            />
+                      {otherItems.map((item, idx) => {
+                        const isDaily = item.calcMode === 'daily';
+                        const monthlyEst = getAllowanceItemMonthlyEstimate(item, effDays);
+                        const dailyRate = isDaily
+                          ? Math.max(0, Number(item.dailyAmount) || 0)
+                          : effDays > 0
+                            ? Math.max(0, Number(item.amount) || 0) / effDays
+                            : 0;
+                        return (
+                          <div
+                            key={item.id}
+                            className="rounded-lg border border-[#D4E4E3] bg-[#F8FBFB] p-2.5 space-y-2"
+                          >
+                            {/* Row header: label index + calculation mode toggle + delete */}
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-[10px] font-bold text-[#2D4A49]">
+                                  รายการ #{idx + 1}
+                                </span>
+                                <div className="inline-flex rounded-md border border-[#D4E4E3] bg-white p-0.5 text-[9.5px] font-semibold">
+                                  <button
+                                    type="button"
+                                    onClick={() => switchOtherItemMode(item.id, 'daily')}
+                                    className={`px-2 py-0.5 rounded-[5px] cursor-pointer transition-colors ${
+                                      isDaily
+                                        ? 'bg-[#2D4A49] text-white'
+                                        : 'text-[#6B8F8E] hover:text-[#2D4A49]'
+                                    }`}
+                                  >
+                                    ต่อวัน (ตามวันทำงานจริง)
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => switchOtherItemMode(item.id, 'monthly')}
+                                    className={`px-2 py-0.5 rounded-[5px] cursor-pointer transition-colors ${
+                                      !isDaily
+                                        ? 'bg-[#2D4A49] text-white'
+                                        : 'text-[#6B8F8E] hover:text-[#2D4A49]'
+                                    }`}
+                                  >
+                                    เหมาต่อเดือน
+                                  </button>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => removeOtherItem(item.id)}
+                                className="p-1 rounded-md text-rose-500 hover:bg-rose-50 cursor-pointer"
+                                title="ลบรายการนี้"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+
+                            {/* Inputs row */}
+                            <div className="grid grid-cols-12 gap-2 items-start">
+                              <div className="col-span-12 sm:col-span-4">
+                                <label className="block text-[9.5px] text-[#6B8F8E] mb-0.5">
+                                  ชื่อรายการ
+                                </label>
+                                <input
+                                  type="text"
+                                  value={item.label}
+                                  placeholder="เช่น ค่าเดินทาง / ค่ากะ / ค่าตำแหน่ง"
+                                  onChange={(e) => updateOtherItem(item.id, { label: e.target.value })}
+                                  className="w-full h-8 px-2 rounded border border-[#D4E4E3] bg-white text-[11px]"
+                                />
+                              </div>
+                              <div className="col-span-6 sm:col-span-3">
+                                <label className="block text-[9.5px] text-[#6B8F8E] mb-0.5">
+                                  {isDaily ? 'จำนวนต่อวัน (฿/วัน)' : 'จำนวนต่อเดือน (฿)'}
+                                </label>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  step="any"
+                                  value={isDaily ? item.dailyAmount ?? 0 : item.amount}
+                                  onChange={(e) => {
+                                    const val = Math.max(0, Number(e.target.value) || 0);
+                                    if (isDaily) {
+                                      updateOtherItem(item.id, { dailyAmount: val });
+                                    } else {
+                                      updateOtherItem(item.id, { amount: val });
+                                    }
+                                  }}
+                                  className="w-full h-8 px-2 rounded border border-[#D4E4E3] bg-white text-[11px] tabular-nums font-semibold text-[#2D4A49]"
+                                />
+                              </div>
+                              <div className="col-span-6 sm:col-span-5">
+                                <label className="block text-[9.5px] text-[#6B8F8E] mb-0.5">
+                                  รายละเอียดเพิ่มเติม
+                                </label>
+                                <input
+                                  type="text"
+                                  value={item.detail || ''}
+                                  placeholder="ระบุเงื่อนไขหรือหมายเหตุ"
+                                  onChange={(e) => updateOtherItem(item.id, { detail: e.target.value })}
+                                  className="w-full h-8 px-2 rounded border border-[#D4E4E3] bg-white text-[11px]"
+                                />
+                              </div>
+                            </div>
+
+                            {/* Live per-day / monthly preview */}
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-[9.5px] text-[#5A8A88] tabular-nums bg-[#E8F3F2]/60 rounded-md px-2.5 py-1">
+                              {isDaily ? (
+                                <>
+                                  <span>
+                                    ประมาณรายเดือน: <strong>{formatTHB(dailyRate, true)} ฿/วัน</strong> ×{' '}
+                                    {effDays} วันฐาน = <strong>{formatTHB(monthlyEst, true)} ฿</strong>
+                                  </span>
+                                  <span className="text-[#2D4A49] font-medium">
+                                    คำนวณจริงตามจำนวนวันที่มาทำงานจาก Hello, Crenn
+                                  </span>
+                                </>
+                              ) : (
+                                <>
+                                  <span>
+                                    เฉลี่ยต่อวัน: <strong>≈ {formatTHB(dailyRate, true)} ฿/วัน</strong>{' '}
+                                    (÷ {effDays} วันฐาน)
+                                  </span>
+                                  <span>จ่ายเต็มจำนวนตามรอบเดือน (ไม่หักตามวันมาทำงาน)</span>
+                                </>
+                              )}
+                            </div>
                           </div>
-                          <div className="col-span-5 sm:col-span-3">
-                            <label className="block text-[9.5px] text-[#6B8F8E] mb-0.5">
-                              จำนวนเงิน (฿)
-                            </label>
-                            <input
-                              type="number"
-                              min={0}
-                              value={item.amount}
-                              onChange={(e) =>
-                                updateOtherItem(item.id, {
-                                  amount: Math.max(0, Number(e.target.value) || 0),
-                                })
-                              }
-                              className="w-full h-8 px-2 rounded border border-[#D4E4E3] bg-white text-[11px] tabular-nums font-semibold"
-                            />
-                          </div>
-                          <div className="col-span-10 sm:col-span-4">
-                            <label className="block text-[9.5px] text-[#6B8F8E] mb-0.5">
-                              รายละเอียดเพิ่มเติม
-                            </label>
-                            <input
-                              type="text"
-                              value={item.detail || ''}
-                              placeholder="ระบุเงื่อนไขหรือหมายเหตุ"
-                              onChange={(e) => updateOtherItem(item.id, { detail: e.target.value })}
-                              className="w-full h-8 px-2 rounded border border-[#D4E4E3] bg-white text-[11px]"
-                            />
-                          </div>
-                          <div className="col-span-2 sm:col-span-1 flex justify-end pt-4">
-                            <button
-                              type="button"
-                              onClick={() => removeOtherItem(item.id)}
-                              className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer"
-                              title="ลบรายการนี้"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>
