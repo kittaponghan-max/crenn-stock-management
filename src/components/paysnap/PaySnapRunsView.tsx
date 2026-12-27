@@ -11,6 +11,7 @@ import {
   History,
   Loader2,
   Lock,
+  Receipt,
   RefreshCw,
   Unlock,
   Users,
@@ -58,6 +59,7 @@ interface PaySnapRunsViewProps {
     error?: string;
   }>;
   onDirtyChange?: (dirty: boolean) => void;
+  onOpenSlip?: (periodKey: string, employeeName: string) => void;
 }
 
 const dayKindMeta: Record<PaySnapDayKind, { label: string; cls: string }> = {
@@ -105,6 +107,7 @@ export const PaySnapRunsView: React.FC<PaySnapRunsViewProps> = ({
   isReadOnly = false,
   onSaveRun,
   onDirtyChange,
+  onOpenSlip,
 }) => {
   const periodOptions = useMemo(
     () => generatePaySnapPeriods(rule, 8, 1),
@@ -804,14 +807,27 @@ export const PaySnapRunsView: React.FC<PaySnapRunsViewProps> = ({
                           {formatTHB(it.netPay)} ฿
                         </td>
                         <td className="px-3 py-3 text-center">
-                          <button
-                            type="button"
-                            onClick={() => setDetailModalItem({ ...it })}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[10px] font-semibold cursor-pointer"
-                          >
-                            <Eye size={12} />
-                            <span>{isLockedOrPaid || isReadOnly ? 'ดูรายละเอียด' : 'ดู/ปรับยอด'}</span>
-                          </button>
+                          <div className="inline-flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setDetailModalItem({ ...it })}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#E8F3F2] hover:bg-[#D4E4E3] text-[#2D4A49] text-[10px] font-semibold cursor-pointer whitespace-nowrap"
+                            >
+                              <Eye size={12} />
+                              <span>{isLockedOrPaid || isReadOnly ? 'ดูรายละเอียด' : 'ดู/ปรับยอด'}</span>
+                            </button>
+                            {onOpenSlip && selectedPeriod?.periodKey && (
+                              <button
+                                type="button"
+                                onClick={() => onOpenSlip(selectedPeriod.periodKey, it.userName)}
+                                title="เปิดสลิปเงินเดือน"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#5A8A88]/40 bg-white hover:bg-[#E8F3F2] text-[#2D4A49] text-[10px] font-semibold cursor-pointer whitespace-nowrap"
+                              >
+                                <Receipt size={12} className="text-[#5A8A88]" />
+                                <span>ดูสลิป</span>
+                              </button>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -845,15 +861,27 @@ export const PaySnapRunsView: React.FC<PaySnapRunsViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-[#6B8F8E] tabular-nums">
+                    <div className="flex items-center justify-between gap-2 text-[10px] text-[#6B8F8E] tabular-nums">
                       <span>ฐาน {formatTHB(it.basePayAmount)} · เพิ่ม +{formatTHB(extras)}</span>
-                      <button
-                        type="button"
-                        onClick={() => setDetailModalItem({ ...it })}
-                        className="px-2.5 py-1 rounded-lg bg-[#E8F3F2] text-[#2D4A49] font-semibold cursor-pointer"
-                      >
-                        {isLockedOrPaid || isReadOnly ? 'ดูรายละเอียด' : 'ดู/ปรับยอด'}
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {onOpenSlip && selectedPeriod?.periodKey && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenSlip(selectedPeriod.periodKey, it.userName)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#5A8A88]/40 bg-white text-[#2D4A49] font-semibold cursor-pointer"
+                          >
+                            <Receipt size={11} className="text-[#5A8A88]" />
+                            <span>สลิป</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setDetailModalItem({ ...it })}
+                          className="px-2.5 py-1 rounded-lg bg-[#E8F3F2] text-[#2D4A49] font-semibold cursor-pointer"
+                        >
+                          {isLockedOrPaid || isReadOnly ? 'ดูรายละเอียด' : 'ดู/ปรับยอด'}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -1068,23 +1096,41 @@ export const PaySnapRunsView: React.FC<PaySnapRunsViewProps> = ({
               </div>
             </div>
 
-            <div className="px-5 py-3 border-t border-[#D4E4E3] bg-[#F8FBFB] flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDetailModalItem(null)}
-                className="h-8 px-4 rounded-lg border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-semibold cursor-pointer"
-              >
-                ปิด
-              </button>
-              {!isLockedOrPaid && !isReadOnly && (
+            <div className="px-5 py-3 border-t border-[#D4E4E3] bg-[#F8FBFB] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                {onOpenSlip && selectedPeriod?.periodKey && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetName = detailModalItem.userName;
+                      setDetailModalItem(null);
+                      onOpenSlip(selectedPeriod.periodKey, targetName);
+                    }}
+                    className="h-8 px-3 rounded-lg border border-[#5A8A88]/50 bg-white hover:bg-[#E8F3F2] text-[#2D4A49] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Receipt size={13} className="text-[#5A8A88]" />
+                    <span>ดูสลิปเงินเดือน</span>
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={applyManualAdjustment}
-                  className="h-8 px-4 rounded-lg bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold cursor-pointer"
+                  onClick={() => setDetailModalItem(null)}
+                  className="h-8 px-4 rounded-lg border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-semibold cursor-pointer"
                 >
-                  บันทึกการปรับยอด (Draft)
+                  ปิด
                 </button>
-              )}
+                {!isLockedOrPaid && !isReadOnly && (
+                  <button
+                    type="button"
+                    onClick={applyManualAdjustment}
+                    className="h-8 px-4 rounded-lg bg-[#2D4A49] hover:bg-[#203635] text-white text-[11px] font-semibold cursor-pointer"
+                  >
+                    บันทึกการปรับยอด (Draft)
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
