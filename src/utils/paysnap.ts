@@ -782,7 +782,7 @@ export const createDefaultPaySnapRule = (branch: string): PaySnapRule => ({
   defaultOtMultipliers: { '1': 1, '1.5': 1.5, '2': 2, '3': 3 },
 });
 
-const safeRound2 = (n: number): number =>
+export const safeRound2 = (n: number): number =>
   Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
 
 export const formatTHB = (val?: number | null, showDecimals = true): string => {
@@ -2562,3 +2562,53 @@ export const exportPaySnapRunCsv = (run: PaySnapRun, items: PaySnapItem[]) => {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 };
+
+// =========================================================================
+// Thai Baht Text Converter (สำหรับใบแจ้งเงินเดือน / Payment Slip)
+// =========================================================================
+
+const THAI_NUM_WORDS = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+const THAI_PLACE_WORDS = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
+
+const integerGroupToThai = (numStr: string): string => {
+  const len = numStr.length;
+  let out = '';
+  for (let i = 0; i < len; i += 1) {
+    const digit = Number(numStr[i]);
+    const pos = len - i - 1;
+    if (digit === 0) continue;
+    if (pos === 0 && digit === 1 && len > 1 && numStr[len - 2] !== '0') {
+      out += 'เอ็ด';
+    } else if (pos === 1 && digit === 2) {
+      out += 'ยี่สิบ';
+    } else if (pos === 1 && digit === 1) {
+      out += 'สิบ';
+    } else {
+      out += THAI_NUM_WORDS[digit] + THAI_PLACE_WORDS[pos];
+    }
+  }
+  return out;
+};
+
+const integerToThai = (n: number): string => {
+  if (n <= 0) return 'ศูนย์';
+  const s = String(Math.floor(n));
+  if (s.length <= 6) return integerGroupToThai(s);
+  const head = s.slice(0, s.length - 6);
+  const tail = s.slice(s.length - 6);
+  return `${integerToThai(Number(head))}ล้าน${integerGroupToThai(tail)}`;
+};
+
+export const numberToThaiBahtText = (amount: number): string => {
+  const valid = Number.isFinite(amount) ? amount : 0;
+  const isNegative = valid < 0;
+  const abs = Math.round(Math.abs(valid) * 100);
+  const baht = Math.floor(abs / 100);
+  const satang = abs % 100;
+  const prefix = isNegative ? 'ลบ' : '';
+  if (baht === 0 && satang === 0) return 'ศูนย์บาทถ้วน';
+  const bahtPart = baht > 0 ? `${integerToThai(baht)}บาท` : '';
+  const satangPart = satang > 0 ? `${integerToThai(satang)}สตางค์` : 'ถ้วน';
+  return `${prefix}${bahtPart}${satangPart}`;
+};
+
