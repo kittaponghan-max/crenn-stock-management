@@ -6,11 +6,14 @@ import {
   ChevronRight,
   Coffee,
   Loader2,
+  Receipt,
   SlidersHorizontal,
   Users,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { sendDiscordNotification } from '../../lib/discordNotify';
+import { BranchGeofenceConfig } from '../../types/hellocrenn';
+import { fetchBranchAttendanceState } from '../../utils/attendanceSecurity';
 import { PagePermission } from '../../utils/permissions';
 import {
   PaySnapEmployeeDirectoryRow,
@@ -28,10 +31,11 @@ import {
   savePaySnapRunWithItems,
 } from '../../utils/paysnap';
 import { PaySnapRunsView } from './PaySnapRunsView';
+import { PaySnapSlipsView } from './PaySnapSlipsView';
 import { PaySnapCompensationView } from './PaySnapCompensationView';
 import { PaySnapRulesView } from './PaySnapRulesView';
 
-export type PaySnapTab = 'runs' | 'compensation' | 'rules';
+export type PaySnapTab = 'runs' | 'slips' | 'compensation' | 'rules';
 
 interface PaySnapAppProps {
   currentUser: {
@@ -89,16 +93,22 @@ export function PaySnapApp({
   const [profiles, setProfiles] = useState<PaySnapEmployeeProfile[]>([]);
   const [employees, setEmployees] = useState<PaySnapEmployeeDirectoryRow[]>([]);
   const [runs, setRuns] = useState<PaySnapRun[]>([]);
+  const [geofenceConfig, setGeofenceConfig] = useState<BranchGeofenceConfig | null>(null);
 
   // Unsaved changes navigation guard (§13)
   const [dirtyMap, setDirtyMap] = useState<Record<PaySnapTab, boolean>>({
     runs: false,
+    slips: false,
     compensation: false,
     rules: false,
   });
   const [pendingNav, setPendingNav] = useState<(() => void) | null>(null);
+  const [slipTarget, setSlipTarget] = useState<{
+    periodKey: string;
+    employeeName: string;
+  } | null>(null);
 
-  const isAnyDirty = dirtyMap.runs || dirtyMap.compensation || dirtyMap.rules;
+  const isAnyDirty = dirtyMap.runs || dirtyMap.slips || dirtyMap.compensation || dirtyMap.rules;
 
   const guardNavigate = useCallback(
     (action: () => void) => {
@@ -132,9 +142,23 @@ export function PaySnapApp({
     };
   }, [userMenuOpen]);
 
+  const openSlipForEmployee = useCallback(
+    (periodKey: string, employeeName: string) => {
+      guardNavigate(() => {
+        setSlipTarget({ periodKey, employeeName });
+        setCurrentTab('slips');
+      });
+    },
+    [guardNavigate]
+  );
+
   // Ensure current tab stays visible if permissions change
   useEffect(() => {
-    if (effectivePerms[currentTab] === 'hidden') {
+    const isVisible =
+      currentTab === 'slips'
+        ? effectivePerms.runs !== 'hidden'
+        : effectivePerms[currentTab] !== 'hidden';
+    if (!isVisible) {
       setCurrentTab(firstVisibleTab());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -147,10 +171,11 @@ export function PaySnapApp({
       setLoading(true);
       setDbStatus(supabase ? 'checking' : 'offline');
 
-      const [ruleRes, profRes, runsRes] = await Promise.all([
+      const [ruleRes, profRes, runsRes, attState] = await Promise.all([
         fetchPaySnapRule(currentUser.branch),
         fetchPaySnapProfiles(currentUser.branch),
         fetchPaySnapRuns(currentUser.branch),
+        fetchBranchAttendanceState(currentUser.branch).catch(() => null),
       ]);
 
       let empList: PaySnapEmployeeDirectoryRow[] = [];
@@ -197,6 +222,7 @@ export function PaySnapApp({
       setProfiles(profRes.profiles);
       setRuns(runsRes.runs);
       setEmployees(empList);
+      setGeofenceConfig(attState?.geofenceConfig ?? null);
       setSqlReady(ruleRes.sqlReady && profRes.sqlReady && runsRes.sqlReady);
       setDbStatus(supabase ? 'connected' : 'offline');
       setLoading(false);
@@ -285,6 +311,12 @@ export function PaySnapApp({
             mobileLabel: 'รอบจ่าย',
             icon: Calculator,
           },
+          {
+            id: 'slips' as const,
+            label: 'สลิปเงินเดือน',
+            mobileLabel: 'สลิป',
+            icon: Receipt,
+          },
         ]
       : []),
     ...(effectivePerms.compensation !== 'hidden'
@@ -310,11 +342,11 @@ export function PaySnapApp({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-28 overflow-x-clip">
+    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-28 overflow-x-clip print:bg-white print:pb-0">
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 1: Sticky CRENN Top Bar */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs print:hidden">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -467,7 +499,7 @@ export function PaySnapApp({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 2: App Switcher Pill Bar + Supabase Status */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="w-full bg-white/80 backdrop-blur-xs border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-2">
+      <section className="w-full bg-white/80 backdrop-blur-xs border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-2 print:hidden">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs min-h-[32px]">
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <button
@@ -549,9 +581,9 @@ export function PaySnapApp({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* MAIN CONTAINER */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <main className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-5 md:py-8 space-y-4">
+      <main className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 py-5 md:py-8 space-y-4 print:p-0 print:max-w-none print:space-y-0">
         {!sqlReady && (
-          <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-[11px] text-amber-900 flex items-start gap-2.5">
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-[11px] text-amber-900 flex items-start gap-2.5 print:hidden">
             <AlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" />
             <div>
               <strong>ยังไม่ได้สร้างตาราง PaySnap บน Supabase:</strong> ขณะนี้ระบบบันทึกชั่วคราวในเบราว์เซอร์ (localStorage) กรุณานำไฟล์{' '}
@@ -579,6 +611,19 @@ export function PaySnapApp({
                 isReadOnly={isReadOnly || effectivePerms.runs !== 'edit'}
                 onSaveRun={handleSaveRun}
                 onDirtyChange={(d) => setTabDirty('runs', d)}
+                onOpenSlip={openSlipForEmployee}
+              />
+            )}
+
+            {currentTab === 'slips' && effectivePerms.runs !== 'hidden' && (
+              <PaySnapSlipsView
+                branch={currentUser.branch}
+                rule={rule}
+                profiles={profiles}
+                runs={runs}
+                initialPeriodKey={slipTarget?.periodKey}
+                initialEmployeeName={slipTarget?.employeeName}
+                onInitialSelectionConsumed={() => setSlipTarget(null)}
               />
             )}
 
@@ -589,6 +634,7 @@ export function PaySnapApp({
                 profiles={profiles}
                 defaultWorkingDaysPerMonth={rule.workingDaysPerMonth}
                 hoursPerDay={rule.hoursPerDay}
+                geofenceConfig={geofenceConfig}
                 isReadOnly={isReadOnly || effectivePerms.compensation !== 'edit'}
                 onSaveProfiles={handleSaveProfiles}
                 onDirtyChange={(d) => setTabDirty('compensation', d)}
@@ -667,7 +713,7 @@ export function PaySnapApp({
                 onClick={() => {
                   const act = pendingNav;
                   setPendingNav(null);
-                  setDirtyMap({ runs: false, compensation: false, rules: false });
+                  setDirtyMap({ runs: false, slips: false, compensation: false, rules: false });
                   act();
                 }}
                 className="h-8 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold cursor-pointer"
