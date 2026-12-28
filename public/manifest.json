@@ -4,8 +4,8 @@
   "description": "Stock Management System for CRENN",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#EEF0F2",
-  "theme_color": "#2B3036",
+  "background_color": "#F7F7F5",
+  "theme_color": "#969BA3",
   "icons": [
     {
       "src": "/icon.svg",
