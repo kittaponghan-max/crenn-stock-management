@@ -1,18 +1,98 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-}
-
 :root {
   --font-sans: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ━━━ Core Brand Palette — Option A: Pure Vapour Grey (Volvo 740 inspired) ━━━ */
+  /* Edit any variable below to re-theme the entire application instantly */
+  --color-brand-dark: #2B3036;
+  --color-brand-dark-hover: #1E2226;
+  --color-brand-dark-deep: #181B1F;
+
+  /* Vapour Grey core (#8E949B) for borders, rings & graphic accents */
+  --color-brand-accent: #8E949B;
+  /* Accessible Vapour Slate (#5D646D) for text, icons & solid buttons with white text */
+  --color-brand-accent-text: #5D646D;
+  --color-brand-accent-dark: #4A5159;
+  --color-brand-accent-hover: #525861;
+
+  --color-brand-muted: #636A73;
+  --color-brand-muted-soft: #9AA0A8;
+
+  /* Neutral Vapour Surfaces & Borders */
+  --color-brand-canvas: #EEF0F2;
+  --color-brand-surface: #FFFFFF;
+  --color-brand-surface-alt: #F6F7F8;
+  --color-brand-surface-subtle: #F8F9FA;
+  --color-brand-tint: #E4E7EB;
+  --color-brand-tint-hover: #D8DCE2;
+  --color-brand-border: #D5D9DF;
+  --color-brand-border-light: #E2E6EA;
+  --color-brand-border-strong: #BCC2CA;
+
+  /* RGB triplets for soft translucent shadows */
+  --brand-shadow-rgb: 43, 48, 54;
+  --brand-accent-rgb: 142, 148, 155;
+
+  /* ━━━ Semantic Status Colors (Nordic Muted Palette) ━━━ */
+  --color-status-success: #2F7D5B;
+  --color-status-success-bg: #EBF5F0;
+  --color-status-success-border: #BCE0CE;
+
+  --color-status-warning: #B46918;
+  --color-status-warning-bg: #FDF5EA;
+  --color-status-warning-border: #F2D2A9;
+
+  --color-status-danger: #B93D47;
+  --color-status-danger-bg: #FBEFF0;
+  --color-status-danger-border: #ECC5C9;
+
+  --color-status-info: #3A6F96;
+  --color-status-info-bg: #EDF4F9;
+  --color-status-info-border: #C2DAEC;
+}
+
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  --color-brand-dark: var(--color-brand-dark);
+  --color-brand-dark-hover: var(--color-brand-dark-hover);
+  --color-brand-dark-deep: var(--color-brand-dark-deep);
+  --color-brand-accent: var(--color-brand-accent);
+  --color-brand-accent-text: var(--color-brand-accent-text);
+  --color-brand-accent-dark: var(--color-brand-accent-dark);
+  --color-brand-accent-hover: var(--color-brand-accent-hover);
+  --color-brand-muted: var(--color-brand-muted);
+  --color-brand-muted-soft: var(--color-brand-muted-soft);
+  --color-brand-canvas: var(--color-brand-canvas);
+  --color-brand-surface: var(--color-brand-surface);
+  --color-brand-surface-alt: var(--color-brand-surface-alt);
+  --color-brand-surface-subtle: var(--color-brand-surface-subtle);
+  --color-brand-tint: var(--color-brand-tint);
+  --color-brand-tint-hover: var(--color-brand-tint-hover);
+  --color-brand-border: var(--color-brand-border);
+  --color-brand-border-light: var(--color-brand-border-light);
+  --color-brand-border-strong: var(--color-brand-border-strong);
+
+  --color-status-success: var(--color-status-success);
+  --color-status-success-bg: var(--color-status-success-bg);
+  --color-status-success-border: var(--color-status-success-border);
+  --color-status-warning: var(--color-status-warning);
+  --color-status-warning-bg: var(--color-status-warning-bg);
+  --color-status-warning-border: var(--color-status-warning-border);
+  --color-status-danger: var(--color-status-danger);
+  --color-status-danger-bg: var(--color-status-danger-bg);
+  --color-status-danger-border: var(--color-status-danger-border);
+  --color-status-info: var(--color-status-info);
+  --color-status-info-bg: var(--color-status-info-bg);
+  --color-status-info-border: var(--color-status-info-border);
 }
 
 html {
-  font-family: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   overflow-x: clip;
   overscroll-behavior-y: none;
@@ -20,11 +100,11 @@ html {
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
-  color: #1e293b;
-  background-color: #f0f5f4;
+  color: var(--color-brand-dark);
+  background-color: var(--color-brand-canvas);
   min-height: 100vh;
   margin: 0;
   padding: 0;
@@ -85,12 +165,12 @@ button, select, input, textarea {
   table {
     width: 100% !important;
     min-width: 0 !important;
-    font-size: 10px !important; /* Smaller font for print */
+    font-size: 10px !important;
   }
 
   th, td {
-    padding: 4px !important; /* Tighter padding */
-    border-color: #cbd5e1 !important; /* slate-300 */
+    padding: 4px !important;
+    border-color: var(--color-brand-border) !important;
   }
 
   /* Inputs become plain text-like */
@@ -100,10 +180,10 @@ button, select, input, textarea {
     padding: 0 !important;
     text-align: center !important;
     font-weight: bold !important;
-    color: #0f172a !important; /* slate-900 */
+    color: var(--color-brand-dark) !important;
     box-shadow: none !important;
   }
-  
+
   /* Hide placeholders in print */
   input::placeholder {
     color: transparent !important;
@@ -115,16 +195,16 @@ button, select, input, textarea {
     text-align: center;
     margin-bottom: 10px;
   }
-  
+
   .print-header h1 {
     font-size: 18px;
     font-weight: bold;
-    color: #1e293b; /* slate-800 */
+    color: var(--color-brand-dark);
   }
-  
+
   .print-header p {
     font-size: 12px;
-    color: #64748b; /* slate-500 */
+    color: var(--color-brand-muted);
   }
 }
 
@@ -143,14 +223,14 @@ button, select, input, textarea {
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #cbd5e1; /* slate-300 */
+  background: var(--color-brand-border-strong);
   border-radius: 20px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8; /* slate-400 */
+  background: var(--color-brand-muted-soft);
   border: 2px solid transparent;
   background-clip: content-box;
 }
