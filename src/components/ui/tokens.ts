@@ -8,21 +8,21 @@ export const CRENN_FONTS = {
 } as const;
 
 export const CRENN_COLORS = {
-  primaryDark: '#2B3036',
-  primaryDarkHover: '#1E2226',
-  primaryTeal: '#5D646D',
-  primaryTealHover: '#4A5159',
-  primaryTealBorder: '#8E949B',
-  mutedTeal: '#636A73',
-  mintBg: '#E4E7EB',
-  mintGradientTo: '#F6F7F8',
-  border: '#D5D9DF',
-  surfaceSubtle: '#F8F9FA',
-  surfaceMuted: '#EEF0F2',
-  surfaceHover: '#F6F7F8',
-  pageBg: '#EEF0F2',
-  textPrimary: '#2B3036',
-  textHeading: '#181B1F',
+  primaryDark: '#3A3D40',
+  primaryDarkHover: '#2C2F32',
+  primaryTeal: '#5F5A54',
+  primaryTealHover: '#534E48',
+  primaryTealBorder: '#7A746E',
+  mutedTeal: '#707378',
+  mintBg: '#F3F1EE',
+  mintGradientTo: '#F8F7F5',
+  border: '#E6E5E2',
+  surfaceSubtle: '#FBFAF9',
+  surfaceMuted: '#F7F7F5',
+  surfaceHover: '#F8F7F5',
+  pageBg: '#F7F7F5',
+  textPrimary: '#3A3D40',
+  textHeading: '#202326',
 } as const;
 
 export const STANDARD_CLASSES = {
