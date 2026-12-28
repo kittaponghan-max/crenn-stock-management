@@ -1,16 +1,17 @@
 {
-  "short_name": "CRENN Stock",
   "name": "CRENN Stock Management",
+  "short_name": "CRENN Stock",
+  "description": "Stock Management System for CRENN",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#EEF0F2",
+  "theme_color": "#2B3036",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "/icon.svg",
+      "sizes": "192x192 512x512 any",
       "type": "image/svg+xml",
-      "sizes": "any",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
-  ],
-  "start_url": ".",
-  "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#4285f4"
+  ]
 }
