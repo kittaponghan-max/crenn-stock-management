@@ -33,7 +33,7 @@ export const APP_OPTIONS = [
     label       : 'Hello, Crenn - GPS Time & Attendance',
     description : 'สแกนเวลาเข้า-ออกงานอัตโนมัติด้วย GPS',
     icon        : '📍',
-    color       : '#5A8A88',
+    color       : 'var(--color-brand-accent-text)',
     isExisting  : true,
   },
   {
@@ -588,38 +588,36 @@ export function LoginForm({ onLogin }: LoginFormProps) {
   };
 
   return (
-    <div className="min-h-screen w-full font-sans select-none overflow-x-hidden bg-gradient-to-b from-[#C5D5D3] to-[#7A9E9C] md:bg-white xl:bg-[#EEF4F3] xl:flex xl:items-center xl:justify-center xl:p-8">
+    <div className="min-h-screen w-full font-sans select-none overflow-x-hidden bg-gradient-to-b from-[var(--color-vapour-light)] to-[var(--color-vapour-core)] md:bg-none md:bg-white xl:bg-brand-canvas xl:flex xl:items-center xl:justify-center xl:p-8">
       
       {/* Outer Card Frame for Wide PC (xl: 1440px+) */}
-      <div className="w-full xl:max-w-[1280px] min-h-screen xl:min-h-[760px] xl:max-h-[920px] xl:rounded-[32px] xl:shadow-[0_20px_60px_rgba(45,74,73,0.12)] xl:overflow-hidden flex flex-col md:flex-row bg-white">
+      <div className="w-full xl:max-w-[1280px] min-h-screen xl:min-h-[760px] xl:max-h-[920px] xl:rounded-[32px] xl:shadow-[0_20px_60px_rgba(var(--brand-shadow-rgb),0.10)] xl:overflow-hidden flex flex-col md:flex-row bg-white xl:border xl:border-brand-border/70">
 
         {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-        {/* TABLET / PC: LEFT BRAND PANEL (md: 45%, lg: 40%) */}
+        {/* TABLET / PC: LEFT BRAND PANEL (Luminous Vapour Grey Metallic) */}
         {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-        <div className="hidden md:flex md:w-[45%] lg:w-[40%] bg-gradient-to-b from-[#2D4A49] to-[#3D6B69] text-white flex-col justify-between p-8 lg:p-12 xl:p-14 relative overflow-hidden shrink-0 shadow-[4px_0_16px_rgba(0,0,0,0.12)]">
-          {/* Background decorative watermark */}
-          <div className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-white/5 pointer-events-none blur-2xl"></div>
-          <div className="absolute -left-12 -bottom-12 w-64 h-64 rounded-full bg-[#7A9E9C]/20 pointer-events-none blur-xl"></div>
-
-
+        <div className="hidden md:flex md:w-[45%] lg:w-[40%] bg-gradient-to-b from-[#D4D7DA] via-[#B2B6BC] to-[#969BA3] text-white flex-col justify-between p-8 lg:p-12 xl:p-14 relative overflow-hidden shrink-0">
+          {/* Metallic sheen highlight */}
+          <div className="absolute -right-14 -top-14 w-72 h-72 rounded-full bg-white/24 pointer-events-none blur-2xl"></div>
+          <div className="absolute -left-16 -bottom-16 w-72 h-72 rounded-full bg-[#F3F1EE]/28 pointer-events-none blur-2xl"></div>
 
           {/* Center brand content */}
           <div className="flex flex-col items-center text-center my-auto py-8 z-10">
-            {/* Decorative teal circle shape */}
-            <div className="w-24 h-24 lg:w-28 lg:h-28 rounded-full bg-[#7A9E9C]/25 border border-white/20 flex items-center justify-center mb-6 shadow-lg backdrop-blur-md relative">
+            {/* Luminous Vapour circle shape */}
+            <div className="w-24 h-24 lg:w-28 lg:h-28 rounded-full bg-white/26 border border-white/45 flex items-center justify-center mb-6 shadow-lg backdrop-blur-md relative">
               <div className="w-16 h-16 lg:w-20 lg:h-20 rounded-full bg-white flex items-center justify-center shadow-md">
-                <User size={36} className="text-[#5A8A88]" strokeWidth={2.4} />
+                <User size={36} className="text-brand-accent" strokeWidth={2.2} />
               </div>
-              <Sparkles size={16} className="text-[#C5D5D3] absolute top-2 right-2 animate-pulse" />
+              <Sparkles size={16} className="text-[#F3F1EE] absolute top-2 right-2 animate-pulse" />
             </div>
 
-            <h1 className="text-white font-black tracking-[0.25em] text-[48px] lg:text-[56px] xl:text-[64px] uppercase leading-none drop-shadow-sm">
+            <h1 className="text-white font-black tracking-[0.25em] text-[48px] lg:text-[56px] xl:text-[64px] uppercase leading-none drop-shadow-xs">
               CRENN
             </h1>
-            <p className="text-white/80 font-medium text-[16px] lg:text-[18px] tracking-wide mt-3 max-w-[280px] lg:max-w-[320px]">
+            <p className="text-white/95 font-medium text-[16px] lg:text-[18px] tracking-wide mt-3 max-w-[280px] lg:max-w-[320px] drop-shadow-2xs">
               Cafe Management System
             </p>
-            <div className="w-12 h-1 bg-[#C5D5D3] rounded-full mt-4 opacity-75"></div>
+            <div className="w-12 h-1 bg-[#E5DDD3] rounded-full mt-4 shadow-xs"></div>
           </div>
 
           {/* Supabase status at bottom of left panel */}
@@ -633,8 +631,8 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               {supabaseStatus === 'connected' && (
                 <>
                   <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E]"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-status-success"></span>
                   </span>
                   <span className="text-[11px] font-semibold text-white tracking-wide">Connected</span>
                 </>
@@ -647,7 +645,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               )}
               {supabaseStatus === 'disconnected' && (
                 <>
-                  <span className="inline-flex rounded-full h-2 w-2 bg-[#EF4444]"></span>
+                  <span className="inline-flex rounded-full h-2 w-2 bg-status-danger"></span>
                   <span className="text-[11px] font-semibold text-red-300 tracking-wide">Offline</span>
                 </>
               )}
@@ -658,10 +656,10 @@ export function LoginForm({ onLogin }: LoginFormProps) {
         {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
         {/* RIGHT PANEL (TABLET/PC: 55%/60%) OR FULL MOBILE VIEW */}
         {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-        <div className="w-full md:w-[55%] lg:w-[60%] min-h-screen xl:min-h-0 flex flex-col justify-between items-center bg-gradient-to-b from-[#C5D5D3] to-[#7A9E9C] md:bg-white lg:bg-[#F7FAFA] relative lg:py-10 xl:p-12">
+        <div className="w-full md:w-[55%] lg:w-[60%] min-h-screen xl:min-h-0 flex flex-col justify-between items-center bg-gradient-to-b from-[var(--color-vapour-light)] to-[var(--color-vapour-core)] md:bg-none md:bg-white lg:bg-brand-canvas relative lg:py-10 xl:p-12">
           
           {/* Main form card container */}
-          <div className="w-full max-w-[360px] md:max-w-[420px] lg:max-w-[460px] xl:max-w-[480px] h-full flex flex-col justify-between items-center px-6 pt-8 pb-20 md:py-10 lg:p-10 xl:p-12 lg:bg-white lg:rounded-[24px] lg:shadow-[0_8px_32px_rgba(45,74,73,0.08)] my-auto z-10 transition-all">
+          <div className="w-full max-w-[360px] md:max-w-[420px] lg:max-w-[460px] xl:max-w-[480px] h-full flex flex-col justify-between items-center px-6 pt-8 pb-20 md:py-10 lg:p-10 xl:p-12 lg:bg-white lg:rounded-[24px] lg:border lg:border-brand-border/60 lg:shadow-[0_10px_34px_rgba(var(--brand-shadow-rgb),0.06)] my-auto z-10 transition-all">
             
             {/* HEADER SECTION (Mobile: Top Brand | Tablet/PC: Centered Login Label) */}
             <div className="w-full flex flex-col items-center shrink-0 mb-4 md:mb-6">
@@ -671,15 +669,15 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               </h1>
 
               {/* White Circle Avatar */}
-              <div className="w-16 h-16 md:w-20 md:h-20 bg-white md:bg-[#E8F3F2] rounded-full flex items-center justify-center shadow-[0_4px_16px_rgba(0,0,0,0.06)] md:shadow-inner mb-3 transition-all">
-                <User size={32} className="text-[#7A9E9C] md:text-[#5A8A88]" strokeWidth={2.4} />
+              <div className="w-16 h-16 md:w-20 md:h-20 bg-white md:bg-brand-tint rounded-full flex items-center justify-center shadow-[0_4px_16px_rgba(0,0,0,0.06)] md:shadow-inner mb-3 transition-all">
+                <User size={32} className="text-brand-muted md:text-brand-accent-text" strokeWidth={2.4} />
               </div>
 
               {/* Section Label — MEMBER LOGIN */}
-              <h2 className="text-white md:text-[#2D4A49] font-bold uppercase text-center tracking-[0.18em] text-[14px] md:text-[16px] leading-tight">
+              <h2 className="text-white md:text-brand-dark font-bold uppercase text-center tracking-[0.18em] text-[14px] md:text-[16px] leading-tight">
                 MEMBER LOGIN
               </h2>
-              <p className="hidden md:block text-[#6B8F8E] text-[13px] font-medium mt-1">
+              <p className="hidden md:block text-brand-muted text-[13px] font-medium mt-1">
                 เข้าสู่ระบบเพื่อจัดการสต็อกและวัตถุดิบ
               </p>
             </div>
@@ -690,7 +688,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               {/* Field 1: Branch Dropdown */}
               <div className="relative w-full">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <MapPin size={18} className="text-[#7A9E9C] md:text-[#5A8A88] shrink-0" />
+                  <MapPin size={18} className="text-brand-muted md:text-brand-accent-text shrink-0" />
                 </div>
                 <select
                   value={selectedBranch}
@@ -701,7 +699,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                     setError('');
                     setShowUserDropdown(false);
                   }}
-                  className="w-full pl-11 pr-11 h-[48px] xl:h-[52px] rounded-full bg-white/85 md:bg-slate-50 text-slate-800 md:text-[#2D4A49] border border-white/60 md:border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A9E9C]/30 focus:border-[#7A9E9C] text-[15px] xl:text-[16px] font-medium transition-all appearance-none cursor-pointer shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
+                  className="w-full pl-11 pr-11 h-[48px] xl:h-[52px] rounded-full bg-white/85 md:bg-slate-50 text-slate-800 md:text-brand-dark border border-white/60 md:border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-muted/30 focus:border-brand-muted text-[15px] xl:text-[16px] font-medium transition-all appearance-none cursor-pointer shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
                 >
                   <option value="" disabled className="text-slate-400">
                     Select Branch / เลือกสาขา
@@ -713,7 +711,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                     📍 สาขากรุงเทพฯ (Bangkok Branch)
                   </option>
                 </select>
-                <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-[#7A9E9C] md:text-[#5A8A88]">
+                <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-brand-muted md:text-brand-accent-text">
                   <ChevronDown size={18} />
                 </div>
               </div>
@@ -721,7 +719,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               {/* Field 2: Username */}
               <div ref={userDropdownRef} className="relative w-full">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <User size={18} className="text-[#7A9E9C] md:text-[#5A8A88] shrink-0" />
+                  <User size={18} className="text-brand-muted md:text-brand-accent-text shrink-0" />
                 </div>
                 <input
                   type="text"
@@ -735,13 +733,13 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                   }}
                   placeholder="Username"
                   autoComplete="off"
-                  className="w-full pl-11 pr-11 h-[48px] xl:h-[52px] rounded-full bg-white/85 md:bg-slate-50 text-slate-800 md:text-[#2D4A49] placeholder-slate-400 md:placeholder-slate-400/80 border border-white/60 md:border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A9E9C]/30 focus:border-[#7A9E9C] text-[15px] xl:text-[16px] font-medium transition-all shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
+                  className="w-full pl-11 pr-11 h-[48px] xl:h-[52px] rounded-full bg-white/85 md:bg-slate-50 text-slate-800 md:text-brand-dark placeholder-slate-400 md:placeholder-slate-400/80 border border-white/60 md:border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-muted/30 focus:border-brand-muted text-[15px] xl:text-[16px] font-medium transition-all shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
                 />
                 {users.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setShowUserDropdown(!showUserDropdown)}
-                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-[#7A9E9C] md:text-[#5A8A88] hover:opacity-80 focus:outline-none transition-colors"
+                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-brand-muted md:text-brand-accent-text hover:opacity-80 focus:outline-none transition-colors"
                     title="Select user"
                   >
                     <ChevronDown size={18} className={`transition-transform duration-200 ${showUserDropdown ? 'rotate-180' : ''}`} />
@@ -760,10 +758,10 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                           setShowUserDropdown(false);
                           setError('');
                         }}
-                        className="w-full text-left px-4 py-2.5 hover:bg-[#F0F5F4] flex items-center justify-between text-xs text-slate-800 transition-colors"
+                        className="w-full text-left px-4 py-2.5 hover:bg-brand-canvas flex items-center justify-between text-xs text-slate-800 transition-colors"
                       >
                         <span className="font-semibold text-slate-800">{u.name}</span>
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-[#5A8A88] font-medium">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-brand-accent-text font-medium">
                           {u.role}
                         </span>
                       </button>
@@ -775,7 +773,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               {/* Field 3: Password */}
               <div className="relative w-full">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                  <Lock size={18} className="text-[#7A9E9C] md:text-[#5A8A88] shrink-0" />
+                  <Lock size={18} className="text-brand-muted md:text-brand-accent-text shrink-0" />
                 </div>
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -786,12 +784,12 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                   }}
                   placeholder="••••••••••"
                   autoComplete="current-password"
-                  className="w-full pl-11 pr-11 h-[48px] xl:h-[52px] rounded-full bg-white/85 md:bg-slate-50 text-slate-800 md:text-[#2D4A49] placeholder-slate-400 border border-white/60 md:border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7A9E9C]/30 focus:border-[#7A9E9C] text-[15px] xl:text-[16px] font-medium tracking-wider transition-all shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
+                  className="w-full pl-11 pr-11 h-[48px] xl:h-[52px] rounded-full bg-white/85 md:bg-slate-50 text-slate-800 md:text-brand-dark placeholder-slate-400 border border-white/60 md:border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-muted/30 focus:border-brand-muted text-[15px] xl:text-[16px] font-medium tracking-wider transition-all shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-[#7A9E9C] md:text-[#5A8A88] hover:opacity-80 focus:outline-none transition-colors"
+                  className="absolute inset-y-0 right-0 pr-4 flex items-center text-brand-muted md:text-brand-accent-text hover:opacity-80 focus:outline-none transition-colors"
                   title={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -957,12 +955,12 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               {/* Row below fields: Remember me + Forgot password */}
               <div className="flex items-center justify-between px-2 pt-0.5 text-[12px] md:text-[13px]">
                 {/* Left: Remember me checkbox */}
-                <label className="flex items-center gap-1.5 cursor-pointer select-none text-white md:text-[#2D4A49]">
+                <label className="flex items-center gap-1.5 cursor-pointer select-none text-white md:text-brand-dark">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border border-white/70 md:border-slate-300 text-[#5A8A88] focus:ring-0 focus:ring-offset-0 bg-white/30 md:bg-white cursor-pointer"
+                    className="w-4 h-4 rounded border border-white/70 md:border-slate-300 text-brand-accent-text focus:ring-0 focus:ring-offset-0 bg-white/30 md:bg-white cursor-pointer"
                   />
                   <span>Remember me</span>
                 </label>
@@ -975,7 +973,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                       'กรุณาติดต่อผู้ดูแลระบบ (Admin) หรือผู้จัดการสาขาเพื่อขอรีเซ็ตรหัสผ่าน\n\nPlease contact Admin or Branch Manager to reset password.'
                     )
                   }
-                  className="text-white md:text-[#5A8A88] hover:underline font-medium focus:outline-none"
+                  className="text-white md:text-brand-accent-text hover:underline font-medium focus:outline-none"
                 >
                   Forgot password?
                 </button>
@@ -993,7 +991,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-[48px] xl:h-[52px] px-6 rounded-full bg-white md:bg-[#5A8A88] text-[#5A8A88] md:text-white font-bold text-[15px] xl:text-[16px] shadow-[0_6px_20px_rgba(90,138,136,0.35)] hover:shadow-[0_8px_24px_rgba(90,138,136,0.45)] hover:bg-white/95 md:hover:bg-[#4a7573] active:scale-[0.99] transition-all duration-200 focus:outline-none cursor-pointer flex items-center justify-center"
+                  className="w-full h-[48px] xl:h-[52px] px-6 rounded-full bg-white md:bg-brand-accent text-brand-accent-text md:text-white font-bold text-[15px] xl:text-[16px] shadow-[0_6px_18px_rgba(122,116,110,0.22)] hover:shadow-[0_8px_22px_rgba(122,116,110,0.32)] hover:bg-white/95 md:hover:bg-brand-accent-hover active:scale-[0.99] transition-all duration-200 focus:outline-none cursor-pointer flex items-center justify-center"
                 >
                   {isSubmitting ? 'กำลังเข้าสู่ระบบ...' : getLoginButtonText()}
                 </button>
@@ -1005,7 +1003,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               <button
                 type="button"
                 onClick={handleAccountSettingClick}
-                className="border border-white md:border-[#5A8A88] text-white md:text-[#5A8A88] bg-transparent rounded-full px-6 min-h-[44px] md:min-h-0 py-2.5 text-[12px] md:text-[13px] font-semibold hover:bg-white/10 md:hover:bg-[#E8F3F2] active:scale-95 transition-all focus:outline-none tracking-wide cursor-pointer flex items-center justify-center gap-2 shadow-xs"
+                className="border border-white md:border-brand-accent text-white md:text-brand-accent-text bg-transparent rounded-full px-6 min-h-[44px] md:min-h-0 py-2.5 text-[12px] md:text-[13px] font-semibold hover:bg-white/10 md:hover:bg-brand-tint active:scale-95 transition-all focus:outline-none tracking-wide cursor-pointer flex items-center justify-center gap-2 shadow-xs"
               >
                 <Shield size={16} />
                 <span>Account Setting</span>
@@ -1025,8 +1023,8 @@ export function LoginForm({ onLogin }: LoginFormProps) {
               {supabaseStatus === 'connected' && (
                 <>
                   <span className="relative flex h-2 w-2 mr-1">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E] shadow-[0_0_8px_#22C55E]"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-status-success shadow-[0_0_8px_var(--color-status-success)]"></span>
                   </span>
                   <span>Supabase &nbsp;●&nbsp; Connected</span>
                 </>
@@ -1044,7 +1042,7 @@ export function LoginForm({ onLogin }: LoginFormProps) {
 
               {supabaseStatus === 'disconnected' && (
                 <>
-                  <span className="inline-flex rounded-full h-2 w-2 bg-[#EF4444] shadow-[0_0_8px_#EF4444] mr-1 shrink-0"></span>
+                  <span className="inline-flex rounded-full h-2 w-2 bg-status-danger shadow-[0_0_8px_var(--color-status-danger)] mr-1 shrink-0"></span>
                   <AlertTriangle size={12} className="text-red-300 mr-1 shrink-0" />
                   <span>Supabase &nbsp;●&nbsp; Disconnected</span>
                 </>
@@ -1055,17 +1053,17 @@ export function LoginForm({ onLogin }: LoginFormProps) {
           {/* Info Modal / Notice Popup for Forgot Password / Create Account */}
           {infoModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-              <div className="bg-white rounded-2xl p-5 sm:p-6 max-w-xs w-full shadow-2xl border border-[#D4E4E3] text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
-                <div className="w-12 h-12 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] flex items-center justify-center mx-auto">
+              <div className="bg-white rounded-2xl p-5 sm:p-6 max-w-xs w-full shadow-2xl border border-brand-border text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
+                <div className="w-12 h-12 rounded-full bg-brand-tint text-brand-accent-text border border-brand-border flex items-center justify-center mx-auto">
                   <User size={24} />
                 </div>
-                <div className="text-[#2D4A49] text-[10px] md:text-[11px] font-medium whitespace-pre-line leading-relaxed">
+                <div className="text-brand-dark text-[10px] md:text-[11px] font-medium whitespace-pre-line leading-relaxed">
                   {infoModal}
                 </div>
                 <button
                   type="button"
                   onClick={() => setInfoModal(null)}
-                  className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] bg-[#2D4A49] text-white font-semibold text-[12px] md:text-[11px] hover:bg-[#203635] transition-colors focus:outline-none cursor-pointer"
+                  className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] bg-brand-dark text-white font-semibold text-[12px] md:text-[11px] hover:bg-brand-dark-hover transition-colors focus:outline-none cursor-pointer"
                 >
                   รับทราบ
                 </button>
