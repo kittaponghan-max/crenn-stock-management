@@ -1,12 +1,16 @@
 /**
- * CRENN Cafe Management - Design Standard Tokens (v1.9)
+ * CRENN Cafe Management - Design Standard Tokens (v2.0)
+ * Theme: Luminous Vapour Grey + Cashmere Stone (synced with src/index.css @theme)
  * Central source of truth for typography, colors, and component presets.
+ * Rule: All pages, modals, reports, and Sub-apps MUST reference these semantic tokens
+ * (or Tailwind `brand-*` / `vapour-*` / `status-*` utilities) instead of hardcoded hex values.
  */
 
 export const CRENN_FONTS = {
   sans: "'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
 } as const;
 
+/** @deprecated Prefer CSS variables / Tailwind `brand-*` classes from src/index.css. Keys retained for canvas/export compatibility. */
 export const CRENN_COLORS = {
   primaryDark: '#3A3D40',
   primaryDarkHover: '#2C2F32',
