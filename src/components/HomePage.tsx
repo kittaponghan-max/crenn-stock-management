@@ -260,8 +260,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'Everyday Blend (Medium Roast)',
       status: 'outOfStock',
       statusLabel: 'หมดสต็อก',
-      badgeBg: 'bg-[#FEE2E2]',
-      badgeText: 'text-[#EF4444]',
+      badgeBg: 'bg-status-danger-bg',
+      badgeText: 'text-status-danger',
       remainingText: 'คงเหลือ 0 ถุง (ขั้นต่ำ 2 ถุง)',
       department: 'Bar'
     },
@@ -270,8 +270,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'Colombia Santander Supremo (Medium)',
       status: 'outOfStock',
       statusLabel: 'หมดสต็อก',
-      badgeBg: 'bg-[#FEE2E2]',
-      badgeText: 'text-[#EF4444]',
+      badgeBg: 'bg-status-danger-bg',
+      badgeText: 'text-status-danger',
       remainingText: 'คงเหลือ 0 ถุง (ขั้นต่ำ 4 ถุง)',
       department: 'Bar'
     },
@@ -280,8 +280,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'นมอัลมอนด์ 137 Degrees',
       status: 'outOfStock',
       statusLabel: 'หมดสต็อก',
-      badgeBg: 'bg-[#FEE2E2]',
-      badgeText: 'text-[#EF4444]',
+      badgeBg: 'bg-status-danger-bg',
+      badgeText: 'text-status-danger',
       remainingText: 'คงเหลือ 0 กล่อง (ขั้นต่ำ 1 กล่อง)',
       department: 'Bar'
     },
@@ -290,8 +290,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'ผงโฮจิฉะ Medium Firing',
       status: 'outOfStock',
       statusLabel: 'หมดสต็อก',
-      badgeBg: 'bg-[#FEE2E2]',
-      badgeText: 'text-[#EF4444]',
+      badgeBg: 'bg-status-danger-bg',
+      badgeText: 'text-status-danger',
       remainingText: 'คงเหลือ 0 ถุง (ขั้นต่ำ 1 ถุง)',
       department: 'Bar'
     },
@@ -300,8 +300,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'Brazil Santos (Medium to Dark)',
       status: 'outOfStock',
       statusLabel: 'หมดสต็อก',
-      badgeBg: 'bg-[#FEE2E2]',
-      badgeText: 'text-[#EF4444]',
+      badgeBg: 'bg-status-danger-bg',
+      badgeText: 'text-status-danger',
       remainingText: 'คงเหลือ 0 ถุง (ขั้นต่ำ 6 ถุง)',
       department: 'Bar'
     },
@@ -310,8 +310,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'แก้ว 16 Oz. (FC)',
       status: 'lowStock',
       statusLabel: 'ใกล้หมด',
-      badgeBg: 'bg-[#FEF3C7]',
-      badgeText: 'text-[#F59E0B]',
+      badgeBg: 'bg-status-warning-bg',
+      badgeText: 'text-status-warning',
       remainingText: 'คงเหลือ 6 แถว (ขั้นต่ำ 15 แถว)',
       department: 'Bar'
     },
@@ -320,8 +320,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'Monin Syrup (Vanilla)',
       status: 'lowStock',
       statusLabel: 'ใกล้หมด',
-      badgeBg: 'bg-[#FEF3C7]',
-      badgeText: 'text-[#F59E0B]',
+      badgeBg: 'bg-status-warning-bg',
+      badgeText: 'text-status-warning',
       remainingText: 'คงเหลือ 1 ขวด (ขั้นต่ำ 2 ขวด)',
       department: 'Bar'
     },
@@ -330,8 +330,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'ซอสคาราเมล Topping ตรา Juniper',
       status: 'lowStock',
       statusLabel: 'ใกล้หมด',
-      badgeBg: 'bg-[#FEF3C7]',
-      badgeText: 'text-[#F59E0B]',
+      badgeBg: 'bg-status-warning-bg',
+      badgeText: 'text-status-warning',
       remainingText: 'คงเหลือ 2 ขวด (ขั้นต่ำ 4 ขวด)',
       department: 'Bar'
     },
@@ -342,8 +342,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'ช็อกโกแลต Callebaut 70.5%',
       status: 'outOfStock',
       statusLabel: 'หมดสต็อก',
-      badgeBg: 'bg-[#FEE2E2]',
-      badgeText: 'text-[#EF4444]',
+      badgeBg: 'bg-status-danger-bg',
+      badgeText: 'text-status-danger',
       remainingText: 'คงเหลือ 0 ถุง (ขั้นต่ำ 2 ถุง)',
       department: 'Bakery'
     },
@@ -352,8 +352,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'ยีสต์สด SAF (ก้อน 500g)',
       status: 'outOfStock',
       statusLabel: 'หมดสต็อก',
-      badgeBg: 'bg-[#FEE2E2]',
-      badgeText: 'text-[#EF4444]',
+      badgeBg: 'bg-status-danger-bg',
+      badgeText: 'text-status-danger',
       remainingText: 'คงเหลือ 0 ก้อน (ขั้นต่ำ 4 ก้อน)',
       department: 'Bakery'
     },
@@ -362,8 +362,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'กลิ่นวานิลลา Vanilla bean paste',
       status: 'outOfStock',
       statusLabel: 'หมดสต็อก',
-      badgeBg: 'bg-[#FEE2E2]',
-      badgeText: 'text-[#EF4444]',
+      badgeBg: 'bg-status-danger-bg',
+      badgeText: 'text-status-danger',
       remainingText: 'คงเหลือ 0 กระปุก (ขั้นต่ำ 1 กระปุก)',
       department: 'Bakery'
     },
@@ -372,8 +372,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'อัลมอนด์สไลด์ ตรากิเลน',
       status: 'outOfStock',
       statusLabel: 'หมดสต็อก',
-      badgeBg: 'bg-[#FEE2E2]',
-      badgeText: 'text-[#EF4444]',
+      badgeBg: 'bg-status-danger-bg',
+      badgeText: 'text-status-danger',
       remainingText: 'คงเหลือ 0 ถุง (ขั้นต่ำ 1 ถุง)',
       department: 'Bakery'
     },
@@ -382,8 +382,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'น้ำเลมอน (หลัก) Ital lemon',
       status: 'lowStock',
       statusLabel: 'ใกล้หมด',
-      badgeBg: 'bg-[#FEF3C7]',
-      badgeText: 'text-[#F59E0B]',
+      badgeBg: 'bg-status-warning-bg',
+      badgeText: 'text-status-warning',
       remainingText: 'คงเหลือ 1 ขวด (ขั้นต่ำ 3 ขวด)',
       department: 'Bakery'
     },
@@ -392,8 +392,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'วิปครีม Debic (1 ลิตร)',
       status: 'lowStock',
       statusLabel: 'ใกล้หมด',
-      badgeBg: 'bg-[#FEF3C7]',
-      badgeText: 'text-[#F59E0B]',
+      badgeBg: 'bg-status-warning-bg',
+      badgeText: 'text-status-warning',
       remainingText: 'คงเหลือ 1 ลัง (ขั้นต่ำ 2 ลัง)',
       department: 'Bakery'
     },
@@ -402,8 +402,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'แป้งเค้ก ตราพัด',
       status: 'lowStock',
       statusLabel: 'ใกล้หมด',
-      badgeBg: 'bg-[#FEF3C7]',
-      badgeText: 'text-[#F59E0B]',
+      badgeBg: 'bg-status-warning-bg',
+      badgeText: 'text-status-warning',
       remainingText: 'คงเหลือ 2 ถุง (ขั้นต่ำ 5 ถุง)',
       department: 'Bakery'
     },
@@ -412,8 +412,8 @@ export const HomePage: React.FC<HomePageProps> = ({
       name: 'เนยมีลเมทเค็ม Mealmate',
       status: 'lowStock',
       statusLabel: 'ใกล้หมด',
-      badgeBg: 'bg-[#FEF3C7]',
-      badgeText: 'text-[#F59E0B]',
+      badgeBg: 'bg-status-warning-bg',
+      badgeText: 'text-status-warning',
       remainingText: 'คงเหลือ 1 กล่อง (ขั้นต่ำ 3 ชิ้น)',
       department: 'Bakery'
     }
@@ -580,7 +580,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full flex bg-[#F0F5F4] text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-[#7A9E9C]/20">
+    <div className="min-h-screen w-full flex bg-brand-canvas text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-brand-muted/20">
       
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* 🗂️ SIDE NAVIGATION RAIL (Left Panel)     */}
@@ -596,7 +596,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       <aside
         ref={railContainerRef}
-        className={`shrink-0 min-h-screen flex flex-col justify-between transition-all duration-300 z-50 select-none bg-gradient-to-b from-[#2D4A49] to-[#3D6B69] shadow-[4px_0_12px_rgba(0,0,0,0.08)] fixed inset-y-0 left-0 md:static md:translate-x-0 ${
+        className={`shrink-0 min-h-screen flex flex-col justify-between transition-all duration-300 z-50 select-none bg-gradient-to-b from-brand-dark to-brand-accent-dark shadow-[4px_0_12px_rgba(0,0,0,0.08)] fixed inset-y-0 left-0 md:static md:translate-x-0 ${
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         } ${isRailExpanded ? 'w-[260px] md:w-[220px]' : 'w-[260px] md:w-[72px]'}`}
       >
@@ -636,9 +636,9 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             {/* User Profile Summary */}
             <div className="flex items-center gap-2.5 mt-3 px-1 min-h-[48px]">
-              {/* Avatar circle bg #7A9E9C white initials */}
+              {/* Avatar circle bg brand-accent white initials */}
               <div 
-                className="w-11 h-11 rounded-full bg-[#7A9E9C] text-white flex items-center justify-center font-bold text-[14px] shadow-sm shrink-0 border border-white/20"
+                className="w-11 h-11 rounded-full bg-brand-muted text-white flex items-center justify-center font-bold text-[14px] shadow-sm shrink-0 border border-white/20"
                 title={user?.name || 'Admin'}
               >
                 {userInitials}
@@ -665,7 +665,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => handleNavClick('home')}
               className={`w-full min-h-[56px] px-3.5 flex items-center rounded-xl transition-all cursor-pointer text-left ${
                 activeFlyout === null
-                  ? 'bg-white/15 border-l-[3px] border-[#C5D5D3] text-white shadow-xs'
+                  ? 'bg-white/15 border-l-[3px] border-brand-border-strong text-white shadow-xs'
                   : 'text-white/60 hover:bg-white/8 hover:text-white'
               }`}
               title="หน้าหลัก"
@@ -685,7 +685,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => handleNavClick('stock')}
                 className={`w-full min-h-[56px] px-3.5 flex items-center justify-between rounded-xl transition-all cursor-pointer text-left ${
                   activeFlyout === 'stock'
-                    ? 'bg-white/15 border-l-[3px] border-[#C5D5D3] text-white'
+                    ? 'bg-white/15 border-l-[3px] border-brand-border-strong text-white'
                     : 'text-white/60 hover:bg-white/8 hover:text-white'
                 }`}
                 title="สต็อก (Stock)"
@@ -711,7 +711,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div
                   className={`fixed z-50 top-28 ${isRailExpanded ? 'md:left-[228px]' : 'md:left-[80px]'} left-4 right-4 md:right-auto bg-white rounded-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.15)] border border-slate-100 p-2 min-w-[210px] animate-in fade-in zoom-in-95 duration-150`}
                 >
-                  <div className="px-3 py-1.5 text-[11px] font-bold text-[#6B8F8E] uppercase tracking-wider border-b border-slate-100 mb-1">
+                  <div className="px-3 py-1.5 text-[11px] font-bold text-brand-muted uppercase tracking-wider border-b border-slate-100 mb-1">
                     จัดการสต็อกสินค้า
                   </div>
                   <button
@@ -721,9 +721,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setIsMobileMenuOpen(false);
                       onNavigate('barStock');
                     }}
-                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors cursor-pointer text-left"
+                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors cursor-pointer text-left"
                   >
-                    <span className="w-2 h-2 rounded-full bg-[#7A9E9C]"></span>
+                    <span className="w-2 h-2 rounded-full bg-brand-muted"></span>
                     <span>Stock บาร์ (Bar Stock)</span>
                   </button>
                   <button
@@ -733,9 +733,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setIsMobileMenuOpen(false);
                       onNavigate('bakeryStock');
                     }}
-                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors cursor-pointer text-left"
+                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors cursor-pointer text-left"
                   >
-                    <span className="w-2 h-2 rounded-full bg-[#7A9E9C]"></span>
+                    <span className="w-2 h-2 rounded-full bg-brand-muted"></span>
                     <span>Stock ครัว (Bakery Stock)</span>
                   </button>
                 </div>
@@ -749,7 +749,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => handleNavClick('reports')}
                 className={`w-full min-h-[56px] px-3.5 flex items-center justify-between rounded-xl transition-all cursor-pointer text-left ${
                   activeFlyout === 'reports'
-                    ? 'bg-white/15 border-l-[3px] border-[#C5D5D3] text-white'
+                    ? 'bg-white/15 border-l-[3px] border-brand-border-strong text-white'
                     : 'text-white/60 hover:bg-white/8 hover:text-white'
                 }`}
                 title="รายงาน (Reports)"
@@ -776,7 +776,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className={`fixed z-50 top-36 ${isRailExpanded ? 'md:left-[228px]' : 'md:left-[80px]'} left-4 right-4 md:right-auto bg-white rounded-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.15)] border border-slate-100 p-2.5 min-w-[270px] max-h-[85vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150`}
                 >
                   {/* Group 1: Daily */}
-                  <div className="px-3 py-1 text-[11px] font-bold text-[#6B8F8E] uppercase tracking-wider border-b border-slate-100 mb-1 flex items-center justify-between">
+                  <div className="px-3 py-1 text-[11px] font-bold text-brand-muted uppercase tracking-wider border-b border-slate-100 mb-1 flex items-center justify-between">
                     <span>กลุ่มที่ 1: รายการประจำวัน (Daily)</span>
                   </div>
                   <button
@@ -785,9 +785,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveFlyout(null);
                       onNavigate('barReceiving');
                     }}
-                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88]"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand-accent-text"></span>
                     รับวัตถุดิบ บาร์ (Bar Receiving)
                   </button>
                   <button
@@ -796,9 +796,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveFlyout(null);
                       onNavigate('bakeryReceiving');
                     }}
-                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88]"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand-accent-text"></span>
                     รับวัตถุดิบ ครัว (Bakery Receiving)
                   </button>
                   <button
@@ -807,9 +807,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveFlyout(null);
                       onNavigate('barDailyCount');
                     }}
-                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88]"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand-accent-text"></span>
                     นับสต็อก บาร์ (Daily Count Bar)
                   </button>
                   <button
@@ -818,9 +818,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveFlyout(null);
                       onNavigate('bakeryDailyCount');
                     }}
-                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88]"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-brand-accent-text"></span>
                     นับสต็อก ครัว (Daily Count Bakery)
                   </button>
                   <button
@@ -829,7 +829,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveFlyout(null);
                       onNavigate('barWasteLog');
                     }}
-                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
                     Waste บาร์ (Waste Report Bar)
@@ -840,7 +840,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveFlyout(null);
                       onNavigate('bakeryWasteLog');
                     }}
-                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
                     Waste ครัว (Waste Report Bakery)
@@ -851,14 +851,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveFlyout(null);
                       onNavigate('barWaste');
                     }}
-                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                     Waste เมล็ดกาแฟ (Coffee Waste)
                   </button>
 
                   {/* Group 2: History */}
-                  <div className="px-3 pt-2.5 pb-1 text-[11px] font-bold text-[#6B8F8E] uppercase tracking-wider border-t border-b border-slate-100 mt-2 mb-1">
+                  <div className="px-3 pt-2.5 pb-1 text-[11px] font-bold text-brand-muted uppercase tracking-wider border-t border-b border-slate-100 mt-2 mb-1">
                     กลุ่มที่ 2: ประวัติและบันทึกย้อนหลัง (History)
                   </div>
                   <button
@@ -867,9 +867,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveFlyout(null);
                       onNavigate('logs');
                     }}
-                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <History size={15} className="text-[#5A8A88]" />
+                    <History size={15} className="text-brand-accent-text" />
                     ประวัติแก้ไข (Audit Logs)
                   </button>
                   <button
@@ -878,9 +878,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveFlyout(null);
                       onNavigate('stockSubmitHistory');
                     }}
-                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <Clock size={15} className="text-[#5A8A88]" />
+                    <Clock size={15} className="text-brand-accent-text" />
                     ประวัตินับสต็อก (Stock Count Logs)
                   </button>
                   <button
@@ -889,9 +889,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setActiveFlyout(null);
                       onNavigate('receivingHistory');
                     }}
-                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[44px] px-3 flex items-center gap-2 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <FileText size={15} className="text-[#5A8A88]" />
+                    <FileText size={15} className="text-brand-accent-text" />
                     ประวัติรับวัตถุดิบ (Receiving Logs)
                   </button>
                 </div>
@@ -905,7 +905,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => handleNavClick('checkin')}
                 className={`w-full min-h-[56px] px-3.5 flex items-center justify-between rounded-xl transition-all cursor-pointer text-left ${
                   activeFlyout === 'checkin'
-                    ? 'bg-white/15 border-l-[3px] border-[#C5D5D3] text-white'
+                    ? 'bg-white/15 border-l-[3px] border-brand-border-strong text-white'
                     : 'text-white/60 hover:bg-white/8 hover:text-white'
                 }`}
                 title="Check-in Checklist"
@@ -931,7 +931,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div
                   className={`fixed z-50 top-48 ${isRailExpanded ? 'md:left-[228px]' : 'md:left-[80px]'} left-4 right-4 md:right-auto bg-white rounded-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.15)] border border-slate-100 p-2 min-w-[220px] animate-in fade-in zoom-in-95 duration-150`}
                 >
-                  <div className="px-3 py-1.5 text-[11px] font-bold text-[#6B8F8E] uppercase tracking-wider border-b border-slate-100 mb-1">
+                  <div className="px-3 py-1.5 text-[11px] font-bold text-brand-muted uppercase tracking-wider border-b border-slate-100 mb-1">
                     การตรวจเช็กประจำวัน
                   </div>
                   <button
@@ -941,7 +941,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setIsMobileMenuOpen(false);
                       onNavigate('barChecklist');
                     }}
-                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
                     <CheckCircle2 size={16} className="text-emerald-500" />
                     Check-in บาร์ (Bar Checklist)
@@ -953,7 +953,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setIsMobileMenuOpen(false);
                       onNavigate('bakeryChecklist');
                     }}
-                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
                     <CheckCircle2 size={16} className="text-amber-500" />
                     Check-in ครัว (Bakery Checklist)
@@ -965,9 +965,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setIsMobileMenuOpen(false);
                       onNavigate('checklistHistory');
                     }}
-                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left border-t border-slate-100 mt-1"
+                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left border-t border-slate-100 mt-1"
                   >
-                    <History size={16} className="text-[#5A8A88]" />
+                    <History size={16} className="text-brand-accent-text" />
                     ประวัติ Check-in (Checklist Logs)
                   </button>
                 </div>
@@ -996,7 +996,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => handleNavClick('bakery')}
                 className={`w-full min-h-[56px] px-3.5 flex items-center justify-between rounded-xl transition-all cursor-pointer text-left ${
                   activeFlyout === 'bakery'
-                    ? 'bg-white/15 border-l-[3px] border-[#C5D5D3] text-white'
+                    ? 'bg-white/15 border-l-[3px] border-brand-border-strong text-white'
                     : 'text-white/60 hover:bg-white/8 hover:text-white'
                 }`}
                 title="แผนงานเบเกอรี่ (Bakery)"
@@ -1022,7 +1022,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div
                   className={`fixed z-50 top-64 ${isRailExpanded ? 'md:left-[228px]' : 'md:left-[80px]'} left-4 right-4 md:right-auto bg-white rounded-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.15)] border border-slate-100 p-2 min-w-[230px] animate-in fade-in zoom-in-95 duration-150`}
                 >
-                  <div className="px-3 py-1.5 text-[11px] font-bold text-[#6B8F8E] uppercase tracking-wider border-b border-slate-100 mb-1">
+                  <div className="px-3 py-1.5 text-[11px] font-bold text-brand-muted uppercase tracking-wider border-b border-slate-100 mb-1">
                     แผนงานเบเกอรี่
                   </div>
                   <button
@@ -1032,9 +1032,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setIsMobileMenuOpen(false);
                       onNavigate('bakeryPlan');
                     }}
-                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <Cake size={16} className="text-[#5A8A88]" />
+                    <Cake size={16} className="text-brand-accent-text" />
                     แผนงาน Bakery (Bakery Plan)
                   </button>
                   <button
@@ -1044,9 +1044,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setIsMobileMenuOpen(false);
                       onNavigate('bakeryPlanHistory');
                     }}
-                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <History size={16} className="text-[#5A8A88]" />
+                    <History size={16} className="text-brand-accent-text" />
                     ประวัติ 24 สัปดาห์ (24 Weeks History)
                   </button>
                 </div>
@@ -1065,7 +1065,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => handleNavClick('more')}
                 className={`w-full min-h-[56px] px-3.5 flex items-center justify-between rounded-xl transition-all cursor-pointer text-left ${
                   activeFlyout === 'more'
-                    ? 'bg-white/15 border-l-[3px] border-[#C5D5D3] text-white'
+                    ? 'bg-white/15 border-l-[3px] border-brand-border-strong text-white'
                     : 'text-white/60 hover:bg-white/8 hover:text-white'
                 }`}
                 title="เพิ่มเติม (More)"
@@ -1091,7 +1091,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div
                   className={`fixed z-50 bottom-24 ${isRailExpanded ? 'md:left-[228px]' : 'md:left-[80px]'} left-4 right-4 md:right-auto bg-white rounded-[12px] shadow-[0_10px_30px_rgba(0,0,0,0.15)] border border-slate-100 p-2 min-w-[220px] animate-in fade-in zoom-in-95 duration-150`}
                 >
-                  <div className="px-3 py-1.5 text-[11px] font-bold text-[#6B8F8E] uppercase tracking-wider border-b border-slate-100 mb-1">
+                  <div className="px-3 py-1.5 text-[11px] font-bold text-brand-muted uppercase tracking-wider border-b border-slate-100 mb-1">
                     เมนูเพิ่มเติม
                   </div>
                   <button
@@ -1101,9 +1101,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setIsMobileMenuOpen(false);
                       onNavigate('userSettings');
                     }}
-                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <Settings size={16} className="text-[#5A8A88]" />
+                    <Settings size={16} className="text-brand-accent-text" />
                     ตั้งค่าความปลอดภัย (Settings)
                   </button>
                   <button
@@ -1113,9 +1113,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setIsMobileMenuOpen(false);
                       onNavigate('logs');
                     }}
-                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <History size={16} className="text-[#5A8A88]" />
+                    <History size={16} className="text-brand-accent-text" />
                     ประวัติแก้ไข (Audit Logs)
                   </button>
                   <button
@@ -1125,9 +1125,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setIsMobileMenuOpen(false);
                       setIsBranchDropdownOpen(true);
                     }}
-                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-[#F0F5F4] text-[#2D4A49] text-[13px] font-medium transition-colors text-left"
+                    className="w-full min-h-[48px] px-3 flex items-center gap-2.5 rounded-lg hover:bg-brand-canvas text-brand-dark text-[13px] font-medium transition-colors text-left"
                   >
-                    <Building size={16} className="text-[#5A8A88]" />
+                    <Building size={16} className="text-brand-accent-text" />
                     สลับสาขา (Switch Branch)
                   </button>
                   <div className="h-px bg-slate-100 my-1"></div>
@@ -1191,16 +1191,16 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="pt-2 px-3">
             <div className={`items-center gap-2 text-white/80 text-[10px] tracking-wider uppercase font-medium ${isRailExpanded ? 'flex' : 'flex md:hidden'}`}>
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E]"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-status-success"></span>
               </span>
               <span className="truncate">Supabase Connected</span>
             </div>
 
             <div className={`justify-center ${isRailExpanded ? 'hidden' : 'hidden md:flex'}`} title="Supabase Connected">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#22C55E]"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-status-success"></span>
               </span>
             </div>
           </div>
@@ -1210,7 +1210,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* 📋 CONTENT AREA (Right of Rail)          */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <main className="flex-1 flex flex-col min-w-0 bg-[#F0F5F4] p-4 sm:p-6 lg:p-8 xl:p-10 overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 bg-brand-canvas p-4 sm:p-6 lg:p-8 xl:p-10 overflow-y-auto">
         <div className="w-full xl:max-w-[1600px] xl:mx-auto flex flex-col">
         
         {/* CONTENT HEADER BAR */}
@@ -1220,13 +1220,13 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
-              className="md:hidden w-11 h-11 flex items-center justify-center bg-white rounded-xl text-[#2D4A49] shadow-xs border border-slate-200/80 hover:bg-slate-50 transition-colors shrink-0"
+              className="md:hidden w-11 h-11 flex items-center justify-center bg-white rounded-xl text-brand-dark shadow-xs border border-slate-200/80 hover:bg-slate-50 transition-colors shrink-0"
               aria-label="Open menu"
             >
               <Menu size={22} />
             </button>
             <div>
-              <div className="text-[12px] md:text-[13px] font-semibold text-[#6B8F8E] tracking-wide mb-0.5 flex items-center flex-wrap gap-1.5">
+              <div className="text-[12px] md:text-[13px] font-semibold text-brand-muted tracking-wide mb-0.5 flex items-center flex-wrap gap-1.5">
                 <span>สรุปสถานะสต็อก</span>
                 <span className="text-slate-300">·</span>
                 <span>{selectedBranch === 'Rayong' ? 'สาขาระยอง' : 'สาขากรุงเทพฯ'}</span>
@@ -1236,7 +1236,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   Real-time
                 </span>
               </div>
-              <h1 className="text-[20px] sm:text-[24px] lg:text-[28px] font-bold text-[#2D4A49] leading-tight tracking-tight">
+              <h1 className="text-[20px] sm:text-[24px] lg:text-[28px] font-bold text-brand-dark leading-tight tracking-tight">
                 Inventory Dashboard
               </h1>
             </div>
@@ -1245,15 +1245,15 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* Right Header: Filters, Notification, Date */}
           <div ref={headerFiltersRef} className="flex items-center flex-wrap gap-2.5">
             {/* Filter Pill 1: [📅 ● อัปเดต: {HH:MM} น.] (text, non-clickable) */}
-            <div className="min-h-[48px] px-4 py-2.5 rounded-full bg-white text-[#2D4A49] text-[13px] font-semibold shadow-xs border border-slate-200/80 flex items-center gap-2 select-none">
-              <Calendar size={15} className="text-[#5A8A88]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse shrink-0" />
+            <div className="min-h-[48px] px-4 py-2.5 rounded-full bg-white text-brand-dark text-[13px] font-semibold shadow-xs border border-slate-200/80 flex items-center gap-2 select-none">
+              <Calendar size={15} className="text-brand-accent-text" />
+              <span className="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse shrink-0" />
               <span>อัปเดต: {formatTime(currentTime)}</span>
             </div>
 
             {/* Filter Pill 2: [📍 สาขากรุงเทพฯ] (badge, non-clickable) */}
-            <div className="min-h-[48px] px-4 py-2.5 rounded-full bg-white text-[#2D4A49] text-[13px] font-semibold shadow-xs border border-slate-200/80 flex items-center gap-2 select-none">
-              <MapPin size={15} className="text-[#5A8A88]" />
+            <div className="min-h-[48px] px-4 py-2.5 rounded-full bg-white text-brand-dark text-[13px] font-semibold shadow-xs border border-slate-200/80 flex items-center gap-2 select-none">
+              <MapPin size={15} className="text-brand-accent-text" />
               <span>
                 {selectedBranch === 'Rayong' ? 'สาขาระยอง' : 'สาขากรุงเทพฯ'}
               </span>
@@ -1270,20 +1270,20 @@ export const HomePage: React.FC<HomePageProps> = ({
                 }}
                 className={`min-h-[48px] px-4 py-2.5 rounded-full text-[13px] font-semibold shadow-xs border flex items-center gap-2 transition-all cursor-pointer ${
                   locationFilter !== 'all'
-                    ? 'bg-[#E8F3F2] border-[#5A8A88] text-[#5A8A88]'
-                    : 'bg-white border-slate-200/80 text-[#2D4A49] hover:bg-slate-50'
+                    ? 'bg-brand-tint border-brand-accent text-brand-accent-text'
+                    : 'bg-white border-slate-200/80 text-brand-dark hover:bg-slate-50'
                 }`}
               >
                 <span>{locationFilter === 'bar' ? '🍹' : locationFilter === 'kitchen' ? '🍳' : '🏪'}</span>
                 <span>
                   {locationFilter === 'bar' ? 'บาร์' : locationFilter === 'kitchen' ? 'ครัว' : 'ทั้งหมด'}
                 </span>
-                <ChevronDown size={14} className="text-[#6B8F8E]" />
+                <ChevronDown size={14} className="text-brand-muted" />
               </button>
 
               {isLocationDropdownOpen && (
                 <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-30 animate-in fade-in zoom-in-95 duration-100">
-                  <div className="px-4 py-1 text-[11px] font-bold text-[#6B8F8E] uppercase tracking-wider border-b border-slate-100 mb-1">
+                  <div className="px-4 py-1 text-[11px] font-bold text-brand-muted uppercase tracking-wider border-b border-slate-100 mb-1">
                     เลือกพื้นที่จัดเก็บสต็อก
                   </div>
                   <button
@@ -1292,15 +1292,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setLocationFilter('all');
                       setIsLocationDropdownOpen(false);
                     }}
-                    className={`w-full min-h-[44px] px-4 text-left text-xs font-semibold flex items-center justify-between hover:bg-[#F0F5F4] transition-colors ${
-                      locationFilter === 'all' ? 'text-[#2D4A49] font-bold bg-[#F0F5F4]' : 'text-slate-600'
+                    className={`w-full min-h-[44px] px-4 text-left text-xs font-semibold flex items-center justify-between hover:bg-brand-canvas transition-colors ${
+                      locationFilter === 'all' ? 'text-brand-dark font-bold bg-brand-canvas' : 'text-slate-600'
                     }`}
                   >
                     <div className="flex items-center gap-2">
                       <span>🏪</span>
                       <span>ทั้งหมด (All)</span>
                     </div>
-                    {locationFilter === 'all' && <CheckCircle2 size={14} className="text-[#5A8A88]" />}
+                    {locationFilter === 'all' && <CheckCircle2 size={14} className="text-brand-accent-text" />}
                   </button>
                   <button
                     type="button"
@@ -1308,15 +1308,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setLocationFilter('bar');
                       setIsLocationDropdownOpen(false);
                     }}
-                    className={`w-full min-h-[44px] px-4 text-left text-xs font-semibold flex items-center justify-between hover:bg-[#F0F5F4] transition-colors ${
-                      locationFilter === 'bar' ? 'text-[#2D4A49] font-bold bg-[#F0F5F4]' : 'text-slate-600'
+                    className={`w-full min-h-[44px] px-4 text-left text-xs font-semibold flex items-center justify-between hover:bg-brand-canvas transition-colors ${
+                      locationFilter === 'bar' ? 'text-brand-dark font-bold bg-brand-canvas' : 'text-slate-600'
                     }`}
                   >
                     <div className="flex items-center gap-2">
                       <span>🍹</span>
                       <span>บาร์ (Bar)</span>
                     </div>
-                    {locationFilter === 'bar' && <CheckCircle2 size={14} className="text-[#5A8A88]" />}
+                    {locationFilter === 'bar' && <CheckCircle2 size={14} className="text-brand-accent-text" />}
                   </button>
                   <button
                     type="button"
@@ -1324,34 +1324,34 @@ export const HomePage: React.FC<HomePageProps> = ({
                       setLocationFilter('kitchen');
                       setIsLocationDropdownOpen(false);
                     }}
-                    className={`w-full min-h-[44px] px-4 text-left text-xs font-semibold flex items-center justify-between hover:bg-[#F0F5F4] transition-colors ${
-                      locationFilter === 'kitchen' ? 'text-[#2D4A49] font-bold bg-[#F0F5F4]' : 'text-slate-600'
+                    className={`w-full min-h-[44px] px-4 text-left text-xs font-semibold flex items-center justify-between hover:bg-brand-canvas transition-colors ${
+                      locationFilter === 'kitchen' ? 'text-brand-dark font-bold bg-brand-canvas' : 'text-slate-600'
                     }`}
                   >
                     <div className="flex items-center gap-2">
                       <span>🍳</span>
                       <span>ครัว (Kitchen)</span>
                     </div>
-                    {locationFilter === 'kitchen' && <CheckCircle2 size={14} className="text-[#5A8A88]" />}
+                    {locationFilter === 'kitchen' && <CheckCircle2 size={14} className="text-brand-accent-text" />}
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Notification Bell Icon (#5A8A88) */}
+            {/* Notification Bell Icon (brand-accent-text) */}
             <button
               type="button"
               onClick={() => setIsNotificationsOpen(true)}
-              className="w-12 h-12 rounded-full bg-white text-[#5A8A88] hover:text-[#2D4A49] hover:bg-slate-50 border border-slate-200/80 shadow-xs flex items-center justify-center transition-all relative cursor-pointer"
+              className="w-12 h-12 rounded-full bg-white text-brand-accent-text hover:text-brand-dark hover:bg-slate-50 border border-slate-200/80 shadow-xs flex items-center justify-center transition-all relative cursor-pointer"
               title="การแจ้งเตือน"
             >
               <Bell size={20} />
               {/* Notification red dot badge */}
-              <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-[#EF4444] rounded-full ring-2 ring-white"></span>
+              <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 bg-status-danger rounded-full ring-2 ring-white"></span>
             </button>
 
-            {/* Date string #6B8F8E 13px */}
-            <div className="hidden sm:flex items-center text-[13px] font-medium text-[#6B8F8E] pl-1">
+            {/* Date string brand-muted 13px */}
+            <div className="hidden sm:flex items-center text-[13px] font-medium text-brand-muted pl-1">
               {todayDateString}
             </div>
           </div>
@@ -1367,8 +1367,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => setActiveKPI(prev => prev === 'out_of_stock' ? null : 'out_of_stock')}
               className={`rounded-xl sm:rounded-2xl p-2.5 sm:p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between transition-all duration-200 cursor-pointer group select-none ${
                 activeKPI === 'out_of_stock'
-                  ? 'border-2 border-[#EF4444] bg-rose-50/70 shadow-md scale-[1.01]'
-                  : 'bg-white border-t-4 border-[#EF4444] border-x border-b border-[#D4E4E3] hover:shadow-xs hover:bg-[#F0F5F4]'
+                  ? 'border-2 border-status-danger bg-rose-50/70 shadow-md scale-[1.01]'
+                  : 'bg-white border-t-4 border-status-danger border-x border-b border-brand-border hover:shadow-xs hover:bg-brand-canvas'
               }`}
             >
               <div className="flex items-start justify-between gap-1">
@@ -1376,18 +1376,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <span className="text-[11px] sm:text-[11.5px] lg:text-[12px] font-bold text-rose-700 block truncate">
                     หมดสต็อก
                   </span>
-                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">
+                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-brand-muted font-medium block truncate mt-0.5">
                     ต้องสั่งซื้อด่วน
                   </span>
                 </div>
                 <span className={`w-6 h-6 sm:w-6.5 sm:h-6.5 lg:w-7 lg:h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 shrink-0 ${
-                  activeKPI === 'out_of_stock' ? 'bg-rose-500 text-white' : 'bg-red-50 text-[#EF4444]'
+                  activeKPI === 'out_of_stock' ? 'bg-rose-500 text-white' : 'bg-red-50 text-status-danger'
                 }`}>
                   <AlertTriangle size={13} className="sm:w-3.5 sm:h-3.5" />
                 </span>
               </div>
               <div className="mt-1.5 sm:mt-2">
-                <div className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#2D4A49] leading-none">
+                <div className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-brand-dark leading-none">
                   {stats.out}
                 </div>
                 <div className="text-[8.5px] sm:text-[9.5px] text-rose-500 font-medium mt-1 truncate">
@@ -1401,8 +1401,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => setActiveKPI(prev => prev === 'low_stock' ? null : 'low_stock')}
               className={`rounded-xl sm:rounded-2xl p-2.5 sm:p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between transition-all duration-200 cursor-pointer group select-none ${
                 activeKPI === 'low_stock'
-                  ? 'border-2 border-[#F59E0B] bg-amber-50/70 shadow-md scale-[1.01]'
-                  : 'bg-white border-t-4 border-[#F59E0B] border-x border-b border-[#D4E4E3] hover:shadow-xs hover:bg-[#F0F5F4]'
+                  ? 'border-2 border-status-warning bg-amber-50/70 shadow-md scale-[1.01]'
+                  : 'bg-white border-t-4 border-status-warning border-x border-b border-brand-border hover:shadow-xs hover:bg-brand-canvas'
               }`}
             >
               <div className="flex items-start justify-between gap-1">
@@ -1410,18 +1410,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <span className="text-[11px] sm:text-[11.5px] lg:text-[12px] font-bold text-amber-700 block truncate">
                     ใกล้หมด
                   </span>
-                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">
+                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-brand-muted font-medium block truncate mt-0.5">
                     ต่ำกว่าขั้นต่ำ
                   </span>
                 </div>
                 <span className={`w-6 h-6 sm:w-6.5 sm:h-6.5 lg:w-7 lg:h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 shrink-0 ${
-                  activeKPI === 'low_stock' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-[#F59E0B]'
+                  activeKPI === 'low_stock' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-status-warning'
                 }`}>
                   <Clock size={13} className="sm:w-3.5 sm:h-3.5" />
                 </span>
               </div>
               <div className="mt-1.5 sm:mt-2">
-                <div className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#2D4A49] leading-none">
+                <div className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-brand-dark leading-none">
                   {stats.low}
                 </div>
                 <div className="text-[8.5px] sm:text-[9.5px] text-amber-600 font-medium mt-1 truncate">
@@ -1435,30 +1435,30 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => setActiveKPI(prev => prev === 'normal' ? null : 'normal')}
               className={`rounded-xl sm:rounded-2xl p-2.5 sm:p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between transition-all duration-200 cursor-pointer group select-none ${
                 activeKPI === 'normal'
-                  ? 'border-2 border-[#5A8A88] bg-[#E8F3F2]/80 shadow-md scale-[1.01]'
-                  : 'bg-white border-t-4 border-[#5A8A88] border-x border-b border-[#D4E4E3] hover:shadow-xs hover:bg-[#F0F5F4]'
+                  ? 'border-2 border-brand-accent bg-brand-tint/80 shadow-md scale-[1.01]'
+                  : 'bg-white border-t-4 border-brand-accent border-x border-b border-brand-border hover:shadow-xs hover:bg-brand-canvas'
               }`}
             >
               <div className="flex items-start justify-between gap-1">
                 <div className="min-w-0">
-                  <span className="text-[11px] sm:text-[11.5px] lg:text-[12px] font-bold text-[#2D4A49] block truncate">
+                  <span className="text-[11px] sm:text-[11.5px] lg:text-[12px] font-bold text-brand-dark block truncate">
                     สต็อกปกติ
                   </span>
-                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">
+                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-brand-muted font-medium block truncate mt-0.5">
                     วัตถุดิบพร้อมใช้งาน
                   </span>
                 </div>
                 <span className={`w-6 h-6 sm:w-6.5 sm:h-6.5 lg:w-7 lg:h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 shrink-0 ${
-                  activeKPI === 'normal' ? 'bg-[#5A8A88] text-white' : 'bg-[#E8F3F2] text-[#5A8A88]'
+                  activeKPI === 'normal' ? 'bg-brand-accent-text text-white' : 'bg-brand-tint text-brand-accent-text'
                 }`}>
                   <CheckCircle2 size={13} className="sm:w-3.5 sm:h-3.5" />
                 </span>
               </div>
               <div className="mt-1.5 sm:mt-2">
-                <div className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#2D4A49] leading-none">
+                <div className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-brand-dark leading-none">
                   {stats.normal}
                 </div>
-                <div className="text-[8.5px] sm:text-[9.5px] text-[#5A8A88] font-medium mt-1 truncate">
+                <div className="text-[8.5px] sm:text-[9.5px] text-brand-accent-text font-medium mt-1 truncate">
                   {locationLabel}
                 </div>
               </div>
@@ -1467,32 +1467,32 @@ export const HomePage: React.FC<HomePageProps> = ({
             {/* Card 4: รอส่งมอบ */}
             <div
               onClick={() => setActiveKPI(prev => prev === 'pending_delivery' ? null : 'pending_delivery')}
-              className={`rounded-xl sm:rounded-2xl p-2.5 sm:p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between transition-all duration-200 cursor-pointer group select-none border-t-[3px] border-t-[#3B82F6] ${
+              className={`rounded-xl sm:rounded-2xl p-2.5 sm:p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between transition-all duration-200 cursor-pointer group select-none border-t-[3px] border-t-status-info ${
                 activeKPI === 'pending_delivery'
-                  ? 'border-2 border-[#3B82F6] bg-blue-50/70 shadow-md scale-[1.01]'
-                  : 'bg-white border-x border-b border-[#D4E4E3] hover:shadow-xs hover:bg-[#F0F5F4]'
+                  ? 'border-2 border-status-info bg-blue-50/70 shadow-md scale-[1.01]'
+                  : 'bg-white border-x border-b border-brand-border hover:shadow-xs hover:bg-brand-canvas'
               }`}
             >
               <div className="flex items-start justify-between gap-1">
                 <div className="min-w-0">
-                  <span className="text-[11px] sm:text-[11.5px] lg:text-[12px] font-bold text-[#3B82F6] block truncate">
+                  <span className="text-[11px] sm:text-[11.5px] lg:text-[12px] font-bold text-status-info block truncate">
                     รอส่งมอบ
                   </span>
-                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-[#6B8F8E] font-medium block truncate mt-0.5">
+                  <span className="text-[9px] sm:text-[9.5px] lg:text-[10px] text-brand-muted font-medium block truncate mt-0.5">
                     สั่งซื้อแล้ว รอรับสินค้า
                   </span>
                 </div>
                 <span className={`w-6 h-6 sm:w-6.5 sm:h-6.5 lg:w-7 lg:h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 shrink-0 ${
-                  activeKPI === 'pending_delivery' ? 'bg-[#3B82F6] text-white' : 'bg-blue-50 text-[#3B82F6]'
+                  activeKPI === 'pending_delivery' ? 'bg-status-info text-white' : 'bg-blue-50 text-status-info'
                 }`}>
                   <Truck size={13} className="sm:w-3.5 sm:h-3.5" />
                 </span>
               </div>
               <div className="mt-1.5 sm:mt-2">
-                <div className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#3B82F6] leading-none">
+                <div className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-status-info leading-none">
                   {pendingOrders.filter(o => o.order_date && o.order_qty > 0).length}
                 </div>
-                <div className="text-[8.5px] sm:text-[9.5px] text-[#3B82F6] font-medium mt-1 truncate">
+                <div className="text-[8.5px] sm:text-[9.5px] text-status-info font-medium mt-1 truncate">
                   {locationLabel}
                 </div>
               </div>
@@ -1506,16 +1506,16 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
           {/* Left Column (55% / 7 cols): STOCK STATUS CARD */}
-          <section className="lg:col-span-7 bg-[#E8F3F2] rounded-[20px] p-6 lg:p-7 shadow-xs border border-[#C5D5D3]/60 flex flex-col justify-between">
+          <section className="lg:col-span-7 bg-brand-tint rounded-[20px] p-6 lg:p-7 shadow-xs border border-brand-border-strong/60 flex flex-col justify-between">
             {/* Title & Settings Icon */}
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-[18px] lg:text-[20px] font-bold text-[#2D4A49]">
+              <h2 className="text-[18px] lg:text-[20px] font-bold text-brand-dark">
                 สถานะสต็อก {locationFilter !== 'all' ? `(${locationLabel})` : ''}
               </h2>
               <button
                 type="button"
                 onClick={() => onNavigate(locationFilter === 'kitchen' ? 'bakeryStock' : 'barStock')}
-                className="w-10 h-10 rounded-full hover:bg-white/60 flex items-center justify-center text-[#5A8A88] transition-colors cursor-pointer"
+                className="w-10 h-10 rounded-full hover:bg-white/60 flex items-center justify-center text-brand-accent-text transition-colors cursor-pointer"
                 title="ตัวกรองและมุมมองสต็อก"
               >
                 <SlidersHorizontal size={19} />
@@ -1532,16 +1532,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                     cx="80"
                     cy="80"
                     r={radius}
-                    stroke="#D2E3E1"
+                    stroke="var(--color-brand-border)"
                     strokeWidth="18"
                     fill="transparent"
                   />
-                  {/* Segment 1: สินค้าปกติ (Teal #7A9E9C) */}
+                  {/* Segment 1: สินค้าปกติ (Cashmere Stone) */}
                   <circle
                     cx="80"
                     cy="80"
                     r={radius}
-                    stroke="#7A9E9C"
+                    stroke="var(--color-brand-accent-text)"
                     strokeWidth="18"
                     fill="transparent"
                     strokeDasharray={`${normalStroke} ${circumference}`}
@@ -1579,10 +1579,10 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                 {/* Donut Center Label */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center select-none pointer-events-none">
-                  <span className="text-[34px] font-black text-[#2D4A49] leading-none tracking-tight">
+                  <span className="text-[34px] font-black text-brand-dark leading-none tracking-tight">
                     {stats.total}
                   </span>
-                  <span className="text-[13px] font-medium text-[#6B8F8E] mt-1">
+                  <span className="text-[13px] font-medium text-brand-muted mt-1">
                     รายการ
                   </span>
                 </div>
@@ -1593,60 +1593,60 @@ export const HomePage: React.FC<HomePageProps> = ({
                 {/* 1. สินค้าปกติ */}
                 <div className="flex items-center justify-between gap-4 text-[13px]">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-3.5 h-3.5 rounded-full bg-[#7A9E9C] shrink-0"></span>
-                    <span className="font-semibold text-[#2D4A49]">สินค้าปกติ</span>
+                    <span className="w-3.5 h-3.5 rounded-full bg-brand-muted shrink-0"></span>
+                    <span className="font-semibold text-brand-dark">สินค้าปกติ</span>
                   </div>
                   <div className="text-right">
-                    <span className="font-bold text-[#2D4A49]">{stats.normal}</span>
-                    <span className="text-[#6B8F8E] text-xs ml-1.5">({stats.normalPercent}%)</span>
+                    <span className="font-bold text-brand-dark">{stats.normal}</span>
+                    <span className="text-brand-muted text-xs ml-1.5">({stats.normalPercent}%)</span>
                   </div>
                 </div>
 
                 {/* 2. หมดสต็อก */}
                 <div className="flex items-center justify-between gap-4 text-[13px]">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-3.5 h-3.5 rounded-full bg-[#EF4444] shrink-0"></span>
-                    <span className="font-semibold text-[#2D4A49]">หมดสต็อก</span>
+                    <span className="w-3.5 h-3.5 rounded-full bg-status-danger shrink-0"></span>
+                    <span className="font-semibold text-brand-dark">หมดสต็อก</span>
                   </div>
                   <div className="text-right">
-                    <span className="font-bold text-[#EF4444]">{stats.out}</span>
-                    <span className="text-[#6B8F8E] text-xs ml-1.5">({stats.outPercent}%)</span>
+                    <span className="font-bold text-status-danger">{stats.out}</span>
+                    <span className="text-brand-muted text-xs ml-1.5">({stats.outPercent}%)</span>
                   </div>
                 </div>
 
                 {/* 3. ใกล้หมด */}
                 <div className="flex items-center justify-between gap-4 text-[13px]">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-3.5 h-3.5 rounded-full bg-[#F59E0B] shrink-0"></span>
-                    <span className="font-semibold text-[#2D4A49]">ใกล้หมด</span>
+                    <span className="w-3.5 h-3.5 rounded-full bg-status-warning shrink-0"></span>
+                    <span className="font-semibold text-brand-dark">ใกล้หมด</span>
                   </div>
                   <div className="text-right">
-                    <span className="font-bold text-[#F59E0B]">{stats.low}</span>
-                    <span className="text-[#6B8F8E] text-xs ml-1.5">({stats.lowPercent}%)</span>
+                    <span className="font-bold text-status-warning">{stats.low}</span>
+                    <span className="text-brand-muted text-xs ml-1.5">({stats.lowPercent}%)</span>
                   </div>
                 </div>
 
                 {/* 4. สต็อกนิ่ง */}
                 <div className="flex items-center justify-between gap-4 text-[13px]">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-3.5 h-3.5 rounded-full bg-[#A8BCBB] shrink-0"></span>
-                    <span className="font-semibold text-[#2D4A49]">สต็อกนิ่ง</span>
+                    <span className="w-3.5 h-3.5 rounded-full bg-brand-muted-soft shrink-0"></span>
+                    <span className="font-semibold text-brand-dark">สต็อกนิ่ง</span>
                   </div>
                   <div className="text-right">
-                    <span className="font-bold text-[#2D4A49]">{stats.idle}</span>
-                    <span className="text-[#6B8F8E] text-xs ml-1.5">({stats.idlePercent}%)</span>
+                    <span className="font-bold text-brand-dark">{stats.idle}</span>
+                    <span className="text-brand-muted text-xs ml-1.5">({stats.idlePercent}%)</span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Quick action helper bottom */}
-            <div className="mt-6 pt-4 border-t border-[#C5D5D3]/60 flex items-center justify-between text-xs text-[#6B8F8E]">
+            <div className="mt-6 pt-4 border-t border-brand-border-strong/60 flex items-center justify-between text-xs text-brand-muted">
               <span>อัปเดตข้อมูลล่าสุดจากการตรวจนับตามรอบ</span>
               <button
                 type="button"
                 onClick={() => onNavigate(locationFilter === 'kitchen' ? 'bakeryDailyCount' : 'barDailyCount')}
-                className="font-semibold text-[#5A8A88] hover:underline cursor-pointer"
+                className="font-semibold text-brand-accent-text hover:underline cursor-pointer"
               >
                 บันทึกการนับสต็อกวันนี้ &rsaquo;
               </button>
@@ -1654,15 +1654,15 @@ export const HomePage: React.FC<HomePageProps> = ({
           </section>
 
           {/* Right Column (45% / 5 cols): STOCK ALERT CARD */}
-          <section className="lg:col-span-5 bg-white rounded-[16px] shadow-[0_2px_12px_rgba(90,138,136,0.1)] border-l-4 border-[#EF4444] p-6 flex flex-col justify-between">
+          <section className="lg:col-span-5 bg-white rounded-[16px] shadow-[0_2px_12px_rgba(var(--brand-accent-rgb),0.1)] border-l-4 border-status-danger p-6 flex flex-col justify-between">
             <div>
               {/* Card Title */}
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-[17px] lg:text-[18px] font-bold text-[#2D4A49] flex items-center gap-2">
+                <h2 className="text-[17px] lg:text-[18px] font-bold text-brand-dark flex items-center gap-2">
                   <span>⚠️</span>
                   <span>รายการที่ต้องดำเนินการ</span>
                 </h2>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-red-50 text-[#EF4444] font-bold">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-red-50 text-status-danger font-bold">
                   {displayedAlertItems.length} รายการ
                 </span>
               </div>
@@ -1673,13 +1673,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div
                     key={item.id}
                     onClick={() => onNavigate(item.department === 'Bar' ? 'barStock' : 'bakeryStock')}
-                    className="py-2.5 flex items-center justify-between gap-3 hover:bg-[#F0F5F4]/60 px-2 rounded-lg transition-colors cursor-pointer group min-h-[48px]"
+                    className="py-2.5 flex items-center justify-between gap-3 hover:bg-brand-canvas/60 px-2 rounded-lg transition-colors cursor-pointer group min-h-[48px]"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-[13px] font-semibold text-[#2D4A49] truncate group-hover:text-[#5A8A88] transition-colors">
+                      <div className="text-[13px] font-semibold text-brand-dark truncate group-hover:text-brand-accent-text transition-colors">
                         {item.name}
                       </div>
-                      <div className="text-[11px] text-[#6B8F8E] truncate mt-0.5">
+                      <div className="text-[11px] text-brand-muted truncate mt-0.5">
                         {item.remainingText} &bull; <span className="font-medium text-slate-500">{item.department}</span>
                       </div>
                     </div>
@@ -1695,12 +1695,12 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
             </div>
 
-            {/* "ดูทั้งหมด ›" Link (#5A8A88) */}
+            {/* "ดูทั้งหมด ›" Link (brand-accent-text) */}
             <div className="mt-4 pt-3 border-t border-slate-100 flex justify-end">
               <button
                 type="button"
                 onClick={() => onNavigate(locationFilter === 'kitchen' ? 'bakeryStock' : 'barStock')}
-                className="text-[#5A8A88] hover:text-[#2D4A49] text-[13px] font-bold flex items-center gap-1 transition-colors cursor-pointer min-h-[44px]"
+                className="text-brand-accent-text hover:text-brand-dark text-[13px] font-bold flex items-center gap-1 transition-colors cursor-pointer min-h-[44px]"
               >
                 <span>ดูทั้งหมด</span>
                 <span className="text-base">&rsaquo;</span>
@@ -1717,15 +1717,15 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {isNotificationsOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-[#D4E4E3] animate-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-brand-border animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-full bg-brand-tint text-brand-accent-text flex items-center justify-center">
                   <Bell size={18} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-[#2D4A49] text-[14px] md:text-[15px]">การแจ้งเตือนระบบ</h3>
-                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">แจ้งเตือนสต็อกและการเคลื่อนไหวล่าสุด</p>
+                  <h3 className="font-bold text-brand-dark text-[14px] md:text-[15px]">การแจ้งเตือนระบบ</h3>
+                  <p className="text-[10px] md:text-[11px] text-brand-muted">แจ้งเตือนสต็อกและการเคลื่อนไหวล่าสุด</p>
                 </div>
               </div>
               <button
@@ -1733,7 +1733,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => setIsNotificationsOpen(false)}
                 title="ปิด"
                 aria-label="ปิด"
-                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] hover:bg-[#E8F3F2] text-[#6B8F8E] hover:text-[#2D4A49] flex items-center justify-center transition-colors cursor-pointer"
+                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] hover:bg-brand-tint text-brand-muted hover:text-brand-dark flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1775,7 +1775,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <button
                 type="button"
                 onClick={() => setIsNotificationsOpen(false)}
-                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:bg-[#F0F5F4] text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] bg-white border border-brand-border text-brand-muted hover:bg-brand-canvas text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer"
               >
                 ปิด
               </button>
