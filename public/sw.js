@@ -1,29 +1,63 @@
-const CACHE_NAME = 'crenn-stock-v2'; // เปลี่ยนเป็น v2 เพื่อสั่งล้างไฟล์เก่าที่ค้างอยู่ในเครื่องผู้ใช้
+const CACHE_NAME = 'crenn-stock-v2';
+const urlsToCache = [
+  '/manifest.json'
+];
 
-self.addEventListener('install', (event) => {
-  // บังคับให้ Service Worker ตัวใหม่เข้าควบคุมทันที ไม่ต้องรอปิดแอปแล้วเปิดใหม่
-  self.skipWaiting(); 
-});
-
-self.addEventListener('activate', (event) => {
+self.addEventListener('install', event => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
-            console.log('Service Worker: Clearing Old Cache');
-            return caches.delete(cache); // ลบไฟล์จากเวอร์ชันเก่าทิ้งทั้งหมด
-          }
-        })
-      );
-    })
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(urlsToCache))
+      .catch(() => {})
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  // ใช้กลยุทธ์ Network First: พยายามดึงข้อมูลใหม่ล่าสุดจากอินเทอร์เน็ตก่อนเสมอ
-  // ถ้าไม่มีเน็ต (Offline) ถึงจะไปดึงไฟล์จาก Cache มาแสดงผล
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(cacheNames =>
+        Promise.all(
+          cacheNames
+            .filter(name => name !== CACHE_NAME)
+            .map(name => caches.delete(name))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const isNavigation =
+    req.mode === 'navigate' ||
+    req.destination === 'document' ||
+    req.url.endsWith('/index.html') ||
+    req.url.endsWith('/');
+
+  // Network-first for HTML / navigation / CSS / JS so newly published updates appear immediately
+  if (
+    isNavigation ||
+    req.destination === 'style' ||
+    req.destination === 'script'
+  ) {
+    event.respondWith(
+      fetch(req)
+        .then(networkRes => {
+          if (networkRes && networkRes.ok) {
+            const copy = networkRes.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(req, copy)).catch(() => {});
+          }
+          return networkRes;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Fallback cache-then-network for static icons/manifest
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    caches.match(req).then(cached => cached || fetch(req).catch(() => undefined))
   );
 });
