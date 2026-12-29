@@ -1152,7 +1152,7 @@ export function HomeScreen({
           ...item,
           status: 'out_of_stock' as const,
           badgeLabel: 'หมดแล้ว',
-          badgeClass: 'bg-[#FEE2E2] text-[#EF4444]'
+          badgeClass: 'bg-status-danger-bg text-status-danger'
         }))
       };
     }
@@ -1168,7 +1168,7 @@ export function HomeScreen({
           ...item,
           status: 'low_stock' as const,
           badgeLabel: 'ใกล้หมด',
-          badgeClass: 'bg-[#FEF3C7] text-[#F59E0B]'
+          badgeClass: 'bg-status-warning-bg text-status-warning'
         }))
       };
     }
@@ -1180,7 +1180,7 @@ export function HomeScreen({
           ...item,
           status: 'normal' as const,
           badgeLabel: 'ปกติ',
-          badgeClass: 'bg-[#E8F3F2] text-[#5A8A88]'
+          badgeClass: 'bg-brand-tint text-brand-accent-text'
         }))
       };
     }
@@ -1194,7 +1194,7 @@ export function HomeScreen({
           return {
             ...item,
             badgeLabel: isOut ? 'หมดแล้ว' : `ต้องสั่ง +${needed} ${item.ing.unit}`,
-            badgeClass: isOut ? 'bg-[#FEE2E2] text-[#EF4444]' : 'bg-[#F1F5F9] text-[#2D4A49]'
+            badgeClass: isOut ? 'bg-status-danger-bg text-status-danger' : 'bg-[#F1F5F9] text-brand-dark'
           };
         })
       };
@@ -1218,7 +1218,7 @@ export function HomeScreen({
             isPendingConfirm,
             status: 'pending_delivery' as any,
             badgeLabel: `สั่งแล้ว ${order.order_qty} ${order.order_unit || resolved.unit || 'หน่วย'}`,
-            badgeClass: 'bg-[#E8F3F2] text-[#5A8A88] font-bold border border-[#D4E4E3]'
+            badgeClass: 'bg-brand-tint text-brand-accent-text font-bold border border-brand-border'
           };
         }) as { 
           ing: Ingredient | null;
@@ -1244,7 +1244,7 @@ export function HomeScreen({
         return {
           ...item,
           badgeLabel: isOut ? 'หมดแล้ว' : 'ใกล้หมด',
-          badgeClass: isOut ? 'bg-[#FEE2E2] text-[#EF4444]' : 'bg-[#FEF3C7] text-[#F59E0B]'
+          badgeClass: isOut ? 'bg-status-danger-bg text-status-danger' : 'bg-status-warning-bg text-status-warning'
         };
       })
     };
@@ -1261,10 +1261,10 @@ export function HomeScreen({
   const outOpacity = !hasActiveKPI ? 1 : isOutActive ? 1 : 0.4;
 
   return (
-    <div className="w-full bg-[#F0F5F4] text-[#2D4A49] pb-6 font-sans">
+    <div className="w-full bg-brand-canvas text-brand-dark pb-6 font-sans">
       
       {/* 1. TOP BAR: CRENN + 🔔 + avatar */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs px-4 py-3">
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-brand-border shadow-xs px-4 py-3">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex items-center justify-between">
           
           {/* Brand Name CRENN */}
@@ -1276,7 +1276,7 @@ export function HomeScreen({
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-[0.22em] uppercase leading-none font-sans">
                 CRENN
               </h1>
-              <p className="text-[9px] text-[#5A8A88] font-bold tracking-widest uppercase mt-0.5">
+              <p className="text-[9px] text-brand-accent-text font-bold tracking-widest uppercase mt-0.5">
                 Cafe Management
               </p>
             </button>
@@ -1321,13 +1321,13 @@ export function HomeScreen({
       <main className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 pt-4 md:pt-6 space-y-4 md:space-y-6">
         
         {/* 2. GREETING + "Inventory Dashboard" TITLE */}
-        <section className="bg-gradient-to-r from-white to-[#EAF2F1] rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs">
+        <section className="bg-gradient-to-r from-white to-brand-surface-alt rounded-2xl p-4 md:p-5 border border-brand-border shadow-xs">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[11px] md:text-[12px] text-[#5A8A88] font-medium flex items-center gap-1.5">
+              <p className="text-[11px] md:text-[12px] text-brand-accent-text font-medium flex items-center gap-1.5">
                 <span>👋 สวัสดี,</span>
                 <span className="font-bold text-slate-800">{user.name}</span>
-                <span className="px-1.5 py-0.5 text-[10px] md:text-[11px] font-bold rounded-md bg-[#5A8A88]/15 text-[#5A8A88]">
+                <span className="px-1.5 py-0.5 text-[10px] md:text-[11px] font-bold rounded-md bg-brand-accent-text/15 text-brand-accent-text">
                   {user.role}
                 </span>
               </p>
@@ -1335,7 +1335,7 @@ export function HomeScreen({
                 Inventory Dashboard
               </h2>
               {/* Filter context subtitle */}
-              <p className="text-xs md:text-sm text-[#6B8F8E] font-medium mt-1 flex items-center flex-wrap gap-1.5">
+              <p className="text-xs md:text-sm text-brand-muted font-medium mt-1 flex items-center flex-wrap gap-1.5">
                 <span>สรุปสถานะสต็อก</span>
                 <span className="text-slate-300">·</span>
                 <span>{user.branch === 'Rayong' ? 'สาขาระยอง' : 'สาขากรุงเทพฯ'}</span>
@@ -1346,7 +1346,7 @@ export function HomeScreen({
                 </span>
               </p>
             </div>
-            <div className="w-11 h-11 md:w-13 md:h-13 rounded-2xl bg-white border border-[#D4E4E3] flex items-center justify-center text-[#5A8A88] shadow-xs">
+            <div className="w-11 h-11 md:w-13 md:h-13 rounded-2xl bg-white border border-brand-border flex items-center justify-center text-brand-accent-text shadow-xs">
               <Package size={24} />
             </div>
           </div>
@@ -1355,18 +1355,18 @@ export function HomeScreen({
         {/* 3. FILTER BAR: [📅 ● อัปเดต: {HH:MM} น.]  [📍 สาขากรุงเทพฯ]  [🏪 ทั้งหมด ▼] */}
         <section ref={filterBarRef} className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
           {/* Pill 1: Update Time (Text, non-clickable) */}
-          <div className="flex-1 min-w-[130px] min-h-[38px] md:min-h-0 flex items-center justify-center sm:justify-start px-3.5 sm:px-4 py-2 rounded-full bg-white border border-[#D4E4E3] text-[12px] md:text-[11px] font-semibold text-[#2D4A49] shadow-xs select-none">
+          <div className="flex-1 min-w-[130px] min-h-[38px] md:min-h-0 flex items-center justify-center sm:justify-start px-3.5 sm:px-4 py-2 rounded-full bg-white border border-brand-border text-[12px] md:text-[11px] font-semibold text-brand-dark shadow-xs select-none">
             <div className="flex items-center gap-1.5 truncate">
-              <Calendar size={14} className="text-[#5A8A88] shrink-0" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse shrink-0" />
+              <Calendar size={14} className="text-brand-accent-text shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-status-success animate-pulse shrink-0" />
               <span className="truncate tabular-nums">อัปเดต: {formatTime(currentTime)}</span>
             </div>
           </div>
 
           {/* Pill 2: Branch Badge (Badge, non-clickable) */}
-          <div className="flex-1 min-w-[120px] min-h-[38px] md:min-h-0 flex items-center justify-center sm:justify-start px-3.5 sm:px-4 py-2 rounded-full bg-white border border-[#D4E4E3] text-[12px] md:text-[11px] font-semibold text-[#2D4A49] shadow-xs select-none">
+          <div className="flex-1 min-w-[120px] min-h-[38px] md:min-h-0 flex items-center justify-center sm:justify-start px-3.5 sm:px-4 py-2 rounded-full bg-white border border-brand-border text-[12px] md:text-[11px] font-semibold text-brand-dark shadow-xs select-none">
             <div className="flex items-center gap-1.5 truncate">
-              <MapPin size={14} className="text-[#5A8A88] shrink-0" />
+              <MapPin size={14} className="text-brand-accent-text shrink-0" />
               <span className="truncate">
                 {user.branch === 'Rayong' ? 'สาขาระยอง' : 'สาขากรุงเทพฯ'}
               </span>
@@ -1384,8 +1384,8 @@ export function HomeScreen({
               }}
               className={`w-full min-h-[38px] md:min-h-0 flex items-center justify-between px-3.5 sm:px-4 py-2 rounded-full border text-[12px] md:text-[11px] font-semibold transition-all duration-200 shadow-xs cursor-pointer ${
                 locationFilter !== 'all'
-                  ? 'bg-[#E8F3F2] border-[#5A8A88] text-[#5A8A88]'
-                  : 'bg-white border-[#D4E4E3] text-[#2D4A49] hover:bg-[#F0F5F4]'
+                  ? 'bg-brand-tint border-brand-accent text-brand-accent-text'
+                  : 'bg-white border-brand-border text-brand-dark hover:bg-brand-canvas'
               }`}
             >
               <div className="flex items-center gap-1.5 truncate">
@@ -1399,14 +1399,14 @@ export function HomeScreen({
               <ChevronDown 
                 size={14} 
                 className={`shrink-0 ml-1 transition-transform duration-200 ${
-                  showLocationDropdown ? 'rotate-180 text-[#5A8A88]' : 'text-[#6B8F8E]'
+                  showLocationDropdown ? 'rotate-180 text-brand-accent-text' : 'text-brand-muted'
                 }`} 
               />
             </button>
 
             {showLocationDropdown && (
-              <div className="absolute top-full right-0 sm:left-0 sm:right-auto sm:w-48 mt-1 bg-white rounded-xl shadow-lg border border-[#D4E4E3] p-1 z-30 text-[10px] md:text-[11px] animate-in fade-in zoom-in-95 duration-100">
-                <div className="px-2.5 py-1 text-[10px] md:text-[11px] font-bold text-[#6B8F8E] uppercase tracking-wider border-b border-slate-100 mb-1">
+              <div className="absolute top-full right-0 sm:left-0 sm:right-auto sm:w-48 mt-1 bg-white rounded-xl shadow-lg border border-brand-border p-1 z-30 text-[10px] md:text-[11px] animate-in fade-in zoom-in-95 duration-100">
+                <div className="px-2.5 py-1 text-[10px] md:text-[11px] font-bold text-brand-muted uppercase tracking-wider border-b border-slate-100 mb-1">
                   เลือกพื้นที่จัดเก็บสต็อก
                 </div>
                 {canViewBarStock && canViewKitchenStock && (
@@ -1416,15 +1416,15 @@ export function HomeScreen({
                     setLocationFilter('all');
                     setShowLocationDropdown(false);
                   }}
-                  className={`w-full text-left px-2.5 py-2 md:py-1.5 rounded-[6px] hover:bg-[#F0F5F4] flex items-center justify-between font-medium transition-colors cursor-pointer ${
-                    locationFilter === 'all' ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold' : 'text-[#2D4A49]'
+                  className={`w-full text-left px-2.5 py-2 md:py-1.5 rounded-[6px] hover:bg-brand-canvas flex items-center justify-between font-medium transition-colors cursor-pointer ${
+                    locationFilter === 'all' ? 'bg-brand-tint text-brand-accent-text font-semibold' : 'text-brand-dark'
                   }`}
                 >
                   <span className="flex items-center gap-2">
                     <span>🏪</span>
                     <span>ทั้งหมด</span>
                   </span>
-                  {locationFilter === 'all' && <CheckCircle2 size={12} className="text-[#5A8A88]" />}
+                  {locationFilter === 'all' && <CheckCircle2 size={12} className="text-brand-accent-text" />}
                 </button>
                 )}
 
@@ -1435,15 +1435,15 @@ export function HomeScreen({
                     setLocationFilter('bar');
                     setShowLocationDropdown(false);
                   }}
-                  className={`w-full text-left px-2.5 py-2 md:py-1.5 rounded-[6px] hover:bg-[#F0F5F4] flex items-center justify-between font-medium transition-colors cursor-pointer ${
-                    locationFilter === 'bar' ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold' : 'text-[#2D4A49]'
+                  className={`w-full text-left px-2.5 py-2 md:py-1.5 rounded-[6px] hover:bg-brand-canvas flex items-center justify-between font-medium transition-colors cursor-pointer ${
+                    locationFilter === 'bar' ? 'bg-brand-tint text-brand-accent-text font-semibold' : 'text-brand-dark'
                   }`}
                 >
                   <span className="flex items-center gap-2">
                     <span>🍹</span>
                     <span>บาร์</span>
                   </span>
-                  {locationFilter === 'bar' && <CheckCircle2 size={12} className="text-[#5A8A88]" />}
+                  {locationFilter === 'bar' && <CheckCircle2 size={12} className="text-brand-accent-text" />}
                 </button>
                 )}
 
@@ -1454,15 +1454,15 @@ export function HomeScreen({
                     setLocationFilter('kitchen');
                     setShowLocationDropdown(false);
                   }}
-                  className={`w-full text-left px-2.5 py-2 md:py-1.5 rounded-[6px] hover:bg-[#F0F5F4] flex items-center justify-between font-medium transition-colors cursor-pointer ${
-                    locationFilter === 'kitchen' ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold' : 'text-[#2D4A49]'
+                  className={`w-full text-left px-2.5 py-2 md:py-1.5 rounded-[6px] hover:bg-brand-canvas flex items-center justify-between font-medium transition-colors cursor-pointer ${
+                    locationFilter === 'kitchen' ? 'bg-brand-tint text-brand-accent-text font-semibold' : 'text-brand-dark'
                   }`}
                 >
                   <span className="flex items-center gap-2">
                     <span>🍳</span>
                     <span>ครัว / เบเกอรี่</span>
                   </span>
-                  {locationFilter === 'kitchen' && <CheckCircle2 size={12} className="text-[#5A8A88]" />}
+                  {locationFilter === 'kitchen' && <CheckCircle2 size={12} className="text-brand-accent-text" />}
                 </button>
                 )}
               </div>
@@ -1478,15 +1478,15 @@ export function HomeScreen({
               onClick={() => setActiveKPI(prev => prev === 'out_of_stock' ? null : 'out_of_stock')}
               className={`rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none ${
                 activeKPI === 'out_of_stock'
-                  ? 'border-2 border-[#EF4444] bg-rose-50/70 shadow-md scale-[1.01]'
-                  : 'bg-white border border-rose-200/80 hover:bg-[#F0F5F4] hover:shadow-xs'
+                  ? 'border-2 border-status-danger bg-rose-50/70 shadow-md scale-[1.01]'
+                  : 'bg-white border border-rose-200/80 hover:bg-brand-canvas hover:shadow-xs'
               }`}
             >
               <div className="absolute top-0 right-0 w-9 h-9 sm:w-10 sm:h-10 bg-rose-50 rounded-bl-full -z-0 pointer-events-none"></div>
               <div className="z-10 flex items-start justify-between gap-1">
                 <div className="min-w-0">
                   <span className="text-[12px] md:text-[13px] font-bold text-rose-700 block truncate">หมดสต็อก</span>
-                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium block truncate mt-0.5">ต้องสั่งซื้อด่วน</span>
+                  <span className="text-[10px] md:text-[11px] text-brand-muted font-medium block truncate mt-0.5">ต้องสั่งซื้อด่วน</span>
                 </div>
                 <span className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
                   activeKPI === 'out_of_stock' ? 'bg-rose-500 text-white' : 'bg-rose-50 text-rose-500'
@@ -1511,15 +1511,15 @@ export function HomeScreen({
               onClick={() => setActiveKPI(prev => prev === 'low_stock' ? null : 'low_stock')}
               className={`rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none ${
                 activeKPI === 'low_stock'
-                  ? 'border-2 border-[#F59E0B] bg-amber-50/70 shadow-md scale-[1.01]'
-                  : 'bg-white border border-amber-200/80 hover:bg-[#F0F5F4] hover:shadow-xs'
+                  ? 'border-2 border-status-warning bg-amber-50/70 shadow-md scale-[1.01]'
+                  : 'bg-white border border-amber-200/80 hover:bg-brand-canvas hover:shadow-xs'
               }`}
             >
               <div className="absolute top-0 right-0 w-9 h-9 sm:w-10 sm:h-10 bg-amber-50 rounded-bl-full -z-0 pointer-events-none"></div>
               <div className="z-10 flex items-start justify-between gap-1">
                 <div className="min-w-0">
                   <span className="text-[12px] md:text-[13px] font-bold text-amber-700 block truncate">ใกล้หมด</span>
-                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium block truncate mt-0.5">ต่ำกว่าขั้นต่ำ</span>
+                  <span className="text-[10px] md:text-[11px] text-brand-muted font-medium block truncate mt-0.5">ต่ำกว่าขั้นต่ำ</span>
                 </div>
                 <span className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
                   activeKPI === 'low_stock' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-500'
@@ -1544,64 +1544,64 @@ export function HomeScreen({
               onClick={() => setActiveKPI(prev => prev === 'normal' ? null : 'normal')}
               className={`rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none ${
                 activeKPI === 'normal'
-                  ? 'border-2 border-[#5A8A88] bg-[#E8F3F2]/80 shadow-md scale-[1.01]'
-                  : 'bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] hover:shadow-xs'
+                  ? 'border-2 border-brand-accent bg-brand-tint/80 shadow-md scale-[1.01]'
+                  : 'bg-white border border-brand-border hover:bg-brand-canvas hover:shadow-xs'
               }`}
             >
-              <div className="absolute top-0 right-0 w-9 h-9 sm:w-10 sm:h-10 bg-[#E8F3F2] rounded-bl-full -z-0 pointer-events-none"></div>
+              <div className="absolute top-0 right-0 w-9 h-9 sm:w-10 sm:h-10 bg-brand-tint rounded-bl-full -z-0 pointer-events-none"></div>
               <div className="z-10 flex items-start justify-between gap-1">
                 <div className="min-w-0">
-                  <span className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] block truncate">สต็อกปกติ</span>
-                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium block truncate mt-0.5">วัตถุดิบพร้อมใช้งาน</span>
+                  <span className="text-[12px] md:text-[13px] font-bold text-brand-dark block truncate">สต็อกปกติ</span>
+                  <span className="text-[10px] md:text-[11px] text-brand-muted font-medium block truncate mt-0.5">วัตถุดิบพร้อมใช้งาน</span>
                 </div>
                 <span className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
-                  activeKPI === 'normal' ? 'bg-[#5A8A88] text-white' : 'bg-[#E8F3F2] text-[#5A8A88]'
+                  activeKPI === 'normal' ? 'bg-brand-accent-text text-white' : 'bg-brand-tint text-brand-accent-text'
                 }`}>
                   <CheckCircle2 size={14} />
                 </span>
               </div>
               <div className="mt-2 z-10 flex items-baseline">
-                <span className="text-2xl lg:text-[26px] font-extrabold text-[#5A8A88] leading-none tabular-nums">
+                <span className="text-2xl lg:text-[26px] font-extrabold text-brand-accent-text leading-none tabular-nums">
                   {stockData.goodCount}
                 </span>
                 <span className="text-[10px] md:text-[11px] text-slate-500 font-medium ml-1">รายการ</span>
               </div>
-              <div className="mt-1.5 text-[10px] md:text-[11px] text-[#5A8A88] font-medium truncate z-10 flex items-center justify-between">
+              <div className="mt-1.5 text-[10px] md:text-[11px] text-brand-accent-text font-medium truncate z-10 flex items-center justify-between">
                 <span className="truncate">{locationLabel}</span>
-                {activeKPI === 'normal' && <span className="font-bold text-[#5A8A88] underline shrink-0 ml-1">เลือก</span>}
+                {activeKPI === 'normal' && <span className="font-bold text-brand-accent-text underline shrink-0 ml-1">เลือก</span>}
               </div>
             </div>
 
             {/* Card 4: รอส่งมอบ */}
             <div 
               onClick={() => setActiveKPI(prev => prev === 'pending_delivery' ? null : 'pending_delivery')}
-              className={`rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none border-t-[3px] border-t-[#3B82F6] ${
+              className={`rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs flex flex-col justify-between relative overflow-hidden transition-all duration-200 ease-in-out cursor-pointer group select-none border-t-[3px] border-t-status-info ${
                 activeKPI === 'pending_delivery'
-                  ? 'border-2 border-[#3B82F6] bg-blue-50/70 shadow-md scale-[1.01]'
-                  : 'bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] hover:shadow-xs'
+                  ? 'border-2 border-status-info bg-blue-50/70 shadow-md scale-[1.01]'
+                  : 'bg-white border border-brand-border hover:bg-brand-canvas hover:shadow-xs'
               }`}
             >
               <div className="absolute top-0 right-0 w-9 h-9 sm:w-10 sm:h-10 bg-blue-50 rounded-bl-full -z-0 pointer-events-none"></div>
               <div className="z-10 flex items-start justify-between gap-1">
                 <div className="min-w-0">
                   <span className="text-[12px] md:text-[13px] font-bold text-blue-700 block truncate">รอส่งมอบ</span>
-                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium block truncate mt-0.5">สั่งซื้อแล้ว รอรับสินค้า</span>
+                  <span className="text-[10px] md:text-[11px] text-brand-muted font-medium block truncate mt-0.5">สั่งซื้อแล้ว รอรับสินค้า</span>
                 </div>
                 <span className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform group-hover:scale-110 shrink-0 ${
-                  activeKPI === 'pending_delivery' ? 'bg-[#3B82F6] text-white' : 'bg-blue-50 text-[#3B82F6]'
+                  activeKPI === 'pending_delivery' ? 'bg-status-info text-white' : 'bg-blue-50 text-status-info'
                 }`}>
                   <Truck size={14} />
                 </span>
               </div>
               <div className="mt-2 z-10 flex items-baseline">
-                <span className="text-2xl lg:text-[26px] font-extrabold text-[#3B82F6] leading-none tabular-nums">
+                <span className="text-2xl lg:text-[26px] font-extrabold text-status-info leading-none tabular-nums">
                   {pendingDelivery}
                 </span>
-                <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium ml-1">รายการ</span>
+                <span className="text-[10px] md:text-[11px] text-brand-muted font-medium ml-1">รายการ</span>
               </div>
-              <div className="mt-1.5 text-[10px] md:text-[11px] text-[#3B82F6] font-medium truncate z-10 flex items-center justify-between">
+              <div className="mt-1.5 text-[10px] md:text-[11px] text-status-info font-medium truncate z-10 flex items-center justify-between">
                 <span className="truncate">{locationLabel}</span>
-                {activeKPI === 'pending_delivery' && <span className="font-bold text-[#3B82F6] underline shrink-0 ml-1">เลือก</span>}
+                {activeKPI === 'pending_delivery' && <span className="font-bold text-status-info underline shrink-0 ml-1">เลือก</span>}
               </div>
             </div>
           </div>
@@ -1610,15 +1610,15 @@ export function HomeScreen({
         {/* 5 & 6. STOCK STATUS CARD + STOCK ALERT CARD (Responsive 2-column on md+) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-stretch">
           {/* 5. STOCK STATUS CARD: Donut chart + legend */}
-          <section className="md:col-span-5 bg-white rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs transition-all duration-200 flex flex-col justify-between">
+          <section className="md:col-span-5 bg-white rounded-2xl p-4 md:p-5 border border-brand-border shadow-xs transition-all duration-200 flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-2.5 h-2.5 rounded-full bg-[#5A8A88] shrink-0"></div>
-                <h3 className="text-[13px] md:text-[14px] font-bold text-[#2D4A49] tracking-tight leading-snug">
+                <div className="w-2.5 h-2.5 rounded-full bg-brand-accent-text shrink-0"></div>
+                <h3 className="text-[13px] md:text-[14px] font-bold text-brand-dark tracking-tight leading-snug">
                   {chartTitle}
                 </h3>
               </div>
-              <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] tabular-nums whitespace-nowrap shrink-0">
+              <span className="text-[10px] md:text-[11px] font-medium text-brand-muted tabular-nums whitespace-nowrap shrink-0">
                 ทั้งหมด {stockData.total} รายการ
               </span>
             </div>
@@ -1633,7 +1633,7 @@ export function HomeScreen({
                     cy="50"
                     r="40"
                     fill="transparent"
-                    stroke="#F1F5F4"
+                    stroke="var(--color-brand-border-light)"
                     strokeWidth="12"
                   />
                   {/* Good stock ring segment */}
@@ -1643,7 +1643,7 @@ export function HomeScreen({
                       cy="50"
                       r="40"
                       fill="transparent"
-                      stroke="#5A8A88"
+                      stroke="var(--color-brand-accent)"
                       strokeWidth={isGoodActive ? "14" : "12"}
                       strokeOpacity={goodOpacity}
                       className="transition-all duration-300"
@@ -1708,37 +1708,37 @@ export function HomeScreen({
                     </>
                   ) : activeKPI === 'normal' ? (
                     <>
-                      <span className="text-[14px] font-black text-[#5A8A88] leading-none tabular-nums">
+                      <span className="text-[14px] font-black text-brand-accent-text leading-none tabular-nums">
                         {stockData.goodCount}
                       </span>
-                      <span className="text-[10px] md:text-[11px] font-bold text-[#5A8A88] mt-1">
+                      <span className="text-[10px] md:text-[11px] font-bold text-brand-accent-text mt-1">
                         สต็อกปกติ
                       </span>
                     </>
                   ) : activeKPI === 'purchasing' ? (
                     <>
-                      <span className="text-[14px] font-black text-[#2D4A49] leading-none tabular-nums">
+                      <span className="text-[14px] font-black text-brand-dark leading-none tabular-nums">
                         {stockData.purchasingCount}
                       </span>
-                      <span className="text-[10px] md:text-[11px] font-bold text-[#7A9E9C] mt-1">
+                      <span className="text-[10px] md:text-[11px] font-bold text-brand-muted mt-1">
                         ต้องสั่งซื้อ
                       </span>
                     </>
                   ) : activeKPI === 'pending_delivery' ? (
                     <>
-                      <span className="text-[14px] font-black text-[#3B82F6] leading-none tabular-nums">
+                      <span className="text-[14px] font-black text-status-info leading-none tabular-nums">
                         {pendingDelivery}
                       </span>
-                      <span className="text-[10px] md:text-[11px] font-bold text-[#3B82F6] mt-1">
+                      <span className="text-[10px] md:text-[11px] font-bold text-status-info mt-1">
                         รอส่งมอบ
                       </span>
                     </>
                   ) : (
                     <>
-                      <span className="text-[14px] font-black text-[#2D4A49] leading-none tabular-nums">
+                      <span className="text-[14px] font-black text-brand-dark leading-none tabular-nums">
                         {chartValues.goodPct}%
                       </span>
-                      <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] mt-1">
+                      <span className="text-[10px] md:text-[11px] font-medium text-brand-muted mt-1">
                         ความพร้อม
                       </span>
                     </>
@@ -1753,19 +1753,19 @@ export function HomeScreen({
                   onClick={() => setActiveKPI(prev => prev === 'normal' ? null : 'normal')}
                   className={`flex items-center justify-between p-2 sm:p-2.5 rounded-lg transition-all cursor-pointer ${
                     activeKPI === 'normal'
-                      ? 'bg-[#E8F3F2] border-l-4 border-[#5A8A88] shadow-xs'
+                      ? 'bg-brand-tint border-l-4 border-brand-accent shadow-xs'
                       : hasActiveKPI
                         ? 'opacity-50 bg-slate-50 border border-slate-100 hover:opacity-80'
-                        : 'bg-slate-50 border border-slate-100 hover:bg-[#F0F5F4]'
+                        : 'bg-slate-50 border border-slate-100 hover:bg-brand-canvas'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#5A8A88]"></span>
-                    <span className="text-[12px] md:text-[13px] text-[#2D4A49] font-medium">สต็อกปกติ</span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-brand-accent-text"></span>
+                    <span className="text-[12px] md:text-[13px] text-brand-dark font-medium">สต็อกปกติ</span>
                   </div>
                   <div className="flex items-baseline gap-1.5 tabular-nums">
-                    <span className="text-[13px] md:text-[14px] font-black text-[#2D4A49]">{stockData.goodCount}</span>
-                    <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium">({chartValues.goodPct}%)</span>
+                    <span className="text-[13px] md:text-[14px] font-black text-brand-dark">{stockData.goodCount}</span>
+                    <span className="text-[10px] md:text-[11px] text-brand-muted font-medium">({chartValues.goodPct}%)</span>
                   </div>
                 </div>
 
@@ -1815,12 +1815,12 @@ export function HomeScreen({
           </section>
 
           {/* 6. RIGHT PANEL: DYNAMIC LIST (Filtered by KPI or Default) */}
-          <section className="md:col-span-7 bg-white rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs transition-all duration-200 flex flex-col justify-between">
+          <section className="md:col-span-7 bg-white rounded-2xl p-4 md:p-5 border border-brand-border shadow-xs transition-all duration-200 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-slate-100 flex-wrap gap-2">
                 <div className="flex items-center gap-1.5">
                   <AlertTriangle size={14} className="text-amber-500 shrink-0" />
-                  <h3 className="text-[13px] md:text-[14px] font-bold text-[#2D4A49] tracking-tight">
+                  <h3 className="text-[13px] md:text-[14px] font-bold text-brand-dark tracking-tight">
                     {panelTitle}
                   </h3>
                 </div>
@@ -1830,17 +1830,17 @@ export function HomeScreen({
                     <button
                       type="button"
                       onClick={() => setShowClearConfirmModal(true)}
-                      className="text-[10px] md:text-[11px] font-semibold text-[#5A8A88] hover:text-[#2D4A49] bg-[#E8F3F2] hover:bg-[#D4E4E3] border border-[#D4E4E3] h-[32px] md:h-[28px] px-2.5 rounded-[8px] transition-colors cursor-pointer flex items-center gap-1 shadow-2xs whitespace-nowrap shrink-0"
+                      className="text-[10px] md:text-[11px] font-semibold text-brand-accent-text hover:text-brand-dark bg-brand-tint hover:bg-brand-border border border-brand-border h-[32px] md:h-[28px] px-2.5 rounded-[8px] transition-colors cursor-pointer flex items-center gap-1 shadow-2xs whitespace-nowrap shrink-0"
                       title="ล้างรายการที่สต็อกเพียงพอแล้ว"
                     >
-                      <CheckCircle2 size={11} className="text-[#5A8A88]" />
+                      <CheckCircle2 size={11} className="text-brand-accent-text" />
                       <span>ล้างตัวเอง</span>
                     </button>
                   )}
                   {activeKPI && (
                     <button
                       onClick={() => setActiveKPI(null)}
-                      className="text-[10px] md:text-[11px] font-semibold text-[#6B8F8E] hover:text-[#2D4A49] bg-slate-100 hover:bg-slate-200 h-[32px] md:h-[28px] px-2.5 rounded-[8px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      className="text-[10px] md:text-[11px] font-semibold text-brand-muted hover:text-brand-dark bg-slate-100 hover:bg-slate-200 h-[32px] md:h-[28px] px-2.5 rounded-[8px] transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
                       ล้างตัวกรอง
                     </button>
@@ -1848,7 +1848,7 @@ export function HomeScreen({
                   {canAccessTab(user, locationFilter === 'kitchen' ? 'bakeryPlan' : 'barPurchasing') && (
                     <button
                       onClick={() => onNavigate(locationFilter === 'kitchen' ? 'bakeryPlan' : 'barPurchasing')}
-                      className="text-[10px] md:text-[11px] font-bold text-[#5A8A88] hover:text-[#2D4A49] flex items-center gap-0.5 cursor-pointer py-1 md:py-0 whitespace-nowrap shrink-0"
+                      className="text-[10px] md:text-[11px] font-bold text-brand-accent-text hover:text-brand-dark flex items-center gap-0.5 cursor-pointer py-1 md:py-0 whitespace-nowrap shrink-0"
                     >
                       <span>สั่งซื้อ</span>
                       <ChevronRight size={13} />
@@ -1876,10 +1876,10 @@ export function HomeScreen({
               )}
 
               {displayItems.length === 0 ? (
-                <div className="py-6 text-center text-[#6B8F8E]">
+                <div className="py-6 text-center text-brand-muted">
                   <CheckCircle2 size={28} className="mx-auto text-emerald-500 mb-1.5" />
-                  <p className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">ไม่มีรายการในหมวดนี้</p>
-                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">{locationLabel} ในหมวดนี้ไม่มีรายการที่ต้องแสดง</p>
+                  <p className="text-[10px] md:text-[11px] font-bold text-brand-dark">ไม่มีรายการในหมวดนี้</p>
+                  <p className="text-[10px] md:text-[11px] text-brand-muted mt-0.5">{locationLabel} ในหมวดนี้ไม่มีรายการที่ต้องแสดง</p>
                 </div>
               ) : (
                 <div className="divide-y divide-slate-100 max-h-[320px] overflow-y-auto pr-1 scrollbar-thin">
@@ -1895,8 +1895,8 @@ export function HomeScreen({
                         key={`${ing?.id || order?.id || order?.ingredient_id || index}-${index}`} 
                         className={`py-2.5 md:py-2 flex items-start justify-between gap-2 transition-colors ${
                           pendingInfo 
-                            ? 'bg-[#FFF7ED] border-l-2 border-[#F59E0B] px-1.5 rounded-r-lg' 
-                            : 'hover:bg-[#F0F5F4]/50 px-1 rounded-lg'
+                            ? 'bg-[#FFF7ED] border-l-2 border-status-warning px-1.5 rounded-r-lg' 
+                            : 'hover:bg-brand-canvas/50 px-1 rounded-lg'
                         }`}
                       >
                         <div className="flex items-start gap-2 min-w-0 flex-1">
@@ -1915,27 +1915,27 @@ export function HomeScreen({
                                   ? 'bg-rose-50 text-rose-500'
                                   : itemStatus === 'low_stock'
                                     ? 'bg-amber-50 text-amber-500'
-                                    : 'bg-[#E8F3F2] text-[#5A8A88]'
+                                    : 'bg-brand-tint text-brand-accent-text'
                               }`}>
                                 {info.department === 'Bar' ? <Coffee size={14} /> : info.department === 'Bakery' ? <Cake size={14} /> : <Package size={14} />}
                               </div>
                             );
                           })()}
                           <div className="min-w-0 flex-1">
-                            <p className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] break-words leading-snug" title={info.displayName}>
+                            <p className="text-[11px] md:text-[12px] font-bold text-brand-dark break-words leading-snug" title={info.displayName}>
                               {info.displayName}
                             </p>
-                            <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] break-words tabular-nums mt-0.5">
+                            <p className="text-[9.5px] md:text-[10.5px] text-brand-muted break-words tabular-nums mt-0.5">
                               {info.displayBrand ? `${info.displayBrand} • ` : ''}ขั้นต่ำ: {info.minStock} {info.unit}
                             </p>
                             {isPendingKpi && (orderDateStr || order?.ordered_by) && (
-                              <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] break-words mt-0.5 tabular-nums">
+                              <p className="text-[9.5px] md:text-[10.5px] text-brand-muted break-words mt-0.5 tabular-nums">
                                 {orderDateStr ? `สั่งเมื่อ: ${formatOrderDateTime(orderDateStr)}` : ''}
                                 {orderDateStr && order?.ordered_by ? ' • ' : ''}
                                 {order?.ordered_by ? (
                                   <span>
                                     ผู้สั่งซื้อ:{' '}
-                                    <span className="font-semibold text-[#2D4A49]">{order.ordered_by}</span>
+                                    <span className="font-semibold text-brand-dark">{order.ordered_by}</span>
                                   </span>
                                 ) : null}
                               </p>
@@ -1986,19 +1986,19 @@ export function HomeScreen({
 
         {/* ── 7. EQUIPMENT MAINTENANCE MONITOR CARD (มอนิเตอร์รอบซ่อมบำรุงและนับถอยหลัง) ── */}
         {canViewMaintenance && (
-        <section className="bg-white rounded-2xl p-3.5 md:p-5 border border-[#D4E4E3] shadow-xs transition-all duration-200">
+        <section className="bg-white rounded-2xl p-3.5 md:p-5 border border-brand-border shadow-xs transition-all duration-200">
           {/* Card Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#E8F3F2] flex items-center justify-center text-[#5A8A88] border border-[#D4E4E3] shadow-2xs shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-brand-tint flex items-center justify-center text-brand-accent-text border border-brand-border shadow-2xs shrink-0">
                 <Wrench size={16} />
               </div>
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <h3 className="text-[13px] md:text-[14px] font-bold text-[#2D4A49] leading-snug">
+                  <h3 className="text-[13px] md:text-[14px] font-bold text-brand-dark leading-snug">
                     ติดตามรอบซ่อมบำรุงและตรวจเช็คอุปกรณ์ (Maintenance Schedule)
                   </h3>
-                  <span className="text-[9.5px] md:text-[10.5px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-1.5 py-0.5 rounded border border-[#D4E4E3] whitespace-nowrap">
+                  <span className="text-[9.5px] md:text-[10.5px] font-semibold text-brand-accent-text bg-brand-tint px-1.5 py-0.5 rounded border border-brand-border whitespace-nowrap">
                     สาขา {user.branch === 'Bangkok' ? 'กรุงเทพฯ' : 'ระยอง'}
                   </span>
                   {maintenanceStats.urgentTotal > 0 && (
@@ -2007,7 +2007,7 @@ export function HomeScreen({
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
+                <p className="text-[10px] md:text-[11px] text-brand-muted mt-0.5 leading-relaxed">
                   มอนิเตอร์กำหนดรอบตรวจเช็ค / PM เครื่องมือและอุปกรณ์ล่วงหน้า พร้อมนับถอยหลังจำนวนวัน
                 </p>
               </div>
@@ -2019,17 +2019,17 @@ export function HomeScreen({
                 type="button"
                 onClick={fetchMaintenanceSchedules}
                 disabled={isRefreshingMaintenance}
-                className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                className="h-[38px] md:h-[32px] px-2.5 rounded-[8px] border border-brand-border bg-white hover:bg-brand-canvas text-brand-dark text-[10px] md:text-[11px] font-medium transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 title="รีเฟรชข้อมูลล่าสุด"
               >
-                <RefreshCw size={12} className={isRefreshingMaintenance ? 'animate-spin text-[#5A8A88]' : 'text-[#5A8A88]'} />
+                <RefreshCw size={12} className={isRefreshingMaintenance ? 'animate-spin text-brand-accent-text' : 'text-brand-accent-text'} />
                 <span className="hidden sm:inline">รีเฟรช</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigate('maintenanceReport')}
-                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#5A8A88] hover:bg-[#476E6C] text-white text-[10px] md:text-[11px] font-semibold transition-colors flex items-center gap-1 shadow-2xs cursor-pointer whitespace-nowrap"
+                className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-brand-accent-text hover:bg-brand-accent-dark text-white text-[10px] md:text-[11px] font-semibold transition-colors flex items-center gap-1 shadow-2xs cursor-pointer whitespace-nowrap"
               >
                 <span>เปิดรายงานซ่อมบำรุง</span>
                 <ChevronRight size={12} />
@@ -2044,19 +2044,19 @@ export function HomeScreen({
               onClick={() => setMaintenanceFilter('all')}
               className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
                 maintenanceFilter === 'all' 
-                  ? 'bg-[#E8F3F2] border-[#5A8A88] shadow-xs' 
-                  : 'bg-[#F9FBFA] border-[#D4E4E3] hover:bg-[#E8F3F2]/60'
+                  ? 'bg-brand-tint border-brand-accent shadow-xs' 
+                  : 'bg-brand-surface-subtle border-brand-border hover:bg-brand-tint/60'
               }`}
             >
-              <div className="flex items-center justify-between text-[#6B8F8E]">
+              <div className="flex items-center justify-between text-brand-muted">
                 <span className="text-[10px] md:text-[11px] font-semibold">มีกำหนดรอบทั้งหมด</span>
-                <CalendarCheck size={13} className="text-[#5A8A88]" />
+                <CalendarCheck size={13} className="text-brand-accent-text" />
               </div>
               <div className="mt-1 flex items-baseline gap-1">
-                <span className="text-[13px] md:text-[14px] font-black text-[#2D4A49] tabular-nums">
+                <span className="text-[13px] md:text-[14px] font-black text-brand-dark tabular-nums">
                   {maintenanceStats.total}
                 </span>
-                <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">รายการ</span>
+                <span className="text-[9.5px] md:text-[10.5px] text-brand-muted">รายการ</span>
               </div>
             </div>
 
@@ -2108,10 +2108,10 @@ export function HomeScreen({
               className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
                 maintenanceFilter === 'week' 
                   ? 'bg-amber-50 border-amber-400 shadow-xs' 
-                  : 'bg-[#F9FBFA] border-[#D4E4E3] hover:bg-amber-50/50'
+                  : 'bg-brand-surface-subtle border-brand-border hover:bg-amber-50/50'
               }`}
             >
-              <div className="flex items-center justify-between text-[#6B8F8E]">
+              <div className="flex items-center justify-between text-brand-muted">
                 <span className="text-[10px] md:text-[11px] font-semibold">ภายใน 7 วัน</span>
                 <Clock size={13} className="text-amber-500" />
               </div>
@@ -2119,7 +2119,7 @@ export function HomeScreen({
                 <span className={`text-[13px] md:text-[14px] font-black tabular-nums ${maintenanceStats.due7Days > 0 ? 'text-amber-700' : 'text-slate-400'}`}>
                   {maintenanceStats.due7Days}
                 </span>
-                <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">รายการ</span>
+                <span className="text-[9.5px] md:text-[10.5px] text-brand-muted">รายการ</span>
               </div>
             </div>
           </div>
@@ -2133,8 +2133,8 @@ export function HomeScreen({
                 onClick={() => setMaintenanceFilter('all')}
                 className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[8px] transition-colors cursor-pointer whitespace-nowrap ${
                   maintenanceFilter === 'all'
-                    ? 'bg-[#5A8A88] text-white font-semibold shadow-2xs'
-                    : 'bg-[#F0F5F4] text-[#2D4A49] hover:bg-[#E8F3F2]'
+                    ? 'bg-brand-accent-text text-white font-semibold shadow-2xs'
+                    : 'bg-brand-canvas text-brand-dark hover:bg-brand-tint'
                 }`}
               >
                 ทั้งหมด ({maintenanceStats.total})
@@ -2177,8 +2177,8 @@ export function HomeScreen({
                 onClick={() => setMaintenanceFilter(prev => prev === 'month' ? 'all' : 'month')}
                 className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[8px] transition-colors cursor-pointer whitespace-nowrap ${
                   maintenanceFilter === 'month'
-                    ? 'bg-[#2D4A49] text-white font-semibold shadow-2xs'
-                    : 'bg-[#E8F3F2] text-[#2D4A49] hover:bg-[#D4E4E3]'
+                    ? 'bg-brand-dark text-white font-semibold shadow-2xs'
+                    : 'bg-brand-tint text-brand-dark hover:bg-brand-border'
                 }`}
               >
                 🗓️ ภายใน 30 วัน ({maintenanceStats.due30Days})
@@ -2189,8 +2189,8 @@ export function HomeScreen({
                   onClick={() => setMaintenanceFilter(prev => prev === 'future' ? 'all' : 'future')}
                   className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[8px] transition-colors cursor-pointer whitespace-nowrap ${
                     maintenanceFilter === 'future'
-                      ? 'bg-teal-700 text-white font-semibold shadow-2xs'
-                      : 'bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200'
+                      ? 'bg-brand-dark text-white font-semibold shadow-2xs'
+                      : 'bg-brand-tint text-brand-dark hover:bg-brand-tint-hover border border-brand-border'
                   }`}
                 >
                   ✨ มากกว่า 30 วัน ({maintenanceStats.future})
@@ -2200,14 +2200,14 @@ export function HomeScreen({
 
             {/* Department Filter Pills */}
             <div className="flex items-center gap-1 text-[10px] md:text-[11px] self-end sm:self-auto shrink-0 flex-wrap tabular-nums">
-              <span className="text-[#6B8F8E] text-[10px] md:text-[11px] mr-0.5 hidden md:inline">แผนก:</span>
+              <span className="text-brand-muted text-[10px] md:text-[11px] mr-0.5 hidden md:inline">แผนก:</span>
               <button
                 type="button"
                 onClick={() => setMaintenanceDeptFilter('all')}
                 className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[8px] transition-colors cursor-pointer font-medium whitespace-nowrap ${
                   maintenanceDeptFilter === 'all'
-                    ? 'bg-[#2D4A49] text-white font-semibold'
-                    : 'bg-[#F0F5F4] text-[#6B8F8E] hover:bg-[#E8F3F2]'
+                    ? 'bg-brand-dark text-white font-semibold'
+                    : 'bg-brand-canvas text-brand-muted hover:bg-brand-tint'
                 }`}
               >
                 ทุกแผนก ({maintenanceList.length})
@@ -2217,8 +2217,8 @@ export function HomeScreen({
                 onClick={() => setMaintenanceDeptFilter('Bar')}
                 className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[8px] transition-colors cursor-pointer font-medium whitespace-nowrap ${
                   maintenanceDeptFilter === 'Bar'
-                    ? 'bg-[#2D4A49] text-white font-semibold'
-                    : 'bg-[#F0F5F4] text-[#6B8F8E] hover:bg-[#E8F3F2]'
+                    ? 'bg-brand-dark text-white font-semibold'
+                    : 'bg-brand-canvas text-brand-muted hover:bg-brand-tint'
                 }`}
               >
                 บาร์ ({maintenanceList.filter(i => i.department === 'Bar').length})
@@ -2228,8 +2228,8 @@ export function HomeScreen({
                 onClick={() => setMaintenanceDeptFilter('Bakery')}
                 className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[8px] transition-colors cursor-pointer font-medium whitespace-nowrap ${
                   maintenanceDeptFilter === 'Bakery'
-                    ? 'bg-[#2D4A49] text-white font-semibold'
-                    : 'bg-[#F0F5F4] text-[#6B8F8E] hover:bg-[#E8F3F2]'
+                    ? 'bg-brand-dark text-white font-semibold'
+                    : 'bg-brand-canvas text-brand-muted hover:bg-brand-tint'
                 }`}
               >
                 ครัว ({maintenanceList.filter(i => i.department === 'Bakery').length})
@@ -2239,8 +2239,8 @@ export function HomeScreen({
                 onClick={() => setMaintenanceDeptFilter('General')}
                 className={`min-h-[34px] md:min-h-0 px-2.5 py-1 rounded-[8px] transition-colors cursor-pointer font-medium whitespace-nowrap ${
                   maintenanceDeptFilter === 'General'
-                    ? 'bg-[#2D4A49] text-white font-semibold'
-                    : 'bg-[#F0F5F4] text-[#6B8F8E] hover:bg-[#E8F3F2]'
+                    ? 'bg-brand-dark text-white font-semibold'
+                    : 'bg-brand-canvas text-brand-muted hover:bg-brand-tint'
                 }`}
               >
                 ส่วนกลาง ({maintenanceList.filter(i => i.department === 'General').length})
@@ -2250,16 +2250,16 @@ export function HomeScreen({
 
           {/* Cards Grid or Empty State */}
           {loadingMaintenance ? (
-            <div className="py-8 text-center text-[#6B8F8E]">
-              <Loader2 size={20} className="animate-spin mx-auto text-[#5A8A88] mb-1.5" />
+            <div className="py-8 text-center text-brand-muted">
+              <Loader2 size={20} className="animate-spin mx-auto text-brand-accent-text mb-1.5" />
               <p className="text-[10px] md:text-[11px]">กำลังโหลดกำหนดการซ่อมบำรุง...</p>
             </div>
           ) : displayedMaintenanceList.length === 0 ? (
-            <div className="py-7 px-3 text-center bg-[#F9FBFA] rounded-xl border border-dashed border-[#D4E4E3]">
-              <div className="w-10 h-10 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center mx-auto mb-2">
+            <div className="py-7 px-3 text-center bg-brand-surface-subtle rounded-xl border border-dashed border-brand-border">
+              <div className="w-10 h-10 rounded-full bg-brand-tint text-brand-accent-text flex items-center justify-center mx-auto mb-2">
                 <ShieldCheck size={20} />
               </div>
-              <h4 className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">
+              <h4 className="text-[10px] md:text-[11px] font-bold text-brand-dark">
                 {maintenanceFilter === 'overdue' 
                   ? `ไม่มีรายการที่เกินกำหนด (${maintenanceDeptFilter === 'all' ? 'ทุกแผนก' : maintenanceDeptFilter})` 
                   : maintenanceFilter === 'today'
@@ -2268,7 +2268,7 @@ export function HomeScreen({
                       ? `ไม่มีรายการที่ต้องตรวจเช็คภายใน 7 วันนี้ (${maintenanceDeptFilter === 'all' ? 'ทุกแผนก' : maintenanceDeptFilter})` 
                       : `ไม่มีอุปกรณ์ที่มีกำหนดรอบซ่อมบำรุงในเงื่อนไขนี้ (${maintenanceDeptFilter === 'all' ? 'ทุกแผนก' : maintenanceDeptFilter})`}
               </h4>
-              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1 max-w-sm mx-auto leading-relaxed">
+              <p className="text-[10px] md:text-[11px] text-brand-muted mt-1 max-w-sm mx-auto leading-relaxed">
                 {maintenanceList.length > 0 
                   ? `มีข้อมูลซ่อมบำรุงในระบบ ${maintenanceList.length} รายการ แต่ไม่ตรงกับตัวกรองที่เลือก` 
                   : 'อุปกรณ์ทั้งหมดทำงานได้ตามปกติ หรือยังไม่ได้ระบุวันกำหนดรอบถัดไป'}
@@ -2281,7 +2281,7 @@ export function HomeScreen({
                       setMaintenanceFilter('all');
                       setMaintenanceDeptFilter('all');
                     }}
-                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer shadow-2xs tabular-nums"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] border border-brand-border bg-white hover:bg-brand-canvas text-brand-dark text-[10px] md:text-[11px] font-medium transition-colors cursor-pointer shadow-2xs tabular-nums"
                   >
                     แสดงทั้งหมด ({maintenanceList.length} รายการ)
                   </button>
@@ -2289,7 +2289,7 @@ export function HomeScreen({
                 <button
                   type="button"
                   onClick={() => onNavigate('maintenanceReport')}
-                  className="h-[38px] md:h-[32px] inline-flex items-center gap-1 px-3 rounded-[8px] bg-[#5A8A88] hover:bg-[#476E6C] text-white text-[10px] md:text-[11px] font-semibold shadow-2xs transition-colors cursor-pointer"
+                  className="h-[38px] md:h-[32px] inline-flex items-center gap-1 px-3 rounded-[8px] bg-brand-accent-text hover:bg-brand-accent-dark text-white text-[10px] md:text-[11px] font-semibold shadow-2xs transition-colors cursor-pointer"
                 >
                   <Wrench size={12} />
                   <span>บันทึกการซ่อมบำรุง / กำหนดรอบ</span>
@@ -2314,7 +2314,7 @@ export function HomeScreen({
                           ? 'bg-amber-50/40 border-amber-300' 
                           : isUrgent 
                             ? 'bg-amber-50/20 border-amber-200' 
-                            : 'bg-white border-[#D4E4E3]'
+                            : 'bg-white border-brand-border'
                     }`}
                   >
                     <div>
@@ -2332,7 +2332,7 @@ export function HomeScreen({
                           </span>
 
                           {item.equipmentCode && (
-                            <span className="text-[9.5px] md:text-[10.5px] tabular-nums font-medium text-[#6B8F8E] bg-slate-50 px-1 py-0.5 rounded border border-slate-200">
+                            <span className="text-[9.5px] md:text-[10.5px] tabular-nums font-medium text-brand-muted bg-slate-50 px-1 py-0.5 rounded border border-slate-200">
                               {item.equipmentCode}
                             </span>
                           )}
@@ -2348,7 +2348,7 @@ export function HomeScreen({
                                 ? 'bg-amber-100 text-amber-900 border border-amber-300' 
                                 : days <= 30 
                                   ? 'bg-blue-50 text-blue-700 border border-blue-200 font-semibold' 
-                                  : 'bg-[#E8F3F2] text-[#2D4A49] border border-[#D4E4E3] font-medium'
+                                  : 'bg-brand-tint text-brand-dark border border-brand-border font-medium'
                         }`}>
                           {isOverdue ? (
                             <>
@@ -2375,12 +2375,12 @@ export function HomeScreen({
                       </div>
 
                       {/* Equipment Name */}
-                      <h4 className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] leading-snug line-clamp-1" title={item.equipmentName}>
+                      <h4 className="text-[11px] md:text-[12px] font-bold text-brand-dark leading-snug line-clamp-1" title={item.equipmentName}>
                         {item.equipmentName}
                       </h4>
 
                       {/* Maintenance Type & Category */}
-                      <div className="flex items-center gap-1 mt-0.5 text-[10px] md:text-[11px] text-[#6B8F8E] truncate">
+                      <div className="flex items-center gap-1 mt-0.5 text-[10px] md:text-[11px] text-brand-muted truncate">
                         <span className="truncate">{item.category}</span>
                         <span>•</span>
                         <span className="font-medium text-slate-700 truncate">
@@ -2395,15 +2395,15 @@ export function HomeScreen({
                       {/* Details & Technician */}
                       <div className="mt-2 pt-1.5 border-t border-slate-100/80 space-y-1 text-[10px] md:text-[11px]">
                         <div className="flex items-center justify-between text-slate-600">
-                          <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">กำหนดรอบถัดไป:</span>
-                          <span className="font-bold text-[#2D4A49] tabular-nums">
+                          <span className="text-[9.5px] md:text-[10.5px] text-brand-muted">กำหนดรอบถัดไป:</span>
+                          <span className="font-bold text-brand-dark tabular-nums">
                             {formatThaiDisplayDate(item.nextServiceDate)}
                           </span>
                         </div>
 
                         {item.technicianName && (
                           <div className="flex items-center justify-between text-slate-600">
-                            <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">ผู้ดูแล / ช่าง:</span>
+                            <span className="text-[9.5px] md:text-[10.5px] text-brand-muted">ผู้ดูแล / ช่าง:</span>
                             <span className="font-medium text-slate-700 truncate max-w-[140px]">
                               {item.technicianName}
                             </span>
@@ -2412,7 +2412,7 @@ export function HomeScreen({
 
                         {item.contactNumber && (
                           <div className="flex items-center justify-between text-slate-600">
-                            <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">เบอร์ติดต่อ:</span>
+                            <span className="text-[9.5px] md:text-[10.5px] text-brand-muted">เบอร์ติดต่อ:</span>
                             <a 
                               href={`tel:${item.contactNumber}`}
                               className="tabular-nums text-[9.5px] md:text-[10.5px] text-blue-600 hover:underline flex items-center gap-0.5"
@@ -2424,7 +2424,7 @@ export function HomeScreen({
                         )}
 
                         {item.details && (
-                          <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] line-clamp-1 mt-1 bg-slate-50 p-1.5 rounded-lg border border-slate-100" title={item.details}>
+                          <p className="text-[9.5px] md:text-[10.5px] text-brand-muted line-clamp-1 mt-1 bg-slate-50 p-1.5 rounded-lg border border-slate-100" title={item.details}>
                             {item.details}
                           </p>
                         )}
@@ -2433,13 +2433,13 @@ export function HomeScreen({
 
                     {/* Bottom Action */}
                     <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
-                      <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums">
+                      <span className="text-[9.5px] md:text-[10.5px] text-brand-muted tabular-nums">
                         {item.date ? `ทำล่าสุด: ${formatThaiDisplayDate(item.date)}` : 'รอบกำหนดใหม่'}
                       </span>
                       <button
                         type="button"
                         onClick={() => onNavigate('maintenanceReport')}
-                        className="text-[10px] md:text-[11px] font-bold text-[#5A8A88] hover:text-[#2D4A49] flex items-center gap-0.5 cursor-pointer py-1 md:py-0 whitespace-nowrap"
+                        className="text-[10px] md:text-[11px] font-bold text-brand-accent-text hover:text-brand-dark flex items-center gap-0.5 cursor-pointer py-1 md:py-0 whitespace-nowrap"
                       >
                         <span>เปิดประวัติ</span>
                         <ChevronRight size={11} />
@@ -2458,16 +2458,16 @@ export function HomeScreen({
       {/* Clear Delivery Confirmation Modal */}
       {showClearConfirmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl p-5 max-w-sm w-full shadow-2xl border border-[#D4E4E3] space-y-3.5 animate-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-2xl p-5 max-w-sm w-full shadow-2xl border border-brand-border space-y-3.5 animate-in zoom-in-95 duration-150">
             <div className="w-11 h-11 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
               <Truck size={22} />
             </div>
             <div className="text-center">
-              <h4 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">ยืนยันการล้างรายการ</h4>
-              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1.5 leading-relaxed">
+              <h4 className="text-[14px] md:text-[15px] font-bold text-brand-dark">ยืนยันการล้างรายการ</h4>
+              <p className="text-[10px] md:text-[11px] text-brand-muted mt-1.5 leading-relaxed">
                 ต้องการล้างรายการที่สต็อกเพียงพอแล้วหรือไม่?
               </p>
-              <p className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] mt-1">
+              <p className="text-[9.5px] md:text-[10.5px] text-brand-muted mt-1">
                 (รายการที่สต็อกคงเหลือ &ge; ขั้นต่ำ จะถูกเปลี่ยนสถานะเป็นส่งมอบแล้ว)
               </p>
             </div>
@@ -2476,7 +2476,7 @@ export function HomeScreen({
                 type="button"
                 onClick={() => setShowClearConfirmModal(false)}
                 disabled={isProcessingClear}
-                className="flex-1 h-[38px] md:h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] text-[#6B8F8E] hover:text-[#2D4A49] font-medium text-[10px] md:text-[11px] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                className="flex-1 h-[38px] md:h-[32px] rounded-[8px] bg-white border border-brand-border text-brand-muted hover:text-brand-dark font-medium text-[10px] md:text-[11px] hover:bg-brand-canvas transition-colors cursor-pointer"
               >
                 ยกเลิก
               </button>
@@ -2484,7 +2484,7 @@ export function HomeScreen({
                 type="button"
                 onClick={handleManualClear}
                 disabled={isProcessingClear}
-                className="flex-1 min-h-[44px] md:min-h-0 md:h-[32px] rounded-[8px] bg-[#2D4A49] text-white font-semibold text-[12px] md:text-[11px] hover:bg-[#203635] transition-colors cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-[44px] md:min-h-0 md:h-[32px] rounded-[8px] bg-brand-dark text-white font-semibold text-[12px] md:text-[11px] hover:bg-brand-dark-hover transition-colors cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
               >
                 {isProcessingClear ? (
                   <>
@@ -2505,22 +2505,22 @@ export function HomeScreen({
       {/* Branch Info Modal */}
       {showBranchModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl p-5 sm:p-6 max-w-xs w-full shadow-2xl border border-[#D4E4E3] space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-12 h-12 rounded-full bg-[#E8F3F2] text-[#5A8A88] border border-[#D4E4E3] flex items-center justify-center mx-auto">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 max-w-xs w-full shadow-2xl border border-brand-border space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-12 h-12 rounded-full bg-brand-tint text-brand-accent-text border border-brand-border flex items-center justify-center mx-auto">
               <Building size={24} />
             </div>
             <div className="text-center">
-              <h3 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] leading-snug">ข้อมูลสาขา (Branch Info)</h3>
-              <p className="text-[10px] md:text-[11px] text-[#2D4A49] mt-2 font-medium">
-                📍 สาขาปัจจุบัน: <span className="font-bold text-[#5A8A88]">{user.branch === 'Rayong' ? 'สาขาระยอง (Rayong)' : 'สาขากรุงเทพฯ (Bangkok)'}</span>
+              <h3 className="text-[14px] md:text-[15px] font-bold text-brand-dark leading-snug">ข้อมูลสาขา (Branch Info)</h3>
+              <p className="text-[10px] md:text-[11px] text-brand-dark mt-2 font-medium">
+                📍 สาขาปัจจุบัน: <span className="font-bold text-brand-accent-text">{user.branch === 'Rayong' ? 'สาขาระยอง (Rayong)' : 'สาขากรุงเทพฯ (Bangkok)'}</span>
               </p>
-              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-2 leading-relaxed">
+              <p className="text-[10px] md:text-[11px] text-brand-muted mt-2 leading-relaxed">
                 ระบบจัดเก็บข้อมูลและประวัติสต็อกแยกตามสาขาเพื่อความถูกต้องของการดำเนินงาน
               </p>
             </div>
             <button
               onClick={() => setShowBranchModal(false)}
-              className="w-full h-[38px] md:h-[32px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#6B8F8E] hover:text-[#2D4A49] font-medium text-[10px] md:text-[11px] transition-colors cursor-pointer"
+              className="w-full h-[38px] md:h-[32px] rounded-[8px] bg-white border border-brand-border hover:bg-brand-canvas text-brand-muted hover:text-brand-dark font-medium text-[10px] md:text-[11px] transition-colors cursor-pointer"
             >
               ปิด
             </button>
