@@ -35,7 +35,7 @@ export const TopNav: React.FC<TopNavProps> = ({
   user,
 }) => {
   return (
-    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-3 w-full">
+    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-brand-border shadow-xs px-4 md:px-6 lg:px-8 py-3 w-full">
       <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex items-center justify-between">
         
         {/* Brand Name CRENN */}
@@ -48,7 +48,7 @@ export const TopNav: React.FC<TopNavProps> = ({
             <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-[0.22em] uppercase leading-none font-sans">
               CRENN
             </h1>
-            <p className="text-[9px] text-[#5A8A88] font-bold tracking-widest uppercase mt-0.5">
+            <p className="text-[9px] text-brand-accent-text font-bold tracking-widest uppercase mt-0.5">
               Cafe Management
             </p>
           </button>
