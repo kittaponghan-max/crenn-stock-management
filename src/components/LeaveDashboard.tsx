@@ -105,8 +105,11 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
   // 1. Fixed strictly to the logged-in account's branch (No branch dropdown selection)
   const selectedBranch = user?.branch || 'Rayong';
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
-  const [selectedYear, setSelectedYear] = useState<string>('2026');
-  const [selectedMonth, setSelectedMonth] = useState<Date>(new Date(2026, 10, 1)); // Default Nov 2026
+  const [selectedYear, setSelectedYear] = useState<string>(() => String(new Date().getFullYear()));
+  const [selectedMonth, setSelectedMonth] = useState<Date>(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
   const [selectedDateFilter, setSelectedDateFilter] = useState<string | null>(null);
 
   // Helper date calculations (local date YYYY-MM-DD so UTC+7 matches calendar day)
@@ -423,7 +426,8 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
   // Available Years for Year Filter
   const availableYears = useMemo(() => {
     const yearsSet = new Set<string>();
-    ['2024', '2025', '2026', '2027'].forEach(y => yearsSet.add(y));
+    const currentYr = new Date().getFullYear();
+    ['2024', '2025', '2026', '2027', String(currentYr), String(currentYr + 1)].forEach(y => yearsSet.add(y));
     leaveRecords.forEach(r => {
       if (r.fromDate && r.fromDate.length >= 4) yearsSet.add(r.fromDate.substring(0, 4));
       if (r.toDate && r.toDate.length >= 4) yearsSet.add(r.toDate.substring(0, 4));
@@ -745,12 +749,12 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
     <div className="w-full max-w-md md:max-w-4xl lg:max-w-6xl mx-auto space-y-4 md:space-y-6 pb-28">
       
       {/* ── HEADER BANNER CARD (Aligned with Inventory Dashboard Typography) ── */}
-      <div className="bg-gradient-to-r from-white to-[#EAF2F1] rounded-2xl p-4 md:p-5 shadow-xs border border-[#D4E4E3]">
+      <div className="bg-gradient-to-r from-white to-brand-surface-alt rounded-2xl p-4 md:p-5 shadow-xs border border-brand-border">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           
           {/* Left: Icon + Title + Badges + Subtitle */}
           <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-white text-[#5A8A88] flex items-center justify-center text-xl md:text-2xl font-bold border border-[#D4E4E3] shrink-0 shadow-xs">
+            <div className="w-11 h-11 md:w-12 md:h-12 rounded-2xl bg-white text-brand-accent-text flex items-center justify-center text-xl md:text-2xl font-bold border border-brand-border shrink-0 shadow-xs">
               {isPersonalMode ? '👤' : '📊'}
             </div>
             <div className="min-w-0">
@@ -758,15 +762,15 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight whitespace-nowrap">
                   {isPersonalMode ? 'Personnel Leave' : 'Leave Dashboard'}
                 </h1>
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#5A8A88] bg-[#5A8A88]/15 px-2 py-0.5 rounded-md whitespace-nowrap">
+                <span className="text-[10px] sm:text-[11px] font-bold text-brand-accent-text bg-brand-accent-text/15 px-2 py-0.5 rounded-md whitespace-nowrap">
                   {isPersonalMode ? 'ภาพรวมการลาส่วนตัว' : 'ภาพรวมการลาของทีม'}
                 </span>
-                <span className="text-[11px] sm:text-xs font-semibold text-[#2D4A49] bg-white px-2.5 py-0.5 rounded-full border border-[#D4E4E3] whitespace-nowrap flex items-center gap-1 shadow-2xs">
+                <span className="text-[11px] sm:text-xs font-semibold text-brand-dark bg-white px-2.5 py-0.5 rounded-full border border-brand-border whitespace-nowrap flex items-center gap-1 shadow-2xs">
                   <span>📍</span>
                   <span>{currentBranchLabel}</span>
                 </span>
               </div>
-              <p className="text-xs md:text-sm text-[#6B8F8E] font-medium mt-1 leading-relaxed">
+              <p className="text-xs md:text-sm text-brand-muted font-medium mt-1 leading-relaxed">
                 {isPersonalMode 
                   ? `ติดตามการลาล่วงหน้า สถิติวันลาคงเหลือ และประวัติการลาส่วนบุคคลของ ${user?.name || 'พนักงาน'} (${currentBranchLabel})`
                   : `ติดตามการลาล่วงหน้า สถิติวันลาคงเหลือของพนักงาน และปฏิทินการลาใน${currentBranchLabel}`
@@ -779,13 +783,13 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
           <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-stretch sm:self-auto justify-end">
             
             {/* Year Filter Tool */}
-            <div className="h-[38px] md:h-[32px] flex items-center gap-1.5 bg-white border border-[#D4E4E3] rounded-full px-3 shadow-xs hover:border-[#5A8A88] transition-colors">
-              <CalendarIcon size={13} className="text-[#5A8A88] shrink-0" />
-              <span className="text-[12px] md:text-[11px] font-semibold text-[#6B8F8E] whitespace-nowrap">ปี:</span>
+            <div className="h-[38px] md:h-[32px] flex items-center gap-1.5 bg-white border border-brand-border rounded-full px-3 shadow-xs hover:border-brand-accent transition-colors">
+              <CalendarIcon size={13} className="text-brand-accent-text shrink-0" />
+              <span className="text-[12px] md:text-[11px] font-semibold text-brand-muted whitespace-nowrap">ปี:</span>
               <select
                 value={selectedYear}
                 onChange={(e) => handleYearChange(e.target.value)}
-                className="text-[12px] md:text-[11px] font-semibold text-[#2D4A49] bg-transparent focus:outline-none cursor-pointer tabular-nums"
+                className="text-[12px] md:text-[11px] font-semibold text-brand-dark bg-transparent focus:outline-none cursor-pointer tabular-nums"
               >
                 <option value="all">ทุกปี (All Years)</option>
                 {availableYears.map(yr => (
@@ -801,7 +805,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
               <button
                 type="button"
                 onClick={onOpenLeaveModal}
-                className="w-full sm:w-auto min-h-[44px] md:min-h-0 md:h-[32px] px-4 md:px-3.5 py-2 md:py-1.5 rounded-full bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-semibold shadow-xs hover:shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
+                className="w-full sm:w-auto min-h-[44px] md:min-h-0 md:h-[32px] px-4 md:px-3.5 py-2 md:py-1.5 rounded-full bg-brand-dark hover:bg-brand-dark-hover text-white text-[12px] md:text-[11px] font-semibold shadow-xs hover:shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap active:scale-[0.98]"
               >
                 <Plus size={14} className="shrink-0" />
                 <span>ทำรายการลาหยุด (Leave Request)</span>
@@ -823,7 +827,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 <span className="text-[11px] md:text-[12px] font-bold text-amber-800 block truncate">
                   {isPersonalActive ? 'สถานะการลาวันนี้' : 'พนักงานที่ลาวันนี้'}
                 </span>
-                <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium block truncate mt-0.5">
+                <span className="text-[10px] md:text-[11px] text-brand-muted font-medium block truncate mt-0.5">
                   {isPersonalActive ? 'สถานะประจำวัน' : 'อัปเดตวันลาล่าสุด'}
                 </span>
               </div>
@@ -880,32 +884,32 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
           </div>
 
           {/* Card 2: Upcoming Leaves */}
-          <div className="bg-white border border-[#D4E4E3] rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs hover:shadow-xs transition-shadow relative overflow-hidden flex flex-col justify-between">
+          <div className="bg-white border border-brand-border rounded-xl sm:rounded-2xl p-3 lg:p-3.5 shadow-2xs hover:shadow-xs transition-shadow relative overflow-hidden flex flex-col justify-between">
             <div className="flex items-start justify-between gap-1">
               <div className="min-w-0">
-                <span className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] block truncate">
+                <span className="text-[11px] md:text-[12px] font-bold text-brand-dark block truncate">
                   {isPersonalActive ? 'การลาล่วงหน้าของคุณ' : 'การลาล่วงหน้า'}
                 </span>
-                <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium block truncate mt-0.5">
+                <span className="text-[10px] md:text-[11px] text-brand-muted font-medium block truncate mt-0.5">
                   ตารางวันลาถัดไป
                 </span>
               </div>
-              <div className="w-6 h-6 sm:w-6.5 sm:h-6.5 lg:w-7 lg:h-7 rounded-full bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center shrink-0 text-xs sm:text-sm">
+              <div className="w-6 h-6 sm:w-6.5 sm:h-6.5 lg:w-7 lg:h-7 rounded-full bg-brand-tint text-brand-accent-text flex items-center justify-center shrink-0 text-xs sm:text-sm">
                 🏖️
               </div>
             </div>
             <div className="mt-1.5 sm:mt-2 flex items-baseline">
-              <span className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#5A8A88] leading-none tabular-nums">{displayUpcomingLeaves.length}</span>
+              <span className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-brand-accent-text leading-none tabular-nums">{displayUpcomingLeaves.length}</span>
               <span className="text-[10px] md:text-[11px] text-slate-400 font-medium ml-1">รายการ</span>
             </div>
-            <p className="text-[10px] md:text-[11px] text-[#5A8A88] font-medium mt-1 sm:mt-1.5 truncate tabular-nums">
+            <p className="text-[10px] md:text-[11px] text-brand-accent-text font-medium mt-1 sm:mt-1.5 truncate tabular-nums">
               {displayUpcomingLeaves.length > 0 
                 ? `ลาล่วงหน้าตั้งแต่ ${displayUpcomingLeaves[0].fromDate}` 
                 : (isPersonalActive ? 'คุณไม่มีรายการลาล่วงหน้า' : 'ไม่มีรายการลาล่วงหน้า')
               }
             </p>
-            <div className="w-full bg-[#E8F3F2] h-1 rounded-full mt-2 overflow-hidden">
-              <div className="bg-[#5A8A88] h-full rounded-full" style={{ width: `${Math.min(100, displayUpcomingLeaves.length * 20)}%` }} />
+            <div className="w-full bg-brand-tint h-1 rounded-full mt-2 overflow-hidden">
+              <div className="bg-brand-accent-text h-full rounded-full" style={{ width: `${Math.min(100, displayUpcomingLeaves.length * 20)}%` }} />
             </div>
           </div>
 
@@ -916,7 +920,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 <span className="text-[11px] md:text-[12px] font-bold text-orange-700 block truncate">
                   {isPersonalActive ? 'คำขอรออนุมัติของคุณ' : 'คำขอรออนุมัติ'}
                 </span>
-                <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium block truncate mt-0.5">
+                <span className="text-[10px] md:text-[11px] text-brand-muted font-medium block truncate mt-0.5">
                   รอพิจารณาอนุมัติ
                 </span>
               </div>
@@ -946,7 +950,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 <span className="text-[11px] md:text-[12px] font-bold text-purple-800 block truncate">
                   {isPersonalActive ? 'คำขอทั้งหมดของคุณ' : 'คำขอทั้งหมดในระบบ'}
                 </span>
-                <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium block truncate mt-0.5">
+                <span className="text-[10px] md:text-[11px] text-brand-muted font-medium block truncate mt-0.5">
                   ประวัติคำขอลาสะสม
                 </span>
               </div>
@@ -975,11 +979,11 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
         
         {/* LEFT 7-COLUMNS: Interactive Monthly Calendar */}
-        <div className="lg:col-span-7 bg-white rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs space-y-4">
+        <div className="lg:col-span-7 bg-white rounded-2xl p-4 md:p-5 border border-brand-border shadow-xs space-y-4">
           
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
-              <CalendarIcon size={16} className="text-[#5A8A88] shrink-0" />
+              <CalendarIcon size={16} className="text-brand-accent-text shrink-0" />
               <h2 className="text-[13px] sm:text-[14px] font-bold text-slate-800 tracking-tight">
                 Calendar & Attendance <span className="text-[11px] sm:text-[12px] text-slate-400 font-medium">(ปฏิทินการลาในทีม)</span>
               </h2>
@@ -990,20 +994,20 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))}
-                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] flex items-center justify-center rounded-lg hover:bg-[#E8F3F2] text-[#5A8A88] transition-colors cursor-pointer"
+                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] flex items-center justify-center rounded-lg hover:bg-brand-tint text-brand-accent-text transition-colors cursor-pointer"
                 title="เดือนก่อนหน้า"
               >
                 <ChevronLeft size={16} />
               </button>
               
-              <span className="text-[12px] sm:text-[13px] font-bold text-[#2D4A49] min-w-[115px] text-center capitalize tabular-nums">
+              <span className="text-[12px] sm:text-[13px] font-bold text-brand-dark min-w-[115px] text-center capitalize tabular-nums">
                 {monthYearLabel}
               </span>
 
               <button
                 type="button"
                 onClick={() => setSelectedMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))}
-                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] flex items-center justify-center rounded-lg hover:bg-[#E8F3F2] text-[#5A8A88] transition-colors cursor-pointer"
+                className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] flex items-center justify-center rounded-lg hover:bg-brand-tint text-brand-accent-text transition-colors cursor-pointer"
                 title="เดือนถัดไป"
               >
                 <ChevronRight size={16} />
@@ -1051,16 +1055,16 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 distinctLeaveTypes.length === 1 ? LEAVE_TYPE_STYLES[distinctLeaveTypes[0]] : null;
 
               const cellSurfaceClass = isSelected
-                ? 'bg-[#2D4A49] text-white border-[#2D4A49] shadow-md ring-2 ring-[#5A8A88]/40'
+                ? 'bg-brand-dark text-white border-brand-dark shadow-md ring-2 ring-brand-accent/40'
                 : hasLeaves && singleLeaveStyle
-                ? `${singleLeaveStyle.calendarCellSurfaceClass} ${isToday ? 'ring-2 ring-[#5A8A88]' : ''}`
+                ? `${singleLeaveStyle.calendarCellSurfaceClass} ${isToday ? 'ring-2 ring-brand-accent' : ''}`
                 : hasLeaves
-                ? `bg-gradient-to-br from-[#F4F9F8] to-white border-[#5A8A88]/75 text-[#2D4A49] hover:bg-[#EAF2F1]/80 ${isToday ? 'ring-2 ring-[#5A8A88]' : ''}`
+                ? `bg-gradient-to-br from-brand-surface-alt to-white border-brand-accent/75 text-brand-dark hover:bg-brand-surface-alt/80 ${isToday ? 'ring-2 ring-brand-accent' : ''}`
                 : isToday
-                ? 'bg-[#E8F3F2] border-[#5A8A88] text-[#2D4A49] font-bold'
+                ? 'bg-brand-tint border-brand-accent text-brand-dark font-bold'
                 : hasBirthdays
                 ? 'bg-pink-50/75 border-pink-200 text-pink-950 hover:bg-pink-100/70'
-                : 'bg-white border-[#D4E4E3]/80 hover:bg-[#F4F9F8] text-slate-700';
+                : 'bg-white border-brand-border/80 hover:bg-brand-surface-alt text-slate-700';
 
               const badges: Array<{
                 key: string;
@@ -1108,11 +1112,11 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                       isSelected
                         ? 'text-white'
                         : isToday
-                        ? 'text-[#5A8A88]'
+                        ? 'text-brand-accent-text'
                         : singleLeaveStyle
                         ? singleLeaveStyle.dayNumberTextClass
                         : hasLeaves
-                        ? 'text-[#2D4A49]'
+                        ? 'text-brand-dark'
                         : hasBirthdays
                         ? 'text-pink-800'
                         : 'text-slate-700'
@@ -1127,7 +1131,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                         <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-300' : 'bg-emerald-500'}`} title="มีรายการอนุมัติแล้ว" />
                       )}
                       {isToday && (
-                        <span className="text-[9px] px-1 bg-[#5A8A88] text-white rounded font-semibold leading-tight">วันนี้</span>
+                        <span className="text-[9px] px-1 bg-brand-accent-text text-white rounded font-semibold leading-tight">วันนี้</span>
                       )}
                     </div>
                   </div>
@@ -1162,7 +1166,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                             ? singleLeaveStyle.dayNumberTextClass
                             : hasBirthdays
                             ? 'text-pink-700'
-                            : 'text-[#5A8A88]'
+                            : 'text-brand-accent-text'
                         }`}>
                           +{badges.length - 2} รายการ
                         </p>
@@ -1177,9 +1181,9 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
           </div>
 
           {/* Calendar Leave-Type & Status Legend */}
-          <div className="pt-2.5 border-t border-slate-100 space-y-1.5 text-[10px] sm:text-[10.5px] text-[#6B8F8E]">
+          <div className="pt-2.5 border-t border-slate-100 space-y-1.5 text-[10px] sm:text-[10.5px] text-brand-muted">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <span className="text-[10px] font-bold text-[#2D4A49]">ประเภทการลา:</span>
+              <span className="text-[10px] font-bold text-brand-dark">ประเภทการลา:</span>
               {LEAVE_TYPE_ORDER.map((typeKey) => {
                 const spec = LEAVE_TYPE_STYLES[typeKey];
                 return (
@@ -1193,7 +1197,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
               })}
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px]">
-              <span className="text-[10px] font-bold text-[#2D4A49]">สถานะ:</span>
+              <span className="text-[10px] font-bold text-brand-dark">สถานะ:</span>
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
                 <span>✓ อนุมัติแล้ว (ขอบทึบ)</span>
@@ -1203,7 +1207,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 <span>⏳ รออนุมัติ (ขอบเส้นประ)</span>
               </span>
               <span className="inline-flex items-center gap-1.5 font-medium">
-                <span className="w-2.5 h-2.5 rounded bg-[#E8F3F2] border border-[#5A8A88] inline-block" />
+                <span className="w-2.5 h-2.5 rounded bg-brand-tint border border-brand-accent inline-block" />
                 <span>วันนี้ (Today)</span>
               </span>
             </div>
@@ -1211,9 +1215,9 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
 
           {/* Selected Date Detail Drawer */}
           {selectedDayDetails && (
-            <div className="p-3 bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl space-y-2">
-              <div className="flex items-center justify-between gap-2 border-b border-[#D4E4E3]/70 pb-2">
-                <span className="text-[11px] sm:text-xs font-bold text-[#2D4A49] flex items-center gap-1.5">
+            <div className="p-3 bg-brand-surface-subtle border border-brand-border rounded-xl space-y-2">
+              <div className="flex items-center justify-between gap-2 border-b border-brand-border/70 pb-2">
+                <span className="text-[11px] sm:text-xs font-bold text-brand-dark flex items-center gap-1.5">
                   <span>📅</span>
                   <span>
                     รายละเอียดวันที่{' '}
@@ -1222,7 +1226,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                       month: 'long',
                       year: 'numeric',
                     })}{' '}
-                    <span className="text-[#5A8A88] font-semibold tabular-nums">({selectedDayDetails.dateStr})</span>
+                    <span className="text-brand-accent-text font-semibold tabular-nums">({selectedDayDetails.dateStr})</span>
                   </span>
                 </span>
                 <button
@@ -1267,7 +1271,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                            <span className="font-bold text-[#2D4A49] truncate">{item.userName}</span>
+                            <span className="font-bold text-brand-dark truncate">{item.userName}</span>
                             <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 ${leaveStyle.badgeClass}`}>
                               <span>{leaveStyle.emoji}</span>
                               <span>{item.leaveTypeName}</span>
@@ -1300,7 +1304,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
         </div>
 
         {/* RIGHT 5-COLUMNS: Leave Request Approval (คำขออนุมัติวันลา) */}
-        <div className="lg:col-span-5 bg-white rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs space-y-4 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white rounded-2xl p-4 md:p-5 border border-brand-border shadow-xs space-y-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">
               <div className="flex items-center gap-2">
@@ -1312,7 +1316,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                   </span>
                 </h2>
               </div>
-              <span className="px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold bg-[#E8F3F2] text-[#5A8A88] shrink-0 tabular-nums whitespace-nowrap">
+              <span className="px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold bg-brand-tint text-brand-accent-text shrink-0 tabular-nums whitespace-nowrap">
                 {displayApprovalQueueLeaves.length} รายการ
               </span>
             </div>
@@ -1323,10 +1327,10 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                   <div className="w-9 h-9 rounded-xl bg-white text-slate-400 mx-auto flex items-center justify-center text-base mb-2 shadow-2xs border border-slate-200">
                     🏖️
                   </div>
-                  <p className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">
+                  <p className="text-[10px] md:text-[11px] font-bold text-brand-dark">
                     {isPersonalActive ? 'คุณยังไม่มีรายการคำขอลาในระบบ' : 'ไม่มีคำขออนุมัติวันลาในขณะนี้'}
                   </p>
-                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1 max-w-xs mx-auto">
+                  <p className="text-[10px] md:text-[11px] text-brand-muted mt-1 max-w-xs mx-auto">
                     {isPersonalActive
                       ? `คุณ (${user?.name || 'พนักงาน'}) ยังไม่มีรายการยื่นคำขอลาในระบบ`
                       : `พนักงานใน${currentBranchLabel}ยังไม่มีคำขออนุมัติวันลาหรือการลาล่วงหน้าในระบบ`
@@ -1339,16 +1343,16 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                   return (
                   <div
                     key={record.id}
-                    className={`p-2.5 sm:p-3 bg-[#F8FCFC] border border-[#D4E4E3] rounded-xl space-y-2 hover:border-[#5A8A88] transition-colors ${leaveStyle.cardAccentBorderClass}`}
+                    className={`p-2.5 sm:p-3 bg-brand-surface-subtle border border-brand-border rounded-xl space-y-2 hover:border-brand-accent transition-colors ${leaveStyle.cardAccentBorderClass}`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-7 h-7 rounded-lg bg-[#5A8A88] text-white flex items-center justify-center font-bold text-[10px] md:text-[11px] shrink-0">
+                        <div className="w-7 h-7 rounded-lg bg-brand-accent-text text-white flex items-center justify-center font-bold text-[10px] md:text-[11px] shrink-0">
                           {record.userName.charAt(0)}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] leading-snug truncate">{record.userName}</p>
-                          <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">สาขา {record.userBranch}</p>
+                          <p className="text-[11px] md:text-[12px] font-bold text-brand-dark leading-snug truncate">{record.userName}</p>
+                          <p className="text-[10px] md:text-[11px] text-brand-muted">สาขา {record.userBranch}</p>
                         </div>
                       </div>
 
@@ -1371,11 +1375,11 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] md:text-[12px] bg-white px-2.5 py-1.5 rounded-lg border border-[#D4E4E3]/60">
+                    <div className="flex items-center justify-between text-[11px] md:text-[12px] bg-white px-2.5 py-1.5 rounded-lg border border-brand-border/60">
                       <span className="font-semibold text-slate-700 tabular-nums">
                         🗓️ {record.fromDate} ถึง {record.toDate}
                       </span>
-                      <span className="font-bold text-[#5A8A88] tabular-nums">
+                      <span className="font-bold text-brand-accent-text tabular-nums">
                         ({record.totalDays} วัน)
                       </span>
                     </div>
@@ -1400,7 +1404,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                     {/* Approve / Reject Controls for Authorized Roles Only (Admin, Owner, Co-founder, Branch Manager) */}
                     {!isPersonalActive && record.status === 'Pending' && (
                       canApproveLeave ? (
-                        <div className="flex items-center justify-end gap-2 pt-1.5 border-t border-[#D4E4E3]/60">
+                        <div className="flex items-center justify-end gap-2 pt-1.5 border-t border-brand-border/60">
                           <button
                             type="button"
                             onClick={() => handleUpdateStatus(record.id, 'Rejected')}
@@ -1421,8 +1425,8 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                           </button>
                         </div>
                       ) : (
-                        <div className="pt-1.5 border-t border-[#D4E4E3]/60 text-right">
-                          <span className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium">
+                        <div className="pt-1.5 border-t border-brand-border/60 text-right">
+                          <span className="text-[10px] md:text-[11px] text-brand-muted font-medium">
                             🔒 เฉพาะ Admin, Owner, Co-founder และ Branch Manager เท่านั้นที่มีสิทธิ์อนุมัติ
                           </span>
                         </div>
@@ -1436,7 +1440,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
           </div>
 
           <div className="pt-2 border-t border-slate-100 text-center">
-            <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">
+            <p className="text-[10px] md:text-[11px] text-brand-muted">
               💡 แสดงเฉพาะพนักงานจริงตามบัญชีผู้ใช้ของสาขาที่เลือก (เมื่ออนุมัติแล้วระบบจะหักวันลาคงเหลือทันที)
             </p>
           </div>
@@ -1445,11 +1449,11 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
       </div>
 
       {/* ── 3. EMPLOYEE LEAVE QUOTAS & REMAINING BALANCE SECTION (Real Accounts Only) ── */}
-      <div className="bg-white rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs space-y-4">
+      <div className="bg-white rounded-2xl p-4 md:p-5 border border-brand-border shadow-xs space-y-4">
         
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2.5">
-            <Users size={16} className="text-[#5A8A88] shrink-0" />
+            <Users size={16} className="text-brand-accent-text shrink-0" />
             <div>
               <h2 className="text-[12px] md:text-[13px] font-bold text-slate-800 tracking-tight">
                 {isPersonalActive ? 'สิทธิ์วันลาคงเหลือส่วนบุคคล' : 'สิทธิ์วันลาคงเหลือของพนักงานรายบุคคล'}{' '}
@@ -1457,7 +1461,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                   {isPersonalActive ? '(Your Leave Quotas & Balances)' : '(Employee Leave Quotas & Balances)'}
                 </span>
               </h2>
-              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 tabular-nums">
+              <p className="text-[10px] md:text-[11px] text-brand-muted mt-0.5 tabular-nums">
                 {isPersonalActive 
                   ? `สรุปสิทธิ์วันลาคงเหลือแยกตามประเภท (ลาพักร้อน, ลาพักประจำวันเกิด, ลากิจ, ลาป่วย) ประจำปี ${activeQuotaYear} ของคุณ (${user?.name || 'พนักงาน'})`
                   : `สรุปสิทธิ์คงเหลือแยกตามประเภท (ลาพักร้อน, ลาพักประจำวันเกิด, ลากิจ, ลาป่วย) ประจำปี ${activeQuotaYear} ของพนักงานจริงใน${currentBranchLabel} (${filteredEmployeeQuotas.length} คน)`
@@ -1465,7 +1469,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
               </p>
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-lg bg-[#E8F3F2] border border-[#D4E4E3] text-[10px] md:text-[11px] font-bold text-[#2D4A49] shrink-0 self-start sm:self-auto tabular-nums">
+          <span className="px-2.5 py-1 rounded-lg bg-brand-tint border border-brand-border text-[10px] md:text-[11px] font-bold text-brand-dark shrink-0 self-start sm:self-auto tabular-nums">
             ปี {activeQuotaYear} (พ.ศ. {parseInt(activeQuotaYear, 10) + 543})
           </span>
         </div>
@@ -1473,12 +1477,12 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
         {/* Real Staff Cards Grid */}
         {filteredEmployeeQuotas.length === 0 ? (
           <div className="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-            <p className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">
+            <p className="text-[10px] md:text-[11px] font-bold text-brand-dark">
               {isPersonalMode && isCurrentUserIgnored
                 ? 'บัญชีของคุณถูกตั้งค่าเป็น Ignore (ไม่ต้องติดตามวันลาประจำปี)'
                 : 'ไม่พบบัญชีพนักงานที่ติดตามวันลาในสาขานี้'}
             </p>
-            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-1">
+            <p className="text-[10px] md:text-[11px] text-brand-muted mt-1">
               {isPersonalMode && isCurrentUserIgnored
                 ? `สำหรับปี ${activeQuotaYear} บัญชีนี้ไม่ต้องติดตามโควต้าวันลา (สามารถปรับแก้ได้ที่ User Security Settings)`
                 : 'สามารถตรวจสอบรายชื่อหรือสถานะ Ignore ได้ที่เมนู "User Security Settings -> ตั้งค่าวันลาประจำปี"'}
@@ -1493,29 +1497,29 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                   key={emp.id} 
                   className={`rounded-2xl p-3.5 space-y-3 transition-shadow ${
                     isOwnAccount 
-                      ? 'bg-[#F0F7F6] border-2 border-[#5A8A88] shadow-xs' 
-                      : 'bg-[#F8FCFC] border border-[#D4E4E3] hover:shadow-xs'
+                      ? 'bg-brand-tint border-2 border-brand-accent shadow-xs' 
+                      : 'bg-brand-surface-subtle border border-brand-border hover:shadow-xs'
                   }`}
                 >
                   
                   {/* Staff Header */}
-                  <div className="flex items-center gap-2.5 border-b border-[#D4E4E3]/60 pb-2.5">
+                  <div className="flex items-center gap-2.5 border-b border-brand-border/60 pb-2.5">
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shadow-xs shrink-0 ${
-                      isOwnAccount ? 'bg-[#2D4A49] text-white' : 'bg-[#5A8A88] text-white'
+                      isOwnAccount ? 'bg-brand-dark text-white' : 'bg-brand-accent-text text-white'
                     }`}>
                       {emp.avatar}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <h3 className="text-[11px] md:text-[12px] font-bold text-[#2D4A49] truncate">{emp.name}</h3>
+                        <h3 className="text-[11px] md:text-[12px] font-bold text-brand-dark truncate">{emp.name}</h3>
                         {isOwnAccount && (
-                          <span className="px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold bg-[#5A8A88] text-white whitespace-nowrap shrink-0">
+                          <span className="px-2 py-0.5 rounded-full text-[9.5px] md:text-[10.5px] font-bold bg-brand-accent-text text-white whitespace-nowrap shrink-0">
                             ⭐ บัญชีของคุณ
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] md:text-[11px] text-[#5A8A88] font-semibold truncate">{emp.role}</p>
-                      <p className="text-[10px] md:text-[11px] text-[#6B8F8E] font-medium">📍 สาขา {emp.branch}</p>
+                      <p className="text-[10px] md:text-[11px] text-brand-accent-text font-semibold truncate">{emp.role}</p>
+                      <p className="text-[10px] md:text-[11px] text-brand-muted font-medium">📍 สาขา {emp.branch}</p>
                     </div>
                   </div>
 
@@ -1578,7 +1582,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
 
       {/* ── 4. PERSONAL LEAVE REQUESTS TABLE (Personal Leave mode only — Team history moved to dedicated Navigation Bar page) ── */}
       {isPersonalActive && (
-      <div className="bg-white rounded-2xl p-4 md:p-5 border border-[#D4E4E3] shadow-xs space-y-4">
+      <div className="bg-white rounded-2xl p-4 md:p-5 border border-brand-border shadow-xs space-y-4">
         
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
@@ -1588,7 +1592,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 {isPersonalActive ? '(Your Leave Requests History)' : '(All Leave Requests History)'}
               </span>
             </h2>
-            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
+            <p className="text-[10px] md:text-[11px] text-brand-muted mt-0.5">
               {isPersonalActive
                 ? 'แสดงรายการคำขอลาของคุณในระบบ สามารถกรองตามปี และสถานะได้'
                 : 'แสดงรายการคำขอลาทั้งหมดในระบบ สามารถค้นหา กรองตามปี/สาขา และสถานะได้'
@@ -1602,13 +1606,13 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
             {/* Search Box (Leave Dashboard Only) */}
             {!isPersonalActive && (
               <div className="relative w-full sm:w-auto">
-                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#5A8A88]" />
+                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-brand-accent-text" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="ค้นหาชื่อพนักงาน, ชนิดการลา..."
-                  className="h-[38px] md:h-[32px] pl-8 pr-3 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#2D4A49] placeholder:text-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 w-full sm:w-52 shadow-2xs transition-all"
+                  className="h-[38px] md:h-[32px] pl-8 pr-3 bg-white border border-brand-border rounded-[8px] text-[10px] md:text-[11px] font-medium text-brand-dark placeholder:text-brand-muted-soft focus:outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/15 w-full sm:w-52 shadow-2xs transition-all"
                 />
               </div>
             )}
@@ -1617,7 +1621,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
             <select
               value={selectedYear}
               onChange={(e) => handleYearChange(e.target.value)}
-              className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 cursor-pointer shadow-2xs transition-all tabular-nums"
+              className="h-[38px] md:h-[32px] px-2.5 bg-white border border-brand-border rounded-[8px] text-[10px] md:text-[11px] text-brand-dark font-medium focus:outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/15 cursor-pointer shadow-2xs transition-all tabular-nums"
               title="กรองตามปี"
             >
               <option value="all">ทุกปี (All Years)</option>
@@ -1632,7 +1636,7 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="h-[38px] md:h-[32px] px-2.5 bg-white border border-[#D4E4E3] rounded-[8px] text-[10px] md:text-[11px] text-[#2D4A49] font-medium focus:outline-none focus:border-[#5A8A88] focus:ring-2 focus:ring-[#5A8A88]/15 cursor-pointer shadow-2xs transition-all"
+              className="h-[38px] md:h-[32px] px-2.5 bg-white border border-brand-border rounded-[8px] text-[10px] md:text-[11px] text-brand-dark font-medium focus:outline-none focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/15 cursor-pointer shadow-2xs transition-all"
             >
               <option value="all">ทุกสถานะ</option>
               <option value="Pending">รออนุมัติ</option>
@@ -1644,10 +1648,10 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
         </div>
 
         {/* Table View */}
-        <div className="overflow-x-auto scrollbar-thin isolate rounded-xl border border-[#D4E4E3]">
+        <div className="overflow-x-auto scrollbar-thin isolate rounded-xl border border-brand-border">
           <table className="w-full min-w-[820px] text-left border-collapse">
             <thead>
-              <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-semibold divide-x divide-[#3D6B69]/70 whitespace-nowrap">
+              <tr className="bg-brand-dark text-white text-[10px] md:text-[11px] font-semibold divide-x divide-brand-accent-dark/70 whitespace-nowrap">
                 <th className="py-2.5 px-3">ชื่อพนักงาน</th>
                 <th className="py-2.5 px-3">สาขา</th>
                 <th className="py-2.5 px-3">ประเภทการลา</th>
@@ -1657,18 +1661,18 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 <th className="py-2.5 px-3 text-center">สถานะ (Status)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4EFEF] text-[9px] md:text-[10px] text-[#2D4A49]">
+            <tbody className="divide-y divide-brand-border-light text-[9px] md:text-[10px] text-brand-dark">
               {filteredRecords.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="p-8 text-center text-slate-400">
                     <div className="py-4 space-y-1">
-                      <p className="text-[10px] md:text-[11px] font-bold text-[#2D4A49]">
+                      <p className="text-[10px] md:text-[11px] font-bold text-brand-dark">
                         {isPersonalActive 
                           ? `คุณยังไม่มีประวัติการลาในระบบ (ปี ${selectedYear === 'all' ? 'ทั้งหมด' : selectedYear})`
                           : `ยังไม่มีประวัติการลาในระบบ (ปี ${selectedYear === 'all' ? 'ทั้งหมด' : selectedYear})`
                         }
                       </p>
-                      <p className="text-[10px] md:text-[11px] text-[#6B8F8E]">
+                      <p className="text-[10px] md:text-[11px] text-brand-muted">
                         {isPersonalActive
                           ? 'คุณยังไม่มีการยื่นคำขอลา สามารถกดปุ่ม "ทำรายการลาหยุด" เพื่อเริ่มสร้างคำขอจริงได้'
                           : `พนักงานใน${currentBranchLabel}ยังไม่มีการยื่นคำขอลา สามารถกดปุ่ม "ทำรายการลาหยุด" เพื่อเริ่มสร้างคำขอจริงได้`
@@ -1681,12 +1685,12 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                 filteredRecords.map((item) => {
                   const rowLeaveStyle = getLeaveTypeStyle(item.leaveType, item.leaveTypeName);
                   return (
-                  <tr key={item.id} className="hover:bg-[#F4F9F8] transition-colors">
-                    <td className="py-2.5 px-3 font-bold text-[#2D4A49] whitespace-nowrap">
+                  <tr key={item.id} className="hover:bg-brand-surface-alt transition-colors">
+                    <td className="py-2.5 px-3 font-bold text-brand-dark whitespace-nowrap">
                       {item.userName}
                     </td>
                     <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded-md bg-[#E8F3F2] text-[#5A8A88] text-[9.5px] md:text-[10.5px] font-semibold">
+                      <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-accent-text text-[9.5px] md:text-[10.5px] font-semibold">
                         {item.userBranch}
                       </span>
                     </td>
@@ -1699,10 +1703,10 @@ export const LeaveDashboard: React.FC<LeaveDashboardProps> = ({
                     <td className="py-2.5 px-3 whitespace-nowrap font-medium text-slate-800 tabular-nums">
                       📅 {item.fromDate} ถึง {item.toDate}
                     </td>
-                    <td className="py-2.5 px-3 text-center font-bold text-[#5A8A88] whitespace-nowrap tabular-nums">
+                    <td className="py-2.5 px-3 text-center font-bold text-brand-accent-text whitespace-nowrap tabular-nums">
                       {item.totalDays} วัน
                     </td>
-                    <td className="py-2.5 px-3 text-[#6B8F8E] text-[9.5px] md:text-[10.5px] max-w-xs" title={item.description}>
+                    <td className="py-2.5 px-3 text-brand-muted text-[9.5px] md:text-[10.5px] max-w-xs" title={item.description}>
                       <div className="truncate">{item.description || '-'}</div>
                       {item.status === 'Cancelled' && (
                         <div className="mt-1 text-[9.5px] md:text-[10.5px] text-slate-500 space-y-0.5">
