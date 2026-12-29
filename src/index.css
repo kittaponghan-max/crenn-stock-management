@@ -1,28 +1,41 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./";
+@source "../index.html";
 
 :root {
   --font-sans: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-  /* ━━━ Core Brand Palette — Option 9: Luminous Vapour Grey + Cashmere Stone ━━━ */
-  /* Inspired by Volvo EC40 Vapour Grey Metallic × Quiet Luxury Linen & Stone (COS / Blue Bottle Kyoto) */
+  /* RGB triplets for whisper-soft neutral shadows & translucent accents */
+  --brand-shadow-rgb: 60, 58, 55;
+  --brand-accent-rgb: 150, 155, 163;
+}
+
+/* ━━━ Single Source of Truth — Option 9: Luminous Vapour Grey + Cashmere Stone ━━━ */
+/* Inspired by Volvo EC40 Vapour Grey Metallic × Quiet Luxury Linen & Stone (COS / Blue Bottle Kyoto) */
+/* All pages, modals, reports, and Sub-apps MUST reference these semantic tokens (never hardcode hexes). */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Core Brand Dark Scale */
   --color-brand-dark: #3A3D40;
   --color-brand-dark-hover: #2C2F32;
   --color-brand-dark-deep: #202326;
 
-  /* Luminous Vapour Grey Metallic scale (hero panels, metallic strips) */
+  /* Luminous Vapour Grey Metallic Scale (hero panels, metallic strips) */
   --color-vapour-light: #D4D7DA;
   --color-vapour-mid: #B2B6BC;
   --color-vapour-core: #969BA3;
 
   /* Supporting Accent: Cashmere Stone (warm-taupe, harmonious, zero visual fatigue) */
   --color-brand-accent: #7A746E;
-  /* Accessible deep Cashmere Stone for text, links & solid buttons with white text */
   --color-brand-accent-text: #5F5A54;
   --color-brand-accent-dark: #534E48;
   --color-brand-accent-hover: #68625C;
 
+  /* Muted Neutral Text */
   --color-brand-muted: #707378;
   --color-brand-muted-soft: #A3A7AC;
 
@@ -37,11 +50,7 @@
   --color-brand-border-light: #EFEEEB;
   --color-brand-border-strong: #CDCBC6;
 
-  /* RGB triplets for whisper-soft neutral shadows */
-  --brand-shadow-rgb: 60, 58, 55;
-  --brand-accent-rgb: 150, 155, 163;
-
-  /* ━━━ Semantic Status Colors (Calm Quiet-Luxury Palette) ━━━ */
+  /* Semantic Status Colors (Calm Quiet-Luxury Palette) */
   --color-status-success: #3B7A61;
   --color-status-success-bg: #EFF6F3;
   --color-status-success-border: #C6DDD3;
@@ -57,43 +66,6 @@
   --color-status-info: #4C6F8C;
   --color-status-info-bg: #F0F4F8;
   --color-status-info-border: #CBD8E4;
-}
-
-@theme inline {
-  --font-sans: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: 'Plus Jakarta Sans', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-
-  --color-brand-dark: var(--color-brand-dark);
-  --color-brand-dark-hover: var(--color-brand-dark-hover);
-  --color-brand-dark-deep: var(--color-brand-dark-deep);
-  --color-brand-accent: var(--color-brand-accent);
-  --color-brand-accent-text: var(--color-brand-accent-text);
-  --color-brand-accent-dark: var(--color-brand-accent-dark);
-  --color-brand-accent-hover: var(--color-brand-accent-hover);
-  --color-brand-muted: var(--color-brand-muted);
-  --color-brand-muted-soft: var(--color-brand-muted-soft);
-  --color-brand-canvas: var(--color-brand-canvas);
-  --color-brand-surface: var(--color-brand-surface);
-  --color-brand-surface-alt: var(--color-brand-surface-alt);
-  --color-brand-surface-subtle: var(--color-brand-surface-subtle);
-  --color-brand-tint: var(--color-brand-tint);
-  --color-brand-tint-hover: var(--color-brand-tint-hover);
-  --color-brand-border: var(--color-brand-border);
-  --color-brand-border-light: var(--color-brand-border-light);
-  --color-brand-border-strong: var(--color-brand-border-strong);
-
-  --color-status-success: var(--color-status-success);
-  --color-status-success-bg: var(--color-status-success-bg);
-  --color-status-success-border: var(--color-status-success-border);
-  --color-status-warning: var(--color-status-warning);
-  --color-status-warning-bg: var(--color-status-warning-bg);
-  --color-status-warning-border: var(--color-status-warning-border);
-  --color-status-danger: var(--color-status-danger);
-  --color-status-danger-bg: var(--color-status-danger-bg);
-  --color-status-danger-border: var(--color-status-danger-border);
-  --color-status-info: var(--color-status-info);
-  --color-status-info-bg: var(--color-status-info-bg);
-  --color-status-info-border: var(--color-status-info-border);
 }
 
 html {
