@@ -331,7 +331,7 @@ export const TopNavCenterIcons: React.FC<TopNavCenterIconsProps> = ({
       top: 'calc(100% + 4px)',
       zIndex: 100,
       minWidth: '260px',
-      boxShadow: '0 8px 24px rgba(45,74,73,0.12)',
+      boxShadow: '0 8px 24px rgba(var(--brand-shadow-rgb),0.12)',
     };
 
     if (item.dropdownAlignment === 'left') {
@@ -369,13 +369,13 @@ export const TopNavCenterIcons: React.FC<TopNavCenterIconsProps> = ({
         const Icon = item.icon;
 
         let bg = 'transparent';
-        let color = '#A8BCBB';
+        let color = 'var(--color-brand-muted-soft)';
         if (active || isOpen) {
-          bg = '#E8F3F2';
-          color = '#5A8A88';
+          bg = 'var(--color-brand-tint)';
+          color = 'var(--color-brand-accent-text)';
         } else if (hovered) {
-          bg = '#F0F5F4';
-          color = '#5A8A88';
+          bg = 'var(--color-brand-canvas)';
+          color = 'var(--color-brand-accent-text)';
         }
 
         return (
@@ -403,8 +403,8 @@ export const TopNavCenterIcons: React.FC<TopNavCenterIconsProps> = ({
               }}
               className={`flex flex-col items-center justify-center gap-[2px] px-[8px] py-[6px] rounded-lg min-w-[40px] cursor-pointer relative transition-all duration-150 ${
                 active || isOpen
-                  ? 'bg-[#E8F3F2]'
-                  : 'hover:bg-[#F0F5F4]'
+                  ? 'bg-brand-tint'
+                  : 'hover:bg-brand-canvas'
               }`}
               title={item.label}
               aria-expanded={isOpen}
@@ -435,14 +435,14 @@ export const TopNavCenterIcons: React.FC<TopNavCenterIconsProps> = ({
                   transition: 'color 150ms ease',
                 }}
                 className={`text-[9px] leading-none whitespace-nowrap flex items-center gap-[2px] max-w-[52px] truncate ${
-                  active || isOpen ? 'font-semibold text-[#5A8A88]' : 'font-normal text-[#A8BCBB]'
+                  active || isOpen ? 'font-semibold text-brand-accent-text' : 'font-normal text-brand-muted-soft'
                 }`}
               >
                 {item.label}
                 {item.hasDropdown && (
                   <ChevronDown 
                     size={7} 
-                    className={`transition-transform duration-150 shrink-0 ${isOpen ? 'rotate-180 text-[#5A8A88]' : 'text-current opacity-60'}`} 
+                    className={`transition-transform duration-150 shrink-0 ${isOpen ? 'rotate-180 text-brand-accent-text' : 'text-current opacity-60'}`} 
                   />
                 )}
               </span>
@@ -458,7 +458,7 @@ export const TopNavCenterIcons: React.FC<TopNavCenterIconsProps> = ({
                     top: '4px',
                     right: '6px',
                   }}
-                  className="absolute top-[4px] right-[6px] w-[7px] h-[7px] bg-[#EF4444] rounded-full border-[1.5px] border-white pointer-events-none"
+                  className="absolute top-[4px] right-[6px] w-[7px] h-[7px] bg-status-danger rounded-full border-[1.5px] border-white pointer-events-none"
                 />
               )}
             </button>
@@ -475,7 +475,7 @@ export const TopNavCenterIcons: React.FC<TopNavCenterIconsProps> = ({
                     : item.dropdownAlignment === 'right'
                     ? 'right-0'
                     : 'left-1/2 -translate-x-1/2'
-                } ${item.dropdownWidth || 'min-w-[260px] w-auto'} bg-white rounded-2xl shadow-xl border border-[#D4E4E3] p-2 z-[100] animate-in fade-in zoom-in-95 duration-150 max-h-[80vh] overflow-y-auto`}
+                } ${item.dropdownWidth || 'min-w-[260px] w-auto'} bg-white rounded-2xl shadow-xl border border-brand-border p-2 z-[100] animate-in fade-in zoom-in-95 duration-150 max-h-[80vh] overflow-y-auto`}
               >
                 {/* Invisible hover bridge to prevent mouseleave between button and menu */}
                 <div 
@@ -484,9 +484,9 @@ export const TopNavCenterIcons: React.FC<TopNavCenterIconsProps> = ({
                 />
 
                 {item.groups.map((group, groupIdx) => (
-                  <div key={groupIdx} className={groupIdx > 0 ? 'mt-2 pt-2 border-t border-[#E2EAE9]' : ''}>
+                  <div key={groupIdx} className={groupIdx > 0 ? 'mt-2 pt-2 border-t border-brand-border-light' : ''}>
                     {group.title && (
-                      <div className="px-3 pt-1 pb-1.5 text-[10px] font-bold text-[#5A8A88] uppercase tracking-wider select-none">
+                      <div className="px-3 pt-1 pb-1.5 text-[10px] font-bold text-brand-accent-text uppercase tracking-wider select-none">
                         {group.title}
                       </div>
                     )}
@@ -503,20 +503,20 @@ export const TopNavCenterIcons: React.FC<TopNavCenterIconsProps> = ({
                             }}
                             className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all duration-150 cursor-pointer text-left group select-none ${
                               isSubActive
-                                ? 'bg-[#E8F3F2] text-[#2D4A49] font-bold shadow-xs'
-                                : 'text-slate-700 hover:bg-[#F0F5F4] hover:text-[#1E3A3A] font-medium'
+                                ? 'bg-brand-tint text-brand-dark font-bold shadow-xs'
+                                : 'text-slate-700 hover:bg-brand-canvas hover:text-brand-dark font-medium'
                             }`}
                           >
                             <div className="flex items-center gap-2.5 flex-1 min-w-0 pr-1">
                               <span className="text-sm shrink-0 leading-none">{subItem.emoji}</span>
-                              <span className="whitespace-normal break-words text-[12px] text-[#2D4A49] flex-1 text-left leading-tight">
+                              <span className="whitespace-normal break-words text-[12px] text-brand-dark flex-1 text-left leading-tight">
                                 {subItem.label}
                               </span>
                             </div>
                             {isSubActive ? (
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88] shrink-0 ml-2" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-brand-accent-text shrink-0 ml-2" />
                             ) : (
-                              <ChevronRight size={13} className="text-slate-300 group-hover:text-[#5A8A88] transition-colors shrink-0 ml-2" />
+                              <ChevronRight size={13} className="text-slate-300 group-hover:text-brand-accent-text transition-colors shrink-0 ml-2" />
                             )}
                           </button>
                         );
