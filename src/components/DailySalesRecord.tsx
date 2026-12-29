@@ -889,13 +889,13 @@ export function DailySalesRecord({
       {saveStatus && (
         <div className={`p-3 rounded-xl border flex items-center justify-between shadow-md transition-all ${
           saveStatus.type === 'success' 
-            ? 'bg-[#E8F3F2] border-[#5A8A88] text-[#2D4A49]' 
+            ? 'bg-brand-tint border-brand-accent text-brand-dark' 
             : saveStatus.type === 'error'
             ? 'bg-rose-50 border-rose-300 text-rose-800'
             : 'bg-amber-50 border-amber-300 text-amber-800'
         }`}>
           <div className="flex items-center gap-2 text-[10px] md:text-[11px] font-semibold">
-            {saveStatus.type === 'success' && <CheckCircle2 size={15} className="text-[#5A8A88] shrink-0" />}
+            {saveStatus.type === 'success' && <CheckCircle2 size={15} className="text-brand-accent-text shrink-0" />}
             {saveStatus.type === 'error' && <AlertCircle size={15} className="text-rose-600 shrink-0" />}
             {saveStatus.type === 'info' && <Info size={15} className="text-amber-600 shrink-0" />}
             <span>{saveStatus.message}</span>
@@ -920,25 +920,25 @@ export function DailySalesRecord({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
           PAGE HEADER CARD (FIX 3: Clean 2-row Layout)
           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <div className="bg-white rounded-2xl border border-[#D4E4E3] p-4 sm:p-5 shadow-[0_2px_8px_rgba(90,138,136,0.08)]">
+      <div className="bg-white rounded-2xl border border-brand-border p-4 sm:p-5 shadow-[0_2px_8px_rgba(var(--brand-accent-rgb),0.08)]">
         {/* ROW 1: Title block (left) + Period Navigation (right) */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 w-full">
           
           {/* LEFT: Title, Badge & Subtitle */}
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-[10px] bg-[#E8F3F2] flex items-center justify-center text-[#5A8A88] border border-[#D4E4E3]/50 shadow-xs shrink-0 p-2">
+            <div className="w-9 h-9 rounded-[10px] bg-brand-tint flex items-center justify-center text-brand-accent-text border border-brand-border/50 shadow-xs shrink-0 p-2">
               <BookOpen size={18} />
             </div>
             <div className="flex flex-col min-w-0">
               <div className="flex items-center flex-wrap gap-1.5">
-                <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-snug">
+                <h1 className="text-[14px] md:text-[15px] font-[700] text-brand-dark tracking-tight leading-snug">
                   บันทึกยอดขายประจำวัน
                 </h1>
-                <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                <span className="text-[10px] md:text-[11px] font-[600] text-brand-accent-text bg-brand-tint px-[7px] py-[2px] rounded-[5px] border border-brand-border whitespace-nowrap">
                   สาขา {currentBranch}
                 </span>
               </div>
-              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
+              <p className="text-[10px] md:text-[11px] text-brand-muted mt-0.5">
                 บันทึกยอดรายรับและเงินสดประจำวัน
               </p>
             </div>
@@ -949,20 +949,20 @@ export function DailySalesRecord({
             <button
               type="button"
               onClick={() => handleNavigatePeriod('prev')}
-              className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
+              className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-brand-border hover:bg-brand-tint text-brand-accent-text flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
               title="ช่วงเวลาก่อนหน้า"
             >
               <ChevronLeft size={14} />
             </button>
 
-            <span className="h-[36px] md:h-[30px] inline-flex items-center text-[10px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
+            <span className="h-[36px] md:h-[30px] inline-flex items-center text-[10px] md:text-[11px] font-[600] text-brand-dark bg-brand-tint px-3 rounded-[8px] border border-brand-border/40 whitespace-nowrap shadow-2xs tabular-nums">
               ช่วง: {summaryDateRangeLabel}
             </span>
 
             <button
               type="button"
               onClick={() => handleNavigatePeriod('next')}
-              className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
+              className="w-[36px] h-[36px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-brand-border hover:bg-brand-tint text-brand-accent-text flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
               title="ช่วงเวลาถัดไป"
             >
               <ChevronRight size={14} />
@@ -972,14 +972,14 @@ export function DailySalesRecord({
         </div>
 
         {/* DIVIDER BETWEEN ROW 1 AND ROW 2 */}
-        <div className="h-[1px] bg-[#F0F5F4] my-3 w-full" />
+        <div className="h-[1px] bg-brand-canvas my-3 w-full" />
 
         {/* ROW 2: Date inputs (left, admin only) + Action buttons (right) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 w-full">
           {/* LEFT: Admin Date Pickers */}
           {canEditDate ? (
             <form onSubmit={handleApplyRange} className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <span className="text-[10px] md:text-[11px] text-[#6B8F8E] whitespace-nowrap">เริ่มต้น:</span>
+              <span className="text-[10px] md:text-[11px] text-brand-muted whitespace-nowrap">เริ่มต้น:</span>
               <input
                 type="date"
                 value={startDateStr}
@@ -989,10 +989,10 @@ export function DailySalesRecord({
                   setStartDateStr(next.startDate);
                   setEndDateStr(next.endDate);
                 }}
-                className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 text-[10px] md:text-[11px] text-[#2D4A49] w-[140px] sm:w-[130px] h-[38px] md:h-[32px] focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                className="bg-white border border-brand-border rounded-[8px] px-2.5 py-1 text-[10px] md:text-[11px] text-brand-dark w-[140px] sm:w-[130px] h-[38px] md:h-[32px] focus:outline-none focus:border-brand-accent tabular-nums"
               />
 
-              <span className="text-[10px] md:text-[11px] text-[#6B8F8E] whitespace-nowrap ml-0.5 sm:ml-0">สิ้นสุด:</span>
+              <span className="text-[10px] md:text-[11px] text-brand-muted whitespace-nowrap ml-0.5 sm:ml-0">สิ้นสุด:</span>
               <input
                 type="date"
                 value={endDateStr}
@@ -1002,12 +1002,12 @@ export function DailySalesRecord({
                   setStartDateStr(next.startDate);
                   setEndDateStr(next.endDate);
                 }}
-                className="bg-white border border-[#D4E4E3] rounded-[8px] px-2.5 py-1 text-[10px] md:text-[11px] text-[#2D4A49] w-[140px] sm:w-[130px] h-[38px] md:h-[32px] focus:outline-none focus:border-[#5A8A88] tabular-nums"
+                className="bg-white border border-brand-border rounded-[8px] px-2.5 py-1 text-[10px] md:text-[11px] text-brand-dark w-[140px] sm:w-[130px] h-[38px] md:h-[32px] focus:outline-none focus:border-brand-accent tabular-nums"
               />
 
               <button
                 type="submit"
-                className="bg-[#5A8A88] hover:bg-[#4A7A78] text-white text-[10px] md:text-[11px] font-[600] rounded-[8px] px-3 py-[6px] h-[38px] md:h-[32px] transition-colors cursor-pointer shadow-xs flex items-center gap-1 shrink-0"
+                className="bg-brand-accent-text hover:bg-brand-accent-dark text-white text-[10px] md:text-[11px] font-[600] rounded-[8px] px-3 py-[6px] h-[38px] md:h-[32px] transition-colors cursor-pointer shadow-xs flex items-center gap-1 shrink-0"
               >
                 <RefreshCw size={12} />
                 <span>ดูช่วงนี้</span>
@@ -1028,8 +1028,8 @@ export function DailySalesRecord({
                   justSaved
                     ? 'bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-400/50'
                     : isDirty 
-                      ? 'bg-[#1E3A39] hover:bg-[#162D2C] ring-2 ring-amber-400/70' 
-                      : 'bg-[#2D4A49] hover:bg-[#203635]'
+                      ? 'bg-brand-dark-hover hover:bg-brand-dark-hover ring-2 ring-amber-400/70' 
+                      : 'bg-brand-dark hover:bg-brand-dark-hover'
                 }`}
               >
                 {isSaving ? (
@@ -1062,25 +1062,25 @@ export function DailySalesRecord({
               <button
                 type="button"
                 onClick={() => setIsExportOpen(!isExportOpen)}
-                className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1 bg-white border border-brand-border hover:bg-brand-canvas text-brand-dark text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                 title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
               >
-                <Download size={13} className="text-[#5A8A88]" />
+                <Download size={13} className="text-brand-accent-text" />
                 <span>ส่งออก</span>
-                <ChevronDown size={11} className={`text-[#5A8A88] transition-transform duration-150 ${isExportOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={11} className={`text-brand-accent-text transition-transform duration-150 ${isExportOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {isExportOpen && (
-                <div className="absolute right-0 mt-1.5 w-44 md:w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute right-0 mt-1.5 w-44 md:w-40 bg-white rounded-xl shadow-lg border border-brand-border py-1 z-50 animate-in fade-in zoom-in-95 duration-100">
                   <button
                     type="button"
                     onClick={() => {
                       setIsExportOpen(false);
                       handleExportExcel();
                     }}
-                    className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-brand-dark hover:bg-brand-tint flex items-center gap-2 transition-colors cursor-pointer"
                   >
-                    <Download size={13} className="text-[#5A8A88]" />
+                    <Download size={13} className="text-brand-accent-text" />
                     <span>Excel (.xlsx)</span>
                   </button>
                   <button
@@ -1090,12 +1090,12 @@ export function DailySalesRecord({
                       exportElementToPng({
                         targetRef: exportAreaRef,
                         fileName: `Daily_Sales_${currentBranch}_${appliedRange.start}_to_${appliedRange.end}`,
-                        backgroundColor: '#F0F5F4',
+                        backgroundColor: '#F7F7F5',
                       });
                     }}
-                    className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-brand-dark hover:bg-brand-tint flex items-center gap-2 transition-colors cursor-pointer"
                   >
-                    <ImageIcon size={13} className="text-[#5A8A88]" />
+                    <ImageIcon size={13} className="text-brand-accent-text" />
                     <span>รูปภาพ (.png)</span>
                   </button>
                   <button
@@ -1104,9 +1104,9 @@ export function DailySalesRecord({
                       setIsExportOpen(false);
                       window.print();
                     }}
-                    className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                    className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-brand-dark hover:bg-brand-tint flex items-center gap-2 transition-colors cursor-pointer"
                   >
-                    <Printer size={13} className="text-[#5A8A88]" />
+                    <Printer size={13} className="text-brand-accent-text" />
                     <span>PDF / พิมพ์</span>
                   </button>
                 </div>
@@ -1123,7 +1123,7 @@ export function DailySalesRecord({
         style={{
           position: 'relative',
         }}
-        className="max-h-[58dvh] md:max-h-[calc(100vh-280px)] overflow-y-auto overflow-x-hidden overscroll-none bg-white rounded-xl border border-[#D4E4E3] shadow-[0_2px_8px_rgba(90,138,136,0.06)] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#A8BCBB] [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-[#7A9E9C]"
+        className="max-h-[58dvh] md:max-h-[calc(100vh-280px)] overflow-y-auto overflow-x-hidden overscroll-none bg-white rounded-xl border border-brand-border shadow-[0_2px_8px_rgba(var(--brand-accent-rgb),0.06)] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-brand-muted-soft [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-brand-muted"
       >
         <table 
           style={{ tableLayout: 'fixed', width: '100%' }} 
@@ -1132,53 +1132,53 @@ export function DailySalesRecord({
           <colgroup><col style={{ width: '100px' }} /><col style={{ width: '85px' }} /><col style={{ width: '72px' }} /><col style={{ width: '72px' }} /><col style={{ width: '78px' }} /><col style={{ width: '82px' }} /><col style={{ width: '90px' }} /><col style={{ width: 'auto' }} /></colgroup>
 
           {/* Frozen Sticky Header (Change 1: Full Visibility & Wrapping) */}
-          <thead className="sticky top-0 z-10 bg-[#2D4A49]">
-            <tr className="bg-[#2D4A49] text-white text-[10px] md:text-[11px] font-[600] border-b border-[#1E3A39]">
+          <thead className="sticky top-0 z-10 bg-brand-dark">
+            <tr className="bg-brand-dark text-white text-[10px] md:text-[11px] font-[600] border-b border-brand-dark-hover">
               <th 
                 style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
-                className="sticky top-0 bg-[#2D4A49]"
+                className="sticky top-0 bg-brand-dark"
               >
                 วันที่
               </th>
               <th 
                 style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
-                className="sticky top-0 bg-[#2D4A49]"
+                className="sticky top-0 bg-brand-dark"
               >
                 เงินสดตั้งต้น
               </th>
               <th 
                 style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
-                className="sticky top-0 bg-[#2D4A49]"
+                className="sticky top-0 bg-brand-dark"
               >
                 เงินโอน
               </th>
               <th 
                 style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
-                className="sticky top-0 bg-[#2D4A49]"
+                className="sticky top-0 bg-brand-dark"
               >
                 เงินสด
               </th>
               <th 
                 style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
-                className="sticky top-0 bg-[#2D4A49]"
+                className="sticky top-0 bg-brand-dark"
               >
                 บัตรเครดิต
               </th>
               <th 
                 style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
-                className="sticky top-0 bg-[#2D4A49] bg-[#243d3c]"
+                className="sticky top-0 bg-brand-dark"
               >
                 รายรับรวม
               </th>
               <th 
                 style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
-                className="sticky top-0 bg-[#2D4A49]"
+                className="sticky top-0 bg-brand-dark"
               >
                 เงินสดปิดร้าน
               </th>
               <th 
                 style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
-                className="sticky top-0 bg-[#2D4A49]"
+                className="sticky top-0 bg-brand-dark"
               >
                 หมายเหตุ
               </th>
@@ -1186,16 +1186,16 @@ export function DailySalesRecord({
           </thead>
 
           {/* Table Body */}
-          <tbody className="divide-y divide-[#F0F5F4] text-[9.5px] md:text-[10.5px]">
+          <tbody className="divide-y divide-brand-canvas text-[9.5px] md:text-[10.5px]">
             {rows.map((row, index) => {
               const dayOfWeek = displayedDays[index]?.dayOfWeek ?? new Date(row.date).getDay();
-              const dayColor = DAY_COLORS[dayOfWeek] || { bg: '#F0F5F4', text: '#2D4A49', fontWeight: 600 };
+              const dayColor = DAY_COLORS[dayOfWeek] || { bg: 'var(--color-brand-canvas)', text: 'var(--color-brand-dark)', fontWeight: 600 };
 
               return (
                 <tr 
                   key={row.date}
-                  className={`transition-colors hover:bg-[#E8F3F2]/40 align-top ${
-                    index % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFA]'
+                  className={`transition-colors hover:bg-brand-tint/40 align-top ${
+                    index % 2 === 0 ? 'bg-white' : 'bg-brand-surface-subtle'
                   }`}
                   style={{ minHeight: '32px' }}
                 >
@@ -1206,7 +1206,7 @@ export function DailySalesRecord({
                       color: dayColor.text,
                       fontWeight: dayColor.fontWeight,
                     }}
-                    className="py-1.5 px-1 text-center border-r border-[#D4E4E3] whitespace-nowrap align-middle text-[9.5px] md:text-[10.5px] tabular-nums"
+                    className="py-1.5 px-1 text-center border-r border-brand-border whitespace-nowrap align-middle text-[9.5px] md:text-[10.5px] tabular-nums"
                   >
                     {row.dayLabel}
                   </td>
@@ -1222,7 +1222,7 @@ export function DailySalesRecord({
                       onChange={(e) => handleChange(index, 'openingCash', e.target.value)}
                       placeholder="0"
                       style={{ padding: '3px 5px' }}
-                      className="w-full h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-brand-border rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-brand-dark placeholder-brand-muted-soft focus:outline-none focus:border-brand-accent focus:bg-brand-tint transition-colors disabled:bg-brand-surface-subtle disabled:opacity-80 disabled:cursor-not-allowed"
                     />
                   </td>
 
@@ -1237,7 +1237,7 @@ export function DailySalesRecord({
                       onChange={(e) => handleChange(index, 'transfer', e.target.value)}
                       placeholder="0"
                       style={{ padding: '3px 5px' }}
-                      className="w-full h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-brand-border rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-brand-dark placeholder-brand-muted-soft focus:outline-none focus:border-brand-accent focus:bg-brand-tint transition-colors disabled:bg-brand-surface-subtle disabled:opacity-80 disabled:cursor-not-allowed"
                     />
                   </td>
 
@@ -1252,7 +1252,7 @@ export function DailySalesRecord({
                       onChange={(e) => handleChange(index, 'cash', e.target.value)}
                       placeholder="0"
                       style={{ padding: '3px 5px' }}
-                      className="w-full h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-brand-border rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-brand-dark placeholder-brand-muted-soft focus:outline-none focus:border-brand-accent focus:bg-brand-tint transition-colors disabled:bg-brand-surface-subtle disabled:opacity-80 disabled:cursor-not-allowed"
                     />
                   </td>
 
@@ -1267,7 +1267,7 @@ export function DailySalesRecord({
                       onChange={(e) => handleChange(index, 'creditCard', e.target.value)}
                       placeholder="0.00"
                       style={{ padding: '3px 5px' }}
-                      className="w-full h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-brand-border rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-brand-dark placeholder-brand-muted-soft focus:outline-none focus:border-brand-accent focus:bg-brand-tint transition-colors disabled:bg-brand-surface-subtle disabled:opacity-80 disabled:cursor-not-allowed"
                     />
                   </td>
 
@@ -1282,10 +1282,10 @@ export function DailySalesRecord({
                       onChange={(e) => handleChange(index, 'totalRevenue', e.target.value)}
                       placeholder="0"
                       style={{ padding: '3px 5px' }}
-                      className={`w-full h-[26px] md:h-[28px] border rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right placeholder-[#A8BCBB] transition-colors focus:outline-none focus:border-[#5A8A88] disabled:opacity-80 disabled:cursor-not-allowed ${
+                      className={`w-full h-[26px] md:h-[28px] border rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right placeholder-brand-muted-soft transition-colors focus:outline-none focus:border-brand-accent disabled:opacity-80 disabled:cursor-not-allowed ${
                         row.isAutoCalculated && row.totalRevenue !== ''
-                          ? 'bg-[#E8F3F2] border-[#5A8A88] text-[#5A8A88] font-[600]'
-                          : 'bg-white border-[#D4E4E3] text-[#2D4A49] focus:bg-[#E8F3F2]'
+                          ? 'bg-brand-tint border-brand-accent text-brand-accent-text font-[600]'
+                          : 'bg-white border-brand-border text-brand-dark focus:bg-brand-tint'
                       }`}
                       title={row.isAutoCalculated ? 'คำนวณอัตโนมัติจาก เงินโอน + เงินสด + บัตรเครดิต' : 'ยอดที่ระบุเอง'}
                     />
@@ -1302,7 +1302,7 @@ export function DailySalesRecord({
                       onChange={(e) => handleChange(index, 'closingCash', e.target.value)}
                       placeholder="0"
                       style={{ padding: '3px 5px' }}
-                      className="w-full h-[26px] md:h-[28px] bg-white border border-[#D4E4E3] rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-[#2D4A49] placeholder-[#A8BCBB] focus:outline-none focus:border-[#5A8A88] focus:bg-[#E8F3F2] transition-colors disabled:bg-[#F8FAFA] disabled:opacity-80 disabled:cursor-not-allowed"
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-brand-border rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-brand-dark placeholder-brand-muted-soft focus:outline-none focus:border-brand-accent focus:bg-brand-tint transition-colors disabled:bg-brand-surface-subtle disabled:opacity-80 disabled:cursor-not-allowed"
                     />
                   </td>
 
@@ -1319,9 +1319,9 @@ export function DailySalesRecord({
                               return (
                                 <div 
                                   key={nIdx}
-                                  className="flex items-start gap-1 text-[9.5px] md:text-[10.5px] text-[#2D4A49] leading-tight w-full my-0.5"
+                                  className="flex items-start gap-1 text-[9.5px] md:text-[10.5px] text-brand-dark leading-tight w-full my-0.5"
                                 >
-                                  <span className="text-[#5A8A88] shrink-0 mt-1">•</span>
+                                  <span className="text-brand-accent-text shrink-0 mt-1">•</span>
                                   <textarea
                                     autoFocus
                                     rows={1}
@@ -1352,7 +1352,7 @@ export function DailySalesRecord({
                                       whiteSpace: 'pre-wrap',
                                       wordBreak: 'break-word',
                                     }}
-                                    className="flex-1 bg-white border border-[#5A8A88] rounded-[4px] text-left text-[9.5px] md:text-[10.5px] text-[#2D4A49] focus:outline-none focus:ring-1 focus:ring-[#5A8A88]"
+                                    className="flex-1 bg-white border border-brand-accent rounded-[4px] text-left text-[9.5px] md:text-[10.5px] text-brand-dark focus:outline-none focus:ring-1 focus:ring-brand-accent"
                                   />
                                   <button
                                     type="button"
@@ -1361,7 +1361,7 @@ export function DailySalesRecord({
                                       saveEditNote();
                                     }}
                                     title="บันทึกการแก้ไข"
-                                    className="text-[#22C55E] bg-[#DCFCE7] hover:bg-[#BBF7D0] p-1 rounded-[3px] cursor-pointer shrink-0 transition-colors mt-0.5"
+                                    className="text-status-success bg-status-success-bg hover:bg-[#BBF7D0] p-1 rounded-[3px] cursor-pointer shrink-0 transition-colors mt-0.5"
                                   >
                                     <Check size={10} />
                                   </button>
@@ -1372,7 +1372,7 @@ export function DailySalesRecord({
                                       cancelEditNote();
                                     }}
                                     title="ยกเลิก"
-                                    className="text-[#EF4444] bg-[#FEE2E2] hover:bg-[#FECACA] p-1 rounded-[3px] cursor-pointer shrink-0 transition-colors mt-0.5"
+                                    className="text-status-danger bg-status-danger-bg hover:bg-status-danger-border p-1 rounded-[3px] cursor-pointer shrink-0 transition-colors mt-0.5"
                                   >
                                     <X size={10} />
                                   </button>
@@ -1383,13 +1383,13 @@ export function DailySalesRecord({
                             return (
                               <div 
                                 key={nIdx}
-                                className="flex items-start gap-1 text-[9.5px] md:text-[10.5px] text-[#2D4A49] leading-tight group rounded-[3px] p-0.5 -mx-0.5 transition-colors"
+                                className="flex items-start gap-1 text-[9.5px] md:text-[10.5px] text-brand-dark leading-tight group rounded-[3px] p-0.5 -mx-0.5 transition-colors"
                               >
-                                <span className="text-[#5A8A88] shrink-0">•</span>
+                                <span className="text-brand-accent-text shrink-0">•</span>
                                 <span 
                                   onClick={!isReadOnly ? () => startEditNote(index, nIdx, noteItem) : undefined}
                                   title={!isReadOnly ? "คลิกเพื่อแก้ไขหมายเหตุ" : undefined}
-                                  className={`flex-1 break-words whitespace-pre-wrap rounded-[3px] px-0.5 py-[1px] transition-colors ${!isReadOnly ? 'cursor-pointer hover:bg-[#E8F3F2] hover:text-[#5A8A88]' : ''}`}
+                                  className={`flex-1 break-words whitespace-pre-wrap rounded-[3px] px-0.5 py-[1px] transition-colors ${!isReadOnly ? 'cursor-pointer hover:bg-brand-tint hover:text-brand-accent-text' : ''}`}
                                 >
                                   {noteItem}
                                 </span>
@@ -1398,7 +1398,7 @@ export function DailySalesRecord({
                                     <button
                                       type="button"
                                       onClick={() => startEditNote(index, nIdx, noteItem)}
-                                      className="text-[#A8BCBB] hover:text-[#5A8A88] hover:bg-[#E8F3F2] p-0.5 rounded-[3px] cursor-pointer transition-colors"
+                                      className="text-brand-muted-soft hover:text-brand-accent-text hover:bg-brand-tint p-0.5 rounded-[3px] cursor-pointer transition-colors"
                                       title="แก้ไขหมายเหตุ"
                                     >
                                       <Pencil size={10} />
@@ -1406,7 +1406,7 @@ export function DailySalesRecord({
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteNote(index, nIdx)}
-                                      className="text-[#A8BCBB] hover:text-[#EF4444] hover:bg-[#FEE2E2] p-0.5 rounded-[3px] cursor-pointer transition-colors"
+                                      className="text-brand-muted-soft hover:text-status-danger hover:bg-status-danger-bg p-0.5 rounded-[3px] cursor-pointer transition-colors"
                                       title="ลบหมายเหตุนี้"
                                     >
                                       <X size={10} />
@@ -1454,7 +1454,7 @@ export function DailySalesRecord({
                               whiteSpace: 'pre-wrap',
                               wordBreak: 'break-word',
                             }}
-                            className="w-full bg-white border border-[#5A8A88] rounded-[4px] text-left text-[9.5px] md:text-[10.5px] text-[#2D4A49] focus:outline-none focus:bg-[#E8F3F2]"
+                            className="w-full bg-white border border-brand-accent rounded-[4px] text-left text-[9.5px] md:text-[10.5px] text-brand-dark focus:outline-none focus:bg-brand-tint"
                           />
                         </div>
                       ) : (
@@ -1465,9 +1465,9 @@ export function DailySalesRecord({
                             setActiveNoteInputIdx(index);
                             setNewNoteText('');
                           }}
-                          className="flex items-center gap-0.5 text-[9.5px] md:text-[10.5px] text-[#5A8A88] hover:text-[#2D4A49] cursor-pointer pt-0.5 transition-colors whitespace-nowrap"
+                          className="flex items-center gap-0.5 text-[9.5px] md:text-[10.5px] text-brand-accent-text hover:text-brand-dark cursor-pointer pt-0.5 transition-colors whitespace-nowrap"
                         >
-                          <Plus size={10} className="text-[#5A8A88]" />
+                          <Plus size={10} className="text-brand-accent-text" />
                           <span>เพิ่มหมายเหตุ</span>
                         </button>
                       ))}
@@ -1479,50 +1479,50 @@ export function DailySalesRecord({
           </tbody>
 
           {/* Sticky Frozen Summary Row */}
-          <tfoot className="sticky bottom-0 z-10 bg-[#E8F3F2]">
+          <tfoot className="sticky bottom-0 z-10 bg-brand-tint">
             <tr 
-              style={{ background: '#E8F3F2', borderTop: '2px solid #5A8A88' }}
-              className="text-[#2D4A49] text-[9.5px] md:text-[10.5px] font-[700] shadow-xs"
+              style={{ background: 'var(--color-brand-tint)', borderTop: '2px solid var(--color-brand-accent)' }}
+              className="text-brand-dark text-[9.5px] md:text-[10.5px] font-[700] shadow-xs"
             >
               {/* 1. Date range label */}
-              <td className="py-2 px-1 text-center border-r border-[#D4E4E3] font-[700] text-[#2D4A49] whitespace-nowrap sticky bottom-0 bg-[#E8F3F2] tabular-nums">
+              <td className="py-2 px-1 text-center border-r border-brand-border font-[700] text-brand-dark whitespace-nowrap sticky bottom-0 bg-brand-tint tabular-nums">
                 รวม ({displayedDays.length} วัน)
               </td>
 
               {/* 2. เงินในลิ้นชักตั้งต้น */}
-              <td className="py-2 px-1 text-right tabular-nums text-[#5A8A88] sticky bottom-0 bg-[#E8F3F2]">
+              <td className="py-2 px-1 text-right tabular-nums text-brand-accent-text sticky bottom-0 bg-brand-tint">
                 {totals.opening > 0 ? Math.round(totals.opening).toLocaleString('th-TH') : '0'}
               </td>
 
               {/* 3. เงินโอน */}
-              <td className="py-2 px-1 text-right tabular-nums text-[#5A8A88] sticky bottom-0 bg-[#E8F3F2]">
+              <td className="py-2 px-1 text-right tabular-nums text-brand-accent-text sticky bottom-0 bg-brand-tint">
                 {totals.transfer > 0 ? Math.round(totals.transfer).toLocaleString('th-TH') : '0'}
               </td>
 
               {/* 4. เงินสด */}
-              <td className="py-2 px-1 text-right tabular-nums text-[#5A8A88] sticky bottom-0 bg-[#E8F3F2]">
+              <td className="py-2 px-1 text-right tabular-nums text-brand-accent-text sticky bottom-0 bg-brand-tint">
                 {totals.cash > 0 ? Math.round(totals.cash).toLocaleString('th-TH') : '0'}
               </td>
 
               {/* 5. บัตรเครดิต */}
-              <td className="py-2 px-1 text-right tabular-nums text-[#5A8A88] sticky bottom-0 bg-[#E8F3F2]">
+              <td className="py-2 px-1 text-right tabular-nums text-brand-accent-text sticky bottom-0 bg-brand-tint">
                 {totals.credit > 0 
                   ? totals.credit.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) 
                   : '0.00'}
               </td>
 
               {/* 6. รายรับรวม */}
-              <td className="py-2 px-1 text-right tabular-nums text-[#2D4A49] font-[800] sticky bottom-0 bg-[#E8F3F2]">
+              <td className="py-2 px-1 text-right tabular-nums text-brand-dark font-[800] sticky bottom-0 bg-brand-tint">
                 {totals.revenue > 0 ? Math.round(totals.revenue).toLocaleString('th-TH') : '0'}
               </td>
 
               {/* 7. เงินในลิ้นชักตอนปิดร้าน */}
-              <td className="py-2 px-1 text-right tabular-nums text-[#5A8A88] sticky bottom-0 bg-[#E8F3F2]">
+              <td className="py-2 px-1 text-right tabular-nums text-brand-accent-text sticky bottom-0 bg-brand-tint">
                 {totals.closing > 0 ? Math.round(totals.closing).toLocaleString('th-TH') : '0'}
               </td>
 
               {/* 8. หมายเหตุ */}
-              <td className="py-2 px-1.5 text-left text-[9.5px] md:text-[10.5px] text-[#6B8F8E] font-normal sticky bottom-0 bg-[#E8F3F2]">
+              <td className="py-2 px-1.5 text-left text-[9.5px] md:text-[10.5px] text-brand-muted font-normal sticky bottom-0 bg-brand-tint">
                 ยอดรวมประจำรอบ
               </td>
             </tr>
