@@ -28,6 +28,7 @@ interface ProdCalcAppProps {
   onSwitchToLeavePortal?: () => void;
   onSwitchToSop?: () => void;
   onSwitchToPaySnap?: () => void;
+  onOpenSettings?: () => void;
   onLogout: () => void;
   isReadOnly?: boolean;
   tabPermissions?: {
@@ -44,6 +45,7 @@ export function ProdCalcApp({
   onSwitchToLeavePortal,
   onSwitchToSop,
   onSwitchToPaySnap,
+  onOpenSettings,
   onLogout,
   isReadOnly = false,
   tabPermissions,
@@ -333,11 +335,11 @@ export function ProdCalcApp({
   const isRecipesReadOnly = isReadOnly || effectivePerms.recipes === 'read';
 
   return (
-    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-28 overflow-x-clip">
+    <div className="min-h-screen bg-brand-canvas text-brand-dark font-sans pb-28 overflow-x-clip">
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 1: TOP NAVIGATION BAR (Matches Main App TopNav) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-3 w-full">
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-brand-border shadow-xs px-4 md:px-6 lg:px-8 py-3 w-full">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex items-center justify-between">
           {/* Left: Brand Wordmark CRENN + Sub-App Label */}
           <div className="flex items-center gap-2 shrink-0">
@@ -350,7 +352,7 @@ export function ProdCalcApp({
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-[0.22em] uppercase leading-none font-sans">
                 CRENN
               </h1>
-              <p className="text-[9px] text-[#5A8A88] font-bold tracking-widest uppercase mt-0.5">
+              <p className="text-[9px] text-brand-accent-text font-bold tracking-widest uppercase mt-0.5">
                 ProdCalc · Cost System
               </p>
             </button>
@@ -370,8 +372,8 @@ export function ProdCalcApp({
                   onClick={() => { setCurrentTab(item.id); setEditingRecipe(null); }}
                   className={`flex flex-col items-center justify-center gap-[2px] px-[12px] py-[6px] rounded-lg min-w-[68px] cursor-pointer relative transition-all duration-150 ${
                     item.isActive
-                      ? 'bg-[#E8F3F2] text-[#5A8A88]'
-                      : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
+                      ? 'bg-brand-tint text-brand-accent-text'
+                      : 'text-brand-muted-soft hover:bg-brand-canvas hover:text-brand-accent-text'
                   }`}
                   title={item.label}
                   aria-current={item.isActive ? 'page' : undefined}
@@ -379,7 +381,7 @@ export function ProdCalcApp({
                   <Icon size={18} strokeWidth={1.5} />
                   <span
                     className={`text-[9px] leading-none whitespace-nowrap mt-[1px] tabular-nums ${
-                      item.isActive ? 'font-semibold text-[#5A8A88]' : 'font-normal'
+                      item.isActive ? 'font-semibold text-brand-accent-text' : 'font-normal'
                     }`}
                   >
                     {item.label}
@@ -395,12 +397,12 @@ export function ProdCalcApp({
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#D4E4E3] transition-colors focus:outline-none shadow-xs cursor-pointer"
+                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-brand-tint hover:bg-brand-tint-hover border border-brand-border transition-colors focus:outline-none shadow-xs cursor-pointer"
                 title="โปรไฟล์ผู้ใช้"
                 aria-expanded={userMenuOpen}
                 aria-haspopup="menu"
               >
-                <div className="w-7 h-7 rounded-full bg-[#5A8A88] text-white flex items-center justify-center text-xs font-bold uppercase shrink-0">
+                <div className="w-7 h-7 rounded-full bg-brand-accent-text text-white flex items-center justify-center text-xs font-bold uppercase shrink-0">
                   {userInitial}
                 </div>
                 <div className="text-left hidden sm:block">
@@ -408,14 +410,14 @@ export function ProdCalcApp({
                     {currentUser.name}
                   </p>
                   {currentUser.role && (
-                    <p className="text-[9px] text-[#5A8A88] font-semibold leading-tight capitalize">
+                    <p className="text-[9px] text-brand-accent-text font-semibold leading-tight capitalize">
                       {currentUser.role}
                     </p>
                   )}
                 </div>
                 <ChevronDown
                   size={12}
-                  className={`text-[#5A8A88] transition-transform duration-200 shrink-0 ${
+                  className={`text-brand-accent-text transition-transform duration-200 shrink-0 ${
                     userMenuOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -424,17 +426,38 @@ export function ProdCalcApp({
               {userMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full mt-1.5 w-[225px] bg-white border border-[#D4E4E3] rounded-[12px] p-1.5 shadow-[0_8px_24px_rgba(45,74,73,0.12)] z-[200] animate-in fade-in slide-in-from-top-2 duration-150"
+                  className="absolute right-0 top-full mt-1.5 w-[225px] bg-white border border-brand-border rounded-[12px] p-1.5 shadow-[0_8px_24px_rgba(var(--brand-shadow-rgb),0.12)] z-[200] animate-in fade-in slide-in-from-top-2 duration-150"
                 >
                   {/* Branch & User Info */}
-                  <div className="px-3 py-2 rounded-lg bg-[#F8FCFC] border border-[#D4E4E3]/60 mb-1">
-                    <p className="text-[11px] font-bold text-[#2D4A49] truncate">
+                  <div className="px-3 py-2 rounded-lg bg-brand-surface-subtle border border-brand-border/60 mb-1">
+                    <p className="text-[11px] font-bold text-brand-dark truncate">
                       {currentUser.name}
                     </p>
-                    <p className="text-[10px] text-[#6B8F8E] truncate mt-0.5">
+                    <p className="text-[10px] text-brand-muted truncate mt-0.5">
                       📍 {branchLabel}
                     </p>
                   </div>
+
+                  {onOpenSettings && (
+                    <>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onOpenSettings();
+                        }}
+                        className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                      >
+                        <div className="flex items-center gap-[10px] min-w-0">
+                          <span className="text-[14px] shrink-0 leading-none">⚙️</span>
+                          <span className="truncate text-[12px]">ตั้งค่า / Settings</span>
+                        </div>
+                        <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
+                      </button>
+                      <div className="h-[1px] bg-brand-border mx-2 my-1" />
+                    </>
+                  )}
 
                   {/* Quick Switch to Cafe Management */}
                   <button
@@ -444,13 +467,13 @@ export function ProdCalcApp({
                       setUserMenuOpen(false);
                       onSwitchToCafe();
                     }}
-                    className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                    className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
                   >
                     <div className="flex items-center gap-[10px] min-w-0">
                       <span className="text-[14px] shrink-0 leading-none">☕</span>
                       <span className="truncate text-[12px]">สลับไป Cafe Management</span>
                     </div>
-                    <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                    <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
                   </button>
 
                   {onSwitchToHelloCrenn && (
@@ -461,13 +484,13 @@ export function ProdCalcApp({
                         setUserMenuOpen(false);
                         onSwitchToHelloCrenn();
                       }}
-                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
                     >
                       <div className="flex items-center gap-[10px] min-w-0">
                         <span className="text-[14px] shrink-0 leading-none">📍</span>
                         <span className="truncate text-[12px]">สลับไป Hello, Crenn</span>
                       </div>
-                      <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                      <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
                     </button>
                   )}
 
@@ -479,13 +502,13 @@ export function ProdCalcApp({
                         setUserMenuOpen(false);
                         onSwitchToLeavePortal();
                       }}
-                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
                     >
                       <div className="flex items-center gap-[10px] min-w-0">
                         <span className="text-[14px] shrink-0 leading-none">🗓️</span>
                         <span className="truncate text-[12px]">สลับไป Leave Portal</span>
                       </div>
-                      <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                      <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
                     </button>
                   )}
 
@@ -497,13 +520,13 @@ export function ProdCalcApp({
                         setUserMenuOpen(false);
                         onSwitchToSop();
                       }}
-                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
                     >
                       <div className="flex items-center gap-[10px] min-w-0">
                         <span className="text-[14px] shrink-0 leading-none">📋</span>
                         <span className="truncate text-[12px]">สลับไป SOP</span>
                       </div>
-                      <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                      <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
                     </button>
                   )}
 
@@ -515,18 +538,18 @@ export function ProdCalcApp({
                         setUserMenuOpen(false);
                         onSwitchToPaySnap();
                       }}
-                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
                     >
                       <div className="flex items-center gap-[10px] min-w-0">
                         <span className="text-[14px] shrink-0 leading-none">💰</span>
                         <span className="truncate text-[12px]">สลับไป PaySnap</span>
                       </div>
-                      <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                      <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
                     </button>
                   )}
 
                   {/* Divider */}
-                  <div className="h-[1px] bg-[#D4E4E3] mx-2 my-1" />
+                  <div className="h-[1px] bg-brand-border mx-2 my-1" />
 
                   {/* Logout */}
                   <button
@@ -554,24 +577,24 @@ export function ProdCalcApp({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 2: SECONDARY STATUS & APP SWITCHER BAR (Matches SupabaseStatusBar) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="w-full relative bg-white/80 backdrop-blur-xs border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-2 z-10 shrink-0">
+      <section className="w-full relative bg-white/80 backdrop-blur-xs border-b border-brand-border shadow-xs px-4 md:px-6 lg:px-8 py-2 z-10 shrink-0">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs min-h-[32px]">
           {/* Left: Switch back to Main App Pill */}
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <button
               type="button"
               onClick={onSwitchToCafe}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-tint hover:bg-brand-tint-hover border border-brand-accent text-brand-dark transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
               title="สลับไปยังระบบ Cafe Management System"
             >
-              <Coffee size={13} className="text-[#5A8A88]" />
+              <Coffee size={13} className="text-brand-accent-text" />
               <span>Cafe Management</span>
             </button>
             {onSwitchToHelloCrenn && (
               <button
                 type="button"
                 onClick={onSwitchToHelloCrenn}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-tint hover:bg-brand-tint-hover border border-brand-accent text-brand-dark transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
                 title="เปิดแอปพลิเคชัน Hello, Crenn (GPS ลงเวลาเข้า-ออกงานอัตโนมัติ)"
               >
                 <span className="text-sm">📍</span>
@@ -582,7 +605,7 @@ export function ProdCalcApp({
               <button
                 type="button"
                 onClick={onSwitchToLeavePortal}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4FBF9] hover:bg-[#E1F3EE] border border-[#3D7A6E] text-[#1F4E45] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-surface-alt hover:bg-brand-tint border border-brand-accent text-brand-dark transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
                 title="เปิดแอปพลิเคชัน Leave Portal (ระบบบริหารจัดการการลา)"
               >
                 <span className="text-sm">🗓️</span>
@@ -593,7 +616,7 @@ export function ProdCalcApp({
               <button
                 type="button"
                 onClick={onSwitchToSop}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F7FB] hover:bg-[#E1EEF8] border border-[#5BA4C8] text-[#1E4E6D] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-surface-alt hover:bg-brand-tint border border-status-info text-brand-dark transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
                 title="เปิดแอปพลิเคชัน SOP (คู่มือมาตรฐานการทำงานและรายงาน R&D)"
               >
                 <span className="text-sm">📋</span>
@@ -618,8 +641,8 @@ export function ProdCalcApp({
             {dbStatus === 'connected' && (
               <>
                 <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E] shadow-[0_0_6px_#22C55E]"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-status-success shadow-[0_0_6px_var(--color-status-success)]"></span>
                 </span>
                 <span className="text-emerald-700 whitespace-nowrap">Supabase ● Connected</span>
               </>
@@ -695,7 +718,7 @@ export function ProdCalcApp({
         aria-label="เมนูนำทางล่าง ProdCalc"
         className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 print:hidden pointer-events-none select-none"
       >
-        <div className="pointer-events-auto relative max-w-md md:max-w-xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1">
+        <div className="pointer-events-auto relative max-w-md md:max-w-xl mx-auto bg-white/95 border border-brand-border backdrop-blur-md shadow-[0_8px_24px_rgba(var(--brand-shadow-rgb),0.16)] rounded-2xl p-1">
           <div className="flex items-center gap-0.5 md:gap-1 max-md:overflow-x-auto max-md:justify-start md:justify-around scrollbar-none">
             {effectivePerms.ingredients !== 'hidden' && (
               <button
@@ -703,8 +726,8 @@ export function ProdCalcApp({
                 onClick={() => { setCurrentTab('ingredients'); setEditingRecipe(null); }}
                 className={`flex-1 shrink-0 min-w-[68px] md:min-w-0 py-1.5 px-1.5 rounded-xl text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                   currentTab === 'ingredients'
-                    ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
-                    : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
+                    ? 'bg-brand-tint text-brand-accent-text font-semibold'
+                    : 'text-brand-muted-soft hover:bg-brand-canvas hover:text-brand-accent-text'
                 }`}
               >
                 <FlaskConical size={16} strokeWidth={1.5} />
@@ -718,8 +741,8 @@ export function ProdCalcApp({
                 onClick={() => { setCurrentTab('recipes'); setEditingRecipe(null); }}
                 className={`flex-1 shrink-0 min-w-[68px] md:min-w-0 py-1.5 px-1.5 rounded-xl text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                   currentTab === 'recipes' || currentTab === 'recipeEditor'
-                    ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
-                    : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
+                    ? 'bg-brand-tint text-brand-accent-text font-semibold'
+                    : 'text-brand-muted-soft hover:bg-brand-canvas hover:text-brand-accent-text'
                 }`}
               >
                 <BookOpen size={16} strokeWidth={1.5} />
@@ -733,8 +756,8 @@ export function ProdCalcApp({
                 onClick={() => { setCurrentTab('reports'); setEditingRecipe(null); }}
                 className={`flex-1 shrink-0 min-w-[68px] md:min-w-0 py-1.5 px-1.5 rounded-xl text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                   currentTab === 'reports'
-                    ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
-                    : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
+                    ? 'bg-brand-tint text-brand-accent-text font-semibold'
+                    : 'text-brand-muted-soft hover:bg-brand-canvas hover:text-brand-accent-text'
                 }`}
               >
                 <BarChart2 size={16} strokeWidth={1.5} />
