@@ -336,14 +336,14 @@ function AccessDeniedPage({
   onLogout?: () => void;
 }) {
   return (
-    <div className="py-12 px-6 text-center bg-[#FAF8F5] min-h-[60vh] flex flex-col items-center justify-center rounded-2xl border border-[#D4E4E3] m-4">
-      <div className="w-14 h-14 rounded-full bg-[#FEE2E2] flex items-center justify-center mb-4 text-2xl shadow-xs">
+    <div className="py-12 px-6 text-center bg-[#FAF8F5] min-h-[60vh] flex flex-col items-center justify-center rounded-2xl border border-brand-border m-4">
+      <div className="w-14 h-14 rounded-full bg-status-danger-bg flex items-center justify-center mb-4 text-2xl shadow-xs">
         🔒
       </div>
-      <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-2">
+      <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark mb-2">
         ไม่มีสิทธิ์เข้าถึงหน้านี้
       </h2>
-      <p className="text-[10px] md:text-[11px] text-[#6B8F8E] max-w-sm leading-relaxed mb-6">
+      <p className="text-[10px] md:text-[11px] text-brand-muted max-w-sm leading-relaxed mb-6">
         คุณไม่มีสิทธิ์เข้าถึงหน้านี้ ({pageName}) ตามที่กำหนดใน User Security Settings กรุณาติดต่อ Admin หรือผู้จัดการหากต้องการสิทธิ์เข้าถึง
       </p>
       <div className="flex flex-wrap items-center justify-center gap-2">
@@ -351,7 +351,7 @@ function AccessDeniedPage({
           <button
             type="button"
             onClick={() => onNavigate(fallbackRoute)}
-            className="bg-[#2D4A49] hover:bg-[#203635] text-white border-0 rounded-[8px] px-5 min-h-[44px] md:min-h-0 md:h-[32px] text-[12px] md:text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
+            className="bg-brand-dark hover:bg-brand-dark-hover text-white border-0 rounded-[8px] px-5 min-h-[44px] md:min-h-0 md:h-[32px] text-[12px] md:text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
           >
             {fallbackRoute === 'home' ? 'กลับหน้าหลัก' : 'ไปยังหน้าที่เข้าถึงได้'}
           </button>
@@ -360,7 +360,7 @@ function AccessDeniedPage({
           <button
             type="button"
             onClick={onLogout}
-            className="bg-white hover:bg-[#F0F5F4] text-[#2D4A49] border border-[#D4E4E3] rounded-[8px] px-4 h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
+            className="bg-white hover:bg-brand-canvas text-brand-dark border border-brand-border rounded-[8px] px-4 h-[38px] md:h-[32px] text-[10px] md:text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
           >
             ออกจากระบบ
           </button>
@@ -3068,6 +3068,12 @@ export default function App() {
           ...(canViewKitchenStock ? ['Bakery' as const] : []),
         ]
       : ['Bar', 'Bakery'];
+  const openSettingsFromSubApp = canViewPage(user, 'userSettings', roleTemplates)
+    ? () => {
+        setCurrentApp('cafe');
+        setActiveTab('userSettings');
+      }
+    : undefined;
 
   // ProdCalc Standalone App Mode
   if (currentApp === 'prodcalc') {
@@ -3087,14 +3093,14 @@ export default function App() {
 
     if (!canViewPage(user, 'prodcalc', roleTemplates) || !hasAnyProdcalcTab) {
       return (
-        <div className="min-h-screen bg-[#F0F5F4] flex flex-col items-center justify-center p-4">
-          <div className="bg-white p-6 rounded-2xl shadow-md border border-[#D4E4E3] max-w-md w-full text-center space-y-4">
+        <div className="min-h-screen bg-brand-canvas flex flex-col items-center justify-center p-4">
+          <div className="bg-white p-6 rounded-2xl shadow-md border border-brand-border max-w-md w-full text-center space-y-4">
             <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">⚠️</div>
-            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">ไม่มีสิทธิ์เข้าถึง ProdCalc</h2>
-            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed">ฟังก์ชันนี้สงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
+            <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark">ไม่มีสิทธิ์เข้าถึง ProdCalc</h2>
+            <p className="text-[10px] md:text-[11px] text-brand-muted leading-relaxed">ฟังก์ชันนี้สงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
             <button
               onClick={() => setCurrentApp('cafe')}
-              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
+              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-brand-dark hover:bg-brand-dark-hover text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
             >
               กลับสู่ Cafe Management
             </button>
@@ -3112,6 +3118,7 @@ export default function App() {
         isReadOnly={isReadOnlyPage(user, 'prodcalc', roleTemplates)}
         tabPermissions={prodcalcTabPerms}
         onSwitchToCafe={() => setCurrentApp('cafe')}
+        onOpenSettings={openSettingsFromSubApp}
         onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
         onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
         onSwitchToSop={canAccessSop(user, roleTemplates) ? () => setCurrentApp('sop') : undefined}
@@ -3173,14 +3180,14 @@ export default function App() {
 
     if (!canViewPage(user, 'hellocrenn', roleTemplates) || !hasAnyHelloCrennTab) {
       return (
-        <div className="min-h-screen bg-[#F0F5F4] flex flex-col items-center justify-center p-4">
-          <div className="bg-white p-6 rounded-2xl shadow-md border border-[#D4E4E3] max-w-md w-full text-center space-y-4">
+        <div className="min-h-screen bg-brand-canvas flex flex-col items-center justify-center p-4">
+          <div className="bg-white p-6 rounded-2xl shadow-md border border-brand-border max-w-md w-full text-center space-y-4">
             <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">⚠️</div>
-            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">ไม่มีสิทธิ์เข้าถึง Hello, Crenn</h2>
-            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed">ฟังก์ชันนี้สงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
+            <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark">ไม่มีสิทธิ์เข้าถึง Hello, Crenn</h2>
+            <p className="text-[10px] md:text-[11px] text-brand-muted leading-relaxed">ฟังก์ชันนี้สงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
             <button
               onClick={() => setCurrentApp('cafe')}
-              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
+              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-brand-dark hover:bg-brand-dark-hover text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
             >
               กลับสู่ Cafe Management
             </button>
@@ -3201,6 +3208,7 @@ export default function App() {
         isReadOnly={isReadOnlyPage(user, 'hellocrenn', roleTemplates)}
         tabPermissions={helloCrennTabPerms}
         onSwitchToCafe={() => setCurrentApp('cafe')}
+        onOpenSettings={openSettingsFromSubApp}
         onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
         onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
         onSwitchToSop={canAccessSop(user, roleTemplates) ? () => setCurrentApp('sop') : undefined}
@@ -3231,14 +3239,14 @@ export default function App() {
 
     if (!canViewPage(user, 'leaveportal', roleTemplates) || !hasAnyLeavePortalTab) {
       return (
-        <div className="min-h-screen bg-[#F0F5F4] flex flex-col items-center justify-center p-4">
-          <div className="bg-white p-6 rounded-2xl shadow-md border border-[#D4E4E3] max-w-md w-full text-center space-y-4">
+        <div className="min-h-screen bg-brand-canvas flex flex-col items-center justify-center p-4">
+          <div className="bg-white p-6 rounded-2xl shadow-md border border-brand-border max-w-md w-full text-center space-y-4">
             <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">⚠️</div>
-            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">ไม่มีสิทธิ์เข้าถึง Leave Portal</h2>
-            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed">ฟังก์ชันนี้สงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
+            <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark">ไม่มีสิทธิ์เข้าถึง Leave Portal</h2>
+            <p className="text-[10px] md:text-[11px] text-brand-muted leading-relaxed">ฟังก์ชันนี้สงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
             <button
               onClick={() => setCurrentApp('cafe')}
-              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
+              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-brand-dark hover:bg-brand-dark-hover text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
             >
               กลับสู่ Cafe Management
             </button>
@@ -3258,6 +3266,7 @@ export default function App() {
         isReadOnly={isReadOnlyPage(user, 'leaveportal', roleTemplates)}
         tabPermissions={leavePortalTabPerms}
         onSwitchToCafe={() => setCurrentApp('cafe')}
+        onOpenSettings={openSettingsFromSubApp}
         onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
         onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
         onSwitchToSop={canAccessSop(user, roleTemplates) ? () => setCurrentApp('sop') : undefined}
@@ -3281,14 +3290,14 @@ export default function App() {
 
     if (!canViewPage(user, 'sop', roleTemplates) || !hasAnySopTab) {
       return (
-        <div className="min-h-screen bg-[#F0F5F4] flex flex-col items-center justify-center p-4">
-          <div className="bg-white p-6 rounded-2xl shadow-md border border-[#D4E4E3] max-w-md w-full text-center space-y-4">
+        <div className="min-h-screen bg-brand-canvas flex flex-col items-center justify-center p-4">
+          <div className="bg-white p-6 rounded-2xl shadow-md border border-brand-border max-w-md w-full text-center space-y-4">
             <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">⚠️</div>
-            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">ไม่มีสิทธิ์เข้าถึง SOP</h2>
-            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed">ฟังก์ชันนี้สงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
+            <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark">ไม่มีสิทธิ์เข้าถึง SOP</h2>
+            <p className="text-[10px] md:text-[11px] text-brand-muted leading-relaxed">ฟังก์ชันนี้สงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
             <button
               onClick={() => setCurrentApp('cafe')}
-              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
+              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-brand-dark hover:bg-brand-dark-hover text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
             >
               กลับสู่ Cafe Management
             </button>
@@ -3311,6 +3320,7 @@ export default function App() {
         isReadOnly={isReadOnlyPage(user, 'sop', roleTemplates)}
         tabPermissions={sopTabPerms}
         onSwitchToCafe={() => setCurrentApp('cafe')}
+        onOpenSettings={openSettingsFromSubApp}
         onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
         onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
         onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
@@ -3341,14 +3351,14 @@ export default function App() {
 
     if (!canViewPage(user, 'paysnap', roleTemplates) || !hasAnyPaySnapTab) {
       return (
-        <div className="min-h-screen bg-[#F0F5F4] flex flex-col items-center justify-center p-4">
-          <div className="bg-white p-6 rounded-2xl shadow-md border border-[#D4E4E3] max-w-md w-full text-center space-y-4">
+        <div className="min-h-screen bg-brand-canvas flex flex-col items-center justify-center p-4">
+          <div className="bg-white p-6 rounded-2xl shadow-md border border-brand-border max-w-md w-full text-center space-y-4">
             <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">⚠️</div>
-            <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">ไม่มีสิทธิ์เข้าถึง PaySnap</h2>
-            <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed">ฟังก์ชันคำนวณเงินเดือนสงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
+            <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark">ไม่มีสิทธิ์เข้าถึง PaySnap</h2>
+            <p className="text-[10px] md:text-[11px] text-brand-muted leading-relaxed">ฟังก์ชันคำนวณเงินเดือนสงวนไว้สำหรับผู้ที่ได้รับอนุญาตใน User Security Settings เท่านั้น</p>
             <button
               onClick={() => setCurrentApp('cafe')}
-              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-[#2D4A49] hover:bg-[#203635] text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
+              className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 bg-brand-dark hover:bg-brand-dark-hover text-white rounded-[8px] font-semibold text-[12px] md:text-[11px] transition cursor-pointer"
             >
               กลับสู่ Cafe Management
             </button>
@@ -3368,6 +3378,7 @@ export default function App() {
         isReadOnly={isReadOnlyPage(user, 'paysnap', roleTemplates)}
         tabPermissions={paySnapTabPerms}
         onSwitchToCafe={() => setCurrentApp('cafe')}
+        onOpenSettings={openSettingsFromSubApp}
         onSwitchToProdCalc={canAccessProdCalc(user, roleTemplates) ? () => setCurrentApp('prodcalc') : undefined}
         onSwitchToHelloCrenn={canAccessHelloCrenn(user, roleTemplates) ? () => setCurrentApp('hellocrenn') : undefined}
         onSwitchToLeavePortal={canAccessLeavePortal(user, roleTemplates) ? () => setCurrentApp('leaveportal') : undefined}
@@ -3381,7 +3392,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans overflow-x-clip">
+    <div className="min-h-screen bg-brand-canvas text-brand-dark font-sans overflow-x-clip">
       {/* Print Header */}
       <div className="print-header">
         <h1>Cafe Management - Weekly Report</h1>
@@ -3792,24 +3803,24 @@ export default function App() {
         ) : (
           <div ref={stockExportRef}>
             {/* ── HEADER CARD (Matches DailyBakeryRecord Layout & Style) ── */}
-            <div className="bg-white rounded-2xl shadow-[0_2px_8px_rgba(90,138,136,0.08)] border border-[#D4E4E3] p-4 sm:p-5 mb-3">
+            <div className="bg-white rounded-2xl shadow-[0_2px_8px_rgba(var(--brand-accent-rgb),0.08)] border border-brand-border p-4 sm:p-5 mb-3">
               {/* ROW 1: Title (left) + Period Navigation (right) */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 w-full">
                 {/* LEFT: Icon + Title + Badge + Subtitle */}
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-[10px] bg-[#E8F3F2] flex items-center justify-center text-[#5A8A88] border border-[#D4E4E3]/50 shadow-xs shrink-0">
+                  <div className="w-9 h-9 rounded-[10px] bg-brand-tint flex items-center justify-center text-brand-accent-text border border-brand-border/50 shadow-xs shrink-0">
                     {activeTab === 'barStock' ? <Package size={18} /> : <UtensilsCrossed size={18} />}
                   </div>
                   <div className="flex flex-col min-w-0">
                     <div className="flex items-center flex-wrap gap-1.5">
-                      <h1 className="text-[14px] md:text-[15px] font-[700] text-[#2D4A49] tracking-tight leading-snug">
+                      <h1 className="text-[14px] md:text-[15px] font-[700] text-brand-dark tracking-tight leading-snug">
                         {activeTab === 'barStock' ? 'สรุป Stock บาร์' : 'สรุป Stock ครัว'}
                       </h1>
-                      <span className="text-[10px] md:text-[11px] font-[600] text-[#5A8A88] bg-[#E8F3F2] px-[7px] py-[2px] rounded-[5px] border border-[#D4E4E3] whitespace-nowrap">
+                      <span className="text-[10px] md:text-[11px] font-[600] text-brand-accent-text bg-brand-tint px-[7px] py-[2px] rounded-[5px] border border-brand-border whitespace-nowrap">
                         สาขา {user?.branch || 'Rayong'}
                       </span>
                     </div>
-                    <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5 leading-relaxed">
+                    <p className="text-[10px] md:text-[11px] text-brand-muted mt-0.5 leading-relaxed">
                       {activeTab === 'barStock' ? 'ภาพรวมการใช้วัตถุดิบสต็อกบาร์และยอดคงเหลือ' : 'ภาพรวมการใช้วัตถุดิบสต็อกครัวและยอดคงเหลือ'}
                     </p>
                   </div>
@@ -3827,10 +3838,10 @@ export default function App() {
                       const diff = differenceInDays(today, w);
                       setStockActiveChunkIdx(Math.max(0, Math.min(6, diff)));
                     }}
-                    className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[30px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
+                    className="flex items-center gap-1 bg-white border border-brand-border hover:bg-brand-canvas text-brand-dark text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[30px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
                     title="ไปยังสัปดาห์ปัจจุบัน / วันนี้"
                   >
-                    <Calendar size={13} className="text-[#5A8A88]" />
+                    <Calendar size={13} className="text-brand-accent-text" />
                     <span>วันนี้</span>
                   </button>
 
@@ -3838,20 +3849,20 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setStockWeek(prev => subWeeks(prev, 1))}
-                      className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
+                      className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-brand-border hover:bg-brand-tint text-brand-accent-text flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
                       title="สัปดาห์ก่อนหน้า"
                     >
                       <ChevronLeft size={14} />
                     </button>
 
-                    <span className="h-[38px] md:h-[30px] inline-flex items-center text-[10px] md:text-[11px] font-[600] text-[#2D4A49] bg-[#E8F3F2] px-3 rounded-[8px] border border-[#D4E4E3]/40 whitespace-nowrap shadow-2xs tabular-nums">
+                    <span className="h-[38px] md:h-[30px] inline-flex items-center text-[10px] md:text-[11px] font-[600] text-brand-dark bg-brand-tint px-3 rounded-[8px] border border-brand-border/40 whitespace-nowrap shadow-2xs tabular-nums">
                       สัปดาห์: {format(stockWeek, 'd MMM', { locale: th })} - {format(addDays(stockWeek, 6), 'd MMM yyyy', { locale: th })}
                     </span>
 
                     <button
                       type="button"
                       onClick={() => setStockWeek(prev => addWeeks(prev, 1))}
-                      className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-[#D4E4E3] hover:bg-[#E8F3F2] text-[#5A8A88] flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
+                      className="w-[38px] h-[38px] md:w-[30px] md:h-[30px] rounded-[8px] bg-white border border-brand-border hover:bg-brand-tint text-brand-accent-text flex items-center justify-center transition-colors cursor-pointer shadow-2xs shrink-0"
                       title="สัปดาห์ถัดไป"
                     >
                       <ChevronRight size={14} />
@@ -3861,13 +3872,13 @@ export default function App() {
               </div>
 
               {/* DIVIDER BETWEEN ROW 1 AND ROW 2 */}
-              <div className="h-[1px] bg-[#F0F5F4] my-3 w-full" />
+              <div className="h-[1px] bg-brand-canvas my-3 w-full" />
 
               {/* ROW 2: View Mode Dropdown + Chunks (Left) + Action Buttons (Right) */}
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 w-full pt-0.5">
                 {/* LEFT: View Mode Dropdown + Day/Chunk Selector */}
                 <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                  <span className="text-[10px] md:text-[11px] font-medium text-[#6B8F8E] whitespace-nowrap">มุมมอง:</span>
+                  <span className="text-[10px] md:text-[11px] font-medium text-brand-muted whitespace-nowrap">มุมมอง:</span>
 
                   {/* Dropdown list for View Mode */}
                   <div className="relative">
@@ -3885,14 +3896,14 @@ export default function App() {
                           setStockActiveChunkIdx(0);
                         }
                       }}
-                      className="appearance-none bg-white hover:bg-[#F0F5F4] border border-[#D4E4E3] hover:border-[#5A8A88] text-[#2D4A49] text-[10px] md:text-[11px] font-medium rounded-[8px] pl-3 pr-8 py-[6px] h-[38px] md:h-[32px] outline-none focus:ring-1 focus:ring-[#5A8A88] focus:border-[#5A8A88] transition-colors cursor-pointer shadow-2xs"
+                      className="appearance-none bg-white hover:bg-brand-canvas border border-brand-border hover:border-brand-accent text-brand-dark text-[10px] md:text-[11px] font-medium rounded-[8px] pl-3 pr-8 py-[6px] h-[38px] md:h-[32px] outline-none focus:ring-1 focus:ring-brand-accent focus:border-brand-accent transition-colors cursor-pointer shadow-2xs"
                     >
                       <option value="1day">1 วัน</option>
                       <option value="2days">2 วัน</option>
                       <option value="3days">3 วัน</option>
                       <option value="week">กำหนดแบบสัปดาห์</option>
                     </select>
-                    <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A8A88] pointer-events-none" />
+                    <ChevronDown size={14} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-brand-accent-text pointer-events-none" />
                   </div>
 
                   {/* Chunk / Day selector buttons on SAME ROW */}
@@ -3905,8 +3916,8 @@ export default function App() {
                           onClick={() => setStockActiveChunkIdx(i)}
                           className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer ${
                             stockActiveChunkIdx === i
-                              ? 'bg-[#E8F3F2] text-[#5A8A88] border border-[#5A8A88]'
-                              : 'bg-white text-[#6B8F8E] border border-[#D4E4E3] hover:bg-[#F0F5F4]'
+                              ? 'bg-brand-tint text-brand-accent-text border border-brand-accent'
+                              : 'bg-white text-brand-muted border border-brand-border hover:bg-brand-canvas'
                           }`}
                         >
                           {d.shortDay}
@@ -3929,8 +3940,8 @@ export default function App() {
                           onClick={() => setStockActiveChunkIdx(chunk.idx)}
                           className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer ${
                             stockActiveChunkIdx === chunk.idx
-                              ? 'bg-[#E8F3F2] text-[#5A8A88] border border-[#5A8A88]'
-                              : 'bg-white text-[#6B8F8E] border border-[#D4E4E3] hover:bg-[#F0F5F4]'
+                              ? 'bg-brand-tint text-brand-accent-text border border-brand-accent'
+                              : 'bg-white text-brand-muted border border-brand-border hover:bg-brand-canvas'
                           }`}
                         >
                           {chunk.label}
@@ -3952,8 +3963,8 @@ export default function App() {
                           onClick={() => setStockActiveChunkIdx(chunk.idx)}
                           className={`min-h-[34px] md:min-h-0 px-2.5 md:px-2 py-1 rounded-[6px] text-[10px] md:text-[11px] font-semibold transition-all cursor-pointer ${
                             stockActiveChunkIdx === chunk.idx
-                              ? 'bg-[#E8F3F2] text-[#5A8A88] border border-[#5A8A88]'
-                              : 'bg-white text-[#6B8F8E] border border-[#D4E4E3] hover:bg-[#F0F5F4]'
+                              ? 'bg-brand-tint text-brand-accent-text border border-brand-accent'
+                              : 'bg-white text-brand-muted border border-brand-border hover:bg-brand-canvas'
                           }`}
                         >
                           {chunk.label}
@@ -3963,7 +3974,7 @@ export default function App() {
                   )}
 
                   {stockViewMode === 'week' && (
-                    <div className="flex items-center gap-1 text-[10px] md:text-[11px] font-semibold text-[#5A8A88] bg-[#E8F3F2] px-2.5 py-1.5 md:px-2 md:py-1 rounded-[6px] border border-[#D4E4E3]">
+                    <div className="flex items-center gap-1 text-[10px] md:text-[11px] font-semibold text-brand-accent-text bg-brand-tint px-2.5 py-1.5 md:px-2 md:py-1 rounded-[6px] border border-brand-border">
                       <span>จ.-อา. (7 วัน)</span>
                     </div>
                   )}
@@ -4014,10 +4025,10 @@ export default function App() {
                           XLSX.utils.book_append_sheet(wb, ws, "Template");
                           XLSX.writeFile(wb, "Ingredient_Template.xlsx");
                         }}
-                        className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                        className="flex items-center gap-1 bg-white border border-brand-border hover:bg-brand-canvas text-brand-dark text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                         title="ดาวน์โหลดไฟล์ตัวอย่างเทมเพลต Excel"
                       >
-                        <Download size={13} className="text-[#5A8A88]" />
+                        <Download size={13} className="text-brand-accent-text" />
                         <span>โหลดเทมเพลต</span>
                       </button>
 
@@ -4025,10 +4036,10 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                        className="flex items-center gap-1 bg-white border border-brand-border hover:bg-brand-canvas text-brand-dark text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                         title="นำเข้ารายการวัตถุดิบจากไฟล์ Excel (.xlsx, .xls, .csv)"
                       >
-                        <Upload size={13} className="text-[#5A8A88]" />
+                        <Upload size={13} className="text-brand-accent-text" />
                         <span>นำเข้า</span>
                       </button>
                     </>
@@ -4042,25 +4053,25 @@ export default function App() {
                         e.stopPropagation();
                         setIsExportDropdownOpen(!isExportDropdownOpen);
                       }}
-                      className="flex items-center gap-1 bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] text-[#2D4A49] text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+                      className="flex items-center gap-1 bg-white border border-brand-border hover:bg-brand-canvas text-brand-dark text-[10px] md:text-[11px] font-[500] rounded-[8px] px-2.5 py-[6px] h-[38px] md:h-[32px] transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
                       title="ส่งออกข้อมูล (Excel, รูปภาพ .png, PDF)"
                     >
-                      <Download size={13} className="text-[#5A8A88]" />
+                      <Download size={13} className="text-brand-accent-text" />
                       <span>ส่งออก</span>
-                      <ChevronDown size={11} className={cn("text-[#5A8A88] transition-transform duration-150", isExportDropdownOpen && "rotate-180")} />
+                      <ChevronDown size={11} className={cn("text-brand-accent-text transition-transform duration-150", isExportDropdownOpen && "rotate-180")} />
                     </button>
                     
                     {isExportDropdownOpen && (
-                      <div className="absolute right-0 mt-1.5 w-44 md:w-40 bg-white rounded-xl shadow-lg border border-[#D4E4E3] py-1 z-50 animate-in fade-in zoom-in-95 duration-100 text-[#2D4A49]">
+                      <div className="absolute right-0 mt-1.5 w-44 md:w-40 bg-white rounded-xl shadow-lg border border-brand-border py-1 z-50 animate-in fade-in zoom-in-95 duration-100 text-brand-dark">
                         <button
                           type="button"
                           onClick={() => {
                             exportExcel();
                             setIsExportDropdownOpen(false);
                           }}
-                          className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                          className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-brand-dark hover:bg-brand-tint flex items-center gap-2 transition-colors cursor-pointer"
                         >
-                          <Download size={13} className="text-[#5A8A88]" />
+                          <Download size={13} className="text-brand-accent-text" />
                           <span>Excel (.xlsx)</span>
                         </button>
                         <button
@@ -4070,12 +4081,12 @@ export default function App() {
                             exportElementToPng({
                               targetRef: stockExportRef,
                               fileName: `CRENN_${activeTab === 'barStock' ? 'Bar' : 'Kitchen'}_Stock_${user?.branch || 'Rayong'}_${format(stockWeek, 'yyyyMMdd')}`,
-                              backgroundColor: '#F0F5F4',
+                              backgroundColor: '#F7F7F5',
                             });
                           }}
-                          className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                          className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-brand-dark hover:bg-brand-tint flex items-center gap-2 transition-colors cursor-pointer"
                         >
-                          <ImageIcon size={13} className="text-[#5A8A88]" />
+                          <ImageIcon size={13} className="text-brand-accent-text" />
                           <span>รูปภาพ (.png)</span>
                         </button>
                         <button
@@ -4084,9 +4095,9 @@ export default function App() {
                             handlePrint();
                             setIsExportDropdownOpen(false);
                           }}
-                          className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-[#2D4A49] hover:bg-[#E8F3F2] flex items-center gap-2 transition-colors cursor-pointer"
+                          className="w-full px-3 py-2.5 md:py-2 text-left text-[10px] md:text-[11px] font-medium text-brand-dark hover:bg-brand-tint flex items-center gap-2 transition-colors cursor-pointer"
                         >
-                          <Printer size={13} className="text-[#5A8A88]" />
+                          <Printer size={13} className="text-brand-accent-text" />
                           <span>PDF / พิมพ์</span>
                         </button>
                       </div>
@@ -4104,8 +4115,8 @@ export default function App() {
                           justSavedStock
                             ? 'bg-emerald-600 hover:bg-emerald-700 ring-2 ring-emerald-400/50'
                             : isStockDirty 
-                              ? 'bg-[#1E3A39] hover:bg-[#162D2C] ring-2 ring-amber-400/70' 
-                              : 'bg-[#2D4A49] hover:bg-[#203635]'
+                              ? 'bg-brand-dark-hover hover:bg-brand-dark-hover ring-2 ring-amber-400/70' 
+                              : 'bg-brand-dark hover:bg-brand-dark-hover'
                         }`}
                         title="บันทึกข้อมูลสต็อก"
                       >
@@ -4135,7 +4146,7 @@ export default function App() {
 
                       <button
                         onClick={() => setIsFormOpen(true)}
-                        className="flex items-center gap-1.5 bg-[#2D4A49] text-white px-3.5 h-[38px] md:h-[32px] rounded-[8px] text-[10px] md:text-[11px] font-semibold hover:bg-[#1D3A39] transition-all shadow-xs cursor-pointer whitespace-nowrap"
+                        className="flex items-center gap-1.5 bg-brand-dark text-white px-3.5 h-[38px] md:h-[32px] rounded-[8px] text-[10px] md:text-[11px] font-semibold hover:bg-brand-dark-hover transition-all shadow-xs cursor-pointer whitespace-nowrap"
                       >
                         <Plus size={14} strokeWidth={2.5} />
                         <span>เพิ่มรายการวัตถุดิบ</span>
@@ -4164,11 +4175,11 @@ export default function App() {
         )}
 
         {/* Bottom Actions Zone */}
-        <div className="mt-12 pt-6 border-t border-[#D4E4E3] flex items-center justify-end print:hidden">
+        <div className="mt-12 pt-6 border-t border-brand-border flex items-center justify-end print:hidden">
           <button 
             id="scroll-to-top-btn"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-1.5 text-[#5A8A88] hover:text-[#2D4A49] bg-white hover:bg-[#E8F3F2] border border-[#D4E4E3] px-3.5 h-[38px] md:h-[32px] rounded-[8px] text-[10px] md:text-[11px] font-semibold transition-all shadow-xs hover:shadow active:scale-95 duration-150 cursor-pointer"
+            className="flex items-center gap-1.5 text-brand-accent-text hover:text-brand-dark bg-white hover:bg-brand-tint border border-brand-border px-3.5 h-[38px] md:h-[32px] rounded-[8px] text-[10px] md:text-[11px] font-semibold transition-all shadow-xs hover:shadow active:scale-95 duration-150 cursor-pointer"
           >
             <ChevronUp size={15} />
             เลื่อนขึ้นบนสุด
@@ -4198,22 +4209,22 @@ export default function App() {
       {/* Stock Import Preview Modal */}
       {stockImportPreviewData && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-[#D4E4E3] animate-in zoom-in-95 duration-200">
-            <div className="p-4 sm:p-5 border-b border-[#E4EFEF] flex justify-between items-center bg-[#F8FCFC]">
-              <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] flex items-center gap-2">
-                <FileUp size={17} className="text-[#5A8A88]" />
+          <div className="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl border border-brand-border animate-in zoom-in-95 duration-200">
+            <div className="p-4 sm:p-5 border-b border-brand-border-light flex justify-between items-center bg-brand-surface-subtle">
+              <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark flex items-center gap-2">
+                <FileUp size={17} className="text-brand-accent-text" />
                 ยืนยันการนำเข้าสต็อก
               </h2>
               <button 
                 onClick={() => setStockImportPreviewData(null)}
-                className="text-[#6B8F8E] hover:text-[#2D4A49] transition-colors p-1.5 rounded-lg hover:bg-[#E8F3F2] cursor-pointer"
+                className="text-brand-muted hover:text-brand-dark transition-colors p-1.5 rounded-lg hover:bg-brand-tint cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
             
             <div className="p-4 sm:p-5">
-              <p className="text-[10px] md:text-[11px] text-[#2D4A49] mb-3 leading-relaxed">
+              <p className="text-[10px] md:text-[11px] text-brand-dark mb-3 leading-relaxed">
                 พบข้อมูลยอดสต็อกของสัปดาห์นี้ทั้งหมด <span className="font-bold text-emerald-600 tabular-nums">{stockImportPreviewData.parsedRecordsCount}</span> รายการ
               </p>
               {stockImportPreviewData.skippedNewIngredients?.length > 0 && (
@@ -4222,16 +4233,16 @@ export default function App() {
                   <p>ไม่พบรายชื่อในระบบ กรุณาเพิ่มวัตถุดิบลงในระบบก่อนนำเข้าสต็อก (รายการที่ถูกข้าม: {stockImportPreviewData.skippedNewIngredients.slice(0, 3).join(', ')}{stockImportPreviewData.skippedNewIngredients.length > 3 ? '...' : ''})</p>
                 </div>
               )}
-              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed">
+              <p className="text-[10px] md:text-[11px] text-brand-muted leading-relaxed">
                 ต้องการนำเข้าข้อมูลนี้เพื่ออัปเดตตารางหลักใช่หรือไม่?
               </p>
             </div>
 
-            <div className="p-4 border-t border-[#E4EFEF] flex justify-end items-center gap-2 bg-[#F8FCFC]">
+            <div className="p-4 border-t border-brand-border-light flex justify-end items-center gap-2 bg-brand-surface-subtle">
               <button 
                 type="button"
                 onClick={() => setStockImportPreviewData(null)}
-                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-brand-muted hover:text-brand-dark bg-white border border-brand-border hover:bg-brand-canvas transition-colors cursor-pointer"
               >
                 ปิด
               </button>
@@ -4250,30 +4261,30 @@ export default function App() {
       {/* Import Preview Modal */}
       {importPreviewData && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-6xl overflow-hidden shadow-2xl border border-[#D4E4E3] animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
-            <div className="p-4 sm:p-5 border-b border-[#E4EFEF] flex justify-between items-center bg-[#F8FCFC] shrink-0">
-              <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] flex items-center gap-2">
-                <FileUp size={17} className="text-[#5A8A88]" />
+          <div className="bg-white rounded-2xl w-full max-w-6xl overflow-hidden shadow-2xl border border-brand-border animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+            <div className="p-4 sm:p-5 border-b border-brand-border-light flex justify-between items-center bg-brand-surface-subtle shrink-0">
+              <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark flex items-center gap-2">
+                <FileUp size={17} className="text-brand-accent-text" />
                 ยืนยันการนำเข้าข้อมูลวัตถุดิบ
               </h2>
               <button 
                 onClick={() => setImportPreviewData(null)}
-                className="text-[#6B8F8E] hover:text-[#2D4A49] transition-colors p-1.5 rounded-lg hover:bg-[#E8F3F2] cursor-pointer"
+                className="text-brand-muted hover:text-brand-dark transition-colors p-1.5 rounded-lg hover:bg-brand-tint cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
             
             <div className="p-4 sm:p-5 overflow-y-auto flex-1">
-              <p className="text-[#6B8F8E] mb-3 text-[10px] md:text-[11px] leading-relaxed">
+              <p className="text-brand-muted mb-3 text-[10px] md:text-[11px] leading-relaxed">
                 พบรายการวัตถุดิบทั้งหมด <span className="font-bold text-emerald-600 tabular-nums">{importPreviewData.length}</span> รายการ ตรวจสอบความถูกต้องและปรับแต่งข้อมูลก่อนยืนยันนำเข้า
               </p>
               
-              <div className="border border-[#D4E4E3] rounded-xl overflow-hidden bg-white shadow-inner">
+              <div className="border border-brand-border rounded-xl overflow-hidden bg-white shadow-inner">
                 <div className="overflow-x-auto overscroll-x-none scrollbar-thin isolate">
                 <table className="w-full text-left text-[9.5px] md:text-[10.5px] border-collapse min-w-[1100px]">
-                  <thead className="bg-[#2D4A49] text-white sticky top-0 z-10 shadow-sm text-[10px] md:text-[11px] font-semibold">
-                    <tr className="divide-x divide-[#3D6B69]/70">
+                  <thead className="bg-brand-dark text-white sticky top-0 z-10 shadow-sm text-[10px] md:text-[11px] font-semibold">
+                    <tr className="divide-x divide-brand-accent-dark/70">
                       <th className="py-2.5 px-3 min-w-[200px] whitespace-nowrap">รายการสินค้า</th>
                       <th className="py-2.5 px-3 min-w-[120px] whitespace-nowrap">ยี่ห้อ</th>
                       <th className="py-2.5 px-3 min-w-[130px] whitespace-nowrap">หมวดหมู่</th>
@@ -4283,22 +4294,22 @@ export default function App() {
                       <th className="py-2.5 px-3 text-right min-w-[100px] whitespace-nowrap">สั่งซื้อขั้นต่ำ</th>
                       <th className="py-2.5 px-3 min-w-[160px] whitespace-nowrap">ผู้จัดจำหน่าย</th>
                       <th className="py-2.5 px-3 min-w-[100px] whitespace-nowrap">แผนก</th>
-                      <th className="py-2.5 px-3 text-center min-w-[100px] sticky right-0 bg-[#2D4A49] shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.2)] whitespace-nowrap">การจัดการ</th>
+                      <th className="py-2.5 px-3 text-center min-w-[100px] sticky right-0 bg-brand-dark shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.2)] whitespace-nowrap">การจัดการ</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E4EFEF] text-[9px] md:text-[10px] text-[#2D4A49]">
+                  <tbody className="divide-y divide-brand-border-light text-[9px] md:text-[10px] text-brand-dark">
                     {importPreviewData.slice(0, 100).map((ing, idx) => (
-                      <tr key={idx} className="hover:bg-[#F4F9F8] transition-colors group">
+                      <tr key={idx} className="hover:bg-brand-surface-alt transition-colors group">
                         <td className="py-2.5 px-3 font-medium text-[9.5px] md:text-[10.5px] truncate max-w-[250px]" title={ing.name}>
                           {ing.name}
                         </td>
-                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] truncate max-w-[120px]" title={ing.brand || ''}>
+                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-brand-muted truncate max-w-[120px]" title={ing.brand || ''}>
                           {ing.brand || <span className="text-slate-300">-</span>}
                         </td>
-                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
+                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-brand-muted">
                           {ing.category}
                         </td>
-                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
+                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-brand-muted">
                           {ing.sizePerUnit}
                         </td>
                         <td className="py-2.5 px-3 font-medium">
@@ -4310,7 +4321,7 @@ export default function App() {
                         <td className="py-2.5 px-3 text-right font-medium tabular-nums">
                           {ing.minOrder}
                         </td>
-                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-[#6B8F8E] truncate max-w-[180px]" title={ing.supplier || ''}>
+                        <td className="py-2.5 px-3 text-[9.5px] md:text-[10.5px] text-brand-muted truncate max-w-[180px]" title={ing.supplier || ''}>
                           {ing.supplier || <span className="text-slate-300">-</span>}
                         </td>
                         <td className="py-2.5 px-3">
@@ -4323,7 +4334,7 @@ export default function App() {
                             {ing.department}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-center sticky right-0 bg-white group-hover:bg-[#F4F9F8] shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.1)] transition-colors">
+                        <td className="py-2.5 px-3 text-center sticky right-0 bg-white group-hover:bg-brand-surface-alt shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.1)] transition-colors">
                           <div className="flex items-center justify-center gap-1.5">
                             <button
                               onClick={() => setEditingPreviewIngredientIdx(idx)}
@@ -4347,18 +4358,18 @@ export default function App() {
                 </table>
                 </div>
                 {importPreviewData.length > 100 && (
-                  <div className="p-3 text-center text-[10px] md:text-[11px] text-[#6B8F8E] bg-[#F8FCFC] border-t border-[#E4EFEF] tabular-nums">
+                  <div className="p-3 text-center text-[10px] md:text-[11px] text-brand-muted bg-brand-surface-subtle border-t border-brand-border-light tabular-nums">
                     ... และอีก {importPreviewData.length - 100} รายการ (แสดงตัวอย่าง 100 รายการแรก)
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="p-4 border-t border-[#E4EFEF] flex justify-end items-center gap-2 bg-[#F8FCFC] shrink-0">
+            <div className="p-4 border-t border-brand-border-light flex justify-end items-center gap-2 bg-brand-surface-subtle shrink-0">
               <button 
                 type="button"
                 onClick={() => setImportPreviewData(null)}
-                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer"
+                className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-brand-muted hover:text-brand-dark bg-white border border-brand-border hover:bg-brand-canvas transition-colors cursor-pointer"
               >
                 ปิด
               </button>
@@ -4397,16 +4408,16 @@ export default function App() {
       {/* Import Error Modal */}
       {importError && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl border border-[#D4E4E3] animate-in zoom-in-95 duration-200">
+          <div className="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl border border-brand-border animate-in zoom-in-95 duration-200">
             <div className="p-5 sm:p-6 text-center">
               <div className="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3.5">
                 <AlertCircle size={28} />
               </div>
-              <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49] mb-2">เกิดข้อผิดพลาด</h2>
-              <p className="text-[10px] md:text-[11px] text-[#6B8F8E] leading-relaxed mb-5">{importError}</p>
+              <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark mb-2">เกิดข้อผิดพลาด</h2>
+              <p className="text-[10px] md:text-[11px] text-brand-muted leading-relaxed mb-5">{importError}</p>
               <button 
                 onClick={() => setImportError(null)}
-                className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] font-semibold bg-[#2D4A49] text-white hover:bg-[#203635] text-[12px] md:text-[11px] transition-colors cursor-pointer"
+                className="w-full min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] font-semibold bg-brand-dark text-white hover:bg-brand-dark-hover text-[12px] md:text-[11px] transition-colors cursor-pointer"
               >
                 ตกลง
               </button>
@@ -4418,13 +4429,13 @@ export default function App() {
       {/* Daily Sales Unsaved Changes Alert Modal */}
       {showDailySalesUnsavedPrompt && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-[999] flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-[#D4E4E3] overflow-hidden">
-            <div className="bg-[#2D4A49] text-white p-4 flex items-center gap-2.5">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-brand-border overflow-hidden">
+            <div className="bg-brand-dark text-white p-4 flex items-center gap-2.5">
               <AlertCircle size={18} className="text-amber-400 shrink-0" />
               <h3 className="font-bold text-[14px] md:text-[15px]">มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก</h3>
             </div>
             <div className="p-5">
-              <p className="text-[10px] md:text-[11px] text-[#2D4A49] leading-relaxed mb-5">
+              <p className="text-[10px] md:text-[11px] text-brand-dark leading-relaxed mb-5">
                 คุณมีการแก้ไขหรือเปลี่ยนแปลงข้อมูลในหน้า <strong>บันทึกยอดขายประจำวัน</strong> ที่ยังไม่ได้บันทึก คุณต้องการบันทึกข้อมูลก่อนเปลี่ยนหน้า หรือละทิ้งการเปลี่ยนแปลง (Discard)?
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-end gap-2">
@@ -4434,7 +4445,7 @@ export default function App() {
                     setShowDailySalesUnsavedPrompt(false);
                     setPendingNavTab(null);
                   }}
-                  className="w-full sm:w-auto h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer text-center"
+                  className="w-full sm:w-auto h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-brand-muted hover:text-brand-dark bg-white border border-brand-border hover:bg-brand-canvas transition-colors cursor-pointer text-center"
                 >
                   ปิด
                 </button>
@@ -4480,13 +4491,13 @@ export default function App() {
       {/* Daily Bakery Unsaved Changes Alert Modal */}
       {showDailyBakeryUnsavedPrompt && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-[999] flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-[#D4E4E3] overflow-hidden">
-            <div className="bg-[#2D4A49] text-white p-4 flex items-center gap-2.5">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-brand-border overflow-hidden">
+            <div className="bg-brand-dark text-white p-4 flex items-center gap-2.5">
               <AlertCircle size={18} className="text-amber-400 shrink-0" />
               <h3 className="font-bold text-[14px] md:text-[15px]">มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก</h3>
             </div>
             <div className="p-5">
-              <p className="text-[10px] md:text-[11px] text-[#2D4A49] leading-relaxed mb-5">
+              <p className="text-[10px] md:text-[11px] text-brand-dark leading-relaxed mb-5">
                 คุณมีการแก้ไขหรือเปลี่ยนแปลงข้อมูลในหน้า <strong>บันทึกจำนวนขนมประจำวัน</strong> ที่ยังไม่ได้บันทึก คุณต้องการบันทึกข้อมูลก่อนเปลี่ยนหน้า หรือละทิ้งการเปลี่ยนแปลง (Discard)?
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-end gap-2">
@@ -4496,7 +4507,7 @@ export default function App() {
                     setShowDailyBakeryUnsavedPrompt(false);
                     setPendingNavTab(null);
                   }}
-                  className="w-full sm:w-auto h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-[#6B8F8E] hover:text-[#2D4A49] bg-white border border-[#D4E4E3] hover:bg-[#F0F5F4] transition-colors cursor-pointer text-center"
+                  className="w-full sm:w-auto h-[38px] md:h-[32px] px-3.5 rounded-[8px] text-[10px] md:text-[11px] font-medium text-brand-muted hover:text-brand-dark bg-white border border-brand-border hover:bg-brand-canvas transition-colors cursor-pointer text-center"
                 >
                   ปิด
                 </button>
@@ -4553,8 +4564,8 @@ export default function App() {
           className={cn(
             'fixed bottom-20 md:bottom-6 right-4 z-[200] max-w-sm rounded-xl border px-4 py-3 shadow-lg flex items-center gap-2.5 text-[12px] font-medium animate-in fade-in slide-in-from-bottom-2 duration-150',
             appToast.type === 'success'
-              ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
-              : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+              ? 'bg-[#ECFDF5] border-[#A7F3D0] text-status-success'
+              : 'bg-status-danger-bg border-status-danger-border text-status-danger'
           )}
         >
           {appToast.type === 'success' ? (
