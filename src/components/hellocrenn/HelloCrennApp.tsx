@@ -56,6 +56,7 @@ interface HelloCrennAppProps {
   onSwitchToLeavePortal?: () => void;
   onSwitchToSop?: () => void;
   onSwitchToPaySnap?: () => void;
+  onOpenSettings?: () => void;
   onLogout: () => void;
   canEditGeofence?: boolean;
   isReadOnly?: boolean;
@@ -82,6 +83,7 @@ export function HelloCrennApp({
   onSwitchToLeavePortal,
   onSwitchToSop,
   onSwitchToPaySnap,
+  onOpenSettings,
   onLogout,
   canEditGeofence = false,
   isReadOnly = false,
@@ -827,6 +829,27 @@ export function HelloCrennApp({
                       📍 {branchLabel}
                     </p>
                   </div>
+
+                  {onOpenSettings && (
+                    <>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onOpenSettings();
+                        }}
+                        className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                      >
+                        <div className="flex items-center gap-[10px] min-w-0">
+                          <span className="text-[14px] shrink-0 leading-none">⚙️</span>
+                          <span className="truncate text-[12px]">ตั้งค่า / Settings</span>
+                        </div>
+                        <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
+                      </button>
+                      <div className="h-[1px] bg-brand-border mx-2 my-1" />
+                    </>
+                  )}
 
                   <button
                     type="button"
