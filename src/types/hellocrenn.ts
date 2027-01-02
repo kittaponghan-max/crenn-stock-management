@@ -247,7 +247,8 @@ export type AuditActionType =
   | 'shift_swap_peer_declined'
   | 'shift_swap_approved'
   | 'shift_swap_rejected'
-  | 'shift_swap_cancelled';
+  | 'shift_swap_cancelled'
+  | 'ot_reevaluated';
 
 export interface AttendanceAuditLog {
   id: string;
