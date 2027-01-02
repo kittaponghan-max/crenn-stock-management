@@ -620,11 +620,11 @@ export function HelloCrennApp({
     effectivePerms.settings === 'edit';
 
   return (
-    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-28 overflow-x-clip">
+    <div className="min-h-screen bg-brand-canvas text-brand-dark font-sans pb-28 overflow-x-clip">
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 1: TOP NAVIGATION BAR (Matches Main App TopNav & DESIGN_STANDARD §8) */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-3 w-full">
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-brand-border shadow-xs px-4 md:px-6 lg:px-8 py-3 w-full">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex items-center justify-between">
           {/* Left: Brand Wordmark CRENN + Sub-App Label */}
           <div className="flex items-center gap-2 shrink-0">
@@ -637,7 +637,7 @@ export function HelloCrennApp({
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-[0.22em] uppercase leading-none font-sans">
                 CRENN
               </h1>
-              <p className="text-[9px] text-[#5A8A88] font-bold tracking-widest uppercase mt-0.5">
+              <p className="text-[9px] text-brand-accent-text font-bold tracking-widest uppercase mt-0.5">
                 Hello, Crenn · GPS Time
               </p>
             </button>
@@ -663,8 +663,8 @@ export function HelloCrennApp({
                   onClick={() => setScanMenuOpen((prev) => !prev)}
                   className={`flex flex-col items-center justify-center gap-[2px] px-[12px] py-[6px] rounded-lg min-w-[68px] cursor-pointer relative transition-all duration-150 ${
                     isScanGroupActive || scanMenuOpen
-                      ? 'bg-[#E8F3F2] text-[#5A8A88]'
-                      : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
+                      ? 'bg-brand-tint text-brand-accent-text'
+                      : 'text-brand-muted-soft hover:bg-brand-canvas hover:text-brand-accent-text'
                   }`}
                   title="สแกนเวลา"
                   aria-expanded={scanMenuOpen}
@@ -674,14 +674,14 @@ export function HelloCrennApp({
                   <MapPin size={18} strokeWidth={1.5} />
                   <span
                     className={`text-[9px] leading-none whitespace-nowrap mt-[1px] flex items-center gap-[2px] ${
-                      isScanGroupActive || scanMenuOpen ? 'font-semibold text-[#5A8A88]' : 'font-normal'
+                      isScanGroupActive || scanMenuOpen ? 'font-semibold text-brand-accent-text' : 'font-normal'
                     }`}
                   >
                     สแกนเวลา
                     <ChevronDown
                       size={7}
                       className={`transition-transform duration-150 shrink-0 ${
-                        scanMenuOpen ? 'rotate-180 text-[#5A8A88]' : 'text-current opacity-60'
+                        scanMenuOpen ? 'rotate-180 text-brand-accent-text' : 'text-current opacity-60'
                       }`}
                     />
                   </span>
@@ -692,11 +692,11 @@ export function HelloCrennApp({
                     role="menu"
                     onMouseEnter={clearScanHoverTimer}
                     onMouseLeave={scheduleCloseScanMenu}
-                    className="absolute top-[calc(100%+4px)] left-1/2 -translate-x-1/2 min-w-[270px] bg-white rounded-2xl shadow-xl border border-[#D4E4E3] p-2 z-[100] animate-in fade-in zoom-in-95 duration-150"
+                    className="absolute top-[calc(100%+4px)] left-1/2 -translate-x-1/2 min-w-[270px] bg-white rounded-2xl shadow-xl border border-brand-border p-2 z-[100] animate-in fade-in zoom-in-95 duration-150"
                   >
                     {/* Invisible hover bridge */}
                     <div className="absolute -top-3 left-0 right-0 h-3 bg-transparent" aria-hidden="true" />
-                    <div className="px-3 pt-1 pb-1.5 text-[10px] font-bold text-[#5A8A88] uppercase tracking-wider select-none">
+                    <div className="px-3 pt-1 pb-1.5 text-[10px] font-bold text-brand-accent-text uppercase tracking-wider select-none">
                       ระบบลงเวลา (Attendance)
                     </div>
                     <div className="space-y-1">
@@ -713,27 +713,27 @@ export function HelloCrennApp({
                             }}
                             className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all duration-150 cursor-pointer text-left group select-none ${
                               isSubActive
-                                ? 'bg-[#E8F3F2] text-[#2D4A49] font-bold shadow-xs'
-                                : 'text-slate-700 hover:bg-[#F0F5F4] hover:text-[#1E3A3A] font-medium'
+                                ? 'bg-brand-tint text-brand-dark font-bold shadow-xs'
+                                : 'text-slate-700 hover:bg-brand-canvas hover:text-brand-dark font-medium'
                             }`}
                           >
                             <div className="flex items-start gap-2.5 flex-1 min-w-0 pr-1">
                               <span className="text-sm shrink-0 leading-none mt-0.5">{sub.emoji}</span>
                               <div className="min-w-0 flex-1">
-                                <span className="block text-[12px] text-[#2D4A49] leading-tight">
+                                <span className="block text-[12px] text-brand-dark leading-tight">
                                   {sub.label}
                                 </span>
-                                <span className="block text-[10px] font-normal text-[#6B8F8E] mt-0.5 leading-tight">
+                                <span className="block text-[10px] font-normal text-brand-muted mt-0.5 leading-tight">
                                   {sub.description}
                                 </span>
                               </div>
                             </div>
                             {isSubActive ? (
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88] shrink-0 ml-2" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-brand-accent-text shrink-0 ml-2" />
                             ) : (
                               <ChevronRight
                                 size={13}
-                                className="text-slate-300 group-hover:text-[#5A8A88] transition-colors shrink-0 ml-2"
+                                className="text-slate-300 group-hover:text-brand-accent-text transition-colors shrink-0 ml-2"
                               />
                             )}
                           </button>
@@ -758,8 +758,8 @@ export function HelloCrennApp({
                   }}
                   className={`flex flex-col items-center justify-center gap-[2px] px-[12px] py-[6px] rounded-lg min-w-[68px] cursor-pointer relative transition-all duration-150 ${
                     isActive
-                      ? 'bg-[#E8F3F2] text-[#5A8A88]'
-                      : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
+                      ? 'bg-brand-tint text-brand-accent-text'
+                      : 'text-brand-muted-soft hover:bg-brand-canvas hover:text-brand-accent-text'
                   }`}
                   title={item.label}
                   aria-current={isActive ? 'page' : undefined}
@@ -772,7 +772,7 @@ export function HelloCrennApp({
                   ) : null}
                   <span
                     className={`text-[9px] leading-none whitespace-nowrap mt-[1px] ${
-                      isActive ? 'font-semibold text-[#5A8A88]' : 'font-normal'
+                      isActive ? 'font-semibold text-brand-accent-text' : 'font-normal'
                     }`}
                   >
                     {item.label}
@@ -788,12 +788,12 @@ export function HelloCrennApp({
               <button
                 type="button"
                 onClick={() => setUserMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#D4E4E3] transition-colors focus:outline-none shadow-xs cursor-pointer"
+                className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-brand-tint hover:bg-brand-tint-hover border border-brand-border transition-colors focus:outline-none shadow-xs cursor-pointer"
                 title="โปรไฟล์ผู้ใช้"
                 aria-expanded={userMenuOpen}
                 aria-haspopup="menu"
               >
-                <div className="w-7 h-7 rounded-full bg-[#5A8A88] text-white flex items-center justify-center text-xs font-bold uppercase shrink-0">
+                <div className="w-7 h-7 rounded-full bg-brand-accent-text text-white flex items-center justify-center text-xs font-bold uppercase shrink-0">
                   {userInitial}
                 </div>
                 <div className="text-left hidden sm:block">
@@ -801,14 +801,14 @@ export function HelloCrennApp({
                     {currentUser.name}
                   </p>
                   {currentUser.role && (
-                    <p className="text-[9px] text-[#5A8A88] font-semibold leading-tight capitalize">
+                    <p className="text-[9px] text-brand-accent-text font-semibold leading-tight capitalize">
                       {currentUser.role}
                     </p>
                   )}
                 </div>
                 <ChevronDown
                   size={12}
-                  className={`text-[#5A8A88] transition-transform duration-200 shrink-0 ${
+                  className={`text-brand-accent-text transition-transform duration-200 shrink-0 ${
                     userMenuOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -817,13 +817,13 @@ export function HelloCrennApp({
               {userMenuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full mt-1.5 w-[225px] bg-white border border-[#D4E4E3] rounded-[12px] p-1.5 shadow-[0_8px_24px_rgba(45,74,73,0.12)] z-[200] animate-in fade-in slide-in-from-top-2 duration-150"
+                  className="absolute right-0 top-full mt-1.5 w-[225px] bg-white border border-brand-border rounded-[12px] p-1.5 shadow-[0_8px_24px_rgba(var(--brand-shadow-rgb),0.12)] z-[200] animate-in fade-in slide-in-from-top-2 duration-150"
                 >
-                  <div className="px-3 py-2 rounded-lg bg-[#F8FCFC] border border-[#D4E4E3]/60 mb-1">
-                    <p className="text-[11px] font-bold text-[#2D4A49] truncate">
+                  <div className="px-3 py-2 rounded-lg bg-brand-surface-subtle border border-brand-border/60 mb-1">
+                    <p className="text-[11px] font-bold text-brand-dark truncate">
                       {currentUser.name}
                     </p>
-                    <p className="text-[10px] text-[#6B8F8E] truncate mt-0.5">
+                    <p className="text-[10px] text-brand-muted truncate mt-0.5">
                       📍 {branchLabel}
                     </p>
                   </div>
@@ -835,13 +835,13 @@ export function HelloCrennApp({
                       setUserMenuOpen(false);
                       onSwitchToCafe();
                     }}
-                    className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                    className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
                   >
                     <div className="flex items-center gap-[10px] min-w-0">
                       <span className="text-[14px] shrink-0 leading-none">☕</span>
                       <span className="truncate text-[12px]">สลับไป Cafe Management</span>
                     </div>
-                    <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                    <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
                   </button>
 
                   {onSwitchToProdCalc && (
@@ -852,13 +852,13 @@ export function HelloCrennApp({
                         setUserMenuOpen(false);
                         onSwitchToProdCalc();
                       }}
-                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
                     >
                       <div className="flex items-center gap-[10px] min-w-0">
                         <span className="text-[14px] shrink-0 leading-none">🧮</span>
                         <span className="truncate text-[12px]">สลับไป ProdCalc</span>
                       </div>
-                      <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                      <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
                     </button>
                   )}
 
@@ -870,13 +870,13 @@ export function HelloCrennApp({
                         setUserMenuOpen(false);
                         onSwitchToLeavePortal();
                       }}
-                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
                     >
                       <div className="flex items-center gap-[10px] min-w-0">
                         <span className="text-[14px] shrink-0 leading-none">🗓️</span>
                         <span className="truncate text-[12px]">สลับไป Leave Portal</span>
                       </div>
-                      <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                      <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
                     </button>
                   )}
 
@@ -888,13 +888,13 @@ export function HelloCrennApp({
                         setUserMenuOpen(false);
                         onSwitchToSop();
                       }}
-                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
                     >
                       <div className="flex items-center gap-[10px] min-w-0">
                         <span className="text-[14px] shrink-0 leading-none">📋</span>
                         <span className="truncate text-[12px]">สลับไป SOP</span>
                       </div>
-                      <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                      <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
                     </button>
                   )}
 
@@ -906,17 +906,17 @@ export function HelloCrennApp({
                         setUserMenuOpen(false);
                         onSwitchToPaySnap();
                       }}
-                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-[#2D4A49] hover:bg-[#E8F3F2] hover:text-[#5A8A88] font-normal transition-all duration-100 cursor-pointer text-left group select-none"
+                      className="w-full flex items-center justify-between px-3 py-[9px] rounded-lg text-xs text-brand-dark hover:bg-brand-tint hover:text-brand-accent-text font-normal transition-all duration-100 cursor-pointer text-left group select-none"
                     >
                       <div className="flex items-center gap-[10px] min-w-0">
                         <span className="text-[14px] shrink-0 leading-none">💰</span>
                         <span className="truncate text-[12px]">สลับไป PaySnap</span>
                       </div>
-                      <ChevronRight size={13} className="text-[#A8BCBB] group-hover:text-[#5A8A88] shrink-0 ml-2 transition-colors" />
+                      <ChevronRight size={13} className="text-brand-muted-soft group-hover:text-brand-accent-text shrink-0 ml-2 transition-colors" />
                     </button>
                   )}
 
-                  <div className="h-[1px] bg-[#D4E4E3] mx-2 my-1" />
+                  <div className="h-[1px] bg-brand-border mx-2 my-1" />
 
                   <button
                     type="button"
@@ -943,23 +943,23 @@ export function HelloCrennApp({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 2: SECONDARY STATUS & APP SWITCHER BAR */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="w-full relative bg-white/80 backdrop-blur-xs border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-2 z-10 shrink-0">
+      <section className="w-full relative bg-white/80 backdrop-blur-xs border-b border-brand-border shadow-xs px-4 md:px-6 lg:px-8 py-2 z-10 shrink-0">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs min-h-[32px]">
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <button
               type="button"
               onClick={onSwitchToCafe}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-tint hover:bg-brand-tint-hover border border-brand-accent text-brand-dark transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
               title="สลับไปยังระบบ Cafe Management System"
             >
-              <Coffee size={13} className="text-[#5A8A88]" />
+              <Coffee size={13} className="text-brand-accent-text" />
               <span>Cafe Management</span>
             </button>
             {onSwitchToProdCalc && (
               <button
                 type="button"
                 onClick={onSwitchToProdCalc}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF6FB] hover:bg-[#DDF0F8] border border-[#5BA4C8] text-[#1E5A7A] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-status-info-bg hover:bg-brand-tint-hover border border-status-info text-brand-dark transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
                 title="เปิดแอปพลิเคชัน ProdCalc (คำนวณต้นทุนการผลิต)"
               >
                 <span className="text-sm">🧮</span>
@@ -970,7 +970,7 @@ export function HelloCrennApp({
               <button
                 type="button"
                 onClick={onSwitchToLeavePortal}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4FBF9] hover:bg-[#E1F3EE] border border-[#3D7A6E] text-[#1F4E45] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-surface-alt hover:bg-brand-tint border border-brand-accent text-brand-dark transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
                 title="เปิดแอปพลิเคชัน Leave Portal (ระบบบริหารจัดการการลา)"
               >
                 <span className="text-sm">🗓️</span>
@@ -981,7 +981,7 @@ export function HelloCrennApp({
               <button
                 type="button"
                 onClick={onSwitchToSop}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F7FB] hover:bg-[#E1EEF8] border border-[#5BA4C8] text-[#1E4E6D] transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-surface-alt hover:bg-brand-tint border border-status-info text-brand-dark transition-colors focus:outline-none shadow-xs text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
                 title="เปิดแอปพลิเคชัน SOP (คู่มือมาตรฐานการทำงานและรายงาน R&D)"
               >
                 <span className="text-sm">📋</span>
@@ -1005,8 +1005,8 @@ export function HelloCrennApp({
             {dbStatus === 'connected' && (
               <>
                 <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E] shadow-[0_0_6px_#22C55E]"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-status-success shadow-[0_0_6px_var(--color-status-success)]"></span>
                 </span>
                 <span className="text-emerald-700 whitespace-nowrap">Supabase ● Connected</span>
               </>
@@ -1127,6 +1127,10 @@ export function HelloCrennApp({
               holidays: effectivePerms.shiftsHolidays,
             }}
             onSaveConfig={(next) => handleSaveGeofenceConfig(next, 'shifts')}
+            attendanceRecords={attendanceRecords}
+            actorName={currentUser.name}
+            actorRole={currentUser.role}
+            onRecordsUpdated={setAttendanceRecords}
             onOpenGeofenceSettings={
               effectivePerms.settings !== 'hidden' ? () => setCurrentTab('settings') : undefined
             }
@@ -1152,7 +1156,7 @@ export function HelloCrennApp({
       >
         <div
           ref={mobileScanMenuRef}
-          className="pointer-events-auto relative max-w-md md:max-w-xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1"
+          className="pointer-events-auto relative max-w-md md:max-w-xl mx-auto bg-white/95 border border-brand-border backdrop-blur-md shadow-[0_8px_24px_rgba(var(--brand-shadow-rgb),0.16)] rounded-2xl p-1"
         >
           <div className="flex items-center gap-0.5 md:gap-1 max-md:overflow-x-auto max-md:justify-start md:justify-around scrollbar-none">
             {scanSubItems.length > 0 && (
@@ -1161,8 +1165,8 @@ export function HelloCrennApp({
                 onClick={() => setMobileScanMenuOpen((prev) => !prev)}
                 className={`shrink-0 min-w-[66px] md:min-w-0 md:flex-1 py-1.5 px-1.5 rounded-xl text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                   isScanGroupActive || mobileScanMenuOpen
-                    ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
-                    : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
+                    ? 'bg-brand-tint text-brand-accent-text font-semibold'
+                    : 'text-brand-muted-soft hover:bg-brand-canvas hover:text-brand-accent-text'
                 }`}
                 aria-expanded={mobileScanMenuOpen}
                 aria-haspopup="menu"
@@ -1193,8 +1197,8 @@ export function HelloCrennApp({
                   }}
                   className={`relative shrink-0 min-w-[66px] md:min-w-0 md:flex-1 py-1.5 px-1.5 rounded-xl text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
-                      : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
+                      ? 'bg-brand-tint text-brand-accent-text font-semibold'
+                      : 'text-brand-muted-soft hover:bg-brand-canvas hover:text-brand-accent-text'
                   }`}
                 >
                   <Icon size={16} strokeWidth={1.5} />
@@ -1212,9 +1216,9 @@ export function HelloCrennApp({
           {mobileScanMenuOpen && scanSubItems.length > 0 && (
             <div
               role="menu"
-              className="absolute bottom-[calc(100%+10px)] left-0 w-[265px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-[#D4E4E3] p-2 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150"
+              className="absolute bottom-[calc(100%+10px)] left-0 w-[265px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-brand-border p-2 z-50 animate-in fade-in slide-in-from-bottom-2 duration-150"
             >
-              <div className="px-3 pt-1 pb-1.5 text-[10px] font-bold text-[#5A8A88] uppercase tracking-wider select-none">
+              <div className="px-3 pt-1 pb-1.5 text-[10px] font-bold text-brand-accent-text uppercase tracking-wider select-none">
                 ระบบลงเวลา (Attendance)
               </div>
               <div className="space-y-1">
@@ -1231,21 +1235,21 @@ export function HelloCrennApp({
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2.5 md:py-2 rounded-xl text-xs transition-all cursor-pointer text-left ${
                         isSubActive
-                          ? 'bg-[#E8F3F2] text-[#2D4A49] font-bold'
-                          : 'text-slate-700 hover:bg-[#F0F5F4] font-medium'
+                          ? 'bg-brand-tint text-brand-dark font-bold'
+                          : 'text-slate-700 hover:bg-brand-canvas font-medium'
                       }`}
                     >
                       <div className="flex items-start gap-2 min-w-0 pr-1">
                         <span className="text-sm shrink-0 leading-none mt-0.5">{sub.emoji}</span>
                         <div className="min-w-0">
                           <span className="block text-[12px] leading-tight">{sub.label}</span>
-                          <span className="block text-[10px] font-normal text-[#6B8F8E] mt-0.5 leading-tight">
+                          <span className="block text-[10px] font-normal text-brand-muted mt-0.5 leading-tight">
                             {sub.description}
                           </span>
                         </div>
                       </div>
                       {isSubActive ? (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#5A8A88] shrink-0 ml-2" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-brand-accent-text shrink-0 ml-2" />
                       ) : (
                         <ChevronRight size={13} className="text-slate-300 shrink-0 ml-2" />
                       )}
