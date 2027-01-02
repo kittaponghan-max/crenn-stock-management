@@ -19,7 +19,7 @@ import {
   Check,
   Image as ImageIcon
 } from 'lucide-react';
-import { format, eachDayOfInterval, parseISO, isAfter, addMonths, subMonths } from 'date-fns';
+import { format, eachDayOfInterval, parseISO, isAfter, addMonths, subMonths, addDays, subDays } from 'date-fns';
 import { th } from 'date-fns/locale';
 import { supabase } from '../lib/supabase';
 import { sendDiscordNotification } from '../lib/discordNotify';
@@ -53,6 +53,7 @@ export interface DailySalesRow {
   transfer: number | '';
   cash: number | '';
   creditCard: number | '';
+  delivery: number | '';
   totalRevenue: number | '';
   closingCash: number | '';
   notes: string[];
@@ -231,6 +232,7 @@ export function DailySalesRecord({
       transfer: '',
       cash: '',
       creditCard: '',
+      delivery: '',
       totalRevenue: '',
       closingCash: '',
       notes: [],
@@ -239,7 +241,7 @@ export function DailySalesRecord({
 
     let loadedMap: Record<string, Partial<DailySalesRow>> = {};
 
-    // 1. Try LocalStorage
+    // 1. Try LocalStorage (range cache + per-day cache fallback for Today/Yesterday views)
     try {
       const cached = safeLocalStorageGetItem(localKey);
       if (cached) {
@@ -258,6 +260,22 @@ export function DailySalesRecord({
           });
         }
       }
+
+      dates.forEach((dStr) => {
+        const dayCached = safeLocalStorageGetItem(`daily_sales_day_${currentBranch}_${dStr}`);
+        if (dayCached) {
+          const item = JSON.parse(dayCached);
+          if (item && item.date) {
+            let notesArr: string[] = [];
+            if (Array.isArray(item.notes)) {
+              notesArr = item.notes;
+            } else if (typeof item.note === 'string' && item.note.trim()) {
+              notesArr = item.note.split('\n').filter(Boolean);
+            }
+            loadedMap[item.date] = { ...loadedMap[item.date], ...item, notes: notesArr };
+          }
+        }
+      });
     } catch (e) {
       console.error('Failed reading local storage for daily sales', e);
     }
@@ -284,12 +302,14 @@ export function DailySalesRecord({
             if (typeof rec.note === 'string' && rec.note.trim()) {
               notesArr = rec.note.split('\n').map((s: string) => s.trim()).filter(Boolean);
             }
+            const existingLocalDelivery = loadedMap[rec.date]?.delivery;
             loadedMap[rec.date] = {
               date: rec.date,
               openingCash: rec.opening_cash === null || rec.opening_cash === undefined ? '' : Math.round(Number(rec.opening_cash)),
               transfer: rec.transfer === null || rec.transfer === undefined ? '' : Math.round(Number(rec.transfer)),
               cash: rec.cash === null || rec.cash === undefined ? '' : Math.round(Number(rec.cash)),
               creditCard: rec.credit_card === null || rec.credit_card === undefined ? '' : Number(rec.credit_card),
+              delivery: rec.delivery === undefined ? (existingLocalDelivery ?? '') : rec.delivery === null ? '' : Number(rec.delivery),
               totalRevenue: rec.total_revenue === null || rec.total_revenue === undefined ? '' : Math.round(Number(rec.total_revenue)),
               closingCash: rec.closing_cash === null || rec.closing_cash === undefined ? '' : Math.round(Number(rec.closing_cash)),
               notes: notesArr,
@@ -308,7 +328,8 @@ export function DailySalesRecord({
         const t = found.transfer === '' || found.transfer === undefined ? 0 : Math.round(Number(found.transfer));
         const c = found.cash === '' || found.cash === undefined ? 0 : Math.round(Number(found.cash));
         const cc = found.creditCard === '' || found.creditCard === undefined ? 0 : Number(found.creditCard);
-        const autoTot = (t || c || cc) ? Math.round(t + c + cc) : '';
+        const dl = found.delivery === '' || found.delivery === undefined ? 0 : Number(found.delivery);
+        const autoTot = (t || c || cc || dl) ? Math.round(t + c + cc + dl) : '';
         const rev = found.totalRevenue !== undefined && found.totalRevenue !== '' ? found.totalRevenue : autoTot;
         
         return {
@@ -338,22 +359,23 @@ export function DailySalesRecord({
       const updated = [...prev];
       const row = { ...updated[index] };
 
-      if (field === 'creditCard') {
+      if (field === 'creditCard' || field === 'delivery') {
         const numVal = rawValue === '' ? '' : parseFloat(rawValue);
-        row.creditCard = (numVal === '' || isNaN(numVal)) ? '' : numVal;
+        row[field] = (numVal === '' || isNaN(numVal)) ? '' : numVal;
       } else {
         const numVal = rawValue === '' ? '' : parseInt(rawValue, 10);
         (row as any)[field] = (numVal === '' || isNaN(numVal)) ? '' : numVal;
       }
 
-      // Auto calculate totalRevenue if editing transfer, cash, or creditCard
-      if (field === 'transfer' || field === 'cash' || field === 'creditCard') {
+      // Auto calculate totalRevenue if editing transfer, cash, creditCard, or delivery
+      if (field === 'transfer' || field === 'cash' || field === 'creditCard' || field === 'delivery') {
         const t = row.transfer === '' ? 0 : Number(row.transfer);
         const c = row.cash === '' ? 0 : Number(row.cash);
         const cc = row.creditCard === '' ? 0 : Number(row.creditCard);
+        const dl = row.delivery === '' ? 0 : Number(row.delivery);
 
-        if (t > 0 || c > 0 || cc > 0) {
-          row.totalRevenue = Math.round(t + c + cc);
+        if (t > 0 || c > 0 || cc > 0 || dl > 0) {
+          row.totalRevenue = Math.round(t + c + cc + dl);
           row.isAutoCalculated = true;
         } else {
           row.totalRevenue = '';
@@ -460,24 +482,48 @@ export function DailySalesRecord({
     el.style.height = `${Math.max(24, el.scrollHeight)}px`;
   };
 
-  // Period Navigation (< and > buttons)
+  // Period Navigation (< and > buttons — steps by day when viewing single day, by month for ranges)
   const handleNavigatePeriod = (direction: 'prev' | 'next') => {
     try {
       const currentStart = parseISO(appliedRange.start);
       const currentEnd = parseISO(appliedRange.end);
-      
-      const newStart = direction === 'next' ? addMonths(currentStart, 1) : subMonths(currentStart, 1);
-      const newEnd = direction === 'next' ? addMonths(currentEnd, 1) : subMonths(currentEnd, 1);
-      
+      const isSingleDay = appliedRange.start === appliedRange.end;
+
+      const newStart = isSingleDay
+        ? (direction === 'next' ? addDays(currentStart, 1) : subDays(currentStart, 1))
+        : (direction === 'next' ? addMonths(currentStart, 1) : subMonths(currentStart, 1));
+      const newEnd = isSingleDay
+        ? newStart
+        : (direction === 'next' ? addMonths(currentEnd, 1) : subMonths(currentEnd, 1));
+
       const sStr = format(newStart, 'yyyy-MM-dd');
       const eStr = format(newEnd, 'yyyy-MM-dd');
-      
+
       setStartDateStr(sStr);
       setEndDateStr(eStr);
       setAppliedRange({ start: sStr, end: eStr });
     } catch (e) {
       console.error('Period navigation error', e);
     }
+  };
+
+  // Quick Date Filter: Today / Yesterday / Default Period
+  const handleQuickFilter = (mode: 'today' | 'yesterday' | 'period') => {
+    if (mode === 'period') {
+      const range = getDefaultDateRange(currentBranch);
+      const s = format(range.start, 'yyyy-MM-dd');
+      const e = format(range.end, 'yyyy-MM-dd');
+      setStartDateStr(s);
+      setEndDateStr(e);
+      setAppliedRange({ start: s, end: e });
+      return;
+    }
+
+    const targetDate = mode === 'today' ? new Date() : subDays(new Date(), 1);
+    const dStr = format(targetDate, 'yyyy-MM-dd');
+    setStartDateStr(dStr);
+    setEndDateStr(dStr);
+    setAppliedRange({ start: dStr, end: dStr });
   };
 
   // Save to Supabase and LocalStorage
@@ -489,8 +535,22 @@ export function DailySalesRecord({
     const dates = displayedDays.map(w => w.dateStr);
     const localKey = `daily_sales_${currentBranch}_${dates[0]}`;
 
-    // 1. Save to LocalStorage
+    // 1. Save to LocalStorage (range cache + per-day cache for seamless switching with Today/Yesterday)
     safeLocalStorageSetItem(localKey, JSON.stringify(rows));
+    rows.forEach((r) => {
+      const hasAnyData =
+        r.openingCash !== '' ||
+        r.transfer !== '' ||
+        r.cash !== '' ||
+        r.creditCard !== '' ||
+        r.delivery !== '' ||
+        r.totalRevenue !== '' ||
+        r.closingCash !== '' ||
+        (r.notes && r.notes.length > 0);
+      if (hasAnyData) {
+        safeLocalStorageSetItem(`daily_sales_day_${currentBranch}_${r.date}`, JSON.stringify(r));
+      }
+    });
 
     // 2. Compute granular changes for audit log
     const changes: Array<{
@@ -512,6 +572,7 @@ export function DailySalesRecord({
         transfer: '',
         cash: '',
         creditCard: '',
+        delivery: '',
         totalRevenue: '',
         closingCash: '',
         notes: [],
@@ -523,6 +584,7 @@ export function DailySalesRecord({
         originalRow.transfer !== '' ||
         originalRow.cash !== '' ||
         originalRow.creditCard !== '' ||
+        originalRow.delivery !== '' ||
         originalRow.totalRevenue !== '' ||
         originalRow.closingCash !== '' ||
         (originalRow.notes && originalRow.notes.length > 0);
@@ -555,6 +617,7 @@ export function DailySalesRecord({
       compareField('โอน (Transfer)', originalRow.transfer, currentRow.transfer);
       compareField('เงินสด (Cash)', originalRow.cash, currentRow.cash);
       compareField('บัตร/ช่องทางอื่น', originalRow.creditCard, currentRow.creditCard);
+      compareField('Delivery', originalRow.delivery, currentRow.delivery);
       compareField('ยอดขายรวม (POS Total)', originalRow.totalRevenue, currentRow.totalRevenue);
       compareField('นับเงินสดปิดกะ', originalRow.closingCash, currentRow.closingCash);
 
@@ -619,7 +682,7 @@ export function DailySalesRecord({
     if (supabase) {
       try {
         const recordsToUpsert = rows
-          .filter(r => r.openingCash !== '' || r.totalRevenue !== '' || r.transfer !== '' || r.cash !== '' || r.creditCard !== '' || r.closingCash !== '' || (r.notes && r.notes.length > 0))
+          .filter(r => r.openingCash !== '' || r.totalRevenue !== '' || r.transfer !== '' || r.cash !== '' || r.creditCard !== '' || r.delivery !== '' || r.closingCash !== '' || (r.notes && r.notes.length > 0))
           .map(r => ({
             date: r.date,
             branch: currentBranch,
@@ -627,6 +690,7 @@ export function DailySalesRecord({
             transfer: r.transfer === '' ? 0 : Math.round(Number(r.transfer)),
             cash: r.cash === '' ? 0 : Math.round(Number(r.cash)),
             credit_card: r.creditCard === '' ? 0 : Number(Number(r.creditCard).toFixed(2)),
+            delivery: r.delivery === '' ? 0 : Number(Number(r.delivery).toFixed(2)),
             total_revenue: r.totalRevenue === '' ? 0 : Math.round(Number(r.totalRevenue)),
             closing_cash: r.closingCash === '' ? 0 : Math.round(Number(r.closingCash)),
             note: (r.notes || []).join('\n'),
@@ -635,9 +699,23 @@ export function DailySalesRecord({
           }));
 
         if (recordsToUpsert.length > 0) {
-          const { error } = await supabase
+          let { error } = await supabase
             .from('daily_sales_records')
             .upsert(recordsToUpsert, { onConflict: 'date,branch' });
+
+          let missingDeliveryColumn = false;
+          if (
+            error &&
+            (error.code === 'PGRST204' || error.code === '42703') &&
+            error.message?.toLowerCase().includes('delivery')
+          ) {
+            missingDeliveryColumn = true;
+            const fallbackRecords = recordsToUpsert.map(({ delivery: _d, ...rest }) => rest);
+            const retryRes = await supabase
+              .from('daily_sales_records')
+              .upsert(fallbackRecords, { onConflict: 'date,branch' });
+            error = retryRes.error;
+          }
 
           if (error) {
             if (error.code === '42P01' || error.message?.includes('does not exist')) {
@@ -650,11 +728,19 @@ export function DailySalesRecord({
               throw error;
             }
           } else {
-            setTableExistsWarning(null);
-            setSaveStatus({
-              type: 'success',
-              message: 'บันทึกข้อมูลสำเร็จ',
-            });
+            if (missingDeliveryColumn) {
+              setTableExistsWarning('ยังไม่มีคอลัมน์ delivery ในตาราง daily_sales_records บน Supabase — กรุณารันไฟล์ verify_and_fix_all_supabase.sql เพื่อบันทึกยอด Delivery ขึ้นฐานข้อมูล (ระบบเก็บยอด Delivery ไว้ในเครื่องชั่วคราวแล้ว)');
+              setSaveStatus({
+                type: 'info',
+                message: 'บันทึกยอดหลักขึ้น Supabase แล้ว (ยอด Delivery เก็บไว้ในเครื่องชั่วคราว กรุณารัน SQL อัปเดตตาราง)',
+              });
+            } else {
+              setTableExistsWarning(null);
+              setSaveStatus({
+                type: 'success',
+                message: 'บันทึกข้อมูลสำเร็จ',
+              });
+            }
 
             // Record to Supabase audit_logs
             try {
@@ -703,7 +789,7 @@ export function DailySalesRecord({
 
     // Send Discord Notification (non-blocking)
     if (changes.length > 0) {
-      const totalSavedDays = rows.filter(r => r.totalRevenue !== '' || r.cash !== '' || r.transfer !== '').length;
+      const totalSavedDays = rows.filter(r => r.totalRevenue !== '' || r.cash !== '' || r.transfer !== '' || r.creditCard !== '' || r.delivery !== '').length;
       const previewChanges = changes
         .slice(0, 6)
         .map(c => `- ${c.dayLabel} (${c.field}): ${c.oldVal} ➔ ${c.newVal}${c.unit ? ` ${c.unit}` : ''}`)
@@ -759,6 +845,7 @@ export function DailySalesRecord({
       if (norm(cur.transfer) !== norm(o.transfer)) return true;
       if (norm(cur.cash) !== norm(o.cash)) return true;
       if (norm(cur.creditCard) !== norm(o.creditCard)) return true;
+      if (norm(cur.delivery) !== norm(o.delivery)) return true;
       if (norm(cur.totalRevenue) !== norm(o.totalRevenue)) return true;
       if (norm(cur.closingCash) !== norm(o.closingCash)) return true;
 
@@ -816,6 +903,7 @@ export function DailySalesRecord({
       'เงินโอน (บาท)': r.transfer !== '' ? Math.round(Number(r.transfer)) : 0,
       'เงินสด (บาท)': r.cash !== '' ? Math.round(Number(r.cash)) : 0,
       'บัตรเครดิต (บาท)': r.creditCard !== '' ? Number(Number(r.creditCard).toFixed(2)) : 0,
+      'Delivery (บาท)': r.delivery !== '' ? Number(Number(r.delivery).toFixed(2)) : 0,
       'รายรับรวม (บาท)': r.totalRevenue !== '' ? Math.round(Number(r.totalRevenue)) : 0,
       'เงินสดปิดร้าน (บาท)': r.closingCash !== '' ? Math.round(Number(r.closingCash)) : 0,
       'หมายเหตุ': (r.notes || []).join('; '),
@@ -826,6 +914,7 @@ export function DailySalesRecord({
     const sumTransfer = rows.reduce((s, r) => s + (Number(r.transfer) || 0), 0);
     const sumCash = rows.reduce((s, r) => s + (Number(r.cash) || 0), 0);
     const sumCredit = rows.reduce((s, r) => s + (Number(r.creditCard) || 0), 0);
+    const sumDelivery = rows.reduce((s, r) => s + (Number(r.delivery) || 0), 0);
     const sumRevenue = rows.reduce((s, r) => s + (Number(r.totalRevenue) || 0), 0);
     const sumClosing = rows.reduce((s, r) => s + (Number(r.closingCash) || 0), 0);
 
@@ -835,6 +924,7 @@ export function DailySalesRecord({
       'เงินโอน (บาท)': Math.round(sumTransfer),
       'เงินสด (บาท)': Math.round(sumCash),
       'บัตรเครดิต (บาท)': Number(sumCredit.toFixed(2)),
+      'Delivery (บาท)': Number(sumDelivery.toFixed(2)),
       'รายรับรวม (บาท)': Math.round(sumRevenue),
       'เงินสดปิดร้าน (บาท)': Math.round(sumClosing),
       'หมายเหตุ': '',
@@ -856,10 +946,11 @@ export function DailySalesRecord({
         transfer: acc.transfer + (r.transfer !== '' ? Number(r.transfer) : 0),
         cash: acc.cash + (r.cash !== '' ? Number(r.cash) : 0),
         credit: acc.credit + (r.creditCard !== '' ? Number(r.creditCard) : 0),
+        delivery: acc.delivery + (r.delivery !== '' ? Number(r.delivery) : 0),
         revenue: acc.revenue + (r.totalRevenue !== '' ? Number(r.totalRevenue) : 0),
         closing: acc.closing + (r.closingCash !== '' ? Number(r.closingCash) : 0),
       }),
-      { opening: 0, transfer: 0, cash: 0, credit: 0, revenue: 0, closing: 0 }
+      { opening: 0, transfer: 0, cash: 0, credit: 0, delivery: 0, revenue: 0, closing: 0 }
     );
   }, [rows]);
 
@@ -870,8 +961,26 @@ export function DailySalesRecord({
     const last = displayedDays[displayedDays.length - 1].rawDate;
     const firstStr = format(first, 'd MMM yyyy', { locale: th });
     const lastStr = format(last, 'd MMM yyyy', { locale: th });
-    return `${firstStr} – ${lastStr}`;
+    return firstStr === lastStr ? firstStr : `${firstStr} – ${lastStr}`;
   }, [displayedDays]);
+
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  const yesterdayStr = format(subDays(new Date(), 1), 'yyyy-MM-dd');
+  const defaultPeriodRange = useMemo(() => {
+    const r = getDefaultDateRange(currentBranch);
+    return {
+      start: format(r.start, 'yyyy-MM-dd'),
+      end: format(r.end, 'yyyy-MM-dd'),
+    };
+  }, [currentBranch]);
+  const activeQuickMode: 'today' | 'yesterday' | 'period' | 'custom' =
+    appliedRange.start === todayStr && appliedRange.end === todayStr
+      ? 'today'
+      : appliedRange.start === yesterdayStr && appliedRange.end === yesterdayStr
+        ? 'yesterday'
+        : appliedRange.start === defaultPeriodRange.start && appliedRange.end === defaultPeriodRange.end
+          ? 'period'
+          : 'custom';
 
   // Apply new date range from inputs
   const handleApplyRange = (e: React.FormEvent) => {
@@ -910,7 +1019,7 @@ export function DailySalesRecord({
           <div className="flex-1">
             <p className="font-bold">{tableExistsWarning}</p>
             <p className="text-[9.5px] md:text-[10.5px] text-amber-700 mt-0.5">
-              คอลัมน์ในตาราง daily_sales_records: <code className="bg-amber-100 px-1 py-0.5 rounded text-[9.5px] md:text-[10.5px]">date, branch, opening_cash, transfer, cash, credit_card, total_revenue, closing_cash, note, recorded_by, created_at</code>
+              คอลัมน์ในตาราง daily_sales_records: <code className="bg-amber-100 px-1 py-0.5 rounded text-[9.5px] md:text-[10.5px]">date, branch, opening_cash, transfer, cash, credit_card, delivery, total_revenue, closing_cash, note, recorded_by, created_at</code>
             </p>
           </div>
         </div>
@@ -956,7 +1065,7 @@ export function DailySalesRecord({
             </button>
 
             <span className="h-[36px] md:h-[30px] inline-flex items-center text-[10px] md:text-[11px] font-[600] text-brand-dark bg-brand-tint px-3 rounded-[8px] border border-brand-border/40 whitespace-nowrap shadow-2xs tabular-nums">
-              ช่วง: {summaryDateRangeLabel}
+              {appliedRange.start === appliedRange.end ? `วันที่: ${summaryDateRangeLabel}` : `ช่วง: ${summaryDateRangeLabel}`}
             </span>
 
             <button
@@ -974,48 +1083,84 @@ export function DailySalesRecord({
         {/* DIVIDER BETWEEN ROW 1 AND ROW 2 */}
         <div className="h-[1px] bg-brand-canvas my-3 w-full" />
 
-        {/* ROW 2: Date inputs (left, admin only) + Action buttons (right) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 w-full">
-          {/* LEFT: Admin Date Pickers */}
-          {canEditDate ? (
-            <form onSubmit={handleApplyRange} className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <span className="text-[10px] md:text-[11px] text-brand-muted whitespace-nowrap">เริ่มต้น:</span>
-              <input
-                type="date"
-                value={startDateStr}
-                max={endDateStr || undefined}
-                onChange={(e) => {
-                  const next = normalizeDateRange(e.target.value, endDateStr, 'start');
-                  setStartDateStr(next.startDate);
-                  setEndDateStr(next.endDate);
-                }}
-                className="bg-white border border-brand-border rounded-[8px] px-2.5 py-1 text-[10px] md:text-[11px] text-brand-dark w-[140px] sm:w-[130px] h-[38px] md:h-[32px] focus:outline-none focus:border-brand-accent tabular-nums"
-              />
-
-              <span className="text-[10px] md:text-[11px] text-brand-muted whitespace-nowrap ml-0.5 sm:ml-0">สิ้นสุด:</span>
-              <input
-                type="date"
-                value={endDateStr}
-                min={startDateStr || undefined}
-                onChange={(e) => {
-                  const next = normalizeDateRange(startDateStr, e.target.value, 'end');
-                  setStartDateStr(next.startDate);
-                  setEndDateStr(next.endDate);
-                }}
-                className="bg-white border border-brand-border rounded-[8px] px-2.5 py-1 text-[10px] md:text-[11px] text-brand-dark w-[140px] sm:w-[130px] h-[38px] md:h-[32px] focus:outline-none focus:border-brand-accent tabular-nums"
-              />
-
+        {/* ROW 2: Quick Filter (Today/Yesterday/Period) + Admin Date inputs (left) + Action buttons (right) */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 w-full">
+          {/* LEFT: Quick Filter + Admin Date Pickers */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="inline-flex items-center bg-brand-canvas p-0.5 rounded-[8px] border border-brand-border shrink-0" role="group" aria-label="ตัวกรองวันที่ด่วน">
               <button
-                type="submit"
-                className="bg-brand-accent-text hover:bg-brand-accent-dark text-white text-[10px] md:text-[11px] font-[600] rounded-[8px] px-3 py-[6px] h-[38px] md:h-[32px] transition-colors cursor-pointer shadow-xs flex items-center gap-1 shrink-0"
+                type="button"
+                onClick={() => handleQuickFilter('today')}
+                className={`px-2.5 min-h-[34px] md:min-h-0 md:h-[26px] rounded-[6px] text-[10px] md:text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap ${
+                  activeQuickMode === 'today'
+                    ? 'bg-brand-accent-text text-white shadow-2xs'
+                    : 'text-brand-dark hover:bg-brand-tint/70'
+                }`}
               >
-                <RefreshCw size={12} />
-                <span>ดูช่วงนี้</span>
+                Today
               </button>
-            </form>
-          ) : (
-            <div />
-          )}
+              <button
+                type="button"
+                onClick={() => handleQuickFilter('yesterday')}
+                className={`px-2.5 min-h-[34px] md:min-h-0 md:h-[26px] rounded-[6px] text-[10px] md:text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap ${
+                  activeQuickMode === 'yesterday'
+                    ? 'bg-brand-accent-text text-white shadow-2xs'
+                    : 'text-brand-dark hover:bg-brand-tint/70'
+                }`}
+              >
+                Yesterday
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickFilter('period')}
+                className={`px-2.5 min-h-[34px] md:min-h-0 md:h-[26px] rounded-[6px] text-[10px] md:text-[11px] font-[600] transition-colors cursor-pointer whitespace-nowrap ${
+                  activeQuickMode === 'period'
+                    ? 'bg-brand-accent-text text-white shadow-2xs'
+                    : 'text-brand-dark hover:bg-brand-tint/70'
+                }`}
+              >
+                รอบนี้
+              </button>
+            </div>
+
+            {canEditDate && (
+              <form onSubmit={handleApplyRange} className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <span className="text-[10px] md:text-[11px] text-brand-muted whitespace-nowrap">เริ่มต้น:</span>
+                <input
+                  type="date"
+                  value={startDateStr}
+                  max={endDateStr || undefined}
+                  onChange={(e) => {
+                    const next = normalizeDateRange(e.target.value, endDateStr, 'start');
+                    setStartDateStr(next.startDate);
+                    setEndDateStr(next.endDate);
+                  }}
+                  className="bg-white border border-brand-border rounded-[8px] px-2.5 py-1 text-[10px] md:text-[11px] text-brand-dark w-[136px] sm:w-[128px] h-[38px] md:h-[32px] focus:outline-none focus:border-brand-accent tabular-nums"
+                />
+
+                <span className="text-[10px] md:text-[11px] text-brand-muted whitespace-nowrap ml-0.5 sm:ml-0">สิ้นสุด:</span>
+                <input
+                  type="date"
+                  value={endDateStr}
+                  min={startDateStr || undefined}
+                  onChange={(e) => {
+                    const next = normalizeDateRange(startDateStr, e.target.value, 'end');
+                    setStartDateStr(next.startDate);
+                    setEndDateStr(next.endDate);
+                  }}
+                  className="bg-white border border-brand-border rounded-[8px] px-2.5 py-1 text-[10px] md:text-[11px] text-brand-dark w-[136px] sm:w-[128px] h-[38px] md:h-[32px] focus:outline-none focus:border-brand-accent tabular-nums"
+                />
+
+                <button
+                  type="submit"
+                  className="bg-brand-accent-text hover:bg-brand-accent-dark text-white text-[10px] md:text-[11px] font-[600] rounded-[8px] px-3 py-[6px] h-[38px] md:h-[32px] transition-colors cursor-pointer shadow-xs flex items-center gap-1 shrink-0"
+                >
+                  <RefreshCw size={12} />
+                  <span>ดูช่วงนี้</span>
+                </button>
+              </form>
+            )}
+          </div>
 
           {/* RIGHT: Action Buttons (Save + Export Dropdown) */}
           <div className="flex items-center gap-1.5 w-full sm:w-auto sm:ml-auto relative flex-wrap justify-start sm:justify-end" data-export-ignore="true">
@@ -1123,13 +1268,13 @@ export function DailySalesRecord({
         style={{
           position: 'relative',
         }}
-        className="max-h-[58dvh] md:max-h-[calc(100vh-280px)] overflow-y-auto overflow-x-hidden overscroll-none bg-white rounded-xl border border-brand-border shadow-[0_2px_8px_rgba(var(--brand-accent-rgb),0.06)] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-brand-muted-soft [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-brand-muted"
+        className="max-h-[58dvh] md:max-h-[calc(100vh-280px)] overflow-y-auto overflow-x-auto overscroll-none bg-white rounded-xl border border-brand-border shadow-[0_2px_8px_rgba(var(--brand-accent-rgb),0.06)] [&::-webkit-scrollbar]:w-[6px] [&::-webkit-scrollbar]:h-[6px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-brand-muted-soft [&::-webkit-scrollbar-thumb]:rounded-[3px] hover:[&::-webkit-scrollbar-thumb]:bg-brand-muted"
       >
         <table 
           style={{ tableLayout: 'fixed', width: '100%' }} 
-          className="w-full text-left border-collapse"
+          className="w-full min-w-[780px] text-left border-collapse"
         >
-          <colgroup><col style={{ width: '100px' }} /><col style={{ width: '85px' }} /><col style={{ width: '72px' }} /><col style={{ width: '72px' }} /><col style={{ width: '78px' }} /><col style={{ width: '82px' }} /><col style={{ width: '90px' }} /><col style={{ width: 'auto' }} /></colgroup>
+          <colgroup><col style={{ width: '92px' }} /><col style={{ width: '78px' }} /><col style={{ width: '70px' }} /><col style={{ width: '70px' }} /><col style={{ width: '76px' }} /><col style={{ width: '76px' }} /><col style={{ width: '78px' }} /><col style={{ width: '82px' }} /><col style={{ width: 'auto' }} /></colgroup>
 
           {/* Frozen Sticky Header (Change 1: Full Visibility & Wrapping) */}
           <thead className="sticky top-0 z-10 bg-brand-dark">
@@ -1163,6 +1308,12 @@ export function DailySalesRecord({
                 className="sticky top-0 bg-brand-dark"
               >
                 บัตรเครดิต
+              </th>
+              <th 
+                style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
+                className="sticky top-0 bg-brand-dark"
+              >
+                Delivery
               </th>
               <th 
                 style={{ height: 'auto', minHeight: '40px', padding: '6px 4px', whiteSpace: 'normal', wordBreak: 'break-word', textAlign: 'center', verticalAlign: 'middle', lineHeight: 1.3 }}
@@ -1271,7 +1422,22 @@ export function DailySalesRecord({
                     />
                   </td>
 
-                  {/* 6. รายรับรวม (Integer only) */}
+                  {/* 6. Delivery (2 decimal places) */}
+                  <td className="py-1 px-1 align-top">
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      disabled={isReadOnly}
+                      value={row.delivery === '' ? '' : row.delivery}
+                      onChange={(e) => handleChange(index, 'delivery', e.target.value)}
+                      placeholder="0.00"
+                      style={{ padding: '3px 5px' }}
+                      className="w-full h-[26px] md:h-[28px] bg-white border border-brand-border rounded-[4px] font-[400] text-[9.5px] md:text-[10.5px] tabular-nums text-right text-brand-dark placeholder-brand-muted-soft focus:outline-none focus:border-brand-accent focus:bg-brand-tint transition-colors disabled:bg-brand-surface-subtle disabled:opacity-80 disabled:cursor-not-allowed"
+                    />
+                  </td>
+
+                  {/* 7. รายรับรวม (Integer only) */}
                   <td className="py-1 px-1 align-top">
                     <input
                       type="number"
@@ -1287,7 +1453,7 @@ export function DailySalesRecord({
                           ? 'bg-brand-tint border-brand-accent text-brand-accent-text font-[600]'
                           : 'bg-white border-brand-border text-brand-dark focus:bg-brand-tint'
                       }`}
-                      title={row.isAutoCalculated ? 'คำนวณอัตโนมัติจาก เงินโอน + เงินสด + บัตรเครดิต' : 'ยอดที่ระบุเอง'}
+                      title={row.isAutoCalculated ? 'คำนวณอัตโนมัติจาก เงินโอน + เงินสด + บัตรเครดิต + Delivery' : 'ยอดที่ระบุเอง'}
                     />
                   </td>
 
@@ -1511,7 +1677,14 @@ export function DailySalesRecord({
                   : '0.00'}
               </td>
 
-              {/* 6. รายรับรวม */}
+              {/* 6. Delivery */}
+              <td className="py-2 px-1 text-right tabular-nums text-brand-accent-text sticky bottom-0 bg-brand-tint">
+                {totals.delivery > 0 
+                  ? totals.delivery.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) 
+                  : '0.00'}
+              </td>
+
+              {/* 7. รายรับรวม */}
               <td className="py-2 px-1 text-right tabular-nums text-brand-dark font-[800] sticky bottom-0 bg-brand-tint">
                 {totals.revenue > 0 ? Math.round(totals.revenue).toLocaleString('th-TH') : '0'}
               </td>
