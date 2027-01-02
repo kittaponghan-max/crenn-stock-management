@@ -85,7 +85,7 @@ const getAuditActionBadge = (
 ): { label: string; cls: string } => {
   switch (actionType) {
     case 'device_bound':
-      return { label: 'ผูกอุปกรณ์', cls: 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]' };
+      return { label: 'ผูกอุปกรณ์', cls: 'bg-brand-tint text-brand-dark border-brand-border' };
     case 'device_change_requested':
       return { label: 'ขอเปลี่ยนเครื่อง', cls: 'bg-sky-50 text-sky-700 border-sky-200' };
     case 'device_change_approved':
@@ -101,11 +101,13 @@ const getAuditActionBadge = (
     case 'correction_rejected':
       return { label: 'ปฏิเสธแก้เวลา', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
     case 'admin_checkout':
-      return { label: 'Admin Check-out แทน', cls: 'bg-teal-50 text-teal-800 border-teal-200' };
+      return { label: 'Admin Check-out แทน', cls: 'bg-status-info-bg text-status-info border-status-info-border' };
     case 'shift_swap_requested':
       return { label: 'ขอแลกเวร/วันหยุด', cls: 'bg-sky-50 text-sky-700 border-sky-200' };
     case 'shift_swap_peer_accepted':
-      return { label: 'เพื่อนร่วมงานตกลงแลกเวร', cls: 'bg-teal-50 text-teal-700 border-teal-200' };
+      return { label: 'เพื่อนร่วมงานตกลงแลกเวร', cls: 'bg-brand-tint text-brand-accent-text border-brand-border-strong' };
+    case 'ot_reevaluated':
+      return { label: 'ปัดรอบคำนวณ OT ซ้ำ', cls: 'bg-status-info-bg text-status-info border-status-info-border' };
     case 'shift_swap_peer_declined':
       return { label: 'เพื่อนร่วมงานปฏิเสธแลกเวร', cls: 'bg-rose-50 text-rose-700 border-rose-200' };
     case 'shift_swap_approved':
@@ -557,7 +559,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
         subtitle="ยื่นคำขอแก้ไขเวลาที่ลืมสแกน ตรวจสอบและเปลี่ยนเครื่องประจำตัวพนักงาน พร้อมบันทึก Audit Log ทุกขั้นตอน"
         actions={
           activeSubTabIsReadOnly ? (
-            <div className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] text-[#6B8F8E] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5">
+            <div className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-brand-canvas border border-brand-border text-brand-muted text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5">
               <ShieldCheck size={13} className="shrink-0" />
               <span>โหมดดูอย่างเดียว (Read-Only)</span>
             </div>
@@ -565,15 +567,15 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
         }
         toolbar={
           <div className="flex flex-wrap items-center justify-between gap-2 w-full">
-            <div className="flex flex-wrap items-center gap-1 bg-[#F0F5F4] p-0.5 rounded-[9px] border border-[#D4E4E3]">
+            <div className="flex flex-wrap items-center gap-1 bg-brand-canvas p-0.5 rounded-[9px] border border-brand-border">
               {permCorrections !== 'hidden' && (
                 <button
                   type="button"
                   onClick={() => setSubTab('corrections')}
                   className={`min-h-[34px] md:min-h-0 py-1.5 px-3 rounded-[7px] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                     subTab === 'corrections'
-                      ? 'bg-[#5A8A88] text-white shadow-xs'
-                      : 'text-[#2D4A49] hover:bg-white'
+                      ? 'bg-brand-accent-text text-white shadow-xs'
+                      : 'text-brand-dark hover:bg-white'
                   }`}
                 >
                   <FileClock size={13} />
@@ -582,7 +584,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                     <span
                       className={`px-1.5 py-0.2 rounded-full text-[9.5px] md:text-[10.5px] font-bold tabular-nums ${
                         subTab === 'corrections'
-                          ? 'bg-white text-[#2D4A49]'
+                          ? 'bg-white text-brand-dark'
                           : 'bg-amber-500 text-white'
                       }`}
                     >
@@ -598,8 +600,8 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                   onClick={() => setSubTab('devices')}
                   className={`min-h-[34px] md:min-h-0 py-1.5 px-3 rounded-[7px] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                     subTab === 'devices'
-                      ? 'bg-[#5A8A88] text-white shadow-xs'
-                      : 'text-[#2D4A49] hover:bg-white'
+                      ? 'bg-brand-accent-text text-white shadow-xs'
+                      : 'text-brand-dark hover:bg-white'
                   }`}
                 >
                   <Smartphone size={13} />
@@ -608,7 +610,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                     <span
                       className={`px-1.5 py-0.2 rounded-full text-[9.5px] md:text-[10.5px] font-bold tabular-nums ${
                         subTab === 'devices'
-                          ? 'bg-white text-[#2D4A49]'
+                          ? 'bg-white text-brand-dark'
                           : 'bg-amber-500 text-white'
                       }`}
                     >
@@ -624,8 +626,8 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                   onClick={() => setSubTab('audit')}
                   className={`min-h-[34px] md:min-h-0 py-1.5 px-3 rounded-[7px] text-[10px] md:text-[11px] font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                     subTab === 'audit'
-                      ? 'bg-[#5A8A88] text-white shadow-xs'
-                      : 'text-[#2D4A49] hover:bg-white'
+                      ? 'bg-brand-accent-text text-white shadow-xs'
+                      : 'text-brand-dark hover:bg-white'
                   }`}
                 >
                   <ScrollText size={13} />
@@ -634,11 +636,11 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
               )}
             </div>
 
-            <div className="text-[10px] md:text-[11px] text-[#6B8F8E] flex items-center gap-1.5 tabular-nums">
-              <ShieldCheck size={13} className="text-[#5A8A88]" />
+            <div className="text-[10px] md:text-[11px] text-brand-muted flex items-center gap-1.5 tabular-nums">
+              <ShieldCheck size={13} className="text-brand-accent-text" />
               <span>
                 เครื่องปัจจุบัน:{' '}
-                <strong className="text-[#2D4A49]">{currentDevice.deviceShortId}</strong> (
+                <strong className="text-brand-dark">{currentDevice.deviceShortId}</strong> (
                 {currentDevice.deviceLabel})
               </span>
             </div>
@@ -678,17 +680,17 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
       {subTab === 'corrections' && permCorrections !== 'hidden' && (
         <div className="space-y-4">
           {canEditCorrections && (
-            <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8F3F2] pb-3">
+            <section className="bg-white rounded-2xl border border-brand-border p-5 shadow-[0_2px_8px_rgba(var(--brand-accent-rgb),0.06)] space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-brand-tint pb-3">
                 <div>
-                  <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">
+                  <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark">
                     ยื่นคำขอแก้ไขเวลาย้อนหลัง / ลืมสแกน (Correction Request)
                   </h2>
-                  <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
+                  <p className="text-[10px] md:text-[11px] text-brand-muted mt-0.5">
                     เมื่อผู้ดูแลอนุมัติ ระบบจะอัปเดตเวลา ประเมินสถานะสาย/ตรงเวลา และคำนวณชั่วโมง OT ใหม่ให้อัตโนมัติ
                   </p>
                 </div>
-                <span className="text-[10px] md:text-[11px] px-2.5 py-1 rounded-lg bg-[#E8F3F2] text-[#2D4A49] font-semibold">
+                <span className="text-[10px] md:text-[11px] px-2.5 py-1 rounded-lg bg-brand-tint text-brand-dark font-semibold">
                   ผู้ยื่นคำขอ: {currentUser.name}
                 </span>
               </div>
@@ -696,7 +698,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
               <form onSubmit={handleSubmitCorrection} className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                    <label className="block text-[10px] md:text-[11px] font-semibold text-brand-dark mb-1">
                       วันที่ปฏิบัติงาน
                     </label>
                     <input
@@ -704,12 +706,12 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                       max={todayStr}
                       value={targetDate}
                       onChange={(e) => setTargetDate(e.target.value)}
-                      className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88]"
+                      className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-brand-surface-subtle border border-brand-border text-[10px] md:text-[11px] text-brand-dark tabular-nums outline-none focus:border-brand-accent"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                    <label className="block text-[10px] md:text-[11px] font-semibold text-brand-dark mb-1">
                       ประเภทเวลา
                     </label>
                     <select
@@ -723,22 +725,22 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                   </div>
 
                   <div>
-                    <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                    <label className="block text-[10px] md:text-[11px] font-semibold text-brand-dark mb-1">
                       เวลาที่ขอแก้ไข / บันทึกจริง
                     </label>
                     <input
                       type="time"
                       value={requestedHHMM}
                       onChange={(e) => setRequestedHHMM(e.target.value)}
-                      className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#2D4A49] tabular-nums outline-none focus:border-[#5A8A88]"
+                      className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-brand-surface-subtle border border-brand-border text-[10px] md:text-[11px] text-brand-dark tabular-nums outline-none focus:border-brand-accent"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                    <label className="block text-[10px] md:text-[11px] font-semibold text-brand-dark mb-1">
                       ข้อมูลเดิมในระบบ
                     </label>
-                    <div className="min-h-[38px] md:min-h-0 md:h-[32px] py-1 md:py-0 px-3 rounded-[8px] bg-[#F0F5F4] border border-[#D4E4E3] flex items-center text-[10px] md:text-[11px] text-[#2D4A49] tabular-nums">
+                    <div className="min-h-[38px] md:min-h-0 md:h-[32px] py-1 md:py-0 px-3 rounded-[8px] bg-brand-canvas border border-brand-border flex items-center text-[10px] md:text-[11px] text-brand-dark tabular-nums">
                       {matchedExistingRecord ? (
                         <span>
                           เดิม <strong>{matchedExistingRecord.timeDisplay}</strong> (ขอแก้เวลา)
@@ -754,7 +756,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
                   <div className="flex-1">
-                    <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                    <label className="block text-[10px] md:text-[11px] font-semibold text-brand-dark mb-1">
                       * เหตุผลในการขอแก้ไขเวลา
                     </label>
                     <input
@@ -762,13 +764,13 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                       value={corrReason}
                       onChange={(e) => setCorrReason(e.target.value)}
                       placeholder="เช่น ลืมกด Check-out หลังปิดร้านจริงเวลา 18:30 / แบตหมดตอนถึงร้าน..."
-                      className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                      className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-brand-surface-subtle border border-brand-border text-[10px] md:text-[11px] text-brand-dark outline-none focus:border-brand-accent"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={submittingCorr || !corrReason.trim()}
-                    className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 whitespace-nowrap shrink-0"
+                    className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] bg-brand-dark hover:bg-brand-dark-hover text-white text-[12px] md:text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 whitespace-nowrap shrink-0"
                   >
                     <Send size={13} />
                     <span>{submittingCorr ? 'กำลังส่งคำขอ...' : 'ส่งคำขอแก้ไขเวลา'}</span>
@@ -781,13 +783,13 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
           {/* Requests Table */}
           <div className="space-y-2">
             <div className="flex items-center justify-between px-1">
-              <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49]">
+              <h3 className="text-[12px] md:text-[13px] font-bold text-brand-dark">
                 {canApproveRequests
                   ? `รายการคำขอแก้ไขเวลาทั้งหมดในสาขา (${visibleCorrections.length} รายการ)`
                   : `ประวัติคำขอแก้ไขเวลาของคุณ (${visibleCorrections.length} รายการ)`}
               </h3>
               {loading && (
-                <span className="text-[10px] md:text-[11px] text-[#6B8F8E]">กำลังโหลดข้อมูล...</span>
+                <span className="text-[10px] md:text-[11px] text-brand-muted">กำลังโหลดข้อมูล...</span>
               )}
             </div>
 
@@ -816,8 +818,8 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                     visibleCorrections.map((req) => (
                       <StandardTr key={req.id}>
                         <StandardTd>
-                          <div className="font-bold text-[#2D4A49]">{req.userName}</div>
-                          <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">{req.userRole}</div>
+                          <div className="font-bold text-brand-dark">{req.userName}</div>
+                          <div className="text-[9.5px] md:text-[10.5px] text-brand-muted">{req.userRole}</div>
                         </StandardTd>
                         <StandardTd nowrap className="tabular-nums font-medium">
                           {formatThaiNumericDate(req.targetDate)}
@@ -825,26 +827,26 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                         <StandardTd nowrap>
                           <span
                             className={`font-semibold ${
-                              req.type === 'check_in' ? 'text-[#2D4A49]' : 'text-[#5A8A88]'
+                              req.type === 'check_in' ? 'text-brand-dark' : 'text-brand-accent-text'
                             }`}
                           >
                             {req.type === 'check_in' ? 'เข้างาน (Check-in)' : 'ออกงาน (Check-out)'}
                           </span>
-                          <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
+                          <div className="text-[9.5px] md:text-[10.5px] text-brand-muted">
                             {req.requestKind === 'add_missing' ? 'ลืมสแกน' : 'แก้เวลาสแกน'}
                           </div>
                         </StandardTd>
                         <StandardTd nowrap className="tabular-nums">
-                          <span className="text-[#6B8F8E]">
+                          <span className="text-brand-muted">
                             {req.originalTimeDisplay || 'ไม่มี'}
                           </span>
-                          <span className="mx-1.5 text-[#5A8A88]">➡️</span>
-                          <strong className="text-[#2D4A49]">{req.requestedTimeHHMM} น.</strong>
+                          <span className="mx-1.5 text-brand-accent-text">➡️</span>
+                          <strong className="text-brand-dark">{req.requestedTimeHHMM} น.</strong>
                         </StandardTd>
                         <StandardTd className="max-w-[240px]">
-                          <div className="text-[#2D4A49]">{req.reason}</div>
+                          <div className="text-brand-dark">{req.reason}</div>
                           {req.reviewNote && (
-                            <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] mt-0.5">
+                            <div className="text-[9.5px] md:text-[10.5px] text-brand-muted mt-0.5">
                               ผู้พิจารณา ({req.reviewedBy}): {req.reviewNote}
                             </div>
                           )}
@@ -878,7 +880,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                                     title: `อนุมัติแก้เวลาของ ${req.userName} (${formatThaiNumericDate(req.targetDate)} → ${req.requestedTimeHHMM} น.)`,
                                   });
                                 }}
-                                className="h-[28px] md:h-[26px] px-2.5 rounded-[6px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[9px] md:text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                                className="h-[28px] md:h-[26px] px-2.5 rounded-[6px] bg-brand-accent-text hover:bg-brand-accent-dark text-white text-[9px] md:text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                               >
                                 <CheckCircle2 size={11} />
                                 <span>อนุมัติ</span>
@@ -901,7 +903,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                               </button>
                             </div>
                           ) : (
-                            <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums">
+                            <span className="text-[9.5px] md:text-[10.5px] text-brand-muted tabular-nums">
                               {req.reviewedBy ? `โดย ${req.reviewedBy}` : 'รอผู้ดูแลตรวจสอบ'}
                             </span>
                           )}
@@ -922,13 +924,13 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
       {subTab === 'devices' && permDevices !== 'hidden' && (
         <div className="space-y-4">
           {/* Personal Device Status & Change Request Card */}
-          <section className="bg-white rounded-2xl border border-[#D4E4E3] p-5 shadow-[0_2px_8px_rgba(90,138,136,0.06)] space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8F3F2] pb-3">
+          <section className="bg-white rounded-2xl border border-brand-border p-5 shadow-[0_2px_8px_rgba(var(--brand-accent-rgb),0.06)] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-tint pb-3">
               <div>
-                <h2 className="text-[14px] md:text-[15px] font-bold text-[#2D4A49]">
+                <h2 className="text-[14px] md:text-[15px] font-bold text-brand-dark">
                   สถานะการผูกอุปกรณ์ของคุณ ({currentUser.name})
                 </h2>
-                <p className="text-[10px] md:text-[11px] text-[#6B8F8E] mt-0.5">
+                <p className="text-[10px] md:text-[11px] text-brand-muted mt-0.5">
                   ป้องกันการใช้รหัสพนักงานคนอื่นล็อกอินเพื่อสแกนเวลาแทนกัน 100%
                 </p>
               </div>
@@ -953,25 +955,25 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                   </span>
                 )
               ) : (
-                <span className="px-2.5 py-1 rounded-lg bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap shrink-0">
+                <span className="px-2.5 py-1 rounded-lg bg-brand-tint border border-brand-border text-brand-dark text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap shrink-0">
                   ยังไม่ได้ผูกเครื่อง (จะผูกอัตโนมัติเมื่อสแกนครั้งแรก)
                 </span>
               )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] md:text-[12px]">
-              <div className="p-3.5 rounded-xl bg-[#F8FCFC] border border-[#D4E4E3]">
-                <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block">อุปกรณ์ที่กำลังใช้งานขณะนี้</span>
-                <p className="font-bold text-[#2D4A49] mt-0.5 tabular-nums">
+              <div className="p-3.5 rounded-xl bg-brand-surface-subtle border border-brand-border">
+                <span className="text-[10px] md:text-[11px] text-brand-muted block">อุปกรณ์ที่กำลังใช้งานขณะนี้</span>
+                <p className="font-bold text-brand-dark mt-0.5 tabular-nums">
                   {currentDevice.deviceShortId} · {currentDevice.deviceLabel}
                 </p>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#F8FCFC] border border-[#D4E4E3] flex items-center justify-between gap-2">
+              <div className="p-3.5 rounded-xl bg-brand-surface-subtle border border-brand-border flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-[10px] md:text-[11px] text-[#6B8F8E] block">
+                  <span className="text-[10px] md:text-[11px] text-brand-muted block">
                     อุปกรณ์หลักที่ผูกไว้กับบัญชี
                   </span>
-                  <p className="font-bold text-[#2D4A49] mt-0.5 tabular-nums">
+                  <p className="font-bold text-brand-dark mt-0.5 tabular-nums">
                     {myActiveBinding
                       ? `${myActiveBinding.deviceShortId} · ${myActiveBinding.deviceLabel}`
                       : 'ยังไม่มีข้อมูลการผูกเครื่อง'}
@@ -981,7 +983,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                   <button
                     type="button"
                     onClick={handleBindCurrentDeviceAsSelf}
-                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[10px] md:text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+                    className="h-[38px] md:h-[32px] px-3 rounded-[8px] bg-brand-accent-text hover:bg-brand-accent-dark text-white text-[10px] md:text-[11px] font-semibold cursor-pointer whitespace-nowrap"
                   >
                     ผูกเครื่องนี้ทันที
                   </button>
@@ -993,11 +995,11 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
               (!myActiveBinding || myActiveBinding.deviceId !== currentDevice.deviceId) && (
                 <form
                   onSubmit={handleSubmitDeviceChange}
-                  className="pt-3 border-t border-[#E8F3F2] space-y-2"
+                  className="pt-3 border-t border-brand-tint space-y-2"
                 >
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5">
                     <div className="flex-1">
-                      <label className="block text-[10px] md:text-[11px] font-semibold text-[#2D4A49] mb-1">
+                      <label className="block text-[10px] md:text-[11px] font-semibold text-brand-dark mb-1">
                         ขอเปลี่ยนมาผูกกับเครื่องนี้ ({currentDevice.deviceShortId}) — ระบุเหตุผล
                       </label>
                       <input
@@ -1005,13 +1007,13 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                         value={deviceReason}
                         onChange={(e) => setDeviceReason(e.target.value)}
                         placeholder="เช่น เปลี่ยนโทรศัพท์เครื่องใหม่ / ล้างแคชเบราว์เซอร์..."
-                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                        className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-brand-surface-subtle border border-brand-border text-[10px] md:text-[11px] text-brand-dark outline-none focus:border-brand-accent"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={submittingDevice || !deviceReason.trim()}
-                      className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] bg-[#2D4A49] hover:bg-[#203635] text-white text-[12px] md:text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 whitespace-nowrap"
+                      className="min-h-[44px] md:min-h-0 md:h-[32px] px-4 rounded-[8px] bg-brand-dark hover:bg-brand-dark-hover text-white text-[12px] md:text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 whitespace-nowrap"
                     >
                       <Send size={13} />
                       <span>
@@ -1034,7 +1036,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
 
           {/* Device Change Requests Table */}
           <div className="space-y-2">
-            <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] px-1">
+            <h3 className="text-[12px] md:text-[13px] font-bold text-brand-dark px-1">
               คำขอเปลี่ยนอุปกรณ์ ({visibleDeviceRequests.length} รายการ)
             </h3>
             <StandardTableCard>
@@ -1065,13 +1067,13 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                       return (
                         <StandardTr key={req.id}>
                           <StandardTd>
-                            <div className="font-bold text-[#2D4A49]">{req.userName}</div>
-                            <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">{req.userRole}</div>
+                            <div className="font-bold text-brand-dark">{req.userName}</div>
+                            <div className="text-[9.5px] md:text-[10.5px] text-brand-muted">{req.userRole}</div>
                           </StandardTd>
-                          <StandardTd className="tabular-nums text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
+                          <StandardTd className="tabular-nums text-[9.5px] md:text-[10.5px] text-brand-muted">
                             {req.oldDeviceShortId ? (
                               <>
-                                <div className="font-semibold text-[#2D4A49]">{req.oldDeviceShortId}</div>
+                                <div className="font-semibold text-brand-dark">{req.oldDeviceShortId}</div>
                                 <div className="text-[9.5px] md:text-[10.5px]">{req.oldDeviceLabel}</div>
                               </>
                             ) : (
@@ -1079,8 +1081,8 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                             )}
                           </StandardTd>
                           <StandardTd className="tabular-nums">
-                            <div className="font-bold text-[#2D4A49]">{req.newDeviceShortId}</div>
-                            <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">{req.newDeviceLabel}</div>
+                            <div className="font-bold text-brand-dark">{req.newDeviceShortId}</div>
+                            <div className="text-[9.5px] md:text-[10.5px] text-brand-muted">{req.newDeviceLabel}</div>
                             {conflictUsers.length > 0 && (
                               <span className="inline-block mt-0.5 px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap shrink-0">
                                 ซ้ำกับเครื่องของ {conflictUsers.join(', ')}
@@ -1088,9 +1090,9 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                             )}
                           </StandardTd>
                           <StandardTd className="max-w-[240px]">
-                            <div className="text-[#2D4A49]">{req.reason}</div>
+                            <div className="text-brand-dark">{req.reason}</div>
                             {req.reviewNote && (
-                              <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] mt-0.5">
+                              <div className="text-[9.5px] md:text-[10.5px] text-brand-muted mt-0.5">
                                 {req.reviewedBy}: {req.reviewNote}
                               </div>
                             )}
@@ -1124,7 +1126,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                                       title: `อนุมัติเปลี่ยนอุปกรณ์ของ ${req.userName} เป็น ${req.newDeviceShortId}`,
                                     });
                                   }}
-                                  className="h-[28px] md:h-[26px] px-2.5 rounded-[6px] bg-[#5A8A88] hover:bg-[#497573] text-white text-[9px] md:text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
+                                  className="h-[28px] md:h-[26px] px-2.5 rounded-[6px] bg-brand-accent-text hover:bg-brand-accent-dark text-white text-[9px] md:text-[10px] font-semibold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                                 >
                                   <CheckCircle2 size={11} />
                                   <span>อนุมัติ</span>
@@ -1147,7 +1149,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                                 </button>
                               </div>
                             ) : (
-                              <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
+                              <span className="text-[9.5px] md:text-[10.5px] text-brand-muted">
                                 {req.reviewedBy ? `โดย ${req.reviewedBy}` : 'รอดำเนินการ'}
                               </span>
                             )}
@@ -1164,7 +1166,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
           {/* All Bound Devices (Admin / Manager Overview) */}
           {canApproveRequests && (
             <div className="space-y-2">
-              <h3 className="text-[12px] md:text-[13px] font-bold text-[#2D4A49] px-1">
+              <h3 className="text-[12px] md:text-[13px] font-bold text-brand-dark px-1">
                 รายการอุปกรณ์ที่ผูกสิทธิ์ใช้งานอยู่ทั้งหมด ({activeBindings.length} เครื่อง)
               </h3>
               <StandardTableCard>
@@ -1193,9 +1195,9 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                         return (
                           <StandardTr key={b.id}>
                             <StandardTd>
-                              <span className="font-bold text-[#2D4A49]">{b.userName}</span>
+                              <span className="font-bold text-brand-dark">{b.userName}</span>
                               {b.userRole && (
-                                <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] ml-1.5">
+                                <span className="text-[9.5px] md:text-[10.5px] text-brand-muted ml-1.5">
                                   ({b.userRole})
                                 </span>
                               )}
@@ -1205,17 +1207,17 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                                 className={`px-2 py-0.5 rounded border text-[9.5px] md:text-[10.5px] font-semibold whitespace-nowrap shrink-0 ${
                                   sharedCount > 1
                                     ? 'bg-rose-50 text-rose-700 border-rose-200'
-                                    : 'bg-[#E8F3F2] text-[#2D4A49] border-[#D4E4E3]'
+                                    : 'bg-brand-tint text-brand-dark border-brand-border'
                                 }`}
                               >
                                 {b.deviceShortId}
                               </span>
                             </StandardTd>
-                            <StandardTd className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">{b.deviceLabel}</StandardTd>
-                            <StandardTd nowrap className="tabular-nums text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
+                            <StandardTd className="text-[9.5px] md:text-[10.5px] text-brand-muted">{b.deviceLabel}</StandardTd>
+                            <StandardTd nowrap className="tabular-nums text-[9.5px] md:text-[10.5px] text-brand-muted">
                               {new Date(b.boundAt).toLocaleString('th-TH')}
                             </StandardTd>
-                            <StandardTd nowrap className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
+                            <StandardTd nowrap className="text-[9.5px] md:text-[10.5px] text-brand-muted">
                               {b.boundBy === 'self_first_scan' ? 'ผูกอัตโนมัติครั้งแรก' : b.boundBy}
                             </StandardTd>
                             <StandardTd align="right" nowrap>
@@ -1230,7 +1232,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                                   <span>ปลดเครื่อง (Reset)</span>
                                 </button>
                               ) : (
-                                <span className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">ดูอย่างเดียว</span>
+                                <span className="text-[9.5px] md:text-[10.5px] text-brand-muted">ดูอย่างเดียว</span>
                               )}
                             </StandardTd>
                           </StandardTr>
@@ -1250,19 +1252,19 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {subTab === 'audit' && permAudit !== 'hidden' && (
         <div className="space-y-3">
-          <div className="bg-white rounded-2xl border border-[#D4E4E3] p-4 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="bg-white rounded-2xl border border-brand-border p-4 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2 flex-1">
               <div className="relative min-w-[200px] flex-1 max-w-xs">
                 <Search
                   size={13}
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6B8F8E] pointer-events-none"
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-brand-muted pointer-events-none"
                 />
                 <input
                   type="text"
                   value={auditSearch}
                   onChange={(e) => setAuditSearch(e.target.value)}
                   placeholder="ค้นหาชื่อผู้ทำรายการ, พนักงาน, รายละเอียด..."
-                  className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] pl-8 pr-3 rounded-[8px] bg-brand-surface-subtle border border-brand-border text-[10px] md:text-[11px] text-brand-dark outline-none focus:border-brand-accent"
                 />
               </div>
               <select
@@ -1312,7 +1314,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                     const badge = getAuditActionBadge(log.actionType);
                     return (
                       <StandardTr key={log.id}>
-                        <StandardTd nowrap className="tabular-nums text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">
+                        <StandardTd nowrap className="tabular-nums text-[9.5px] md:text-[10.5px] text-brand-muted">
                           {new Date(log.createdAt).toLocaleString('th-TH')}
                         </StandardTd>
                         <StandardTd nowrap>
@@ -1323,13 +1325,13 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                           </span>
                         </StandardTd>
                         <StandardTd>
-                          <div className="font-semibold text-[#2D4A49]">{log.actorName}</div>
-                          <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E]">{log.actorRole}</div>
+                          <div className="font-semibold text-brand-dark">{log.actorName}</div>
+                          <div className="text-[9.5px] md:text-[10.5px] text-brand-muted">{log.actorRole}</div>
                         </StandardTd>
-                        <StandardTd className="font-semibold text-[#2D4A49]">
+                        <StandardTd className="font-semibold text-brand-dark">
                           {log.targetUserName}
                           {log.targetDate && (
-                            <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] tabular-nums">
+                            <div className="text-[9.5px] md:text-[10.5px] text-brand-muted tabular-nums">
                               วันที่ {formatThaiNumericDate(log.targetDate)}
                             </div>
                           )}
@@ -1338,10 +1340,10 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                           {log.beforeValue || log.afterValue ? (
                             <div className="space-y-0.5">
                               {log.beforeValue && (
-                                <div className="text-[#6B8F8E]">เดิม: {log.beforeValue}</div>
+                                <div className="text-brand-muted">เดิม: {log.beforeValue}</div>
                               )}
                               {log.afterValue && (
-                                <div className="font-semibold text-[#2D4A49]">
+                                <div className="font-semibold text-brand-dark">
                                   ใหม่: {log.afterValue}
                                 </div>
                               )}
@@ -1351,9 +1353,9 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                           )}
                         </StandardTd>
                         <StandardTd className="max-w-[300px]">
-                          <div className="text-[#2D4A49]">{log.summary}</div>
+                          <div className="text-brand-dark">{log.summary}</div>
                           {log.reason && (
-                            <div className="text-[9.5px] md:text-[10.5px] text-[#6B8F8E] mt-0.5">
+                            <div className="text-[9.5px] md:text-[10.5px] text-brand-muted mt-0.5">
                               เหตุผล: {log.reason}
                             </div>
                           )}
@@ -1375,10 +1377,10 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl max-w-md w-full overflow-hidden">
+          <div className="bg-white rounded-2xl border border-brand-border shadow-2xl max-w-md w-full overflow-hidden">
             <div
               className={`px-5 py-3.5 text-white flex items-center justify-between ${
-                reviewingTarget.decision === 'approved' ? 'bg-[#2D4A49]' : 'bg-rose-700'
+                reviewingTarget.decision === 'approved' ? 'bg-brand-dark' : 'bg-rose-700'
               }`}
             >
               <h3 className="text-[14px] md:text-[15px] font-bold">
@@ -1386,11 +1388,11 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
               </h3>
             </div>
             <div className="p-5 space-y-3">
-              <p className="text-[11px] md:text-[12px] font-semibold text-[#2D4A49] leading-relaxed">
+              <p className="text-[11px] md:text-[12px] font-semibold text-brand-dark leading-relaxed">
                 {reviewingTarget.title}
               </p>
               <div>
-                <label className="block text-[10px] md:text-[11px] font-semibold text-[#6B8F8E] mb-1">
+                <label className="block text-[10px] md:text-[11px] font-semibold text-brand-muted mb-1">
                   หมายเหตุผู้พิจารณา (ไม่บังคับ)
                 </label>
                 <input
@@ -1398,7 +1400,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                   value={reviewNote}
                   onChange={(e) => setReviewNote(e.target.value)}
                   placeholder="เช่น ตรวจสอบกล้องวงจรปิดหน้าร้านแล้วตรงเวลาจริง..."
-                  className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-[#F8FCFC] border border-[#D4E4E3] text-[10px] md:text-[11px] text-[#2D4A49] outline-none focus:border-[#5A8A88]"
+                  className="w-full h-[38px] md:h-[32px] px-3 rounded-[8px] bg-brand-surface-subtle border border-brand-border text-[10px] md:text-[11px] text-brand-dark outline-none focus:border-brand-accent"
                 />
               </div>
               <div className="flex items-center justify-end gap-2 pt-2">
@@ -1406,7 +1408,7 @@ export const CorrectionAndDevicePanel: React.FC<CorrectionAndDevicePanelProps> =
                   type="button"
                   disabled={processingReview}
                   onClick={() => setReviewingTarget(null)}
-                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#6B8F8E] text-[10px] md:text-[11px] font-medium cursor-pointer"
+                  className="h-[38px] md:h-[32px] px-3.5 rounded-[8px] border border-brand-border bg-white hover:bg-brand-canvas text-brand-muted text-[10px] md:text-[11px] font-medium cursor-pointer"
                 >
                   {reviewingTarget.decision === 'approved' ? 'ปิด' : 'ยกเลิก'}
                 </button>
