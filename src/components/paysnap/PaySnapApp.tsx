@@ -49,6 +49,7 @@ interface PaySnapAppProps {
   onSwitchToHelloCrenn?: () => void;
   onSwitchToLeavePortal?: () => void;
   onSwitchToSop?: () => void;
+  onOpenSettings?: () => void;
   onLogout: () => void;
   isReadOnly?: boolean;
   tabPermissions?: {
@@ -65,6 +66,7 @@ export function PaySnapApp({
   onSwitchToHelloCrenn,
   onSwitchToLeavePortal,
   onSwitchToSop,
+  onOpenSettings,
   onLogout,
   isReadOnly = false,
   tabPermissions,
@@ -342,11 +344,11 @@ export function PaySnapApp({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F0F5F4] text-[#2D4A49] font-sans pb-28 overflow-x-clip print:bg-white print:pb-0">
+    <div className="min-h-screen bg-brand-canvas text-brand-dark font-sans pb-28 overflow-x-clip print:bg-white print:pb-0">
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 1: Sticky CRENN Top Bar */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#D4E4E3] shadow-xs print:hidden">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-brand-border shadow-xs print:hidden">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto px-4 md:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -354,10 +356,10 @@ export function PaySnapApp({
               onClick={() => guardNavigate(() => setCurrentTab(firstVisibleTab()))}
               className="text-left focus:outline-none cursor-pointer"
             >
-              <div className="text-[19px] font-bold tracking-[0.18em] text-[#2D4A49] leading-none">
+              <div className="text-[19px] font-bold tracking-[0.18em] text-brand-dark leading-none">
                 CRENN
               </div>
-              <div className="text-[9.5px] font-semibold tracking-[0.14em] text-[#6B8F8E] uppercase mt-1 leading-none">
+              <div className="text-[9.5px] font-semibold tracking-[0.14em] text-brand-muted uppercase mt-1 leading-none">
                 PaySnap · Payroll
               </div>
             </button>
@@ -375,8 +377,8 @@ export function PaySnapApp({
                   onClick={() => guardNavigate(() => setCurrentTab(item.id))}
                   className={`px-3 py-1.5 rounded-xl flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap relative ${
                     isActive
-                      ? 'bg-[#E8F3F2] text-[#2D4A49] font-bold'
-                      : 'text-[#6B8F8E] hover:bg-[#F0F5F4] hover:text-[#2D4A49]'
+                      ? 'bg-brand-tint text-brand-dark font-bold'
+                      : 'text-brand-muted hover:bg-brand-canvas hover:text-brand-dark'
                   }`}
                 >
                   <Icon size={17} strokeWidth={isActive ? 2 : 1.5} />
@@ -394,38 +396,55 @@ export function PaySnapApp({
             <button
               type="button"
               onClick={() => setUserMenuOpen((prev) => !prev)}
-              className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-[#F0F5F4] hover:bg-[#E8F3F2] border border-[#D4E4E3] transition cursor-pointer"
+              className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-brand-canvas hover:bg-brand-tint border border-brand-border transition cursor-pointer"
             >
-              <span className="w-8 h-8 rounded-full bg-[#5A8A88] text-white font-bold text-[12px] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-full bg-brand-accent-text text-white font-bold text-[12px] flex items-center justify-center shrink-0">
                 {userInitial}
               </span>
               <div className="hidden sm:block text-left leading-tight">
-                <div className="text-[11px] font-bold text-[#2D4A49] truncate max-w-[100px]">
+                <div className="text-[11px] font-bold text-brand-dark truncate max-w-[100px]">
                   {currentUser.name}
                 </div>
-                <div className="text-[9.5px] text-[#6B8F8E] truncate max-w-[100px]">
+                <div className="text-[9.5px] text-brand-muted truncate max-w-[100px]">
                   {currentUser.role}
                 </div>
               </div>
-              <ChevronDown size={14} className="text-[#6B8F8E]" />
+              <ChevronDown size={14} className="text-brand-muted" />
             </button>
 
             {userMenuOpen && (
-              <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-[#D4E4E3] shadow-xl py-2 z-50 text-[11.5px]">
-                <div className="px-4 py-2 border-b border-[#E8F3F2]">
-                  <div className="font-bold text-[#2D4A49]">{currentUser.name}</div>
-                  <div className="text-[10px] text-[#6B8F8E]">{branchLabel}</div>
+              <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-brand-border shadow-xl py-2 z-50 text-[11.5px]">
+                <div className="px-4 py-2 border-b border-brand-tint">
+                  <div className="font-bold text-brand-dark">{currentUser.name}</div>
+                  <div className="text-[10px] text-brand-muted">{branchLabel}</div>
                 </div>
+                {onOpenSettings && (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        guardNavigate(onOpenSettings);
+                      }}
+                      className="w-full px-4 py-2 flex items-center justify-between hover:bg-brand-canvas text-brand-dark cursor-pointer"
+                    >
+                      <span>⚙️ ตั้งค่า / Settings</span>
+                      <ChevronRight size={14} className="text-brand-muted" />
+                    </button>
+                    <div className="my-1 border-t border-brand-tint" />
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     setUserMenuOpen(false);
                     guardNavigate(onSwitchToCafe);
                   }}
-                  className="w-full px-4 py-2 flex items-center justify-between hover:bg-[#F0F5F4] text-[#2D4A49] cursor-pointer"
+                  className="w-full px-4 py-2 flex items-center justify-between hover:bg-brand-canvas text-brand-dark cursor-pointer"
                 >
                   <span>☕ Cafe Management</span>
-                  <ChevronRight size={14} className="text-[#6B8F8E]" />
+                  <ChevronRight size={14} className="text-brand-muted" />
                 </button>
                 {onSwitchToHelloCrenn && (
                   <button
@@ -434,10 +453,10 @@ export function PaySnapApp({
                       setUserMenuOpen(false);
                       guardNavigate(onSwitchToHelloCrenn);
                     }}
-                    className="w-full px-4 py-2 flex items-center justify-between hover:bg-[#F0F5F4] text-[#2D4A49] cursor-pointer"
+                    className="w-full px-4 py-2 flex items-center justify-between hover:bg-brand-canvas text-brand-dark cursor-pointer"
                   >
                     <span>📍 Hello, Crenn</span>
-                    <ChevronRight size={14} className="text-[#6B8F8E]" />
+                    <ChevronRight size={14} className="text-brand-muted" />
                   </button>
                 )}
                 {onSwitchToLeavePortal && (
@@ -447,10 +466,10 @@ export function PaySnapApp({
                       setUserMenuOpen(false);
                       guardNavigate(onSwitchToLeavePortal);
                     }}
-                    className="w-full px-4 py-2 flex items-center justify-between hover:bg-[#F0F5F4] text-[#2D4A49] cursor-pointer"
+                    className="w-full px-4 py-2 flex items-center justify-between hover:bg-brand-canvas text-brand-dark cursor-pointer"
                   >
                     <span>🗓️ Leave Portal</span>
-                    <ChevronRight size={14} className="text-[#6B8F8E]" />
+                    <ChevronRight size={14} className="text-brand-muted" />
                   </button>
                 )}
                 {onSwitchToProdCalc && (
@@ -460,10 +479,10 @@ export function PaySnapApp({
                       setUserMenuOpen(false);
                       guardNavigate(onSwitchToProdCalc);
                     }}
-                    className="w-full px-4 py-2 flex items-center justify-between hover:bg-[#F0F5F4] text-[#2D4A49] cursor-pointer"
+                    className="w-full px-4 py-2 flex items-center justify-between hover:bg-brand-canvas text-brand-dark cursor-pointer"
                   >
                     <span>🧮 ProdCalc</span>
-                    <ChevronRight size={14} className="text-[#6B8F8E]" />
+                    <ChevronRight size={14} className="text-brand-muted" />
                   </button>
                 )}
                 {onSwitchToSop && (
@@ -473,13 +492,13 @@ export function PaySnapApp({
                       setUserMenuOpen(false);
                       guardNavigate(onSwitchToSop);
                     }}
-                    className="w-full px-4 py-2 flex items-center justify-between hover:bg-[#F0F5F4] text-[#2D4A49] cursor-pointer"
+                    className="w-full px-4 py-2 flex items-center justify-between hover:bg-brand-canvas text-brand-dark cursor-pointer"
                   >
                     <span>📋 SOP</span>
-                    <ChevronRight size={14} className="text-[#6B8F8E]" />
+                    <ChevronRight size={14} className="text-brand-muted" />
                   </button>
                 )}
-                <div className="my-1 border-t border-[#E8F3F2]" />
+                <div className="my-1 border-t border-brand-tint" />
                 <button
                   type="button"
                   onClick={() => {
@@ -499,22 +518,22 @@ export function PaySnapApp({
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
       {/* ROW 2: App Switcher Pill Bar + Supabase Status */}
       {/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
-      <section className="w-full bg-white/80 backdrop-blur-xs border-b border-[#D4E4E3] shadow-xs px-4 md:px-6 lg:px-8 py-2 print:hidden">
+      <section className="w-full bg-white/80 backdrop-blur-xs border-b border-brand-border shadow-xs px-4 md:px-6 lg:px-8 py-2 print:hidden">
         <div className="max-w-md md:max-w-4xl lg:max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs min-h-[32px]">
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <button
               type="button"
               onClick={() => guardNavigate(onSwitchToCafe)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0F5F4] hover:bg-[#E8F3F2] border border-[#D4E4E3] text-[#2D4A49] transition-colors text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-canvas hover:bg-brand-tint border border-brand-border text-brand-dark transition-colors text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
             >
-              <Coffee size={13} className="text-[#5A8A88]" />
+              <Coffee size={13} className="text-brand-accent-text" />
               <span>Cafe Management</span>
             </button>
             {onSwitchToProdCalc && (
               <button
                 type="button"
                 onClick={() => guardNavigate(onSwitchToProdCalc)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF6FB] hover:bg-[#DDF0F8] border border-[#5BA4C8] text-[#1E5A7A] transition-colors text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-status-info-bg hover:bg-brand-tint-hover border border-status-info text-brand-dark transition-colors text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
               >
                 <span className="text-sm">🧮</span>
                 <span>ProdCalc</span>
@@ -524,7 +543,7 @@ export function PaySnapApp({
               <button
                 type="button"
                 onClick={() => guardNavigate(onSwitchToHelloCrenn)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E8F3F2] hover:bg-[#D8EAE8] border border-[#5A8A88] text-[#2D4A49] transition-colors text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-tint hover:bg-brand-tint-hover border border-brand-accent text-brand-dark transition-colors text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
               >
                 <span className="text-sm">📍</span>
                 <span>Hello, Crenn</span>
@@ -534,7 +553,7 @@ export function PaySnapApp({
               <button
                 type="button"
                 onClick={() => guardNavigate(onSwitchToLeavePortal)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4FBF9] hover:bg-[#E1F3EE] border border-[#3D7A6E] text-[#1F4E45] transition-colors text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-surface-alt hover:bg-brand-tint border border-brand-accent text-brand-dark transition-colors text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
               >
                 <span className="text-sm">🗓️</span>
                 <span>Leave Portal</span>
@@ -544,7 +563,7 @@ export function PaySnapApp({
               <button
                 type="button"
                 onClick={() => guardNavigate(onSwitchToSop)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F7FB] hover:bg-[#E1EEF8] border border-[#5BA4C8] text-[#1E4E6D] transition-colors text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-surface-alt hover:bg-brand-tint border border-status-info text-brand-dark transition-colors text-[11.5px] sm:text-xs font-bold cursor-pointer whitespace-nowrap"
               >
                 <span className="text-sm">📋</span>
                 <span>SOP</span>
@@ -556,8 +575,8 @@ export function PaySnapApp({
             {dbStatus === 'connected' && (
               <>
                 <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E] shadow-[0_0_6px_#22C55E]"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-status-success shadow-[0_0_6px_var(--color-status-success)]"></span>
                 </span>
                 <span className="text-emerald-700 whitespace-nowrap">Supabase ● Connected</span>
               </>
@@ -594,8 +613,8 @@ export function PaySnapApp({
         )}
 
         {loading ? (
-          <div className="bg-white rounded-2xl border border-[#D4E4E3] py-16 flex flex-col items-center justify-center gap-2 text-[#6B8F8E]">
-            <Loader2 size={24} className="animate-spin text-[#5A8A88]" />
+          <div className="bg-white rounded-2xl border border-brand-border py-16 flex flex-col items-center justify-center gap-2 text-brand-muted">
+            <Loader2 size={24} className="animate-spin text-brand-accent-text" />
             <span className="text-[12px] font-medium">กำลังโหลดข้อมูล PaySnap...</span>
           </div>
         ) : (
@@ -660,7 +679,7 @@ export function PaySnapApp({
         aria-label="เมนูนำทางล่าง PaySnap"
         className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 print:hidden pointer-events-none select-none"
       >
-        <div className="pointer-events-auto relative max-w-md md:max-w-xl mx-auto bg-white/95 border border-[#D4E4E3] backdrop-blur-md shadow-[0_8px_24px_rgba(45,74,73,0.16)] rounded-2xl p-1">
+        <div className="pointer-events-auto relative max-w-md md:max-w-xl mx-auto bg-white/95 border border-brand-border backdrop-blur-md shadow-[0_8px_24px_rgba(var(--brand-shadow-rgb),0.16)] rounded-2xl p-1">
           <div className="flex items-center gap-0.5 md:gap-1 justify-around">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -672,8 +691,8 @@ export function PaySnapApp({
                   onClick={() => guardNavigate(() => setCurrentTab(item.id))}
                   className={`relative flex-1 shrink-0 min-w-[68px] md:min-w-0 py-1.5 px-2 rounded-xl text-[10px] flex flex-col items-center gap-0.5 transition-all cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#E8F3F2] text-[#5A8A88] font-semibold'
-                      : 'text-[#A8BCBB] hover:bg-[#F0F5F4] hover:text-[#5A8A88]'
+                      ? 'bg-brand-tint text-brand-accent-text font-semibold'
+                      : 'text-brand-muted-soft hover:bg-brand-canvas hover:text-brand-accent-text'
                   }`}
                 >
                   <Icon size={16} strokeWidth={1.5} />
@@ -691,20 +710,20 @@ export function PaySnapApp({
 
       {/* Unsaved Changes Navigation Guard Modal (§13) */}
       {pendingNav && (
-        <div className="fixed inset-0 z-50 bg-[#1B3130]/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#D4E4E3] shadow-2xl w-full max-w-md p-5 space-y-4">
-            <h3 className="text-[14px] font-bold text-[#2D4A49] flex items-center gap-2">
+        <div className="fixed inset-0 z-50 bg-brand-dark-deep/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-brand-border shadow-2xl w-full max-w-md p-5 space-y-4">
+            <h3 className="text-[14px] font-bold text-brand-dark flex items-center gap-2">
               <AlertTriangle size={18} className="text-amber-500" />
               <span>มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก</span>
             </h3>
-            <p className="text-[11px] text-[#6B8F8E] leading-relaxed">
+            <p className="text-[11px] text-brand-muted leading-relaxed">
               หากเปลี่ยนหน้าตอนนี้ ข้อมูลที่ยังไม่ได้กดบันทึกจะสูญหาย ต้องการดำเนินการต่อหรือไม่?
             </p>
             <div className="flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setPendingNav(null)}
-                className="h-8 px-4 rounded-lg border border-[#D4E4E3] bg-white hover:bg-[#F0F5F4] text-[#2D4A49] text-[11px] font-semibold cursor-pointer"
+                className="h-8 px-4 rounded-lg border border-brand-border bg-white hover:bg-brand-canvas text-brand-dark text-[11px] font-semibold cursor-pointer"
               >
                 อยู่หน้านี้ต่อ
               </button>
