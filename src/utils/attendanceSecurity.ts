@@ -13,6 +13,7 @@ import {
   DeviceChangeRequest,
   EmployeeDeviceBinding,
   EmployeeShiftConfig,
+  OtMultiplier,
   ShiftDateOverride,
   ShiftSwapRequest,
   ShiftSwapType,
@@ -3824,3 +3825,160 @@ export const reviewManagerShiftSwap = async (params: {
   };
 };
 
+export interface OtReevaluationItem {
+  recordId: string;
+  date: string;
+  timeDisplay: string;
+  userName: string;
+  shiftName: string;
+  oldOtMinutes: number;
+  newOtMinutes: number;
+  oldOtMultiplier?: OtMultiplier;
+  newOtMultiplier: OtMultiplier;
+  newOtBreakdown?: Record<number, number>;
+  updatedRecord: AttendanceRecord;
+}
+
+const isOtBreakdownEqual = (
+  a?: Record<number, number>,
+  b?: Record<number, number>
+): boolean => {
+  const keysA = Object.keys(a || {}).filter((k) => Number((a || {})[Number(k)] || 0) > 0).sort();
+  const keysB = Object.keys(b || {}).filter((k) => Number((b || {})[Number(k)] || 0) > 0).sort();
+  if (keysA.length !== keysB.length) return false;
+  return keysA.every((k, idx) => k === keysB[idx] && Number((a || {})[Number(k)]) === Number((b || {})[Number(k)]));
+};
+
+/**
+ * Pure preview of historical check-out OT recalculation using current shift & rounding config.
+ * Only touches OT fields (otMinutes, otMultiplier, otBreakdown, shiftName); preserves check-in/late status.
+ */
+export const previewAttendanceOtReevaluation = (params: {
+  branch: string;
+  geofenceConfig: BranchGeofenceConfig;
+  attendanceRecords: AttendanceRecord[];
+  startDate?: string;
+  endDate?: string;
+}): OtReevaluationItem[] => {
+  const { branch, geofenceConfig, attendanceRecords, startDate, endDate } = params;
+  const changes: OtReevaluationItem[] = [];
+
+  for (const rec of attendanceRecords) {
+    if (rec.branch !== branch || rec.type !== 'check_out') continue;
+    if (startDate && rec.date < startDate) continue;
+    if (endDate && rec.date > endDate) continue;
+
+    const recDate = new Date(rec.recordedAt);
+    if (Number.isNaN(recDate.getTime())) continue;
+
+    const userLower = rec.userName.trim().toLowerCase();
+    const checkInRec = attendanceRecords.find(
+      (c) =>
+        c.branch === branch &&
+        c.date === rec.date &&
+        c.userName.trim().toLowerCase() === userLower &&
+        c.type === 'check_in'
+    );
+    const validCheckInDate =
+      checkInRec && !Number.isNaN(new Date(checkInRec.recordedAt).getTime())
+        ? new Date(checkInRec.recordedAt)
+        : null;
+
+    const reEval = evaluateAttendanceStatus(
+      'check_out',
+      recDate,
+      geofenceConfig,
+      rec.userName,
+      validCheckInDate
+    );
+
+    const oldMins = Number(rec.otMinutes || 0);
+    const newMins = Number(reEval.otMinutes || 0);
+    const sameMinutes = oldMins === newMins;
+    const sameMult = (rec.otMultiplier ?? undefined) === (reEval.otMultiplier ?? undefined);
+    const sameBreakdown = isOtBreakdownEqual(rec.otBreakdown, reEval.otBreakdown);
+
+    if (sameMinutes && sameMult && sameBreakdown) continue;
+
+    changes.push({
+      recordId: rec.id,
+      date: rec.date,
+      timeDisplay: rec.timeDisplay,
+      userName: rec.userName,
+      shiftName: reEval.shiftName,
+      oldOtMinutes: oldMins,
+      newOtMinutes: newMins,
+      oldOtMultiplier: rec.otMultiplier,
+      newOtMultiplier: reEval.otMultiplier,
+      newOtBreakdown: reEval.otBreakdown,
+      updatedRecord: {
+        ...rec,
+        otMinutes: newMins,
+        otMultiplier: reEval.otMultiplier,
+        otBreakdown: reEval.otBreakdown,
+        shiftName: reEval.shiftName,
+      },
+    });
+  }
+
+  return changes.sort((a, b) => {
+    if (a.date !== b.date) return b.date.localeCompare(a.date);
+    return b.timeDisplay.localeCompare(a.timeDisplay);
+  });
+};
+
+export const reevaluateBranchAttendanceOt = async (params: {
+  branch: string;
+  geofenceConfig: BranchGeofenceConfig;
+  attendanceRecords: AttendanceRecord[];
+  startDate?: string;
+  endDate?: string;
+  actorName: string;
+  actorRole: string;
+}): Promise<{ nextRecords: AttendanceRecord[]; changedItems: OtReevaluationItem[] }> => {
+  const changedItems = previewAttendanceOtReevaluation(params);
+  if (changedItems.length === 0) {
+    return { nextRecords: params.attendanceRecords, changedItems: [] };
+  }
+
+  const byId = new Map<string, AttendanceRecord>();
+  changedItems.forEach((c) => byId.set(c.recordId, c.updatedRecord));
+
+  const nextRecords = params.attendanceRecords.map((rec) => byId.get(rec.id) || rec);
+
+  writeLocalArray(getAttendanceStorageKey(params.branch), nextRecords);
+
+  if (supabase) {
+    for (const item of changedItems) {
+      await upsertAttendanceLogRow(item.updatedRecord);
+    }
+    try {
+      await supabase.from('app_settings').upsert(
+        {
+          branch: params.branch,
+          setting_key: 'hellocrenn_attendance_logs',
+          setting_value: nextRecords,
+        },
+        { onConflict: 'branch,setting_key' }
+      );
+    } catch {}
+  }
+
+  const rangeLabel =
+    params.startDate && params.endDate
+      ? `${formatThaiNumericDate(params.startDate)} – ${formatThaiNumericDate(params.endDate)}`
+      : 'ทุกวันที่ที่มีรายการ';
+
+  await appendAuditLog({
+    branch: params.branch,
+    actionType: 'ot_reevaluated',
+    actorName: params.actorName,
+    actorRole: params.actorRole,
+    targetUserName: `ทั้งหมด (${changedItems.length} รายการ)`,
+    targetDate: params.startDate || changedItems[0]?.date,
+    summary: `ปัดรอบคำนวณ OT ซ้ำตามเกณฑ์กะงานปัจจุบัน จำนวน ${changedItems.length} รายการ (${rangeLabel})`,
+    reason: 'Admin สั่งปัดรอบ/คำนวณ OT ซ้ำจากหน้า กะงาน & โอที',
+  });
+
+  return { nextRecords, changedItems };
+};
